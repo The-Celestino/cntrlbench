@@ -92,6 +92,8 @@ def pagina(titulo, prefixo, conteudo, atual, scripts=""):
     situacao = ' aria-current="page"'
     inicio = atual == "inicio"
     descricao_marca = "" if inicio else "<small>Ferramentas para Controle</small>"
+    estilo_inicio = '  <link rel="stylesheet" href="inicio.css?v=planta1">\n' if inicio else ""
+    largura_conteudo = "" if inicio else ' class="largura"'
     return f"""<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -101,7 +103,7 @@ def pagina(titulo, prefixo, conteudo, atual, scripts=""):
   <title>{escape(titulo)} · CntrlBench</title>
   <link rel="icon" type="image/png" href="{prefixo}marca/cntrlbench-aba.png">
   <link rel="stylesheet" href="{prefixo}estilo.css?v=inicio3">
-</head>
+{estilo_inicio}</head>
 <body{" class='pagina-inicio'" if inicio else ""}>
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
   <header>
@@ -116,7 +118,7 @@ def pagina(titulo, prefixo, conteudo, atual, scripts=""):
       <button type="button" class="menu-busca" data-buscar hidden>Buscar <kbd>Ctrl K</kbd></button>
     </div></nav>
   </header>
-  <main id="conteudo" class="largura">
+  <main id="conteudo"{largura_conteudo}>
 {conteudo.rstrip()}
   </main>
   <footer><div class="largura rodape">
@@ -315,7 +317,8 @@ def grafico_interativo():
     return """
       <figure class="ensaio" id="ensaio-mpc">
         <div class="ensaio-cabecalho"><strong>MPC no tanque aquecido</strong><span>Temperatura (°C)</span></div>
-        <canvas id="resposta" role="img" aria-label="Comparação entre MPC com e sem feedforward no tanque aquecido"></canvas>
+        <canvas id="resposta" role="img" aria-label="Comparação entre MPC com e sem feedforward no tanque aquecido" hidden></canvas>
+        <noscript><img class="ensaio-fallback" src="marca/previa-mpc.png" width="900" height="300" alt="A temperatura com feedforward permanece perto da referência após a perturbação, enquanto a temperatura sem feedforward sobe."></noscript>
         <div class="legenda" aria-hidden="true"><span><i></i> Sem feedforward</span><span><i class="legenda-ff"></i> Com feedforward</span><span><i class="legenda-ref"></i> Referência</span></div>
         <div class="ensaio-controles" hidden>
           <label for="tempo-ensaio">Tempo <output id="leitura-tempo" for="tempo-ensaio" aria-live="off">80,5 min</output></label>
@@ -336,56 +339,118 @@ def ferramentas():
 {vitrine()}"""
     return pagina("Ferramentas em ação", "./", conteudo, "ferramentas",
                   '<script src="demonstracao.js?v=inicio3" defer></script>\n'
-                  '  <script src="resposta.js?v=inicio3" defer></script>')
+                  '  <script src="resposta.js?v=planta1" defer></script>')
+
+
+def fluxo_inicio():
+    return """
+    <section class="faixa-fluxo" id="ferramentas" aria-labelledby="titulo-fluxo">
+      <div class="largura largura-inicio">
+        <h2 id="titulo-fluxo">Do modelo ao diagrama</h2>
+        <p>Traga um projeto existente ou comece por um dos ensaios da toolbox.</p>
+        <div class="fluxo" data-fluxo>
+          <div class="fluxo-etapas" aria-label="Etapas do trabalho" hidden>
+            <button type="button" data-painel="fluxo-converter"><span>01</span> Converter</button>
+            <button type="button" data-painel="fluxo-simular"><span>02</span> Simular</button>
+            <button type="button" data-painel="fluxo-diagramar"><span>03</span> Diagramar</button>
+          </div>
+          <div class="fluxo-paineis">
+            <section class="fluxo-painel" id="fluxo-converter" aria-label="Converter">
+              <div><h3>Traga seus modelos para Python</h3><p>Importe arquivos MATLAB ou um ZIP. Leve o código gerado, as dependências e um relatório que explica o que foi convertido e o que exige revisão.</p>
+                <a href="ferramentas.html#demo-converter">Comparar MATLAB e Python</a></div>
+              <div class="fluxo-codigo" aria-label="Trecho de um modelo de primeira ordem">
+                <div><span>MATLAB</span><pre><code>planta = tf([2], [4 1]);</code></pre></div>
+                <div><span>Python</span><pre><code>planta = _matlab.tf(numerador,
+                     denominador)</code></pre></div>
+              </div>
+            </section>
+            <section class="fluxo-painel" id="fluxo-simular" aria-label="Simular">
+              <div><h3>Compare estratégias na mesma planta</h3><p>Ajuste parâmetros e veja como a resposta muda. Compare estratégias clássicas, projeto em espaço de estados e MPC, e exporte os sinais para analisar os resultados.</p>
+                <a href="ferramentas.html#demo-simular">Ver o ensaio e baixar os dados</a></div>
+              <figure class="fluxo-curva"><img src="marca/previa-mpc.png" width="900" height="300" loading="lazy" alt="Curvas de temperatura com e sem feedforward. A resposta com feedforward permanece próxima da referência."><figcaption>Temperatura (°C) ao longo do tempo (min) no ensaio de MPC.</figcaption></figure>
+            </section>
+            <section class="fluxo-painel" id="fluxo-diagramar" aria-label="Diagramar">
+              <div><h3>Deixe a malha pronta para compartilhar</h3><p>Monte o diagrama de blocos, nomeie os sinais e exporte uma imagem para o relatório ou um JSON editável para a próxima revisão.</p>
+                <a href="ferramentas.html#demo-diagramar">Abrir o exemplo de malha</a></div>
+              <figure class="fluxo-malha">
+                <div class="diagrama-demo" aria-label="Referência, somador, controlador e planta"><span>Referência</span><i aria-hidden="true">›</i><span>Somador</span><i aria-hidden="true">›</i><span>Controle</span><i aria-hidden="true">›</i><span>Planta</span><div class="diagrama-retorno">Medição do sensor</div></div>
+                <figcaption>O sinal medido retorna ao somador e fecha a malha.</figcaption>
+              </figure>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>"""
 
 
 def inicio(itens):
     baixar = '<a href="downloads/Toolbox-Controle-Avancado.zip" download="CntrlBench-Windows.zip"'
     conteudo = f"""
-    <section class="abertura" aria-labelledby="titulo-inicio">
-      <div>
-        <h1 id="titulo-inicio">Ferramentas <span>para Controle</span></h1>
-        <p class="lead">Converta projetos MATLAB para Python, compare controladores e desenhe malhas de controle.</p>
-        <div class="acoes-inicio">{baixar} class="botao">Baixar para Windows</a>
-          <a href="#instalacao">Como instalar</a></div>
+    <section class="hero-planta" aria-labelledby="titulo-inicio">
+      <picture class="hero-fotografia">
+        <source media="(max-width: 680px)" srcset="plantas/port-arthur-mobile.webp">
+        <img src="plantas/port-arthur.webp" alt="Torres e tubulações iluminadas da refinaria de Port Arthur, no Texas" fetchpriority="high">
+      </picture>
+      <div class="largura largura-inicio hero-corpo">
+        <p class="hero-descricao">Ferramentas para Controle</p>
+        <h1 id="titulo-inicio">Da planta<br>ao controle.</h1>
+        <p class="hero-resumo">Converta modelos MATLAB para Python, compare estratégias de controle e documente suas malhas em um só lugar.</p>
+        <div class="hero-acoes"><a class="botao" href="#caso">Experimentar um caso</a>{baixar} class="botao acao-contorno">Baixar para Windows</a></div>
       </div>
-      <figure class="previa-ensaio" id="ensaio-mpc">
-        <figcaption><strong>MPC no tanque aquecido</strong><span>Temperatura (°C) × tempo (min)</span></figcaption>
-        <img src="marca/previa-mpc.png" width="900" height="300" alt="Após a perturbação, a temperatura com feedforward fica próxima da referência. Sem feedforward, fica acima dela.">
-        <div class="legenda"><span><i class="legenda-ff"></i> Com feedforward</span><span><i></i> Sem feedforward</span><span><i class="legenda-ref"></i> Referência</span></div>
-        <a href="ferramentas.html#demo-simular">Abrir ensaio interativo</a>
+      <div class="largura largura-inicio hero-credito"><a href="https://commons.wikimedia.org/wiki/File:Industrial-720706_640.jpg">Refinaria de Port Arthur, Texas · Carol M. Highsmith / Library of Congress</a></div>
+    </section>
+    <section class="largura largura-inicio proposito" id="proposito" aria-labelledby="titulo-proposito">
+      <div class="proposito-texto">
+        <h2 id="titulo-proposito">A planta muda.<br>Como a malha responde?</h2>
+        <p>Em uma planta de processo, a temperatura de alimentação varia, a vazão muda e os equipamentos têm limites. Antes de ajustar um controlador, vale testar como a malha reage a essas condições.</p>
+        <p>O CntrlBench reúne as ferramentas para esse trabalho. Você pode partir de um modelo, reproduzir o ensaio e levar os dados e o diagrama para a próxima decisão de projeto.</p>
+      </div>
+      <figure class="proposito-foto">
+        <picture><source media="(max-width: 680px)" srcset="plantas/destilacao-montreal-mobile.webp"><img src="plantas/destilacao-montreal.webp" width="1220" height="810" loading="lazy" alt="Torres, tubulações e vapor na unidade de destilação de petróleo bruto da antiga refinaria Shell em Montreal"></picture>
+        <figcaption>Unidade de destilação em Montreal · <a href="https://commons.wikimedia.org/wiki/File:Shell_Montreal_East_Refinery.jpg">Fredoues / Wikimedia Commons</a></figcaption>
       </figure>
     </section>
-    <section class="caminhos-inicio" id="ferramentas" aria-label="Explore o CntrlBench">
-      <div>
-        <h2><a href="ferramentas.html">Experimentar ferramentas</a></h2>
-        <ul>{links([("Conversão MATLAB → Python", "ferramentas.html#demo-converter"),
-          ("Simulação de MPC", "ferramentas.html#demo-simular"),
-          ("Editor de diagramas", "ferramentas.html#demo-diagramar")])}</ul>
-      </div>
-      <div>
-        <h2>Biblioteca de controle</h2>
-        <p>{len(itens)} assuntos, das estratégias clássicas ao controle preditivo.</p>
-        <a href="assuntos/">Explorar biblioteca</a>
+    <section class="faixa-caso" id="caso" aria-labelledby="titulo-caso">
+      <div class="largura largura-inicio caso-layout">
+        <div class="caso-texto">
+          <h2 id="titulo-caso">E se a alimentação esquentar 8 °C?</h2>
+          <p>Num tanque aquecido simulado, a mudança chega aos 80 minutos. Compare o MPC com e sem feedforward para ver o efeito dessa informação na temperatura do tanque.</p>
+          <div class="caso-fases" aria-label="Momentos do ensaio" hidden>
+            <button type="button" data-tempo="0" aria-pressed="false">78 min <span>Antes da mudança</span></button>
+            <button type="button" data-tempo="25" aria-pressed="true">80,5 min <span>Logo após a mudança</span></button>
+            <button type="button" data-tempo="140" aria-pressed="false">92 min <span>Em regime</span></button>
+          </div>
+          <a class="caso-dados" href="downloads/exemplos/tanque-mpc.csv" download>Baixar dados do ensaio (CSV)</a>
+        </div>
+{grafico_interativo()}
       </div>
     </section>
-    <div class="apoio-inicio">
-      <details>
-        <summary>Instalação no Windows</summary>
-        <ol id="instalacao"><li>Instale o Python 3.11 ou 3.12 e {baixar}>baixe o ZIP do CntrlBench</a>.</li>
-          <li>Extraia o ZIP e abra <code>Abrir-Toolbox.cmd</code>.</li>
-          <li>Aguarde a instalação das dependências. A toolbox abrirá no navegador.</li></ol>
-        <p>Os cálculos e arquivos ficam no seu computador.</p>
-      </details>
-      <details>
-        <summary>Materiais e downloads</summary>
-        <ul id="materiais">{links([("Notebook integrado, para Jupyter ou Colab", "downloads/Estudos-ENGF96.ipynb"),
-          ("Notebooks de controle clássico", TREE+"estrategias"),
-          ("Dados e materiais de identificação", TREE+"materiais_comuns"),
-          ("Manual do CntrlBench", BLOB+"toolbox-controle/LEIA-ME.md"), PROGRAMA])}</ul>
-      </details>
-    </div>"""
-    return pagina("Ferramentas para Controle", "./", conteudo, "inicio", '<script src="inicio.js" defer></script>')
+{fluxo_inicio()}
+    <section class="faixa-recursos" aria-labelledby="titulo-recursos">
+      <div class="largura largura-inicio recursos-layout">
+        <div>
+          <h2 id="titulo-recursos">Use o CntrlBench no seu próximo projeto</h2>
+          <p>A toolbox roda no seu computador. Instale com Python 3.11 ou 3.12 e use a interface no navegador.</p>
+          {baixar} class="botao">Baixar para Windows</a>
+          <details class="instalacao-inicio">
+            <summary>Como instalar</summary>
+            <ol id="instalacao"><li>Instale o Python 3.11 ou 3.12 e extraia o ZIP do CntrlBench.</li>
+              <li>Abra <code>Abrir-Toolbox.cmd</code>.</li>
+              <li>Aguarde a instalação das dependências. A toolbox abrirá no navegador.</li></ol>
+          </details>
+        </div>
+        <div class="recursos-links" id="materiais">
+          <h3>Biblioteca e materiais</h3>
+          <p>{len(itens)} assuntos, das estratégias clássicas ao controle preditivo.</p>
+          <ul>{links([("Explorar biblioteca", "assuntos/"), ("Notebook integrado para Jupyter ou Colab", "downloads/Estudos-ENGF96.ipynb"),
+            ("Notebooks de controle clássico", TREE+"estrategias"), ("Dados e materiais de identificação", TREE+"materiais_comuns"),
+            ("Manual do CntrlBench", BLOB+"toolbox-controle/LEIA-ME.md"), PROGRAMA])}</ul>
+        </div>
+      </div>
+    </section>"""
+    return pagina("Ferramentas para Controle", "./", conteudo, "inicio",
+                  '<script src="resposta.js?v=planta1" defer></script>\n'
+                  '  <script src="inicio.js?v=planta1" defer></script>')
 
 
 def main():

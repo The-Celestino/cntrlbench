@@ -98,7 +98,8 @@ planta = _matlab.tf(numerador, denominador)</code></pre></figure>
 
       <figure class="ensaio" id="ensaio-mpc">
         <div class="ensaio-cabecalho"><strong>MPC no tanque aquecido</strong><span>Temperatura (°C)</span></div>
-        <canvas id="resposta" role="img" aria-label="Comparação entre MPC com e sem feedforward no tanque aquecido"></canvas>
+        <canvas id="resposta" role="img" aria-label="Comparação entre MPC com e sem feedforward no tanque aquecido" hidden></canvas>
+        <noscript><img class="ensaio-fallback" src="marca/previa-mpc.png" width="900" height="300" alt="A temperatura com feedforward permanece perto da referência após a perturbação, enquanto a temperatura sem feedforward sobe."></noscript>
         <div class="legenda" aria-hidden="true"><span><i></i> Sem feedforward</span><span><i class="legenda-ff"></i> Com feedforward</span><span><i class="legenda-ref"></i> Referência</span></div>
         <div class="ensaio-controles" hidden>
           <label for="tempo-ensaio">Tempo <output id="leitura-tempo" for="tempo-ensaio" aria-live="off">80,5 min</output></label>
@@ -137,6 +138,6 @@ planta = _matlab.tf(numerador, denominador)</code></pre></figure>
   </dialog>
   <script type="module" src="./busca-rapida.js"></script>
 <script src="demonstracao.js?v=inicio3" defer></script>
-  <script src="resposta.js?v=inicio3" defer></script>
+  <script src="resposta.js?v=planta1" defer></script>
 </body>
 </html>

@@ -50,6 +50,7 @@ code { font: .9em/1.5 Consolas, monospace; overflow-wrap: anywhere; }
 .ensaio-cabecalho strong { color: var(--azul); font: 700 1.06rem var(--titulo); }
 .ensaio-cabecalho span, figcaption { color: var(--secundario); font-size: .85rem; }
 canvas { width: 100%; height: clamp(170px, 18vw, 230px); display: block; }
+.ensaio-fallback { display: block; width: 100%; height: auto; }
 .legenda { display: flex; flex-wrap: wrap; gap: .22rem .8rem; font-size: .84rem; }
 .legenda span { display: inline-flex; align-items: center; gap: .36rem; }
 .legenda i { width: 15px; border-top: 2px solid #965718; }
@@ -239,43 +240,3 @@ details[open] p { animation: aparecer 180ms ease both; }
 @media (max-width: 650px) { .codigo-pares { grid-template-columns: 1fr; } .codigo-pares pre { min-height: auto; } }
 @media (max-width: 440px) { .marca-sinal { width: 36px; height: 36px; flex-basis: 36px; } .menu-busca kbd { display: none; } .menu-busca { font-size: .82rem; } }
 @media (prefers-reduced-motion: reduce) { .vitrine-tabs button { transition: none; } .vitrine-painel[role="tabpanel"] { animation: none; } }
-
-/* Página inicial */
-.pagina-inicio .cabecalho { min-height: 78px; }
-.abertura {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
-  align-items: center;
-  gap: clamp(2rem, 7vw, 6rem);
-  padding-block: clamp(2.5rem, 6.2vw, 5.4rem);
-}
-.abertura h1 { font-size: clamp(2.4rem, 5.2vw, 4.3rem); line-height: 1.04; letter-spacing: -.045em; }
-.abertura h1 span { display: block; }
-.lead { color: var(--secundario); font-size: clamp(1rem, 1.55vw, 1.18rem); max-width: 38ch; margin-top: 1.05rem; }
-.acoes-inicio { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.05rem; margin-top: 1.45rem; }
-.acoes-inicio a:not(.botao) { padding-block: .45rem; font-size: .94rem; }
-.previa-ensaio { min-width: 0; padding: clamp(1rem, 2.9vw, 1.6rem); background: #f3f7fb; border-left: 3px solid #9dbad5; }
-.previa-ensaio figcaption { display: grid; gap: .06rem; margin: 0; padding: 0; border: 0; }
-.previa-ensaio figcaption strong { color: var(--azul); font: 700 1.08rem var(--titulo); }
-.previa-ensaio img { display: block; width: 100%; height: auto; margin: .45rem 0 .3rem; }
-.previa-ensaio > a { display: inline-block; margin-top: .7rem; font-size: .92rem; font-weight: 700; }
-.caminhos-inicio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem clamp(2rem, 6vw, 5rem); padding-block: clamp(1.35rem, 3.3vw, 2.6rem); border-top: 1px solid var(--borda); }
-.caminhos-inicio h2 a { color: var(--azul); text-decoration: none; }
-.caminhos-inicio h2 a:hover { text-decoration: underline; }
-.caminhos-inicio p { color: var(--secundario); margin: .45rem 0 .26rem; }
-.caminhos-inicio ul { list-style: none; padding: 0; margin: .4rem 0 0; }
-.caminhos-inicio li a, .caminhos-inicio > div > a { display: inline-block; padding-block: .14rem; }
-.apoio-inicio { border-top: 1px solid var(--borda); }
-.apoio-inicio details { border: 0; border-bottom: 1px solid var(--borda); margin: 0; padding: .72rem 0; }
-.apoio-inicio details :is(ol, ul) { margin: .45rem 0 0; padding-left: 1.55rem; }
-.apoio-inicio details p { color: var(--secundario); margin: .38rem 0 .15rem 1.55rem; }
-@media (max-width: 730px) {
-  .abertura, .caminhos-inicio { grid-template-columns: 1fr; }
-  .abertura { gap: 1.8rem; }
-  .caminhos-inicio { gap: 1.35rem; }
-}
-@media (max-width: 440px) {
-  .pagina-inicio .cabecalho { min-height: 66px; }
-  .abertura { padding-block: 2.15rem; }
-  .previa-ensaio .legenda { font-size: .77rem; gap: .2rem .53rem; }
-}

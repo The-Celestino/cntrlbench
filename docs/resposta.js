@@ -97,6 +97,7 @@ function atualizar() {
   leituraSem.textContent = valorFormatado.format(sinais.sem[ponto]) + " °C";
   leituraCom.textContent = valorFormatado.format(sinais.com[ponto]) + " °C";
   desenhar();
+  tempo.dispatchEvent(new Event("amostra-ensaio"));
 }
 
 function pausar() {
@@ -128,5 +129,6 @@ botao.addEventListener("click", () => {
 });
 reduzir.addEventListener("change", () => { if (reduzir.matches) pausar(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden) pausar(); });
+tela.hidden = false;
 document.querySelector(".ensaio-controles").hidden = false;
 atualizar();
