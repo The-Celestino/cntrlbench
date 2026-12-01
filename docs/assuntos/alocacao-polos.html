@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3667">
+  <title>Alocação de polos · ENGF96</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../estilo.css?v=ufba">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Ir ao conteúdo</a>
+  <header>
+    <div class="cabecalho largura">
+      <a href="https://eng.ufba.br/"><img class="poli" src="../marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
+      <div class="assinatura">Projeto didático<strong>ENGF96</strong></div>
+    </div>
+    <nav class="menu" aria-label="Navegação principal"><div class="largura">
+      <a href="../index.html">Início</a>
+      <a href="../assuntos/" aria-current="page">Assuntos</a>
+      <a href="../index.html#instalacao">Instalação</a>
+      <a href="../index.html#materiais">Materiais</a>
+      <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">GitHub</a>
+    </div></nav>
+  </header>
+  <main id="conteudo" class="largura">
+
+    <nav class="trilha" aria-label="Localização"><a href="./">Assuntos</a><span aria-hidden="true">/</span><a href="./#modulo-3">Projeto em espaço de estados</a></nav>
+    <header class="titulo-pagina"><h1>Alocação de polos</h1><p>Projetar realimentação de estado para obter polos de malha fechada desejados.</p></header>
+    <div class="roteiro">
+      <aside class="indice-fixo"><nav aria-label="Nesta página"><h2>Nesta página</h2>
+        <a href="#fundamento">Fundamento</a><a href="#procedimento">Roteiro de estudo</a>
+        <a href="#exercicio">Exercício resolvido</a><a href="#fontes">Materiais e fontes</a>
+      </nav></aside>
+      <article>
+        <section id="fundamento"><h2>Fundamento</h2><p>Para u = −Kx, a dinâmica livre é A−BK. A escolha arbitrária de todos os polos requer controlabilidade. Polos mais rápidos podem aumentar a atuação e a sensibilidade. Em tempo contínuo, estabilidade assintótica exige partes reais negativas. Em tempo discreto, exige módulos menores que 1.</p>
+          <p class="equacao"><code>rank[B AB … Aⁿ⁻¹B] = n, polos = eig(A−BK)</code></p>
+        </section>
+        <section id="procedimento"><h2>Roteiro de estudo</h2><ol><li>Verifique a controlabilidade</li><li>Escolha polos com escala física</li><li>Confira autovalores, resposta e esforço de controle</li></ol><p class="pratica">Na Toolbox, abra Alocação de polos e varie a velocidade desejada.</p></section>
+        <section id="exercicio"><h2>Exercício resolvido</h2><p>Se A = −2 e B = 1 em tempo contínuo, qual K coloca o polo em −5?</p>
+          <details><summary>Ver resolução</summary><p>K = 3, pois A−BK = −2−3. Isso não verifica por si só o limite de atuação.</p></details>
+        </section>
+        <section id="fontes"><h2>Materiais e fontes</h2>
+          <p>Base do roteiro: Márcio André Fernandes Martins, <cite>Controle Avançado e Multivariável (ENGF96)</cite>, Parte IV. Texto de estudo e exercício elaborados para a Toolbox.</p>
+          <ul class="recursos"><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/piloto/polos/LEIA-ME.md">Guia dos exercícios de alocação</a></li><li><a href="https://www.eng.ufba.br/sites/eng.ufba.br/files/p_proj_curso_grad_controle_automacao.pdf#page=66">Componente ENGF96 no projeto pedagógico da UFBA</a></li><li><a href="../downloads/Estudos-ENGF96.ipynb">Baixar o notebook integrado da ENGF96</a></li></ul>
+        </section>
+      </article>
+    </div>
+    <section class="relacionados"><h2>Mais deste módulo</h2><ul class="recursos"><li><a href="servomecanismo.html">Servomecanismo e ação integral</a></li><li><a href="observadores.html">Observadores de estado</a></li><li><a href="otimizacao.html">Otimização de processos</a></li><li><a href="lqr.html">Regulador linear quadrático</a></li></ul></section>
+  </main>
+  <footer><div class="largura rodape">
+    <a href="https://www.ufba.br/"><img src="../marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
+    <div><strong>ENGF96 · Controle Avançado e Multivariável</strong><br>Projeto didático da disciplina</div>
+    <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
+  </div></footer>
+
+</body>
+</html>

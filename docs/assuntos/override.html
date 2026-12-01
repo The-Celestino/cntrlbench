@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3667">
+  <title>Controle por restrições · ENGF96</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../estilo.css?v=ufba">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Ir ao conteúdo</a>
+  <header>
+    <div class="cabecalho largura">
+      <a href="https://eng.ufba.br/"><img class="poli" src="../marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
+      <div class="assinatura">Projeto didático<strong>ENGF96</strong></div>
+    </div>
+    <nav class="menu" aria-label="Navegação principal"><div class="largura">
+      <a href="../index.html">Início</a>
+      <a href="../assuntos/" aria-current="page">Assuntos</a>
+      <a href="../index.html#instalacao">Instalação</a>
+      <a href="../index.html#materiais">Materiais</a>
+      <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">GitHub</a>
+    </div></nav>
+  </header>
+  <main id="conteudo" class="largura">
+
+    <nav class="trilha" aria-label="Localização"><a href="./">Assuntos</a><span aria-hidden="true">/</span><a href="./#modulo-2">Estratégias clássicas</a></nav>
+    <header class="titulo-pagina"><h1>Controle por restrições</h1><p>Dar prioridade a uma restrição operacional quando a malha principal se aproxima de um limite.</p></header>
+    <div class="roteiro">
+      <aside class="indice-fixo"><nav aria-label="Nesta página"><h2>Nesta página</h2>
+        <a href="#fundamento">Fundamento</a><a href="#procedimento">Roteiro de estudo</a>
+        <a href="#exercicio">Exercício resolvido</a><a href="#fontes">Materiais e fontes</a>
+      </nav></aside>
+      <article>
+        <section id="fundamento"><h2>Fundamento</h2><p>O controlador principal produz uma ação de operação nominal. Um segundo controlador produz a ação que protege uma restrição. A seleção depende dos sentidos físicos. Convém que o controlador inativo acompanhe o comando efetivo para reduzir windup e solavancos ao retomar a atuação.</p>
+          <p class="equacao"><code>u = mín(u_nominal, u_limite), quando aumentar u aproxima o processo do limite</code></p>
+        </section>
+        <section id="procedimento"><h2>Roteiro de estudo</h2><ol><li>Determine a polaridade da restrição</li><li>Teste entrada e saída da prioridade de proteção</li><li>Compare violação, rastreamento e continuidade de u</li></ol><p class="pratica">Na Toolbox, abra Controle seletivo. Altere o limite de proteção e compare o rastreamento.</p></section>
+        <section id="exercicio"><h2>Exercício resolvido</h2><p>O controle nominal solicita 80% de abertura e a malha de proteção limita a 55%. Que comando é aplicado na lógica de mínimo?</p>
+          <details><summary>Ver resolução</summary><p>55%. A qualidade de rastreamento pode se degradar temporariamente para que a restrição tenha prioridade.</p></details>
+        </section>
+        <section id="fontes"><h2>Materiais e fontes</h2>
+          <p>Base do roteiro: Márcio André Fernandes Martins, <cite>Controle Avançado e Multivariável (ENGF96)</cite>, Parte III. Texto de estudo e exercício elaborados para a Toolbox.</p>
+          <ul class="recursos"><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/estrategias/05_controle_seletivo/toolbox.ipynb">Notebook do assunto</a></li><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/tree/main/estrategias/05_controle_seletivo">Guia do assunto e ensaios</a></li><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/estrategias/04_split_range/materiais_aula/ENGF96_parte_III.pdf">Slides da Parte III disponíveis no repositório</a></li><li><a href="https://www.eng.ufba.br/sites/eng.ufba.br/files/p_proj_curso_grad_controle_automacao.pdf#page=66">Componente ENGF96 no projeto pedagógico da UFBA</a></li><li><a href="../downloads/Estudos-ENGF96.ipynb">Baixar o notebook integrado da ENGF96</a></li></ul>
+        </section>
+      </article>
+    </div>
+    <section class="relacionados"><h2>Mais deste módulo</h2><ul class="recursos"><li><a href="cascata.html">Controle em cascata</a></li><li><a href="feedforward.html">Controle por antecipação</a></li><li><a href="razao.html">Controle de razão</a></li><li><a href="limite-cruzado.html">Limite cruzado</a></li><li><a href="faixa-dividida.html">Controle por faixa dividida</a></li><li><a href="seletivo.html">Controle seletivo</a></li><li><a href="tempo-morto.html">Tempo morto e preditor de Smith</a></li><li><a href="inferencial.html">Controle inferencial</a></li><li><a href="adaptativo.html">Controle adaptativo</a></li><li><a href="multivariavel.html">Controle multivariável</a></li></ul></section>
+  </main>
+  <footer><div class="largura rodape">
+    <a href="https://www.ufba.br/"><img src="../marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
+    <div><strong>ENGF96 · Controle Avançado e Multivariável</strong><br>Projeto didático da disciplina</div>
+    <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
+  </div></footer>
+
+</body>
+</html>

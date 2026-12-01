@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3667">
+  <title>Controle por antecipação · ENGF96</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../estilo.css?v=ufba">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Ir ao conteúdo</a>
+  <header>
+    <div class="cabecalho largura">
+      <a href="https://eng.ufba.br/"><img class="poli" src="../marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
+      <div class="assinatura">Projeto didático<strong>ENGF96</strong></div>
+    </div>
+    <nav class="menu" aria-label="Navegação principal"><div class="largura">
+      <a href="../index.html">Início</a>
+      <a href="../assuntos/" aria-current="page">Assuntos</a>
+      <a href="../index.html#instalacao">Instalação</a>
+      <a href="../index.html#materiais">Materiais</a>
+      <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">GitHub</a>
+    </div></nav>
+  </header>
+  <main id="conteudo" class="largura">
+
+    <nav class="trilha" aria-label="Localização"><a href="./">Assuntos</a><span aria-hidden="true">/</span><a href="./#modulo-2">Estratégias clássicas</a></nav>
+    <header class="titulo-pagina"><h1>Controle por antecipação</h1><p>Compensar uma perturbação mensurável antes que seu efeito domine a saída.</p></header>
+    <div class="roteiro">
+      <aside class="indice-fixo"><nav aria-label="Nesta página"><h2>Nesta página</h2>
+        <a href="#fundamento">Fundamento</a><a href="#procedimento">Roteiro de estudo</a>
+        <a href="#exercicio">Exercício resolvido</a><a href="#fontes">Materiais e fontes</a>
+      </nav></aside>
+      <article>
+        <section id="fundamento"><h2>Fundamento</h2><p>A antecipação usa um modelo dos caminhos da perturbação e da atuação. Para um processo linear com saída Gᵤu + Gdd, a compensação ideal cancela os dois efeitos. Se a inversão exigir antecipar o futuro ou inverter uma dinâmica instável, use uma aproximação realizável. A realimentação corrige os resíduos.</p>
+          <p class="equacao"><code>u_ff(s) = −Gd(s)/Gᵤ(s) · d(s)</code></p>
+        </section>
+        <section id="procedimento"><h2>Roteiro de estudo</h2><ol><li>Modele separadamente os dois caminhos</li><li>Verifique atrasos e realizabilidade</li><li>Compare com e sem antecipação mantendo a realimentação</li></ol><p class="pratica">Na Toolbox, abra Controle feedforward. Varie a amplitude da perturbação e compare as duas trajetórias.</p></section>
+        <section id="exercicio"><h2>Exercício resolvido</h2><p>Os ganhos estáticos dos caminhos de atuação e perturbação são +2 e +0,5. Qual ação antecipativa para d = 4?</p>
+          <details><summary>Ver resolução</summary><p>u_ff = −(0,5/2) × 4 = −1 unidade. O cancelamento é estático e não garante a mesma resposta transitória.</p></details>
+        </section>
+        <section id="fontes"><h2>Materiais e fontes</h2>
+          <p>Base do roteiro: Márcio André Fernandes Martins, <cite>Controle Avançado e Multivariável (ENGF96)</cite>, Parte III. Texto de estudo e exercício elaborados para a Toolbox.</p>
+          <ul class="recursos"><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/estrategias/02_antecipacao/toolbox.ipynb">Notebook do assunto</a></li><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/tree/main/estrategias/02_antecipacao">Guia do assunto e ensaios</a></li><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/estrategias/04_split_range/materiais_aula/ENGF96_parte_III.pdf">Slides da Parte III disponíveis no repositório</a></li><li><a href="https://www.eng.ufba.br/sites/eng.ufba.br/files/p_proj_curso_grad_controle_automacao.pdf#page=66">Componente ENGF96 no projeto pedagógico da UFBA</a></li><li><a href="../downloads/Estudos-ENGF96.ipynb">Baixar o notebook integrado da ENGF96</a></li></ul>
+        </section>
+      </article>
+    </div>
+    <section class="relacionados"><h2>Mais deste módulo</h2><ul class="recursos"><li><a href="cascata.html">Controle em cascata</a></li><li><a href="razao.html">Controle de razão</a></li><li><a href="limite-cruzado.html">Limite cruzado</a></li><li><a href="faixa-dividida.html">Controle por faixa dividida</a></li><li><a href="seletivo.html">Controle seletivo</a></li><li><a href="override.html">Controle por restrições</a></li><li><a href="tempo-morto.html">Tempo morto e preditor de Smith</a></li><li><a href="inferencial.html">Controle inferencial</a></li><li><a href="adaptativo.html">Controle adaptativo</a></li><li><a href="multivariavel.html">Controle multivariável</a></li></ul></section>
+  </main>
+  <footer><div class="largura rodape">
+    <a href="https://www.ufba.br/"><img src="../marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
+    <div><strong>ENGF96 · Controle Avançado e Multivariável</strong><br>Projeto didático da disciplina</div>
+    <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
+  </div></footer>
+
+</body>
+</html>

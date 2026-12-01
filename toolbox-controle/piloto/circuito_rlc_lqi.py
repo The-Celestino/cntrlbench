@@ -96,11 +96,11 @@ def gerar_relatorio(destino):
     )
     painel.add_trace(go.Scatter(
         x=tempo, y=np.full_like(tempo, referencia), name="Referência",
-        line={"dash": "dash", "color": "#5d554c"},
+        line={"dash": "dash", "color": "#52616e"},
     ), row=1, col=1)
 
     # Mantém o controlador nominal para medir a sensibilidade à resistência.
-    for resistencia, cor in zip((1.0, 2.0, 3.0), ("#ae3628", "#146075", "#754273")):
+    for resistencia, cor in zip((1.0, 2.0, 3.0), ("#1b4e86", "#965718", "#754273")):
         a_cenario, b_cenario, c_cenario = modelo_rlc(indutancia, capacitancia, resistencia)
         tensao, controle, _ = simular(a_cenario, b_cenario, c_cenario, ganho, tempo, referencia)
         for linha, sinal in enumerate((tensao, controle, referencia - tensao), 1):
@@ -113,20 +113,20 @@ def gerar_relatorio(destino):
     for linha in (1, 2, 3):
         painel.update_yaxes(title_text="Tensão (V)", row=linha, col=1)
     painel.update_xaxes(title_text="Tempo (s)", row=3, col=1)
-    painel.update_xaxes(gridcolor="#dfd5c4", zerolinecolor="#b9ad9b")
-    painel.update_yaxes(gridcolor="#dfd5c4", zerolinecolor="#b9ad9b")
+    painel.update_xaxes(gridcolor="#d5e1eb", zerolinecolor="#b8cbdc")
+    painel.update_yaxes(gridcolor="#d5e1eb", zerolinecolor="#b8cbdc")
     painel.update_layout(
         title="Rastreamento LQI no circuito RLC<br><sup>Varredura de resistência com ganho nominal fixo</sup>",
         template="plotly_white", height=815, hovermode="x unified",
-        paper_bgcolor="#f4f0e7", plot_bgcolor="#fcf9f1",
-        font={"family": "Georgia, serif", "color": "#231f1b", "size": 14},
+        paper_bgcolor="#ffffff", plot_bgcolor="#f7fafd",
+        font={"family": "Arial, sans-serif", "color": "#26374a", "size": 14},
     )
     documento = painel.to_html(include_plotlyjs=True, div_id="ensaio-rlc")
     documento = documento.replace("<html>", '<html lang="pt-BR">', 1)
     documento = documento.replace(
         "<head>", '<head><title>Rastreamento LQI no circuito RLC</title>'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        '<link rel="icon" href="data:,"><style>body{background:#f4f0e7}</style>', 1,
+        '<link rel="icon" href="data:,"><style>body{background:#ffffff}</style>', 1,
     )
     destino.write_text(documento, encoding="utf-8")
     print(f"Maior diferença absoluta entre RK45 e resposta ao degrau: {erro:.3g} V")

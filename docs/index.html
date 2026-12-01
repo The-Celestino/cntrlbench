@@ -3,86 +3,57 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Toolbox de Controle Avançado da ENGF96. Conversão MATLAB, ensaios de controle e diagramas de blocos.">
-  <meta name="theme-color" content="#f4f0e7">
+  <meta name="theme-color" content="#0b3667">
+  <title>Controle Avançado e Multivariável · ENGF96</title>
   <link rel="icon" href="data:,">
-  <title>Toolbox de Controle Avançado · ENGF96</title>
-  <link rel="stylesheet" href="./estilo.css">
+  <link rel="stylesheet" href="./estilo.css?v=ufba">
 </head>
 <body>
-  <header class="cabecalho">
-    <div class="largura faixa">
-      <a class="marca" href="./"><span class="marca-sinal" aria-hidden="true"></span> ENGF96</a>
-      <nav aria-label="Principal">
-        <a href="#instalacao">Instalação</a>
-        <a href="#materiais">Materiais</a>
-        <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">GitHub</a>
-      </nav>
+  <a class="pular" href="#conteudo">Ir ao conteúdo</a>
+  <header>
+    <div class="cabecalho largura">
+      <a href="https://eng.ufba.br/"><img class="poli" src="./marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
+      <div class="assinatura">Projeto didático<strong>ENGF96</strong></div>
     </div>
+    <nav class="menu" aria-label="Navegação principal"><div class="largura">
+      <a href="./index.html" aria-current="page">Início</a>
+      <a href="./assuntos/">Assuntos</a>
+      <a href="./index.html#instalacao">Instalação</a>
+      <a href="./index.html#materiais">Materiais</a>
+      <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">GitHub</a>
+    </div></nav>
   </header>
-
   <main id="conteudo" class="largura">
-    <section class="abertura" aria-labelledby="titulo">
-      <div class="apresentacao">
-        <p class="contexto">Laboratório de controle</p>
-        <h1 id="titulo">Controle<br> Avançado</h1>
-        <p class="lead">Uma toolbox para traduzir projetos MATLAB, comparar estratégias de controle e montar diagramas de blocos.</p>
-        <div class="instalador">
-          <a class="download" href="./downloads/Toolbox-Controle-Avancado.zip" download>Baixar Toolbox</a>
-          <span>Windows · ZIP<br>Execução local</span>
-        </div>
-      </div>
 
+    <section class="abertura">
+      <div>
+        <h1>Controle Avançado<br>e Multivariável</h1>
+        <p class="lead">Material de estudo da ENGF96 e Toolbox para conversão MATLAB, simulação de controladores e edição de diagramas.</p>
+        <div class="acoes"><a class="botao" href="assuntos/">Explorar assuntos</a>
+          <a class="botao neutro" href="downloads/Toolbox-Controle-Avancado.zip" download>Baixar Toolbox</a></div>
+      </div>
       <figure class="ensaio">
-        <div class="ensaio-cabecalho">
-          <h2>MPC no tanque aquecido</h2>
-          <span>Temperatura (°C)</span>
-        </div>
-        <canvas id="resposta" role="img" aria-label="Simulação do tanque aquecido. Uma perturbação aos 80 minutos aumenta a temperatura com o MPC reativo. O MPC com feedforward mantém o desvio menor."></canvas>
-        <div class="legenda" aria-hidden="true">
-          <span><i></i> Sem feedforward</span>
-          <span><i class="legenda-ff"></i> Com feedforward</span>
-          <span><i class="legenda-ref"></i> Referência</span>
-        </div>
-        <figcaption>Recorte da simulação Python da ENGF96. Aos 80 min, a temperatura de alimentação sobe 8 °C.</figcaption>
+        <div class="ensaio-cabecalho"><h2>MPC no tanque aquecido</h2><span>Temperatura (°C)</span></div>
+        <canvas id="resposta" role="img" aria-label="Comparação entre MPC com e sem feedforward no tanque aquecido"></canvas>
+        <div class="legenda" aria-hidden="true"><span><i></i> Sem feedforward</span><span><i class="legenda-ff"></i> Com feedforward</span><span><i class="legenda-ref"></i> Referência</span></div>
+        <figcaption>Aos 80 min, a alimentação aquece 8 °C. <a href="assuntos/mpc-visao-geral.html">Ler o roteiro de MPC</a>.</figcaption>
       </figure>
     </section>
-
-    <section id="instalacao" class="secao">
-      <h2>Instalação</h2>
-      <div>
-        <ol class="passos">
-          <li>Com Python 3.11 ou 3.12 instalado, extraia o ZIP.</li>
-          <li>Abra <code>Abrir-Toolbox.cmd</code> e aguarde a instalação das dependências.</li>
-          <li>Use a aba que abrir no navegador. Mantenha o terminal aberto durante o uso.</li>
-        </ol>
-        <p class="nota">Os arquivos e cálculos ficam no seu computador.</p>
-      </div>
+    <section class="secao"><h2>Módulos da disciplina</h2><ul class="modulos-inicio"><li><a href="assuntos/#modulo-1"><strong>Introdução</strong><span>3 roteiros</span></a><p>Metas, benefícios da automação e hierarquia industrial.</p></li><li><a href="assuntos/#modulo-2"><strong>Estratégias clássicas</strong><span>11 roteiros</span></a><p>Arquiteturas de controle de processos, da cascata à interação entre malhas.</p></li><li><a href="assuntos/#modulo-3"><strong>Projeto em espaço de estados</strong><span>5 roteiros</span></a><p>Alocação de polos, servomecanismos, observadores e controle ótimo.</p></li><li><a href="assuntos/#modulo-4"><strong>Controle preditivo</strong><span>5 roteiros</span></a><p>Predições, otimização, sintonia e objetivos econômicos.</p></li></ul></section>
+    <section class="secao" id="instalacao"><h2>Instalação da Toolbox</h2>
+      <ol><li>Com Python 3.11 ou 3.12 instalado, <a href="downloads/Toolbox-Controle-Avancado.zip" download>baixe e extraia o ZIP</a>.</li>
+      <li>Abra <code>Abrir-Toolbox.cmd</code> e aguarde a instalação das dependências.</li>
+      <li>Use a aba que abrir no navegador. Os cálculos e arquivos ficam neste computador.</li></ol>
     </section>
-
-    <section id="materiais" class="secao">
-      <h2>Materiais</h2>
-      <ul class="indice">
-        <li>
-          <a href="./downloads/Estudos-ENGF96.ipynb" download><strong>Notebook de estudos</strong><span>.ipynb</span></a>
-          <p>Equações e ensaios reproduzíveis em Jupyter ou Colab.</p>
-        </li>
-        <li>
-          <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/LEIA-ME.md"><strong>Manual da Toolbox</strong><span>GitHub</span></a>
-          <p>Instalação, formatos aceitos e cobertura da conversão.</p>
-        </li>
-        <li>
-          <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/tree/main/estrategias"><strong>Notebooks de controle clássico</strong><span>GitHub</span></a>
-          <p>Cascata, antecipação, razão, faixa dividida e controle seletivo.</p>
-        </li>
-      </ul>
-    </section>
+    <section class="secao" id="materiais"><h2>Materiais</h2><ul class="recursos">
+      <li><a href="downloads/Estudos-ENGF96.ipynb">Notebook integrado, para Jupyter ou Colab</a></li><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/tree/main/estrategias">Notebooks de controle clássico</a></li><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/tree/main/materiais_comuns">Dados e materiais de identificação</a></li><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/LEIA-ME.md">Manual da Toolbox</a></li><li><a href="https://www.eng.ufba.br/sites/eng.ufba.br/files/p_proj_curso_grad_controle_automacao.pdf#page=66">Componente ENGF96 no projeto pedagógico da UFBA</a></li>
+    </ul></section>
   </main>
-
-  <footer class="largura rodape">
-    <span>ENGF96 · Controle Avançado</span>
-    <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/tree/main/toolbox-controle">Código-fonte</a>
-  </footer>
-  <script src="./resposta.js" defer></script>
+  <footer><div class="largura rodape">
+    <a href="https://www.ufba.br/"><img src="./marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
+    <div><strong>ENGF96 · Controle Avançado e Multivariável</strong><br>Projeto didático da disciplina</div>
+    <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
+  </div></footer>
+<script src="resposta.js?v=ufba" defer></script>
 </body>
 </html>

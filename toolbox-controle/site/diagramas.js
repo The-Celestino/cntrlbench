@@ -70,11 +70,11 @@ function desenho(folha, dados, selecionado) {
   folha.setAttribute("viewBox",`0 0 ${LARGURA} ${ALTURA}`);
   const defs=svgElemento("defs");
   const ponta=svgElemento("marker", {id:"ponta",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto-start-reverse"});
-  ponta.append(svgElemento("path",{d:"M 0 0 L 10 5 L 0 10 z",fill:"#654b3a"}));
+  ponta.append(svgElemento("path",{d:"M 0 0 L 10 5 L 0 10 z",fill:"#345572"}));
   const grade=svgElemento("pattern",{id:"grade",width:20,height:20,patternUnits:"userSpaceOnUse"});
-  grade.append(svgElemento("circle",{cx:1,cy:1,r:1,fill:"#d1c4b2"}));
+  grade.append(svgElemento("circle",{cx:1,cy:1,r:1,fill:"#c8d6e2"}));
   defs.append(ponta,grade);
-  folha.append(defs,svgElemento("rect",{width:LARGURA,height:ALTURA,fill:"#fcf9f1"}),
+  folha.append(defs,svgElemento("rect",{width:LARGURA,height:ALTURA,fill:"#f7fafd"}),
     svgElemento("rect",{width:LARGURA,height:ALTURA,fill:"url(#grade)"}));
   const locais = new Map(dados.blocos.map(bloco=>[bloco.id,bloco]));
   for (const seta of dados.conexoes) {
@@ -83,15 +83,15 @@ function desenho(folha, dados, selecionado) {
     const x1=a.x+(direita?BLOCO_L:0), x2=b.x+(direita?0:BLOCO_L);
     const y1=a.y+BLOCO_A/2, y2=b.y+BLOCO_A/2;
     const meio=(x1+x2)/2;
-    folha.append(svgElemento("path",{d:`M ${x1} ${y1} H ${meio} V ${y2} H ${x2}`,fill:"none",stroke:"#654b3a","stroke-width":2,"marker-end":"url(#ponta)"}));
-    if (seta.nome) folha.append(svgElemento("text",{x:meio+5,y:y1-8,fill:"#674b37","font-family":"Segoe UI,Arial,sans-serif","font-size":12},seta.nome));
+    folha.append(svgElemento("path",{d:`M ${x1} ${y1} H ${meio} V ${y2} H ${x2}`,fill:"none",stroke:"#345572","stroke-width":2,"marker-end":"url(#ponta)"}));
+    if (seta.nome) folha.append(svgElemento("text",{x:meio+5,y:y1-8,fill:"#476078","font-family":"Segoe UI,Arial,sans-serif","font-size":12},seta.nome));
   }
   for(const bloco of dados.blocos) {
     const grupo=svgElemento("g",{"data-bloco":bloco.id,transform:`translate(${bloco.x} ${bloco.y})`});
     grupo.append(svgElemento("rect",{x:0,y:0,width:BLOCO_L,height:BLOCO_A,rx:1,
-      fill:selecionado===bloco.id?"#f3d8ca":"#f1e9dc",
-      stroke:selecionado===bloco.id?"#a82d21":"#8d775f","stroke-width":2}));
-    const texto=svgElemento("text",{x:BLOCO_L/2,y:30,"text-anchor":"middle",fill:"#2d241c",
+      fill:selecionado===bloco.id?"#d8e8f6":"#ecf1f5",
+      stroke:selecionado===bloco.id?"#0b3667":"#829bb1","stroke-width":2}));
+    const texto=svgElemento("text",{x:BLOCO_L/2,y:30,"text-anchor":"middle",fill:"#26374a",
       "font-family":"Segoe UI,Arial,sans-serif","font-size":13,"font-weight":600},bloco.nome);
     const titulo=svgElemento("title",{},bloco.nome);
     grupo.append(texto,titulo);

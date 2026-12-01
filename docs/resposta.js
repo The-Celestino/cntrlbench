@@ -13,8 +13,8 @@ function desenhar() {
   c.scale(escala, escala);
   const x = tempo => 31 + (tempo - 78) / 14 * (width - 43);
   const y = temperatura => height - 28 - (temperatura - 58) / 5 * (height - 43);
-  c.strokeStyle = "#514b42";
-  c.fillStyle = "#dfd2bf";
+  c.strokeStyle = "#c8d6e2";
+  c.fillStyle = "#476078";
   c.font = "11px Consolas, monospace";
   c.textBaseline = "middle";
   c.textAlign = "right";
@@ -33,20 +33,20 @@ function desenhar() {
     c.stroke();
     c.fillText(t, x(t), height - 15);
   }
-  c.strokeStyle = "#a9906c";
+  c.strokeStyle = "#8ba6bd";
   c.setLineDash([2, 4]);
   c.beginPath();
   c.moveTo(x(80), y(58));
   c.lineTo(x(80), y(63));
   c.stroke();
   c.setLineDash([6, 5]);
-  c.strokeStyle = "#d5c8b4";
+  c.strokeStyle = "#52616e";
   c.beginPath();
   c.moveTo(x(78), y(sinais.referencia));
   c.lineTo(x(92), y(sinais.referencia));
   c.stroke();
   c.setLineDash([]);
-  for (const [valores, cor] of [[sinais.sem, "#f09472"], [sinais.com, "#e1c480"]]) {
+  for (const [valores, cor] of [[sinais.sem, "#965718"], [sinais.com, "#1b4e86"]]) {
     c.beginPath();
     c.lineWidth = 2.2;
     c.strokeStyle = cor;

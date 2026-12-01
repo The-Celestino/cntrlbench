@@ -1,4 +1,4 @@
-const CORES = ["#5d554c", "#ae3628", "#146075", "#754273", "#875615", "#4c682c"];
+const CORES = ["#52616e", "#1b4e86", "#965718", "#754273", "#875615", "#4c682c"];
 
 const formatar = (valor, casas = 3) =>
   new Intl.NumberFormat("pt-BR", {maximumFractionDigits:casas}).format(valor);
@@ -86,8 +86,8 @@ export function montarGraficos(pai, dados) {
       const y = (v) => margens.t + (max-v)/(max-min)*altura;
       c.font = "12px Consolas, monospace";
       c.lineWidth = 1;
-      c.strokeStyle = "#e1d9cb";
-      c.fillStyle = "#5e5850";
+      c.strokeStyle = "#d5e1eb";
+      c.fillStyle = "#476078";
       c.textAlign = "right"; c.textBaseline = "middle";
       for (let i=0;i<=4;i++) {
         const valor=min+(max-min)*i/4, pos=y(valor);
@@ -117,7 +117,7 @@ export function montarGraficos(pai, dados) {
       if (indice !== null) {
         const pos=x(tempo[indice]);
         c.beginPath(); c.moveTo(pos,margens.t); c.lineTo(pos,margens.t+altura);
-        c.strokeStyle="#3e312a"; c.lineWidth=1; c.stroke();
+        c.strokeStyle="#0b3667"; c.lineWidth=1; c.stroke();
         leitura.textContent = [`${eixo}: ${formatar(tempo[indice])}`, ...curvas
           .filter((_,i)=>visiveis[i]).map(curva => `${curva.nome}: ${formatar(curva.valores[indice])}`)].join(" | ");
       }

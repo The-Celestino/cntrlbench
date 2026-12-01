@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3667">
+  <title>Predições SISO e MIMO · ENGF96</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../estilo.css?v=ufba">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Ir ao conteúdo</a>
+  <header>
+    <div class="cabecalho largura">
+      <a href="https://eng.ufba.br/"><img class="poli" src="../marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
+      <div class="assinatura">Projeto didático<strong>ENGF96</strong></div>
+    </div>
+    <nav class="menu" aria-label="Navegação principal"><div class="largura">
+      <a href="../index.html">Início</a>
+      <a href="../assuntos/" aria-current="page">Assuntos</a>
+      <a href="../index.html#instalacao">Instalação</a>
+      <a href="../index.html#materiais">Materiais</a>
+      <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">GitHub</a>
+    </div></nav>
+  </header>
+  <main id="conteudo" class="largura">
+
+    <nav class="trilha" aria-label="Localização"><a href="./">Assuntos</a><span aria-hidden="true">/</span><a href="./#modulo-4">Controle preditivo</a></nav>
+    <header class="titulo-pagina"><h1>Predições SISO e MIMO</h1><p>Construir uma sequência de saídas a partir do modelo discreto e dos comandos futuros.</p></header>
+    <div class="roteiro">
+      <aside class="indice-fixo"><nav aria-label="Nesta página"><h2>Nesta página</h2>
+        <a href="#fundamento">Fundamento</a><a href="#procedimento">Roteiro de estudo</a>
+        <a href="#exercicio">Exercício resolvido</a><a href="#fontes">Materiais e fontes</a>
+      </nav></aside>
+      <article>
+        <section id="fundamento"><h2>Fundamento</h2><p>Em SISO há uma entrada e uma saída. Em MIMO, matrizes representam os efeitos cruzados e as previsões são empilhadas por instante. Separe a resposta livre, determinada pelo estado atual, do efeito das ações futuras e das perturbações previstas.</p>
+          <p class="equacao"><code>x(k+1) = Ax(k)+Bu(k), Y = Φx(k)+ΓU</code></p>
+        </section>
+        <section id="procedimento"><h2>Roteiro de estudo</h2><ol><li>Verifique dimensões e convenção de índices</li><li>Propague o modelo para passos sucessivos</li><li>Compare com simulação direta antes de otimizar</li></ol><p class="pratica">O código do tanque aquecido inclui a construção das matrizes de previsão. Compare com a propagação direta.</p></section>
+        <section id="exercicio"><h2>Exercício resolvido</h2><p>Para A = 0,8, B = 0,5, x(k) = 2 e u(k) = 1, qual é x(k+1)?</p>
+          <details><summary>Ver resolução</summary><p>2,1. Para dois passos, aplique a mesma equação ao novo estado com o próximo comando.</p></details>
+        </section>
+        <section id="fontes"><h2>Materiais e fontes</h2>
+          <p>Base do roteiro: Márcio André Fernandes Martins, <cite>Controle Avançado e Multivariável (ENGF96)</cite>, Parte IV e ementa. Texto de estudo e exercício elaborados para a Toolbox.</p>
+          <ul class="recursos"><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/tree/main/toolbox-controle/mpc">Código e instruções do estudo MPC</a></li><li><a href="https://sites.engineering.ucsb.edu/~jbraw/mpc/">Livro de MPC de Rawlings, Mayne e Diehl</a></li><li><a href="../downloads/Estudos-ENGF96.ipynb">Baixar o notebook integrado da ENGF96</a></li></ul>
+        </section>
+      </article>
+    </div>
+    <section class="relacionados"><h2>Mais deste módulo</h2><ul class="recursos"><li><a href="mpc-visao-geral.html">MPC e horizonte móvel</a></li><li><a href="mpc-lei.html">Lei de controle preditivo</a></li><li><a href="mpc-sintonia.html">Sintonia do MPC</a></li><li><a href="mpc-economico.html">MPC e otimização econômica</a></li></ul></section>
+  </main>
+  <footer><div class="largura rodape">
+    <a href="https://www.ufba.br/"><img src="../marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
+    <div><strong>ENGF96 · Controle Avançado e Multivariável</strong><br>Projeto didático da disciplina</div>
+    <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
+  </div></footer>
+
+</body>
+</html>
