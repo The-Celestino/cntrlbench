@@ -92,7 +92,8 @@ def pagina(titulo, prefixo, conteudo, atual, scripts=""):
     situacao = ' aria-current="page"'
     inicio = atual == "inicio"
     descricao_marca = "" if inicio else "<small>Ferramentas para Controle</small>"
-    estilo_inicio = '  <link rel="stylesheet" href="inicio.css?v=planta1">\n' if inicio else ""
+    estilo_inicio = ('  <link rel="stylesheet" href="inicio.css?v=planta1">\n'
+                     '  <link rel="stylesheet" href="home.css?v=bancada1">\n') if inicio else ""
     largura_conteudo = "" if inicio else ' class="largura"'
     return f"""<!doctype html>
 <html lang="pt-BR">
@@ -386,30 +387,41 @@ def fluxo_inicio():
 def inicio(itens):
     baixar = '<a href="downloads/Toolbox-Controle-Avancado.zip" download="CntrlBench-Windows.zip"'
     conteudo = f"""
-    <section class="hero-planta" aria-labelledby="titulo-inicio">
-      <picture class="hero-fotografia">
-        <source media="(max-width: 680px)" srcset="plantas/port-arthur-mobile.webp">
-        <img src="plantas/port-arthur.webp" alt="Torres e tubulações iluminadas da refinaria de Port Arthur, no Texas" fetchpriority="high">
+    <section class="hero-bancada" aria-labelledby="titulo-inicio">
+      <picture class="hero-paisagem">
+        <source media="(max-width: 620px)" srcset="plantas/izmit-mobile.webp">
+        <img src="plantas/izmit.webp" width="1920" height="660" alt="Refinaria à beira da baía de İzmit, na Turquia, com torres industriais e montanhas ao fundo" fetchpriority="high">
       </picture>
       <div class="largura largura-inicio hero-corpo">
         <p class="hero-descricao">Ferramentas para Controle</p>
-        <h1 id="titulo-inicio">Da planta<br>ao controle.</h1>
-        <p class="hero-resumo">Converta modelos MATLAB para Python, compare estratégias de controle e documente suas malhas em um só lugar.</p>
-        <div class="hero-acoes"><a class="botao" href="#caso">Experimentar um caso</a>{baixar} class="botao acao-contorno">Baixar para Windows</a></div>
+        <h1 id="titulo-inicio">Controle de processos<span>na prática</span></h1>
+        <p class="hero-resumo">Converta projetos MATLAB para Python, teste como a planta responde e leve as curvas e a malha para o seu próximo projeto.</p>
+        <div class="hero-acoes"><a class="botao acao-bancada" href="#caso">Experimentar o simulador <span aria-hidden="true">↘</span></a>{baixar} class="botao acao-download">Baixar para Windows</a></div>
       </div>
-      <div class="largura largura-inicio hero-credito"><a href="https://commons.wikimedia.org/wiki/File:Industrial-720706_640.jpg">Refinaria de Port Arthur, Texas · Carol M. Highsmith / Library of Congress</a></div>
+      <div class="largura largura-inicio hero-cena">
+        <div class="bancada-modelo" aria-hidden="true">
+          <i class="base-tanque"></i><i class="tubo-tanque tubo-entrada"></i><i class="tubo-tanque tubo-saida"></i>
+          <i class="tanque-suporte tanque-suporte-esquerdo"></i><i class="tanque-suporte tanque-suporte-direito"></i>
+          <i class="tanque-corpo"><i class="tanque-porta"></i><i class="tanque-indicador"></i></i><i class="tanque-bocal"></i>
+        </div>
+        <div class="bancada-dado" hidden>
+          <button class="bancada-chave" type="button" role="switch" aria-checked="true"><span>Alimentação +8 °C</span><i aria-hidden="true"></i></button>
+          <p>MPC com feedforward <strong id="leitura-cena">58,78 °C</strong></p>
+        </div>
+      </div>
+      <div class="largura largura-inicio hero-credito"><a href="https://commons.wikimedia.org/wiki/File:Refinery.jpg">Refinaria na baía de İzmit · isakarakus / Wikimedia Commons</a></div>
     </section>
     <section class="largura largura-inicio proposito" id="proposito" aria-labelledby="titulo-proposito">
       <div class="proposito-texto">
-        <h2 id="titulo-proposito">A planta muda.<br>Como a malha responde?</h2>
-        <p>Em uma planta de processo, a temperatura de alimentação varia, a vazão muda e os equipamentos têm limites. Antes de ajustar um controlador, vale testar como a malha reage a essas condições.</p>
-        <p>O CntrlBench reúne as ferramentas para esse trabalho. Você pode partir de um modelo, reproduzir o ensaio e levar os dados e o diagrama para a próxima decisão de projeto.</p>
+        <h2 id="titulo-proposito">Entenda a malha antes de mexer no controlador</h2>
+        <p>Em uma planta química, uma mudança na temperatura ou na vazão de alimentação pode afetar toda a malha. O CntrlBench reúne as ferramentas para reproduzir esse cenário, comparar estratégias e documentar o que aconteceu.</p>
       </div>
       <figure class="proposito-foto">
         <picture><source media="(max-width: 680px)" srcset="plantas/destilacao-montreal-mobile.webp"><img src="plantas/destilacao-montreal.webp" width="1220" height="810" loading="lazy" alt="Torres, tubulações e vapor na unidade de destilação de petróleo bruto da antiga refinaria Shell em Montreal"></picture>
         <figcaption>Unidade de destilação em Montreal · <a href="https://commons.wikimedia.org/wiki/File:Shell_Montreal_East_Refinery.jpg">Fredoues / Wikimedia Commons</a></figcaption>
       </figure>
     </section>
+{fluxo_inicio()}
     <section class="faixa-caso" id="caso" aria-labelledby="titulo-caso">
       <div class="largura largura-inicio caso-layout">
         <div class="caso-texto">
@@ -425,7 +437,6 @@ def inicio(itens):
 {grafico_interativo()}
       </div>
     </section>
-{fluxo_inicio()}
     <section class="faixa-recursos" aria-labelledby="titulo-recursos">
       <div class="largura largura-inicio recursos-layout">
         <div>
@@ -450,7 +461,8 @@ def inicio(itens):
     </section>"""
     return pagina("Ferramentas para Controle", "./", conteudo, "inicio",
                   '<script src="resposta.js?v=planta1" defer></script>\n'
-                  '  <script src="inicio.js?v=planta1" defer></script>')
+                  '  <script src="inicio.js?v=planta1" defer></script>\n'
+                  '  <script src="cena.js?v=bancada1" defer></script>')
 
 
 def main():
