@@ -1,0 +1,70 @@
+# Toolbox de Controle Avançado · ENGF96
+
+Aplicativo local com interface no navegador. Use **Converter MATLAB** para processar uma fonte ou um pacote da disciplina e receber código Python, relatório de cobertura e dependências. As ferramentas numéricas permitem ajustar parâmetros, interagir com curvas e baixar CSV e JSON dos ensaios.
+
+## Abrir no Windows
+
+1. Extraia o ZIP de distribuição para uma pasta gravável. Mantenha o conteúdo na estrutura extraída.
+2. Com Python 3.11 ou 3.12 disponível, abra `Abrir-Toolbox.cmd`. Na primeira execução, o inicializador instala as dependências em um ambiente virtual da pasta.
+3. Use a aba que abre em `http://127.0.0.1:8765/`. Mantenha o terminal aberto enquanto usa a Toolbox. Para encerrar, pressione Ctrl+C no terminal.
+4. Para ler RARs, use um leitor compatível. A Toolbox procura o UnRAR do WinRAR na instalação padrão do Windows ou um leitor disponível no PATH. O inventário explica a limitação quando o leitor não estiver disponível.
+
+Em outro sistema operacional, ou para escolher uma porta diferente:
+
+```text
+python -m pip install -r requirements.txt
+python servidor.py --porta 8765
+```
+
+Depois de instaladas as dependências, o motor e os gráficos funcionam no computador. A aplicação escuta no endereço de loopback. A interface lê os materiais selecionados pelo usuário, e o Maker mantém seu projeto mais recente no armazenamento local do navegador. A inspeção e a tradução de arquivos MATLAB são estáticas. Os comandos `.m`, os callbacks e os blocos Simulink do arquivo recebido ficam inativos durante a conversão.
+
+## Percurso recomendado
+
+1. Abra **Inventariar projeto** e selecione o ZIP. Filtre por MATLAB, Simulink, dependências ou estado.
+2. Abra **Converter MATLAB**, processe o mesmo ZIP e baixe o projeto gerado. O `relatorio.json` associa cada fonte à sua saída Python, detalha dependências e explica bloqueios.
+3. Abra **Controle preditivo MPC** ou **Controle LQR discreto** para explorar os casos do tanque aquecido. No ensaio MPC padrão, o IAE térmico após a perturbação foi 66,045 °C·min sem feedforward e 4,845 °C·min com feedforward, nas hipóteses do modelo Python.
+4. Em **Controle LQI**, abra o painel adicional de varredura do circuito RLC. Explore tensão, ação de controle e erro para três resistências com o mesmo ganho.
+5. No **Maker**, selecione e mova blocos, edite nomes, conecte sinais e exporte SVG, PNG ou o JSON editável.
+
+## O que está neste pacote
+
+| Área | Ferramentas e casos |
+| --- | --- |
+| Entrada | Inventário de ZIP/RAR aninhado, inspeção de MDL/SLX e tradução de fontes MATLAB |
+| Controle de processos | Cascata, feedforward, preditor de Smith, faixa dividida, seletivo, identificação de primeira ordem e modelagem do tanque cônico |
+| Controle moderno | Alocação de polos, observador de estados, LQR discreto, LQI, MPC multivariável e comparação de robustez |
+| Diagramas | Edição visual, conexões, importação de JSON e exportação PNG, SVG e JSON |
+| Estudos | Conversões manuais de referência, gráficos interativos, testes numéricos e notebook para Jupyter/Colab |
+
+**Implementações e modelos.** Os ensaios de cascata, feedforward, Smith, identificação, faixa dividida e seletivo são didáticos. O ensaio de alocação de polos usa as matrizes de aula. Também há conversões manuais dos três exercícios de polos em `piloto/polos`, do RLC com LQI em `piloto` e do tanque LQR discreto em `mpc`. O MPC usa os balanços e o cenário do tanque aquecido da disciplina, com controlador próprio, solver genérico do SciPy e hipóteses descritas no guia do módulo. A modelagem parametrizada do tanque cônico é um ponto de partida de simulação. Um gêmeo digital exige medições, calibração e acompanhamento da planta.
+
+**Equivalência.** Os ensaios com referências em Python conferem forma, resposta ou cálculo por caminhos independentes. Para afirmar equivalência com uma execução original, use traços exportados do MATLAB ou Simulink com as mesmas entradas e condições, em uma tolerância acordada. Os diagramas Simulink são inspecionados e mapeados por tipo de bloco. A geração de um executável Python correspondente a um diagrama completo permanece pendente.
+
+## Cobertura no acervo fornecido
+
+A varredura abriu o ZIP principal, outros 11 ZIPs e seis RARs. Ao todo foram 120 registros, com 36 fontes MATLAB e 27 diagramas Simulink. O conversor gerou 32 módulos Python compiláveis. Na conferência local, 14 scripts executaram, 17 módulos de função foram importados e sete dessas funções também passaram em verificações de valores. O script `sim_simb.m` gerou código, mas falhou ao pedir coeficientes SISO com `tfdata(..., 'v')` para uma planta MIMO.
+
+Quatro fontes receberam diagnóstico de bloqueio. São o script de identificação dependente de sinais do Simulink e da System Identification Toolbox, duas cópias da inicialização PROTEC que exigem carga de workspace e structs e um script de configuração que depende de recursos da MPC Toolbox. O guia e o relatório registram essas condições para orientar os próximos portes.
+
+## Executar o motor por terminal
+
+```text
+python toolbox.py inventariar "caminho/materias disciplina.zip"
+python toolbox.py projeto "caminho/materias disciplina.zip" --saida "projeto-python.zip"
+python toolbox.py converter "caminho/inicializacao_RC.m"
+```
+
+No ZIP convertido, veja `relatorio.json` para achar o módulo de entrada. Cada pacote gerado declara seus próprios requisitos. Leia as hipóteses e o estado no relatório antes de usar um resultado em outra etapa.
+
+## Notebook e barema
+
+Abra `Estudos-ENGF96.ipynb` nesta pasta ou no Colab. No Colab, a primeira célula pede o ZIP de distribuição da Toolbox. O caderno documenta o modelo, os cenários, as unidades, as limitações e as verificações. Os gráficos em Plotly permitem explorar séries e pontos sobre a trajetória.
+
+O barema da folha **Itens de avaliação da toolbox** atribui peso 1 à linguagem e peso 1 à nomenclatura, citações, figuras, tabelas, equações e notação. Abrangência/profundidade, complexidade dos casos, exatidão dos métodos e robustez dos resultados têm peso 2 cada. O caderno cobre os estudos implementados e explicita as evidências e limites de validação.
+
+## Referências
+
+- ENGF96, ementa, partes I–IV, descrição da planta PROTEC e plano de aulas. Materiais fornecidos com a disciplina.
+- [MathWorks · precedência dos operadores MATLAB](https://www.mathworks.com/help/matlab/matlab_prog/operator-precedence.html)
+- [Python Control Systems Library · espaço de estados](https://python-control.readthedocs.io/en/latest/generated/control.ss.html)
+- [Python Control Systems Library · funções de transferência](https://python-control.readthedocs.io/en/latest/generated/control.tf.html)

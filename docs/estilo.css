@@ -1,0 +1,61 @@
+:root {
+  color-scheme: light;
+  --marinho: #102b39;
+  --escuro: #0b2130;
+  --papel: #f2f6f8;
+  --branco: #fff;
+  --texto: #173542;
+  --secundario: #496270;
+  --linha: #bccfd5;
+  --sinal: #80f1c7;
+  --link: #006556;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: var(--texto);
+  background: var(--papel);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 300px; line-height: 1.58; }
+a { color: var(--link); text-underline-offset: .2em; }
+a:focus-visible { outline: 3px solid #1a9a80; outline-offset: 4px; }
+p { max-width: 63ch; margin: 0; }
+h1, h2, h3 { line-height: 1.13; letter-spacing: -.03em; margin: 0 0 .6em; }
+h1 { font-size: clamp(2.5rem, 5.8vw, 5rem); margin-top: .45rem; }
+h2 { font-size: clamp(1.65rem, 3.5vw, 2.35rem); }
+h3 { font-size: 1.22rem; }
+.cabecalho { padding: .9rem clamp(1.2rem, 5vw, 4.3rem); display: flex; align-items: center; justify-content: space-between; gap: 1rem; background: var(--escuro); color: white; border-bottom: 1px solid #375664; }
+.cabecalho a { color: #edfcff; text-decoration: none; }
+.cabecalho a:hover { text-decoration: underline; }
+.marca { font-size: 1rem; font-weight: 750; display: flex; align-items: center; gap: .6rem; }
+.marca span { display: inline-grid; place-items: center; font: 1.8rem/1 Consolas, monospace; width: 36px; height: 36px; color: var(--sinal); border: 1px solid #608a93; }
+nav { display: flex; align-items: center; gap: clamp(.65rem, 2vw, 1.55rem); font-size: .91rem; }
+.conteudo { width: min(1180px, 100% - 2.5rem); margin-inline: auto; }
+.capa { background: var(--marinho); color: var(--branco); }
+.capa-grade { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: clamp(2rem, 4vw, 4rem); padding-block: clamp(2.4rem, 7vw, 5.2rem); }
+.disciplina, .requisito, figcaption { font-family: Consolas, "Courier New", monospace; }
+.disciplina, .requisito, .capa p { color: #c8e0e7; }
+.capa p { font-size: 1.1rem; }
+.botao { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin: 1.25rem 0 .5rem; padding: .63rem 1.15rem; border: 1px solid var(--sinal); border-radius: 5px; background: var(--sinal); color: #073831; font-weight: 750; text-align: center; text-decoration: none; }
+.botao:hover { background: #a6f9d9; }
+.requisito { display: block; font-size: .88rem; }
+figure { margin: 0; min-width: 0; }
+canvas { display: block; width: 100%; height: auto; background: #0e2432; border: 1px solid #4c7180; border-radius: 4px; }
+figcaption { margin-top: .55rem; display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: .85rem; color: #d2e4ec; }
+figcaption span { display: inline-flex; align-items: center; gap: .4rem; }
+figcaption i { display: inline-block; width: 15px; height: 1px; border-top: 2px solid var(--sinal); }
+figcaption .referencia { border-color: #bacecf; border-top-style: dashed; }
+.secao { padding-block: clamp(1.9rem, 4.4vw, 3.3rem); }
+.secao + .secao { padding-top: .45rem; }
+.passos, .ferramentas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.8rem, 2vw, 1.25rem); }
+.passos { margin: 1rem 0 0; padding: 0; list-style-position: inside; }
+.passos li { border-top: 2px solid #5e958c; padding: .8rem .2rem 0; color: var(--secundario); }
+.passos strong { color: var(--texto); }
+code { font-size: .93em; overflow-wrap: anywhere; }
+.ferramentas > div { padding: 1rem; border: 1px solid var(--linha); border-radius: 5px; background: white; }
+.ferramentas p, .estudos p { color: var(--secundario); }
+.estudos { background: #e4eef1; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
+.estudos-grade { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; justify-content: space-between; padding-block: 2rem; }
+.botao.secundario { margin: 0; background: white; color: var(--link); border-color: var(--link); }
+.botao.secundario:hover { background: #e3f8ef; }
+.rodape { display: flex; flex-wrap: wrap; gap: .65rem 1.5rem; padding-block: 1.4rem; font-size: .94rem; }
+@media(max-width:760px) { .capa-grade { grid-template-columns: 1fr; } figure { max-width: 460px; } .passos, .ferramentas { grid-template-columns: 1fr; } }
+@media(max-width:440px) { .cabecalho { padding-inline: .8rem; gap: .7rem; } nav a:first-child { display: none; } h1 br { display: none; } }

@@ -1,4 +1,12 @@
-# Toolbox de controle clássico
+# Toolbox de Controle Avançado · ENGF96
+
+[Site e downloads](https://the-celestino.github.io/ENGF96-toolbox-controle-avancado/) · [Guia da Toolbox](toolbox-controle/LEIA-ME.md) · [Notebook de estudos](toolbox-controle/Estudos-ENGF96.ipynb)
+
+A Toolbox roda localmente e abre no navegador. Ela inventaria projetos MATLAB e Simulink, traduz fontes MATLAB dentro da cobertura documentada, simula estratégias de controle e exporta dados e diagramas.
+
+Para usar no Windows, baixe o ZIP pelo site, extraia a pasta e execute `Abrir-Toolbox.cmd` com Python 3.11 ou 3.12 instalado. Para desenvolver, o aplicativo fica em `toolbox-controle/` e o site de distribuição fica em `docs/`.
+
+## Notebooks de controle clássico
 
 Notebooks de controle clássico em Python.
 
