@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3667">
+  <title>Ferramentas em ação · CntrlBench</title>
+  <link rel="icon" type="image/png" href="./marca/cntrlbench-aba.png">
+  <link rel="stylesheet" href="./estilo.css?v=inicio3">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Ir ao conteúdo</a>
+  <header>
+    <div class="cabecalho largura">
+      <a class="marca-produto" href="./index.html"><img class="marca-sinal" src="./marca/cntrlbench.png" width="44" height="44" alt=""><span>CntrlBench<small>Ferramentas para Controle</small></span></a>
+      <a class="vinculo-poli" href="https://eng.ufba.br/"><img class="poli" src="./marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
+    </div>
+    <nav class="menu" aria-label="Navegação principal"><div class="largura">
+      <a href="./ferramentas.html" aria-current="page">Ferramentas</a>
+      <a href="./assuntos/">Biblioteca</a>
+      <a href="./index.html#materiais">Materiais</a>
+      <button type="button" class="menu-busca" data-buscar hidden>Buscar <kbd>Ctrl K</kbd></button>
+    </div></nav>
+  </header>
+  <main id="conteudo" class="largura">
+
+    <header class="titulo-pagina">
+      <h1>Ferramentas em ação</h1>
+      <p>Compare códigos, explore os dados do ensaio e edite a malha no CntrlBench.</p>
+    </header>
+
+    <section class="vitrine" id="ferramentas" aria-label="Demonstrações das ferramentas">
+      <div class="vitrine-tabs" hidden>
+        <button type="button" data-demo="converter">Converter</button>
+        <button type="button" data-demo="simular">Simular</button>
+        <button type="button" data-demo="diagramar">Diagramar</button>
+      </div>
+      <section class="vitrine-painel" id="demo-converter">
+        <header><h3>MATLAB → Python</h3><p>Exemplos processados pelo conversor. Compare o código e baixe os dois lados.</p></header>
+        <label class="amostra-seletor" hidden>Exemplo
+          <select id="seletor-amostra"><option value="matrizes">Operações matriciais</option><option value="modelo">Função de transferência</option></select>
+        </label>
+
+          <section class="exemplo-codigo" data-amostra="matrizes">
+            <h4>Operações matriciais</h4>
+            <div class="codigo-pares">
+              <figure><figcaption>MATLAB</figcaption><pre tabindex="0"><code>% Produto de uma matriz por um vetor
+A = [1 2; 3 4];
+b = [2; 1];
+y = A*b;
+saida = y(2);</code></pre></figure>
+              <figure><figcaption>Python gerado</figcaption><pre tabindex="0"><code># Conversão automática. Confira os resultados com a referência MATLAB.
+import _operacoes_matlab as _matlab
+
+# Produto de uma matriz por um vetor
+A = _matlab.bloco([[1.0, 2.0], [3.0, 4.0]])
+b = _matlab.bloco([[2.0], [1.0]])
+y = _matlab.multiplicar(A, b)
+saida = _matlab.indice(y, 2.0)</code></pre></figure>
+            </div>
+            <ul class="links-demo">
+              <li><a href="downloads/exemplos/matrizes.m" download>Baixar fonte MATLAB</a></li>
+              <li><a href="downloads/exemplos/matrizes-python.zip" download>Baixar projeto Python e relatório</a></li>
+            </ul>
+          </section>
+          <section class="exemplo-codigo" data-amostra="modelo">
+            <h4>Função de transferência</h4>
+            <div class="codigo-pares">
+              <figure><figcaption>MATLAB</figcaption><pre tabindex="0"><code>% Planta de primeira ordem
+numerador = [2];
+denominador = [4 1];
+planta = tf(numerador, denominador);</code></pre></figure>
+              <figure><figcaption>Python gerado</figcaption><pre tabindex="0"><code># Conversão automática. Confira os resultados com a referência MATLAB.
+import _operacoes_matlab as _matlab
+
+# Planta de primeira ordem
+numerador = _matlab.bloco([[2.0]])
+denominador = _matlab.bloco([[4.0, 1.0]])
+planta = _matlab.tf(numerador, denominador)</code></pre></figure>
+            </div>
+            <ul class="links-demo">
+              <li><a href="downloads/exemplos/modelo.m" download>Baixar fonte MATLAB</a></li>
+              <li><a href="downloads/exemplos/modelo-python.zip" download>Baixar projeto Python e relatório</a></li>
+            </ul>
+          </section>
+      </section>
+      <section class="vitrine-painel" id="demo-simular">
+        <header><h3>MPC com e sem feedforward</h3><p>Mesma planta e mesmos limites de atuação, sob uma mudança na temperatura de alimentação.</p></header>
+        <dl class="metricas-demo">
+          <div><dt>IAE sem feedforward</dt><dd>66,05 <small>°C·min</small></dd></div>
+          <div><dt>IAE com feedforward</dt><dd>4,84 <small>°C·min</small></dd></div>
+        </dl>
+        <p>Erro térmico absoluto integrado após a perturbação, neste ensaio Python.</p>
+        <ul class="links-demo">
+          <li><a href="downloads/exemplos/tanque-mpc.csv" download>Baixar os sinais em CSV</a></li>
+          <li><a href="assuntos/mpc-visao-geral.html">Ler o estudo completo</a></li>
+        </ul>
+
+      <figure class="ensaio" id="ensaio-mpc">
+        <div class="ensaio-cabecalho"><strong>MPC no tanque aquecido</strong><span>Temperatura (°C)</span></div>
+        <canvas id="resposta" role="img" aria-label="Comparação entre MPC com e sem feedforward no tanque aquecido"></canvas>
+        <div class="legenda" aria-hidden="true"><span><i></i> Sem feedforward</span><span><i class="legenda-ff"></i> Com feedforward</span><span><i class="legenda-ref"></i> Referência</span></div>
+        <div class="ensaio-controles" hidden>
+          <label for="tempo-ensaio">Tempo <output id="leitura-tempo" for="tempo-ensaio" aria-live="off">80,5 min</output></label>
+          <input id="tempo-ensaio" type="range" min="0" max="140" value="25" step="1">
+          <button id="reproduzir-ensaio" class="botao neutro compacto" type="button">Reproduzir</button>
+          <div class="ensaio-leitura"><span>Sem feedforward <strong id="leitura-sem"></strong></span><span>Com feedforward <strong id="leitura-com"></strong></span></div>
+        </div>
+        <figcaption>Aos 80 min, a alimentação aquece 8 °C. <a href="assuntos/mpc-visao-geral.html">Ler o roteiro de MPC</a>.</figcaption>
+      </figure>
+      </section>
+      <section class="vitrine-painel" id="demo-diagramar">
+        <header><h3>Malha de controle</h3><p>Acompanhe o trajeto do sinal medido. Baixe o projeto para editar no CntrlBench.</p></header>
+        <div class="diagrama-demo" aria-label="Referência, somador, controlador e planta">
+          <span>Referência</span><i aria-hidden="true">›</i><span>Somador</span><i aria-hidden="true">›</i><span>Controlador</span><i aria-hidden="true">›</i><span>Planta</span>
+          <div class="diagrama-retorno">Retorno pelo sensor</div>
+        </div>
+        <label class="controle-retorno" hidden><input id="retorno-ensaio" type="checkbox" checked> Mostrar realimentação</label>
+        <ul class="links-demo"><li><a href="downloads/exemplos/malha-fechada.json" download>Baixar malha editável em JSON</a></li></ul>
+      </section>
+    </section>
+  </main>
+  <footer><div class="largura rodape">
+    <a href="https://www.ufba.br/"><img src="./marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
+    <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">GitHub</a>
+    <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
+  </div></footer>
+  <dialog class="busca-rapida" aria-labelledby="titulo-busca" data-raiz="./">
+    <form method="dialog" class="busca-rapida-cabecalho">
+      <h2 id="titulo-busca">Buscar no CntrlBench</h2>
+      <button class="botao neutro compacto" type="submit">Fechar</button>
+    </form>
+    <label for="pesquisa-geral">Assunto ou ferramenta</label>
+    <input id="pesquisa-geral" type="search" placeholder="Ex.: MPC, cascata ou converter MATLAB" autocomplete="off">
+    <p class="busca-contagem" role="status"></p>
+    <ul class="busca-resultados"></ul>
+  </dialog>
+  <script type="module" src="./busca-rapida.js"></script>
+<script src="demonstracao.js?v=inicio3" defer></script>
+  <script src="resposta.js?v=inicio3" defer></script>
+</body>
+</html>

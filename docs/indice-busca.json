@@ -2,12 +2,17 @@
   {
     "titulo": "Converter MATLAB para Python",
     "grupo": "Ferramentas",
-    "url": "index.html#ferramentas"
+    "url": "ferramentas.html#demo-converter"
   },
   {
     "titulo": "Reproduzir ensaio MPC",
     "grupo": "Ferramentas",
-    "url": "index.html#ensaio-mpc"
+    "url": "ferramentas.html#ensaio-mpc"
+  },
+  {
+    "titulo": "Editor de diagramas",
+    "grupo": "Ferramentas",
+    "url": "ferramentas.html#demo-diagramar"
   },
   {
     "titulo": "Instalar o CntrlBench",

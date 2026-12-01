@@ -16,7 +16,7 @@ for (const botao of botoes) {
   painel.setAttribute("role", "tabpanel");
   painel.setAttribute("aria-labelledby", botao.id);
   painel.tabIndex = 0;
-  botao.addEventListener("click", () => selecionar(botao));
+  botao.addEventListener("click", () => abrirAba(botao));
 }
 
 function selecionar(ativo) {
@@ -28,6 +28,11 @@ function selecionar(ativo) {
   }
 }
 
+function abrirAba(botao) {
+  selecionar(botao);
+  history.replaceState(history.state, "", "#" + botao.getAttribute("aria-controls"));
+}
+
 tablist.addEventListener("keydown", evento => {
   const indice = botoes.indexOf(evento.target);
   if (indice < 0) return;
@@ -35,7 +40,7 @@ tablist.addEventListener("keydown", evento => {
   if (!Object.hasOwn(indices, evento.key)) return;
   evento.preventDefault();
   const proximo = botoes[(indices[evento.key] + botoes.length) % botoes.length];
-  selecionar(proximo);
+  abrirAba(proximo);
   proximo.focus();
 });
 
@@ -46,17 +51,19 @@ seletor.addEventListener("change", mostrarAmostra);
 retorno.addEventListener("change", () => {
   vitrine.querySelector(".diagrama-retorno").classList.toggle("retorno-desligado", !retorno.checked);
 });
-vitrine.querySelector("[data-mostrar-ensaio]").addEventListener("click", evento => {
-  if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
-  evento.preventDefault();
-  const ancora = evento.currentTarget.hash;
-  if (location.hash !== ancora) history.pushState(null, "", ancora);
-  document.querySelector(ancora).scrollIntoView();
-  document.querySelector("#tempo-ensaio").focus({preventScroll: true});
-});
+function abrirDemonstracao() {
+  const ancora = document.getElementById(location.hash.slice(1));
+  const painel = ancora?.closest(".vitrine-painel");
+  if (!painel) return;
+  const botao = botoes.find(tab => tab.getAttribute("aria-controls") === painel.id);
+  selecionar(botao);
+  if (ancora !== painel) ancora.scrollIntoView();
+}
 
 selecionar(botoes[0]);
 mostrarAmostra();
 tablist.hidden = false;
 seletor.closest("label").hidden = false;
 retorno.closest("label").hidden = false;
+window.addEventListener("hashchange", abrirDemonstracao);
+abrirDemonstracao();

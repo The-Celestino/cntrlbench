@@ -59,6 +59,39 @@ def main():
     (DESTINO/"malha-fechada.json").write_text(
         json.dumps(DIAGRAMA, ensure_ascii=False, indent=2)+"\n", encoding="utf-8", newline="\n",
     )
+    gerar_previa()
+
+
+def gerar_previa():
+    from PIL import Image, ImageDraw, ImageFont
+
+    with (DESTINO / "tanque-mpc.csv").open(encoding="utf-8-sig", newline="") as arquivo:
+        leitor = csv.reader(arquivo)
+        next(leitor)
+        linhas = [linha for linha in leitor if 78 <= float(linha[0]) <= 92]
+
+    imagem = Image.new("RGBA", (900, 300))
+    pincel = ImageDraw.Draw(imagem)
+    fonte = ImageFont.load_default(size=23)
+
+    def x(tempo):
+        return 65 + (float(tempo) - 78) / 14 * 810
+
+    def y(temperatura):
+        return 250 - (float(temperatura) - 58) / 5 * 220
+
+    for temperatura in (58, 60, 62):
+        altura = y(temperatura)
+        pincel.line([(65, altura), (875, altura)], fill="#c8d6e2", width=2)
+        pincel.text((51, altura), str(temperatura), font=fonte, fill="#476078", anchor="rm")
+    for tempo in (78, 80, 84, 88, 92):
+        pincel.text((x(tempo), 268), str(tempo), font=fonte, fill="#476078", anchor="mt")
+    altura = y(linhas[0][1])
+    for esquerda in range(65, 875, 18):
+        pincel.line([(esquerda, altura), (min(esquerda + 10, 875), altura)], fill="#52616e", width=3)
+    for coluna, cor in ((4, "#965718"), (8, "#1b4e86")):
+        pincel.line([(x(linha[0]), y(linha[coluna])) for linha in linhas], fill=cor, width=5, joint="curve")
+    imagem.save(RAIZ / "docs/marca/previa-mpc.png", optimize=True)
 
 
 if __name__ == "__main__":

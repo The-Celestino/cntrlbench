@@ -90,6 +90,8 @@ OUTROS_MATERIAIS = {
 
 def pagina(titulo, prefixo, conteudo, atual, scripts=""):
     situacao = ' aria-current="page"'
+    inicio = atual == "inicio"
+    descricao_marca = "" if inicio else "<small>Ferramentas para Controle</small>"
     return f"""<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -98,22 +100,19 @@ def pagina(titulo, prefixo, conteudo, atual, scripts=""):
   <meta name="theme-color" content="#0b3667">
   <title>{escape(titulo)} · CntrlBench</title>
   <link rel="icon" type="image/png" href="{prefixo}marca/cntrlbench-aba.png">
-  <link rel="stylesheet" href="{prefixo}estilo.css?v=marca2">
+  <link rel="stylesheet" href="{prefixo}estilo.css?v=inicio3">
 </head>
-<body>
+<body{" class='pagina-inicio'" if inicio else ""}>
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
   <header>
     <div class="cabecalho largura">
-      <a class="marca-produto" href="{prefixo}index.html"><img class="marca-sinal" src="{prefixo}marca/cntrlbench.png" width="44" height="44" alt=""><span>CntrlBench<small>Ferramentas para Controle</small></span></a>
+      <a class="marca-produto" href="{prefixo}index.html"{situacao if inicio else ""}><img class="marca-sinal" src="{prefixo}marca/cntrlbench.png" width="44" height="44" alt=""><span>CntrlBench{descricao_marca}</span></a>
       <a class="vinculo-poli" href="{ESCOLA}"><img class="poli" src="{prefixo}marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
     </div>
     <nav class="menu" aria-label="Navegação principal"><div class="largura">
-      <a href="{prefixo}index.html"{situacao if atual == "inicio" else ""}>Início</a>
-      <a href="{prefixo}index.html#ferramentas">Ferramentas</a>
-      <a href="{prefixo}assuntos/"{situacao if atual == "assuntos" else ""}>Assuntos</a>
-      <a href="{prefixo}index.html#instalacao">Instalação</a>
+      <a href="{prefixo}ferramentas.html"{situacao if atual == "ferramentas" else ""}>Ferramentas</a>
+      <a href="{prefixo}assuntos/"{situacao if atual == "assuntos" else ""}>Biblioteca</a>
       <a href="{prefixo}index.html#materiais">Materiais</a>
-      <a href="{REPO}">GitHub</a>
       <button type="button" class="menu-busca" data-buscar hidden>Buscar <kbd>Ctrl K</kbd></button>
     </div></nav>
   </header>
@@ -122,7 +121,7 @@ def pagina(titulo, prefixo, conteudo, atual, scripts=""):
   </main>
   <footer><div class="largura rodape">
     <a href="{UFBA}"><img src="{prefixo}marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
-    <div><strong>CntrlBench</strong><br>Ferramentas para Controle</div>
+    <a href="{REPO}">GitHub</a>
     <a href="{ESCOLA}">Site da Escola Politécnica</a>
   </div></footer>
   <dialog class="busca-rapida" aria-labelledby="titulo-busca" data-raiz="{prefixo}">
@@ -135,7 +134,7 @@ def pagina(titulo, prefixo, conteudo, atual, scripts=""):
     <p class="busca-contagem" role="status"></p>
     <ul class="busca-resultados"></ul>
   </dialog>
-  <script src="{prefixo}busca-rapida.js" defer></script>
+  <script type="module" src="{prefixo}busca-rapida.js"></script>
 {scripts}
 </body>
 </html>
@@ -274,9 +273,7 @@ def bloco_conversao(chave, nome):
 
 def vitrine():
     return f"""
-    <section class="vitrine" id="ferramentas" aria-labelledby="vitrine-titulo">
-      <h2 id="vitrine-titulo">Ferramentas em ação</h2>
-      <p>Explore uma conversão, os dados de um ensaio e uma malha de controle.</p>
+    <section class="vitrine" id="ferramentas" aria-label="Demonstrações das ferramentas">
       <div class="vitrine-tabs" hidden>
         <button type="button" data-demo="converter">Converter</button>
         <button type="button" data-demo="simular">Simular</button>
@@ -297,10 +294,10 @@ def vitrine():
         </dl>
         <p>Erro térmico absoluto integrado após a perturbação, neste ensaio Python.</p>
         <ul class="links-demo">
-          <li><a href="#ensaio-mpc" data-mostrar-ensaio>Explorar o gráfico</a></li>
           <li><a href="downloads/exemplos/tanque-mpc.csv" download>Baixar os sinais em CSV</a></li>
           <li><a href="assuntos/mpc-visao-geral.html">Ler o estudo completo</a></li>
         </ul>
+{grafico_interativo()}
       </section>
       <section class="vitrine-painel" id="demo-diagramar">
         <header><h3>Malha de controle</h3><p>Acompanhe o trajeto do sinal medido. Baixe o projeto para editar no CntrlBench.</p></header>
@@ -314,23 +311,10 @@ def vitrine():
     </section>"""
 
 
-def inicio(itens):
-    caminhos = []
-    for grupo, (nome, descricao, _) in MODULOS.items():
-        quantidade = sum(item["grupo"] == grupo for item in itens)
-        caminhos.append(f'<li><a href="assuntos/?modulo={grupo}#modulo-{grupo}"><strong>{escape(nome)}</strong>'
-                        f'<span>{quantidade} roteiros</span></a><p>{escape(descricao)}</p></li>')
-    conteudo = f"""
-    <section class="abertura">
-      <div>
-        <h1>CntrlBench<span>Ferramentas para Controle</span></h1>
-        <p class="lead">Converta projetos MATLAB para Python, compare controladores e monte diagramas de blocos. Explore os métodos e refaça os ensaios.</p>
-        <div class="acoes"><a class="botao" href="#ferramentas">Experimentar ferramentas</a>
-          <a class="link-hero" href="assuntos/">Explorar assuntos</a>
-          <a class="botao neutro" href="downloads/Toolbox-Controle-Avancado.zip" download="CntrlBench-Windows.zip">Baixar CntrlBench</a></div>
-      </div>
+def grafico_interativo():
+    return """
       <figure class="ensaio" id="ensaio-mpc">
-        <div class="ensaio-cabecalho"><h2>MPC no tanque aquecido</h2><span>Temperatura (°C)</span></div>
+        <div class="ensaio-cabecalho"><strong>MPC no tanque aquecido</strong><span>Temperatura (°C)</span></div>
         <canvas id="resposta" role="img" aria-label="Comparação entre MPC com e sem feedforward no tanque aquecido"></canvas>
         <div class="legenda" aria-hidden="true"><span><i></i> Sem feedforward</span><span><i class="legenda-ff"></i> Com feedforward</span><span><i class="legenda-ref"></i> Referência</span></div>
         <div class="ensaio-controles" hidden>
@@ -340,24 +324,68 @@ def inicio(itens):
           <div class="ensaio-leitura"><span>Sem feedforward <strong id="leitura-sem"></strong></span><span>Com feedforward <strong id="leitura-com"></strong></span></div>
         </div>
         <figcaption>Aos 80 min, a alimentação aquece 8 °C. <a href="assuntos/mpc-visao-geral.html">Ler o roteiro de MPC</a>.</figcaption>
+      </figure>"""
+
+
+def ferramentas():
+    conteudo = f"""
+    <header class="titulo-pagina">
+      <h1>Ferramentas em ação</h1>
+      <p>Compare códigos, explore os dados do ensaio e edite a malha no CntrlBench.</p>
+    </header>
+{vitrine()}"""
+    return pagina("Ferramentas em ação", "./", conteudo, "ferramentas",
+                  '<script src="demonstracao.js?v=inicio3" defer></script>\n'
+                  '  <script src="resposta.js?v=inicio3" defer></script>')
+
+
+def inicio(itens):
+    baixar = '<a href="downloads/Toolbox-Controle-Avancado.zip" download="CntrlBench-Windows.zip"'
+    conteudo = f"""
+    <section class="abertura" aria-labelledby="titulo-inicio">
+      <div>
+        <h1 id="titulo-inicio">Ferramentas <span>para Controle</span></h1>
+        <p class="lead">Converta projetos MATLAB para Python, compare controladores e desenhe malhas de controle.</p>
+        <div class="acoes-inicio">{baixar} class="botao">Baixar para Windows</a>
+          <a href="#instalacao">Como instalar</a></div>
+      </div>
+      <figure class="previa-ensaio" id="ensaio-mpc">
+        <figcaption><strong>MPC no tanque aquecido</strong><span>Temperatura (°C) × tempo (min)</span></figcaption>
+        <img src="marca/previa-mpc.png" width="900" height="300" alt="Após a perturbação, a temperatura com feedforward fica próxima da referência. Sem feedforward, fica acima dela.">
+        <div class="legenda"><span><i class="legenda-ff"></i> Com feedforward</span><span><i></i> Sem feedforward</span><span><i class="legenda-ref"></i> Referência</span></div>
+        <a href="ferramentas.html#demo-simular">Abrir ensaio interativo</a>
       </figure>
     </section>
-{vitrine()}
-    <section class="secao"><h2>Biblioteca de controle</h2><ul class="modulos-inicio">{"".join(caminhos)}</ul></section>
-    <section class="secao" id="instalacao"><h2>Instalação do CntrlBench</h2>
-      <ol><li>Com Python 3.11 ou 3.12 instalado, <a href="downloads/Toolbox-Controle-Avancado.zip" download="CntrlBench-Windows.zip">baixe e extraia o ZIP</a>.</li>
-      <li>Abra <code>Abrir-Toolbox.cmd</code> e aguarde a instalação das dependências.</li>
-      <li>Use a aba que abrir no navegador. Os cálculos e arquivos ficam neste computador.</li></ol>
+    <section class="caminhos-inicio" id="ferramentas" aria-label="Explore o CntrlBench">
+      <div>
+        <h2><a href="ferramentas.html">Experimentar ferramentas</a></h2>
+        <ul>{links([("Conversão MATLAB → Python", "ferramentas.html#demo-converter"),
+          ("Simulação de MPC", "ferramentas.html#demo-simular"),
+          ("Editor de diagramas", "ferramentas.html#demo-diagramar")])}</ul>
+      </div>
+      <div>
+        <h2>Biblioteca de controle</h2>
+        <p>{len(itens)} assuntos, das estratégias clássicas ao controle preditivo.</p>
+        <a href="assuntos/">Explorar biblioteca</a>
+      </div>
     </section>
-    <section class="secao" id="materiais"><h2>Materiais</h2><ul class="recursos">
-      {links([("Notebook integrado, para Jupyter ou Colab","downloads/Estudos-ENGF96.ipynb"),
-        ("Notebooks de controle clássico",TREE+"estrategias"),
-        ("Dados e materiais de identificação",TREE+"materiais_comuns"),
-        ("Manual do CntrlBench",BLOB+"toolbox-controle/LEIA-ME.md"), PROGRAMA])}
-    </ul></section>"""
-    return pagina("Ferramentas para Controle", "./", conteudo, "inicio",
-                  '<script src="resposta.js?v=cntrlbench" defer></script>\n'
-                  '  <script src="demonstracao.js" defer></script>')
+    <div class="apoio-inicio">
+      <details>
+        <summary>Instalação no Windows</summary>
+        <ol id="instalacao"><li>Instale o Python 3.11 ou 3.12 e {baixar}>baixe o ZIP do CntrlBench</a>.</li>
+          <li>Extraia o ZIP e abra <code>Abrir-Toolbox.cmd</code>.</li>
+          <li>Aguarde a instalação das dependências. A toolbox abrirá no navegador.</li></ol>
+        <p>Os cálculos e arquivos ficam no seu computador.</p>
+      </details>
+      <details>
+        <summary>Materiais e downloads</summary>
+        <ul id="materiais">{links([("Notebook integrado, para Jupyter ou Colab", "downloads/Estudos-ENGF96.ipynb"),
+          ("Notebooks de controle clássico", TREE+"estrategias"),
+          ("Dados e materiais de identificação", TREE+"materiais_comuns"),
+          ("Manual do CntrlBench", BLOB+"toolbox-controle/LEIA-ME.md"), PROGRAMA])}</ul>
+      </details>
+    </div>"""
+    return pagina("Ferramentas para Controle", "./", conteudo, "inicio", '<script src="inicio.js" defer></script>')
 
 
 def main():
@@ -375,12 +403,14 @@ def main():
     pasta = DOCS/"assuntos"
     pasta.mkdir(exist_ok=True)
     (DOCS/"index.html").write_text(inicio(itens), encoding="utf-8", newline="\n")
+    (DOCS/"ferramentas.html").write_text(ferramentas(), encoding="utf-8", newline="\n")
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
     for item in itens:
         (pasta/f'{item["slug"]}.html').write_text(roteiro(item, itens), encoding="utf-8", newline="\n")
     indice_busca = [
-        {"titulo": "Converter MATLAB para Python", "grupo": "Ferramentas", "url": "index.html#ferramentas"},
-        {"titulo": "Reproduzir ensaio MPC", "grupo": "Ferramentas", "url": "index.html#ensaio-mpc"},
+        {"titulo": "Converter MATLAB para Python", "grupo": "Ferramentas", "url": "ferramentas.html#demo-converter"},
+        {"titulo": "Reproduzir ensaio MPC", "grupo": "Ferramentas", "url": "ferramentas.html#ensaio-mpc"},
+        {"titulo": "Editor de diagramas", "grupo": "Ferramentas", "url": "ferramentas.html#demo-diagramar"},
         {"titulo": "Instalar o CntrlBench", "grupo": "Instalação", "url": "index.html#instalacao"},
     ]
     indice_busca.extend({
@@ -390,7 +420,7 @@ def main():
     } for item in itens)
     (DOCS/"indice-busca.json").write_text(json.dumps(indice_busca, ensure_ascii=False, indent=2)+"\n",
                                        encoding="utf-8", newline="\n")
-    print(f"{len(itens)} roteiros e dois índices gerados.")
+    print(f"{len(itens)} roteiros, a home e a página de ferramentas gerados.")
 
 
 if __name__ == "__main__":

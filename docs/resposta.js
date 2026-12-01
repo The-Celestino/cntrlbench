@@ -14,6 +14,7 @@ let animacao = 0;
 
 function desenhar() {
   const {width, height} = tela.getBoundingClientRect();
+  if (!width || !height) return;
   const escala = Math.min(window.devicePixelRatio || 1, 2);
   tela.width = Math.round(width * escala);
   tela.height = Math.round(height * escala);

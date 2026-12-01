@@ -6,142 +6,66 @@
   <meta name="theme-color" content="#0b3667">
   <title>Ferramentas para Controle · CntrlBench</title>
   <link rel="icon" type="image/png" href="./marca/cntrlbench-aba.png">
-  <link rel="stylesheet" href="./estilo.css?v=marca2">
+  <link rel="stylesheet" href="./estilo.css?v=inicio3">
 </head>
-<body>
+<body class='pagina-inicio'>
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
   <header>
     <div class="cabecalho largura">
-      <a class="marca-produto" href="./index.html"><img class="marca-sinal" src="./marca/cntrlbench.png" width="44" height="44" alt=""><span>CntrlBench<small>Ferramentas para Controle</small></span></a>
+      <a class="marca-produto" href="./index.html" aria-current="page"><img class="marca-sinal" src="./marca/cntrlbench.png" width="44" height="44" alt=""><span>CntrlBench</span></a>
       <a class="vinculo-poli" href="https://eng.ufba.br/"><img class="poli" src="./marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
     </div>
     <nav class="menu" aria-label="Navegação principal"><div class="largura">
-      <a href="./index.html" aria-current="page">Início</a>
-      <a href="./index.html#ferramentas">Ferramentas</a>
-      <a href="./assuntos/">Assuntos</a>
-      <a href="./index.html#instalacao">Instalação</a>
+      <a href="./ferramentas.html">Ferramentas</a>
+      <a href="./assuntos/">Biblioteca</a>
       <a href="./index.html#materiais">Materiais</a>
-      <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">GitHub</a>
       <button type="button" class="menu-busca" data-buscar hidden>Buscar <kbd>Ctrl K</kbd></button>
     </div></nav>
   </header>
   <main id="conteudo" class="largura">
 
-    <section class="abertura">
+    <section class="abertura" aria-labelledby="titulo-inicio">
       <div>
-        <h1>CntrlBench<span>Ferramentas para Controle</span></h1>
-        <p class="lead">Converta projetos MATLAB para Python, compare controladores e monte diagramas de blocos. Explore os métodos e refaça os ensaios.</p>
-        <div class="acoes"><a class="botao" href="#ferramentas">Experimentar ferramentas</a>
-          <a class="link-hero" href="assuntos/">Explorar assuntos</a>
-          <a class="botao neutro" href="downloads/Toolbox-Controle-Avancado.zip" download="CntrlBench-Windows.zip">Baixar CntrlBench</a></div>
+        <h1 id="titulo-inicio">Ferramentas <span>para Controle</span></h1>
+        <p class="lead">Converta projetos MATLAB para Python, compare controladores e desenhe malhas de controle.</p>
+        <div class="acoes-inicio"><a href="downloads/Toolbox-Controle-Avancado.zip" download="CntrlBench-Windows.zip" class="botao">Baixar para Windows</a>
+          <a href="#instalacao">Como instalar</a></div>
       </div>
-      <figure class="ensaio" id="ensaio-mpc">
-        <div class="ensaio-cabecalho"><h2>MPC no tanque aquecido</h2><span>Temperatura (°C)</span></div>
-        <canvas id="resposta" role="img" aria-label="Comparação entre MPC com e sem feedforward no tanque aquecido"></canvas>
-        <div class="legenda" aria-hidden="true"><span><i></i> Sem feedforward</span><span><i class="legenda-ff"></i> Com feedforward</span><span><i class="legenda-ref"></i> Referência</span></div>
-        <div class="ensaio-controles" hidden>
-          <label for="tempo-ensaio">Tempo <output id="leitura-tempo" for="tempo-ensaio" aria-live="off">80,5 min</output></label>
-          <input id="tempo-ensaio" type="range" min="0" max="140" value="25" step="1">
-          <button id="reproduzir-ensaio" class="botao neutro compacto" type="button">Reproduzir</button>
-          <div class="ensaio-leitura"><span>Sem feedforward <strong id="leitura-sem"></strong></span><span>Com feedforward <strong id="leitura-com"></strong></span></div>
-        </div>
-        <figcaption>Aos 80 min, a alimentação aquece 8 °C. <a href="assuntos/mpc-visao-geral.html">Ler o roteiro de MPC</a>.</figcaption>
+      <figure class="previa-ensaio" id="ensaio-mpc">
+        <figcaption><strong>MPC no tanque aquecido</strong><span>Temperatura (°C) × tempo (min)</span></figcaption>
+        <img src="marca/previa-mpc.png" width="900" height="300" alt="Após a perturbação, a temperatura com feedforward fica próxima da referência. Sem feedforward, fica acima dela.">
+        <div class="legenda"><span><i class="legenda-ff"></i> Com feedforward</span><span><i></i> Sem feedforward</span><span><i class="legenda-ref"></i> Referência</span></div>
+        <a href="ferramentas.html#demo-simular">Abrir ensaio interativo</a>
       </figure>
     </section>
-
-    <section class="vitrine" id="ferramentas" aria-labelledby="vitrine-titulo">
-      <h2 id="vitrine-titulo">Ferramentas em ação</h2>
-      <p>Explore uma conversão, os dados de um ensaio e uma malha de controle.</p>
-      <div class="vitrine-tabs" hidden>
-        <button type="button" data-demo="converter">Converter</button>
-        <button type="button" data-demo="simular">Simular</button>
-        <button type="button" data-demo="diagramar">Diagramar</button>
+    <section class="caminhos-inicio" id="ferramentas" aria-label="Explore o CntrlBench">
+      <div>
+        <h2><a href="ferramentas.html">Experimentar ferramentas</a></h2>
+        <ul><li><a href="ferramentas.html#demo-converter">Conversão MATLAB → Python</a></li><li><a href="ferramentas.html#demo-simular">Simulação de MPC</a></li><li><a href="ferramentas.html#demo-diagramar">Editor de diagramas</a></li></ul>
       </div>
-      <section class="vitrine-painel" id="demo-converter">
-        <header><h3>MATLAB → Python</h3><p>Exemplos processados pelo conversor. Compare o código e baixe os dois lados.</p></header>
-        <label class="amostra-seletor" hidden>Exemplo
-          <select id="seletor-amostra"><option value="matrizes">Operações matriciais</option><option value="modelo">Função de transferência</option></select>
-        </label>
-
-          <section class="exemplo-codigo" data-amostra="matrizes">
-            <h4>Operações matriciais</h4>
-            <div class="codigo-pares">
-              <figure><figcaption>MATLAB</figcaption><pre tabindex="0"><code>% Produto de uma matriz por um vetor
-A = [1 2; 3 4];
-b = [2; 1];
-y = A*b;
-saida = y(2);</code></pre></figure>
-              <figure><figcaption>Python gerado</figcaption><pre tabindex="0"><code># Conversão automática. Confira os resultados com a referência MATLAB.
-import _operacoes_matlab as _matlab
-
-# Produto de uma matriz por um vetor
-A = _matlab.bloco([[1.0, 2.0], [3.0, 4.0]])
-b = _matlab.bloco([[2.0], [1.0]])
-y = _matlab.multiplicar(A, b)
-saida = _matlab.indice(y, 2.0)</code></pre></figure>
-            </div>
-            <ul class="links-demo">
-              <li><a href="downloads/exemplos/matrizes.m" download>Baixar fonte MATLAB</a></li>
-              <li><a href="downloads/exemplos/matrizes-python.zip" download>Baixar projeto Python e relatório</a></li>
-            </ul>
-          </section>
-          <section class="exemplo-codigo" data-amostra="modelo">
-            <h4>Função de transferência</h4>
-            <div class="codigo-pares">
-              <figure><figcaption>MATLAB</figcaption><pre tabindex="0"><code>% Planta de primeira ordem
-numerador = [2];
-denominador = [4 1];
-planta = tf(numerador, denominador);</code></pre></figure>
-              <figure><figcaption>Python gerado</figcaption><pre tabindex="0"><code># Conversão automática. Confira os resultados com a referência MATLAB.
-import _operacoes_matlab as _matlab
-
-# Planta de primeira ordem
-numerador = _matlab.bloco([[2.0]])
-denominador = _matlab.bloco([[4.0, 1.0]])
-planta = _matlab.tf(numerador, denominador)</code></pre></figure>
-            </div>
-            <ul class="links-demo">
-              <li><a href="downloads/exemplos/modelo.m" download>Baixar fonte MATLAB</a></li>
-              <li><a href="downloads/exemplos/modelo-python.zip" download>Baixar projeto Python e relatório</a></li>
-            </ul>
-          </section>
-      </section>
-      <section class="vitrine-painel" id="demo-simular">
-        <header><h3>MPC com e sem feedforward</h3><p>Mesma planta e mesmos limites de atuação, sob uma mudança na temperatura de alimentação.</p></header>
-        <dl class="metricas-demo">
-          <div><dt>IAE sem feedforward</dt><dd>66,05 <small>°C·min</small></dd></div>
-          <div><dt>IAE com feedforward</dt><dd>4,84 <small>°C·min</small></dd></div>
-        </dl>
-        <p>Erro térmico absoluto integrado após a perturbação, neste ensaio Python.</p>
-        <ul class="links-demo">
-          <li><a href="#ensaio-mpc" data-mostrar-ensaio>Explorar o gráfico</a></li>
-          <li><a href="downloads/exemplos/tanque-mpc.csv" download>Baixar os sinais em CSV</a></li>
-          <li><a href="assuntos/mpc-visao-geral.html">Ler o estudo completo</a></li>
-        </ul>
-      </section>
-      <section class="vitrine-painel" id="demo-diagramar">
-        <header><h3>Malha de controle</h3><p>Acompanhe o trajeto do sinal medido. Baixe o projeto para editar no CntrlBench.</p></header>
-        <div class="diagrama-demo" aria-label="Referência, somador, controlador e planta">
-          <span>Referência</span><i aria-hidden="true">›</i><span>Somador</span><i aria-hidden="true">›</i><span>Controlador</span><i aria-hidden="true">›</i><span>Planta</span>
-          <div class="diagrama-retorno">Retorno pelo sensor</div>
-        </div>
-        <label class="controle-retorno" hidden><input id="retorno-ensaio" type="checkbox" checked> Mostrar realimentação</label>
-        <ul class="links-demo"><li><a href="downloads/exemplos/malha-fechada.json" download>Baixar malha editável em JSON</a></li></ul>
-      </section>
+      <div>
+        <h2>Biblioteca de controle</h2>
+        <p>21 assuntos, das estratégias clássicas ao controle preditivo.</p>
+        <a href="assuntos/">Explorar biblioteca</a>
+      </div>
     </section>
-    <section class="secao"><h2>Biblioteca de controle</h2><ul class="modulos-inicio"><li><a href="assuntos/?modulo=2#modulo-2"><strong>Estratégias clássicas</strong><span>11 roteiros</span></a><p>Arquiteturas de controle de processos, da cascata à interação entre malhas.</p></li><li><a href="assuntos/?modulo=3#modulo-3"><strong>Projeto em espaço de estados</strong><span>5 roteiros</span></a><p>Alocação de polos, servomecanismos, observadores e controle ótimo.</p></li><li><a href="assuntos/?modulo=4#modulo-4"><strong>Controle preditivo</strong><span>5 roteiros</span></a><p>Predições, otimização, sintonia e objetivos econômicos.</p></li></ul></section>
-    <section class="secao" id="instalacao"><h2>Instalação do CntrlBench</h2>
-      <ol><li>Com Python 3.11 ou 3.12 instalado, <a href="downloads/Toolbox-Controle-Avancado.zip" download="CntrlBench-Windows.zip">baixe e extraia o ZIP</a>.</li>
-      <li>Abra <code>Abrir-Toolbox.cmd</code> e aguarde a instalação das dependências.</li>
-      <li>Use a aba que abrir no navegador. Os cálculos e arquivos ficam neste computador.</li></ol>
-    </section>
-    <section class="secao" id="materiais"><h2>Materiais</h2><ul class="recursos">
-      <li><a href="downloads/Estudos-ENGF96.ipynb">Notebook integrado, para Jupyter ou Colab</a></li><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/tree/main/estrategias">Notebooks de controle clássico</a></li><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/tree/main/materiais_comuns">Dados e materiais de identificação</a></li><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/LEIA-ME.md">Manual do CntrlBench</a></li><li><a href="https://www.eng.ufba.br/sites/eng.ufba.br/files/p_proj_curso_grad_controle_automacao.pdf#page=66">Componente ENGF96 no projeto pedagógico da UFBA</a></li>
-    </ul></section>
+    <div class="apoio-inicio">
+      <details>
+        <summary>Instalação no Windows</summary>
+        <ol id="instalacao"><li>Instale o Python 3.11 ou 3.12 e <a href="downloads/Toolbox-Controle-Avancado.zip" download="CntrlBench-Windows.zip">baixe o ZIP do CntrlBench</a>.</li>
+          <li>Extraia o ZIP e abra <code>Abrir-Toolbox.cmd</code>.</li>
+          <li>Aguarde a instalação das dependências. A toolbox abrirá no navegador.</li></ol>
+        <p>Os cálculos e arquivos ficam no seu computador.</p>
+      </details>
+      <details>
+        <summary>Materiais e downloads</summary>
+        <ul id="materiais"><li><a href="downloads/Estudos-ENGF96.ipynb">Notebook integrado, para Jupyter ou Colab</a></li><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/tree/main/estrategias">Notebooks de controle clássico</a></li><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/tree/main/materiais_comuns">Dados e materiais de identificação</a></li><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/LEIA-ME.md">Manual do CntrlBench</a></li><li><a href="https://www.eng.ufba.br/sites/eng.ufba.br/files/p_proj_curso_grad_controle_automacao.pdf#page=66">Componente ENGF96 no projeto pedagógico da UFBA</a></li></ul>
+      </details>
+    </div>
   </main>
   <footer><div class="largura rodape">
     <a href="https://www.ufba.br/"><img src="./marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
-    <div><strong>CntrlBench</strong><br>Ferramentas para Controle</div>
+    <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">GitHub</a>
     <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
   </div></footer>
   <dialog class="busca-rapida" aria-labelledby="titulo-busca" data-raiz="./">
@@ -154,8 +78,7 @@ planta = _matlab.tf(numerador, denominador)</code></pre></figure>
     <p class="busca-contagem" role="status"></p>
     <ul class="busca-resultados"></ul>
   </dialog>
-  <script src="./busca-rapida.js" defer></script>
-<script src="resposta.js?v=cntrlbench" defer></script>
-  <script src="demonstracao.js" defer></script>
+  <script type="module" src="./busca-rapida.js"></script>
+<script src="inicio.js" defer></script>
 </body>
 </html>
