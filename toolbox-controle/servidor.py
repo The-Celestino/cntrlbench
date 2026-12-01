@@ -21,6 +21,8 @@ PAGINAS = {
     "/": ("site/index.html", "text/html; charset=utf-8"),
     "/estilo.css": ("site/estilo.css", "text/css; charset=utf-8"),
     "/marca/raleway.woff2": ("site/marca/raleway.woff2", "font/woff2"),
+    "/marca/cntrlbench.png": ("site/marca/cntrlbench.png", "image/png"),
+    "/marca/cntrlbench-aba.png": ("site/marca/cntrlbench-aba.png", "image/png"),
     "/marca/politecnica.png": ("site/marca/politecnica.png", "image/png"),
     "/marca/ufba.png": ("site/marca/ufba.png", "image/png"),
     "/aplicacao.js": ("site/aplicacao.js", "text/javascript; charset=utf-8"),

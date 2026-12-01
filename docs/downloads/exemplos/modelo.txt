@@ -1,0 +1,7 @@
+# Conversão automática. Confira os resultados com a referência MATLAB.
+import _operacoes_matlab as _matlab
+
+# Planta de primeira ordem
+numerador = _matlab.bloco([[2.0]])
+denominador = _matlab.bloco([[4.0, 1.0]])
+planta = _matlab.tf(numerador, denominador)

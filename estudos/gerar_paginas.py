@@ -1,6 +1,7 @@
 """Gera o índice e os roteiros HTML da ENGF96 para o GitHub Pages."""
 
 import csv
+import json
 from html import escape
 from pathlib import Path
 
@@ -96,14 +97,14 @@ def pagina(titulo, prefixo, conteudo, atual, scripts=""):
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b3667">
   <title>{escape(titulo)} · CntrlBench</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="{prefixo}estilo.css?v=cntrlbench">
+  <link rel="icon" type="image/png" href="{prefixo}marca/cntrlbench-aba.png">
+  <link rel="stylesheet" href="{prefixo}estilo.css?v=marca2">
 </head>
 <body>
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
   <header>
     <div class="cabecalho largura">
-      <a class="marca-produto" href="{prefixo}index.html"><span class="marca-sinal" aria-hidden="true"></span><span>CntrlBench<small>Ferramentas para Controle</small></span></a>
+      <a class="marca-produto" href="{prefixo}index.html"><img class="marca-sinal" src="{prefixo}marca/cntrlbench.png" width="44" height="44" alt=""><span>CntrlBench<small>Ferramentas para Controle</small></span></a>
       <a class="vinculo-poli" href="{ESCOLA}"><img class="poli" src="{prefixo}marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
     </div>
     <nav class="menu" aria-label="Navegação principal"><div class="largura">
@@ -113,6 +114,7 @@ def pagina(titulo, prefixo, conteudo, atual, scripts=""):
       <a href="{prefixo}index.html#instalacao">Instalação</a>
       <a href="{prefixo}index.html#materiais">Materiais</a>
       <a href="{REPO}">GitHub</a>
+      <button type="button" class="menu-busca" data-buscar hidden>Buscar <kbd>Ctrl K</kbd></button>
     </div></nav>
   </header>
   <main id="conteudo" class="largura">
@@ -123,6 +125,17 @@ def pagina(titulo, prefixo, conteudo, atual, scripts=""):
     <div><strong>CntrlBench</strong><br>Ferramentas para Controle</div>
     <a href="{ESCOLA}">Site da Escola Politécnica</a>
   </div></footer>
+  <dialog class="busca-rapida" aria-labelledby="titulo-busca" data-raiz="{prefixo}">
+    <form method="dialog" class="busca-rapida-cabecalho">
+      <h2 id="titulo-busca">Buscar no CntrlBench</h2>
+      <button class="botao neutro compacto" type="submit">Fechar</button>
+    </form>
+    <label for="pesquisa-geral">Assunto ou ferramenta</label>
+    <input id="pesquisa-geral" type="search" placeholder="Ex.: MPC, cascata ou converter MATLAB" autocomplete="off">
+    <p class="busca-contagem" role="status"></p>
+    <ul class="busca-resultados"></ul>
+  </dialog>
+  <script src="{prefixo}busca-rapida.js" defer></script>
 {scripts}
 </body>
 </html>
@@ -240,6 +253,67 @@ def indice(itens):
                   '<script src="../buscar.js?v=cntrlbench" defer></script>')
 
 
+def bloco_conversao(chave, nome):
+    base = "downloads/exemplos/"
+    arquivos = DOCS/base
+    original = escape((arquivos/f"{chave}.m").read_text(encoding="utf-8").rstrip())
+    convertido = escape((arquivos/f"{chave}.txt").read_text(encoding="utf-8").rstrip())
+    return f"""
+          <section class="exemplo-codigo" data-amostra="{chave}">
+            <h4>{nome}</h4>
+            <div class="codigo-pares">
+              <figure><figcaption>MATLAB</figcaption><pre tabindex="0"><code>{original}</code></pre></figure>
+              <figure><figcaption>Python gerado</figcaption><pre tabindex="0"><code>{convertido}</code></pre></figure>
+            </div>
+            <ul class="links-demo">
+              <li><a href="{base}{chave}.m" download>Baixar fonte MATLAB</a></li>
+              <li><a href="{base}{chave}-python.zip" download>Baixar projeto Python e relatório</a></li>
+            </ul>
+          </section>"""
+
+
+def vitrine():
+    return f"""
+    <section class="vitrine" id="ferramentas" aria-labelledby="vitrine-titulo">
+      <h2 id="vitrine-titulo">Ferramentas em ação</h2>
+      <p>Explore uma conversão, os dados de um ensaio e uma malha de controle.</p>
+      <div class="vitrine-tabs" hidden>
+        <button type="button" data-demo="converter">Converter</button>
+        <button type="button" data-demo="simular">Simular</button>
+        <button type="button" data-demo="diagramar">Diagramar</button>
+      </div>
+      <section class="vitrine-painel" id="demo-converter">
+        <header><h3>MATLAB → Python</h3><p>Exemplos processados pelo conversor. Compare o código e baixe os dois lados.</p></header>
+        <label class="amostra-seletor" hidden>Exemplo
+          <select id="seletor-amostra"><option value="matrizes">Operações matriciais</option><option value="modelo">Função de transferência</option></select>
+        </label>
+{bloco_conversao("matrizes", "Operações matriciais")}{bloco_conversao("modelo", "Função de transferência")}
+      </section>
+      <section class="vitrine-painel" id="demo-simular">
+        <header><h3>MPC com e sem feedforward</h3><p>Mesma planta e mesmos limites de atuação, sob uma mudança na temperatura de alimentação.</p></header>
+        <dl class="metricas-demo">
+          <div><dt>IAE sem feedforward</dt><dd>66,05 <small>°C·min</small></dd></div>
+          <div><dt>IAE com feedforward</dt><dd>4,84 <small>°C·min</small></dd></div>
+        </dl>
+        <p>Erro térmico absoluto integrado após a perturbação, neste ensaio Python.</p>
+        <ul class="links-demo">
+          <li><a href="#ensaio-mpc" data-mostrar-ensaio>Explorar o gráfico</a></li>
+          <li><a href="downloads/exemplos/tanque-mpc.csv" download>Baixar os sinais em CSV</a></li>
+          <li><a href="assuntos/mpc-visao-geral.html">Ler o estudo completo</a></li>
+        </ul>
+      </section>
+      <section class="vitrine-painel" id="demo-diagramar">
+        <header><h3>Malha de controle</h3><p>Acompanhe o trajeto do sinal medido. Baixe o projeto para editar no CntrlBench.</p></header>
+        <div class="diagrama-demo" aria-label="Referência, somador, controlador e planta">
+          <span>Referência</span><i aria-hidden="true">›</i><span>Somador</span><i aria-hidden="true">›</i><span>Controlador</span><i aria-hidden="true">›</i><span>Planta</span>
+          <div class="diagrama-retorno">Retorno pelo sensor</div>
+        </div>
+        <label class="controle-retorno" hidden><input id="retorno-ensaio" type="checkbox" checked> Mostrar realimentação</label>
+        <ul class="links-demo"><li><a href="downloads/exemplos/malha-fechada.json" download>Baixar malha editável em JSON</a></li></ul>
+      </section>
+    </section>"""
+
+
 def inicio(itens):
     caminhos = []
     for grupo, (nome, descricao, _) in MODULOS.items():
@@ -251,10 +325,11 @@ def inicio(itens):
       <div>
         <h1>CntrlBench<span>Ferramentas para Controle</span></h1>
         <p class="lead">Converta projetos MATLAB para Python, compare controladores e monte diagramas de blocos. Explore os métodos e refaça os ensaios.</p>
-        <div class="acoes"><a class="botao" href="assuntos/">Explorar assuntos</a>
+        <div class="acoes"><a class="botao" href="#ferramentas">Experimentar ferramentas</a>
+          <a class="link-hero" href="assuntos/">Explorar assuntos</a>
           <a class="botao neutro" href="downloads/Toolbox-Controle-Avancado.zip" download="CntrlBench-Windows.zip">Baixar CntrlBench</a></div>
       </div>
-      <figure class="ensaio">
+      <figure class="ensaio" id="ensaio-mpc">
         <div class="ensaio-cabecalho"><h2>MPC no tanque aquecido</h2><span>Temperatura (°C)</span></div>
         <canvas id="resposta" role="img" aria-label="Comparação entre MPC com e sem feedforward no tanque aquecido"></canvas>
         <div class="legenda" aria-hidden="true"><span><i></i> Sem feedforward</span><span><i class="legenda-ff"></i> Com feedforward</span><span><i class="legenda-ref"></i> Referência</span></div>
@@ -267,22 +342,7 @@ def inicio(itens):
         <figcaption>Aos 80 min, a alimentação aquece 8 °C. <a href="assuntos/mpc-visao-geral.html">Ler o roteiro de MPC</a>.</figcaption>
       </figure>
     </section>
-    <section class="secao" id="ferramentas"><h2>Ferramentas</h2>
-      <div class="fluxos">
-        <details open><summary>Converter MATLAB para Python</summary>
-          <p>Selecione um arquivo ou um pacote ZIP/RAR. O conversor entrega o código gerado, as dependências e os diagnósticos por arquivo. O inventário identifica blocos e referências em modelos Simulink.</p>
-          <p><a href="{BLOB}toolbox-controle/LEIA-ME.md">Consultar formatos e cobertura</a></p>
-        </details>
-        <details><summary>Simular e comparar controladores</summary>
-          <p>Ajuste parâmetros de ensaios de cascata, Smith, LQR, LQI ou MPC. Compare as curvas, confira as métricas e exporte os sinais em CSV ou JSON.</p>
-          <p><a href="assuntos/mpc-visao-geral.html">Ver o estudo do tanque aquecido</a></p>
-        </details>
-        <details><summary>Desenhar diagramas de blocos</summary>
-          <p>Organize os blocos, ligue os sinais e salve o diagrama como PNG, SVG ou projeto editável em JSON.</p>
-          <p><a href="{BLOB}toolbox-controle/LEIA-ME.md#percurso-recomendado">Ver o fluxo no aplicativo</a></p>
-        </details>
-      </div>
-    </section>
+{vitrine()}
     <section class="secao"><h2>Biblioteca de controle</h2><ul class="modulos-inicio">{"".join(caminhos)}</ul></section>
     <section class="secao" id="instalacao"><h2>Instalação do CntrlBench</h2>
       <ol><li>Com Python 3.11 ou 3.12 instalado, <a href="downloads/Toolbox-Controle-Avancado.zip" download="CntrlBench-Windows.zip">baixe e extraia o ZIP</a>.</li>
@@ -296,7 +356,8 @@ def inicio(itens):
         ("Manual do CntrlBench",BLOB+"toolbox-controle/LEIA-ME.md"), PROGRAMA])}
     </ul></section>"""
     return pagina("Ferramentas para Controle", "./", conteudo, "inicio",
-                  '<script src="resposta.js?v=cntrlbench" defer></script>')
+                  '<script src="resposta.js?v=cntrlbench" defer></script>\n'
+                  '  <script src="demonstracao.js" defer></script>')
 
 
 def main():
@@ -317,6 +378,18 @@ def main():
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
     for item in itens:
         (pasta/f'{item["slug"]}.html').write_text(roteiro(item, itens), encoding="utf-8", newline="\n")
+    indice_busca = [
+        {"titulo": "Converter MATLAB para Python", "grupo": "Ferramentas", "url": "index.html#ferramentas"},
+        {"titulo": "Reproduzir ensaio MPC", "grupo": "Ferramentas", "url": "index.html#ensaio-mpc"},
+        {"titulo": "Instalar o CntrlBench", "grupo": "Instalação", "url": "index.html#instalacao"},
+    ]
+    indice_busca.extend({
+        "titulo": item["titulo"], "grupo": MODULOS[item["grupo"]][0],
+        "url": f'assuntos/{item["slug"]}.html',
+        "termos": item["resumo"],
+    } for item in itens)
+    (DOCS/"indice-busca.json").write_text(json.dumps(indice_busca, ensure_ascii=False, indent=2)+"\n",
+                                       encoding="utf-8", newline="\n")
     print(f"{len(itens)} roteiros e dois índices gerados.")
 
 

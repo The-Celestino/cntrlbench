@@ -1,0 +1,143 @@
+[
+  {
+    "titulo": "Converter MATLAB para Python",
+    "grupo": "Ferramentas",
+    "url": "index.html#ferramentas"
+  },
+  {
+    "titulo": "Reproduzir ensaio MPC",
+    "grupo": "Ferramentas",
+    "url": "index.html#ensaio-mpc"
+  },
+  {
+    "titulo": "Instalar o CntrlBench",
+    "grupo": "Instalação",
+    "url": "index.html#instalacao"
+  },
+  {
+    "titulo": "Controle em cascata",
+    "grupo": "Estratégias clássicas",
+    "url": "assuntos/cascata.html",
+    "termos": "Usar uma medição interna para rejeitar uma perturbação antes que chegue à saída principal."
+  },
+  {
+    "titulo": "Controle por antecipação",
+    "grupo": "Estratégias clássicas",
+    "url": "assuntos/feedforward.html",
+    "termos": "Compensar uma perturbação mensurável antes que seu efeito domine a saída."
+  },
+  {
+    "titulo": "Controle de razão",
+    "grupo": "Estratégias clássicas",
+    "url": "assuntos/razao.html",
+    "termos": "Fazer uma corrente acompanhar proporcionalmente outra corrente medida."
+  },
+  {
+    "titulo": "Limite cruzado",
+    "grupo": "Estratégias clássicas",
+    "url": "assuntos/limite-cruzado.html",
+    "termos": "Coordenar duas vazões para respeitar uma razão mínima durante a transição."
+  },
+  {
+    "titulo": "Controle por faixa dividida",
+    "grupo": "Estratégias clássicas",
+    "url": "assuntos/faixa-dividida.html",
+    "termos": "Mapear uma única saída de controle para atuadores com regiões de atuação diferentes."
+  },
+  {
+    "titulo": "Controle seletivo",
+    "grupo": "Estratégias clássicas",
+    "url": "assuntos/seletivo.html",
+    "termos": "Selecionar a medição ou ação que deve governar a malha naquele instante."
+  },
+  {
+    "titulo": "Controle por restrições",
+    "grupo": "Estratégias clássicas",
+    "url": "assuntos/override.html",
+    "termos": "Dar prioridade a uma restrição operacional quando a malha principal se aproxima de um limite."
+  },
+  {
+    "titulo": "Tempo morto e preditor de Smith",
+    "grupo": "Estratégias clássicas",
+    "url": "assuntos/tempo-morto.html",
+    "termos": "Entender como atrasos afetam fase e como a predição permite compensá-los."
+  },
+  {
+    "titulo": "Controle inferencial",
+    "grupo": "Estratégias clássicas",
+    "url": "assuntos/inferencial.html",
+    "termos": "Estimar uma variável de qualidade difícil de medir e usar a estimativa na malha."
+  },
+  {
+    "titulo": "Controle adaptativo",
+    "grupo": "Estratégias clássicas",
+    "url": "assuntos/adaptativo.html",
+    "termos": "Ajustar o modelo ou os ganhos quando a dinâmica do processo varia."
+  },
+  {
+    "titulo": "Controle multivariável",
+    "grupo": "Estratégias clássicas",
+    "url": "assuntos/multivariavel.html",
+    "termos": "Avaliar interação entre entradas e saídas e justificar o pareamento de malhas."
+  },
+  {
+    "titulo": "Alocação de polos",
+    "grupo": "Projeto em espaço de estados",
+    "url": "assuntos/alocacao-polos.html",
+    "termos": "Projetar realimentação de estado para obter polos de malha fechada desejados."
+  },
+  {
+    "titulo": "Servomecanismo e ação integral",
+    "grupo": "Projeto em espaço de estados",
+    "url": "assuntos/servomecanismo.html",
+    "termos": "Ampliar o estado para reduzir erro permanente no seguimento de uma referência constante."
+  },
+  {
+    "titulo": "Observadores de estado",
+    "grupo": "Projeto em espaço de estados",
+    "url": "assuntos/observadores.html",
+    "termos": "Reconstruir estados internos usando entrada medida, modelo e saída disponível."
+  },
+  {
+    "titulo": "Otimização de processos",
+    "grupo": "Projeto em espaço de estados",
+    "url": "assuntos/otimizacao.html",
+    "termos": "Formular uma decisão a partir de objetivo, restrições e conjunto de variáveis."
+  },
+  {
+    "titulo": "Regulador linear quadrático",
+    "grupo": "Projeto em espaço de estados",
+    "url": "assuntos/lqr.html",
+    "termos": "Escolher a realimentação para equilibrar desempenho dos estados e esforço de controle."
+  },
+  {
+    "titulo": "MPC e horizonte móvel",
+    "grupo": "Controle preditivo",
+    "url": "assuntos/mpc-visao-geral.html",
+    "termos": "Entender o ciclo de medição, previsão, otimização e aplicação da primeira ação."
+  },
+  {
+    "titulo": "Predições SISO e MIMO",
+    "grupo": "Controle preditivo",
+    "url": "assuntos/mpc-predicoes.html",
+    "termos": "Construir uma sequência de saídas a partir do modelo discreto e dos comandos futuros."
+  },
+  {
+    "titulo": "Lei de controle preditivo",
+    "grupo": "Controle preditivo",
+    "url": "assuntos/mpc-lei.html",
+    "termos": "Transformar as previsões em ações com custo de rastreamento e restrições."
+  },
+  {
+    "titulo": "Sintonia do MPC",
+    "grupo": "Controle preditivo",
+    "url": "assuntos/mpc-sintonia.html",
+    "termos": "Relacionar amostragem, horizonte e pesos com robustez, operação e tempo de cálculo."
+  },
+  {
+    "titulo": "MPC e otimização econômica",
+    "grupo": "Controle preditivo",
+    "url": "assuntos/mpc-economico.html",
+    "termos": "Integrar metas econômicas à coordenação preditiva respeitando as restrições da unidade."
+  }
+]

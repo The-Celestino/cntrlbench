@@ -1,0 +1,66 @@
+{
+  "blocos": [
+    {
+      "id": "b1",
+      "tipo": "referencia",
+      "x": 20,
+      "y": 120,
+      "nome": "Referência"
+    },
+    {
+      "id": "b2",
+      "tipo": "soma",
+      "x": 185,
+      "y": 120,
+      "nome": "Erro r − y"
+    },
+    {
+      "id": "b3",
+      "tipo": "controlador",
+      "x": 365,
+      "y": 120,
+      "nome": "Controlador"
+    },
+    {
+      "id": "b4",
+      "tipo": "planta",
+      "x": 590,
+      "y": 120,
+      "nome": "Planta"
+    },
+    {
+      "id": "b5",
+      "tipo": "sensor",
+      "x": 365,
+      "y": 266,
+      "nome": "Sensor"
+    }
+  ],
+  "conexoes": [
+    {
+      "de": "b1",
+      "para": "b2",
+      "nome": "r"
+    },
+    {
+      "de": "b2",
+      "para": "b3",
+      "nome": "e"
+    },
+    {
+      "de": "b3",
+      "para": "b4",
+      "nome": "u"
+    },
+    {
+      "de": "b4",
+      "para": "b5",
+      "nome": "y"
+    },
+    {
+      "de": "b5",
+      "para": "b2",
+      "nome": "−"
+    }
+  ]
+}

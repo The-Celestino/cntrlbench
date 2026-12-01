@@ -1,0 +1,8 @@
+# Conversão automática. Confira os resultados com a referência MATLAB.
+import _operacoes_matlab as _matlab
+
+# Produto de uma matriz por um vetor
+A = _matlab.bloco([[1.0, 2.0], [3.0, 4.0]])
+b = _matlab.bloco([[2.0], [1.0]])
+y = _matlab.multiplicar(A, b)
+saida = _matlab.indice(y, 2.0)

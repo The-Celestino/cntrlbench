@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b3667">
   <title>MPC e horizonte móvel · CntrlBench</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="../estilo.css?v=cntrlbench">
+  <link rel="icon" type="image/png" href="../marca/cntrlbench-aba.png">
+  <link rel="stylesheet" href="../estilo.css?v=marca2">
 </head>
 <body>
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
   <header>
     <div class="cabecalho largura">
-      <a class="marca-produto" href="../index.html"><span class="marca-sinal" aria-hidden="true"></span><span>CntrlBench<small>Ferramentas para Controle</small></span></a>
+      <a class="marca-produto" href="../index.html"><img class="marca-sinal" src="../marca/cntrlbench.png" width="44" height="44" alt=""><span>CntrlBench<small>Ferramentas para Controle</small></span></a>
       <a class="vinculo-poli" href="https://eng.ufba.br/"><img class="poli" src="../marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
     </div>
     <nav class="menu" aria-label="Navegação principal"><div class="largura">
@@ -22,6 +22,7 @@
       <a href="../index.html#instalacao">Instalação</a>
       <a href="../index.html#materiais">Materiais</a>
       <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">GitHub</a>
+      <button type="button" class="menu-busca" data-buscar hidden>Buscar <kbd>Ctrl K</kbd></button>
     </div></nav>
   </header>
   <main id="conteudo" class="largura">
@@ -59,6 +60,17 @@
     <div><strong>CntrlBench</strong><br>Ferramentas para Controle</div>
     <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
   </div></footer>
+  <dialog class="busca-rapida" aria-labelledby="titulo-busca" data-raiz="../">
+    <form method="dialog" class="busca-rapida-cabecalho">
+      <h2 id="titulo-busca">Buscar no CntrlBench</h2>
+      <button class="botao neutro compacto" type="submit">Fechar</button>
+    </form>
+    <label for="pesquisa-geral">Assunto ou ferramenta</label>
+    <input id="pesquisa-geral" type="search" placeholder="Ex.: MPC, cascata ou converter MATLAB" autocomplete="off">
+    <p class="busca-contagem" role="status"></p>
+    <ul class="busca-resultados"></ul>
+  </dialog>
+  <script src="../busca-rapida.js" defer></script>
 <script src="../leitura.js" defer></script>
 </body>
 </html>
