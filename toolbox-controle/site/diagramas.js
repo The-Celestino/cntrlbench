@@ -70,11 +70,11 @@ function desenho(folha, dados, selecionado) {
   folha.setAttribute("viewBox",`0 0 ${LARGURA} ${ALTURA}`);
   const defs=svgElemento("defs");
   const ponta=svgElemento("marker", {id:"ponta",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto-start-reverse"});
-  ponta.append(svgElemento("path",{d:"M 0 0 L 10 5 L 0 10 z",fill:"#356472"}));
+  ponta.append(svgElemento("path",{d:"M 0 0 L 10 5 L 0 10 z",fill:"#654b3a"}));
   const grade=svgElemento("pattern",{id:"grade",width:20,height:20,patternUnits:"userSpaceOnUse"});
-  grade.append(svgElemento("circle",{cx:1,cy:1,r:1,fill:"#c9d8e1"}));
+  grade.append(svgElemento("circle",{cx:1,cy:1,r:1,fill:"#d1c4b2"}));
   defs.append(ponta,grade);
-  folha.append(defs,svgElemento("rect",{width:LARGURA,height:ALTURA,fill:"#fcfeff"}),
+  folha.append(defs,svgElemento("rect",{width:LARGURA,height:ALTURA,fill:"#fcf9f1"}),
     svgElemento("rect",{width:LARGURA,height:ALTURA,fill:"url(#grade)"}));
   const locais = new Map(dados.blocos.map(bloco=>[bloco.id,bloco]));
   for (const seta of dados.conexoes) {
@@ -83,15 +83,15 @@ function desenho(folha, dados, selecionado) {
     const x1=a.x+(direita?BLOCO_L:0), x2=b.x+(direita?0:BLOCO_L);
     const y1=a.y+BLOCO_A/2, y2=b.y+BLOCO_A/2;
     const meio=(x1+x2)/2;
-    folha.append(svgElemento("path",{d:`M ${x1} ${y1} H ${meio} V ${y2} H ${x2}`,fill:"none",stroke:"#356472","stroke-width":2,"marker-end":"url(#ponta)"}));
-    if (seta.nome) folha.append(svgElemento("text",{x:meio+5,y:y1-8,fill:"#264e5b","font-family":"Segoe UI,Arial,sans-serif","font-size":12},seta.nome));
+    folha.append(svgElemento("path",{d:`M ${x1} ${y1} H ${meio} V ${y2} H ${x2}`,fill:"none",stroke:"#654b3a","stroke-width":2,"marker-end":"url(#ponta)"}));
+    if (seta.nome) folha.append(svgElemento("text",{x:meio+5,y:y1-8,fill:"#674b37","font-family":"Segoe UI,Arial,sans-serif","font-size":12},seta.nome));
   }
   for(const bloco of dados.blocos) {
     const grupo=svgElemento("g",{"data-bloco":bloco.id,transform:`translate(${bloco.x} ${bloco.y})`});
-    grupo.append(svgElemento("rect",{x:0,y:0,width:BLOCO_L,height:BLOCO_A,rx:5,
-      fill:selecionado===bloco.id?"#c8f4e8":"#edf6fa",
-      stroke:selecionado===bloco.id?"#007766":"#447687","stroke-width":2}));
-    const texto=svgElemento("text",{x:BLOCO_L/2,y:30,"text-anchor":"middle",fill:"#163c4a",
+    grupo.append(svgElemento("rect",{x:0,y:0,width:BLOCO_L,height:BLOCO_A,rx:1,
+      fill:selecionado===bloco.id?"#f3d8ca":"#f1e9dc",
+      stroke:selecionado===bloco.id?"#a82d21":"#8d775f","stroke-width":2}));
+    const texto=svgElemento("text",{x:BLOCO_L/2,y:30,"text-anchor":"middle",fill:"#2d241c",
       "font-family":"Segoe UI,Arial,sans-serif","font-size":13,"font-weight":600},bloco.nome);
     const titulo=svgElemento("title",{},bloco.nome);
     grupo.append(texto,titulo);
@@ -192,7 +192,14 @@ export function montarMaker(pai) {
     const numero = Array.from({length:41},(_,i)=>i+1).find(i=>!dados.blocos.some(b=>b.id===`b${i}`));
     const tipo=buscar("tipo").value;
     selecionado=`b${numero}`;
-    dados.blocos.push({id:selecionado,tipo,nome:rotulo(tipo),x:25+((numero-1)%4)*180,y:35+(Math.floor((numero-1)/4)%5)*72});
+    const lugares = Array.from({length:20}, (_, i) => ({
+      x:25 + (i % 4) * 180,
+      y:35 + Math.floor(i / 4) * 72,
+    }));
+    const lugar = lugares.find(({x,y}) => dados.blocos.every(b =>
+      Math.abs(b.x-x) >= BLOCO_L+8 || Math.abs(b.y-y) >= BLOCO_A+8
+    )) ?? lugares[(numero-1) % lugares.length];
+    dados.blocos.push({id:selecionado,tipo,nome:rotulo(tipo),...lugar});
     persistir(); atualizar(); anunciar("Bloco adicionado.");
   });
   acao("remover",()=>{

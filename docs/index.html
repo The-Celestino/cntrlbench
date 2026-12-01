@@ -3,81 +3,85 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Baixe a Toolbox de Controle Avançado para conversão MATLAB, simulação de controle e edição de diagramas.">
-  <meta name="theme-color" content="#102b39">
+  <meta name="description" content="Toolbox de Controle Avançado da ENGF96. Conversão MATLAB, ensaios de controle e diagramas de blocos.">
+  <meta name="theme-color" content="#f4f0e7">
   <link rel="icon" href="data:,">
   <title>Toolbox de Controle Avançado · ENGF96</title>
   <link rel="stylesheet" href="./estilo.css">
 </head>
 <body>
   <header class="cabecalho">
-    <a class="marca" href="./"><span aria-hidden="true">∿</span> Controle Avançado</a>
-    <nav aria-label="Principal">
-      <a href="#instalacao">Instalação</a>
-      <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">Repositório</a>
-    </nav>
+    <div class="largura faixa">
+      <a class="marca" href="./"><span class="marca-sinal" aria-hidden="true"></span> ENGF96</a>
+      <nav aria-label="Principal">
+        <a href="#instalacao">Instalação</a>
+        <a href="#materiais">Materiais</a>
+        <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">GitHub</a>
+      </nav>
+    </div>
   </header>
-  <main>
-    <section class="capa">
-      <div class="conteudo capa-grade">
-        <div>
-          <span class="disciplina">ENGF96</span>
-          <h1>Toolbox de<br>Controle Avançado</h1>
-          <p>Converta projetos MATLAB, explore estratégias de controle e desenhe diagramas de blocos. Abra a interface no navegador e processe os arquivos no seu computador.</p>
-          <a class="botao" href="./downloads/Toolbox-Controle-Avancado.zip" download>Baixar Toolbox para Windows</a>
-          <span class="requisito">ZIP · 1,6 MB · Python 3.11 ou 3.12</span>
+
+  <main id="conteudo" class="largura">
+    <section class="abertura" aria-labelledby="titulo">
+      <div class="apresentacao">
+        <p class="contexto">Laboratório de controle</p>
+        <h1 id="titulo">Controle<br> Avançado</h1>
+        <p class="lead">Uma toolbox para traduzir projetos MATLAB, comparar estratégias de controle e montar diagramas de blocos.</p>
+        <div class="instalador">
+          <a class="download" href="./downloads/Toolbox-Controle-Avancado.zip" download>Baixar Toolbox</a>
+          <span>Windows · ZIP<br>Execução local</span>
         </div>
-        <figure aria-label="Exemplo de resposta de segunda ordem a uma referência constante">
-          <canvas width="480" height="235" id="resposta" aria-hidden="true"></canvas>
-          <figcaption>
-            <span><i class="curva"></i> Resposta</span>
-            <span><i class="referencia"></i> Referência</span>
-          </figcaption>
-        </figure>
+      </div>
+
+      <figure class="ensaio">
+        <div class="ensaio-cabecalho">
+          <h2>MPC no tanque aquecido</h2>
+          <span>Temperatura (°C)</span>
+        </div>
+        <canvas id="resposta" role="img" aria-label="Simulação do tanque aquecido. Uma perturbação aos 80 minutos aumenta a temperatura com o MPC reativo. O MPC com feedforward mantém o desvio menor."></canvas>
+        <div class="legenda" aria-hidden="true">
+          <span><i></i> Sem feedforward</span>
+          <span><i class="legenda-ff"></i> Com feedforward</span>
+          <span><i class="legenda-ref"></i> Referência</span>
+        </div>
+        <figcaption>Recorte da simulação Python da ENGF96. Aos 80 min, a temperatura de alimentação sobe 8 °C.</figcaption>
+      </figure>
+    </section>
+
+    <section id="instalacao" class="secao">
+      <h2>Instalação</h2>
+      <div>
+        <ol class="passos">
+          <li>Com Python 3.11 ou 3.12 instalado, extraia o ZIP.</li>
+          <li>Abra <code>Abrir-Toolbox.cmd</code> e aguarde a instalação das dependências.</li>
+          <li>Use a aba que abrir no navegador. Mantenha o terminal aberto durante o uso.</li>
+        </ol>
+        <p class="nota">Os arquivos e cálculos ficam no seu computador.</p>
       </div>
     </section>
 
-    <section id="instalacao" class="conteudo secao">
-      <h2>Instalação no Windows</h2>
-      <ol class="passos">
-        <li><strong>Baixe e extraia o ZIP.</strong><br>Tenha o Python 3.11 ou 3.12 instalado.</li>
-        <li><strong>Abra <code>Abrir-Toolbox.cmd</code>.</strong><br>O inicializador instala as dependências da aplicação.</li>
-        <li><strong>Use a aba do navegador.</strong><br>Mantenha a janela do terminal aberta durante o uso.</li>
-      </ol>
-    </section>
-
-    <section class="conteudo secao" aria-labelledby="ferramentas">
-      <h2 id="ferramentas">O que você pode fazer</h2>
-      <div class="ferramentas">
-        <div>
-          <h3>Converter MATLAB</h3>
-          <p>Abra arquivos ou pacotes de projeto. Baixe o Python gerado e confira o diagnóstico por arquivo. Os modelos Simulink são inventariados por bloco e dependência.</p>
-        </div>
-        <div>
-          <h3>Simular e comparar</h3>
-          <p>Ajuste parâmetros em ensaios de cascata, feedforward, LQR, LQI, MPC e outras estratégias. Explore as curvas e exporte os resultados em CSV ou JSON.</p>
-        </div>
-        <div>
-          <h3>Montar diagramas</h3>
-          <p>Conecte e mova blocos. Exporte a figura em PNG ou SVG e salve o projeto editável em JSON.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="estudos">
-      <div class="conteudo estudos-grade">
-        <div>
-          <h2>Notebook de estudos</h2>
-          <p>Reproduza os ensaios de controle em Jupyter ou Colab, com equações, hipóteses e instruções de execução.</p>
-        </div>
-        <a class="botao secundario" href="./downloads/Estudos-ENGF96.ipynb" download>Baixar notebook</a>
-      </div>
+    <section id="materiais" class="secao">
+      <h2>Materiais</h2>
+      <ul class="indice">
+        <li>
+          <a href="./downloads/Estudos-ENGF96.ipynb" download><strong>Notebook de estudos</strong><span>.ipynb</span></a>
+          <p>Equações e ensaios reproduzíveis em Jupyter ou Colab.</p>
+        </li>
+        <li>
+          <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/LEIA-ME.md"><strong>Manual da Toolbox</strong><span>GitHub</span></a>
+          <p>Instalação, formatos aceitos e cobertura da conversão.</p>
+        </li>
+        <li>
+          <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/tree/main/estrategias"><strong>Notebooks de controle clássico</strong><span>GitHub</span></a>
+          <p>Cascata, antecipação, razão, faixa dividida e controle seletivo.</p>
+        </li>
+      </ul>
     </section>
   </main>
-  <footer class="conteudo rodape">
+
+  <footer class="largura rodape">
+    <span>ENGF96 · Controle Avançado</span>
     <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/tree/main/toolbox-controle">Código-fonte</a>
-    <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/LEIA-ME.md">Guia de uso</a>
-    <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/tree/main/estrategias">Notebooks de controle clássico</a>
   </footer>
   <script src="./resposta.js" defer></script>
 </body>

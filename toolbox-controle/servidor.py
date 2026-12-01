@@ -20,6 +20,8 @@ RAIZ = Path(__file__).resolve().parent
 PAGINAS = {
     "/": ("site/index.html", "text/html; charset=utf-8"),
     "/estilo.css": ("site/estilo.css", "text/css; charset=utf-8"),
+    "/fontes/plex-sans.woff2": ("site/fontes/plex-sans.woff2", "font/woff2"),
+    "/fontes/source-serif.woff2": ("site/fontes/source-serif.woff2", "font/woff2"),
     "/aplicacao.js": ("site/aplicacao.js", "text/javascript; charset=utf-8"),
     "/grafico.js": ("site/grafico.js", "text/javascript; charset=utf-8"),
     "/diagramas.js": ("site/diagramas.js", "text/javascript; charset=utf-8"),

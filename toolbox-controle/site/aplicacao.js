@@ -1,5 +1,5 @@
 import {ferramentas,grupos} from "./ferramentas.js";
-import {desenhoInicial,montarGraficos,formatarMedida} from "./grafico.js";
+import {montarGraficos,formatarMedida} from "./grafico.js";
 import {montarMaker} from "./diagramas.js";
 
 const area = document.querySelector("#conteudo");
@@ -67,34 +67,37 @@ function topo(titulo,detalhe) {
 }
 
 function inicio() {
-  const hero=elemento("section","","hero");
-  const texto=elemento("div");
-  texto.append(elemento("h1","Toolbox de Controle Avançado"),
-    elemento("p","Converta projetos MATLAB para Python, compare controladores e desenhe diagramas de blocos. Os arquivos e os cálculos ficam neste computador."),
-    link("Converter projeto","#conversor","botao"));
-  const visual=elemento("figure","","hero-grafico");
-  const canvas=elemento("canvas");
-  canvas.setAttribute("role","img");
-  canvas.setAttribute("aria-label","Resposta oscilatória amortecida a um degrau. A linha tracejada representa a referência.");
-  visual.append(canvas,elemento("figcaption","Resposta ao degrau de um sistema de segunda ordem"));
-  hero.append(texto,visual);
-  area.append(hero);
-  const observador=new ResizeObserver(()=>desenhoInicial(canvas));
-  observador.observe(canvas);
-  desenhoInicial(canvas);
+  const abertura = elemento("section", "", "abertura");
+  const texto = elemento("div");
+  texto.append(
+    elemento("h1", "Bancada de controle"),
+    elemento("p", "Converta um projeto MATLAB ou escolha um ensaio para simular e comparar.")
+  );
 
-  for (const [nome,itens] of grupos) {
-    const secao=elemento("section","","secao");
-    const cards=elemento("div","","cards");
-    secao.append(elemento("h2",nome),cards);
-    for(const id of itens) {
-      const dados=ferramentas[id], card=link("",`#${id}`,"card");
-      card.append(elemento("strong",dados.nome),elemento("span",dados.detalhe,"descricao"));
-      cards.append(card);
+  const arquivos = elemento("div", "", "entrada");
+  arquivos.append(
+    elemento("h2", "Projeto MATLAB"),
+    elemento("p", "Selecione um arquivo .m ou um pacote ZIP/RAR."),
+    link("Converter projeto", "#conversor", "botao"),
+    link("Inventariar arquivos", "#inventario", "alternativa")
+  );
+  abertura.append(texto, arquivos);
+  area.append(abertura);
+
+  const catalogo = elemento("div", "", "catalogo");
+  for (const [nome, itens] of grupos.slice(1)) {
+    const secao = elemento("section", "", "indice");
+    const lista = elemento("ul");
+    for (const id of itens) {
+      const dados = ferramentas[id];
+      const linha = elemento("li");
+      linha.append(link(dados.nome, `#${id}`), elemento("p", dados.detalhe));
+      lista.append(linha);
     }
-    area.append(secao);
+    secao.append(elemento("h2", nome), lista);
+    catalogo.append(secao);
   }
-  return ()=>observador.disconnect();
+  area.append(catalogo);
 }
 
 function listarDados(registros,colunas) {
@@ -202,9 +205,9 @@ function diagnosticoInventario(item) {
 
 function projeto(id) {
   const converter=id==="conversor";
-  const painel=elemento("section","","painel");
+  const painel=elemento("section","","painel arquivo-painel");
   const form=elemento("form");
-  const campo=elemento("label","Arquivo do projeto","campo");
+  const campo=elemento("label","Arquivo do projeto","campo arquivo-campo");
   const arquivo=elemento("input");
   arquivo.type="file"; arquivo.required=true;
   if(converter) arquivo.accept=".m,.zip,.rar,.slx,.mdl,.mlx";
@@ -241,7 +244,9 @@ function projeto(id) {
           const bytes=Uint8Array.from(atob(dados.pacote),c=>c.charCodeAt(0));
           baixar("projeto-python.zip",new Blob([bytes],{type:"application/zip"}));
         });
-        secao.append(elemento("h2","Resultado da conversão"),exportar);
+        const cabecalho=elemento("header","","saida-cabecalho");
+        cabecalho.append(elemento("h2","Resultado da conversão"),exportar);
+        secao.append(cabecalho);
         if(dados.conversao.length) secao.append(listarDados(dados.conversao,[
           ["Fonte MATLAB",item=>item.origem],["Estado",item=>estado(item.estado)],["Diagnóstico",detalhes],
         ]));
@@ -293,9 +298,15 @@ function simulacao(id,dados) {
   mensagem.setAttribute("role","status");
   form.append(campos,acoes,mensagem);
   painel.append(titulo,form);
-  const saida=elemento("section","","painel");
-  saida.hidden=true;
-  area.append(painel,saida);
+  const saida=elemento("section","","resultado");
+  saida.append(
+    elemento("h2","Resultados"),
+    elemento("p","Execute o ensaio para visualizar curvas e métricas.","subtitulo")
+  );
+  painel.classList.add("parametros");
+  const bancada=elemento("div","","simulacao");
+  bancada.append(painel,saida);
+  area.append(bancada);
   let fecharGraficos=()=>{};
   const controle=new AbortController();
 
@@ -313,7 +324,7 @@ function simulacao(id,dados) {
       if(!painel.isConnected) return;
       fecharGraficos();
       saida.replaceChildren(elemento("h2",resposta.titulo),elemento("p",resposta.resumo));
-      saida.hidden=false;
+      saida.classList.add("calculado");
       const metricas=elemento("div","","medidas");
       for(const metrica of resposta.metricas){
         const quadro=elemento("div","","medida");
@@ -383,7 +394,7 @@ function navegar() {
     if(a.hash===`#${rota}`) a.setAttribute("aria-current","page");
     else a.removeAttribute("aria-current");
   });
-  if(rota==="inicio") desmontar=inicio();
+  if(rota==="inicio") inicio();
   else if(rota==="guia") guia();
   else {
     const dados=ferramentas[rota];
@@ -409,6 +420,15 @@ for(const [nome,itens] of grupos){
 menu.addEventListener("click",()=>{
   const aberta=lateral.classList.toggle("aberta");
   menu.setAttribute("aria-expanded",String(aberta));
+});
+lateral.addEventListener("click", evento => {
+  if (evento.target.closest("a")) fecharMenu();
+});
+document.addEventListener("keydown", evento => {
+  if (evento.key === "Escape" && lateral.classList.contains("aberta")) {
+    fecharMenu();
+    menu.focus();
+  }
 });
 document.querySelector(".pular").addEventListener("click",evento=>{
   evento.preventDefault();

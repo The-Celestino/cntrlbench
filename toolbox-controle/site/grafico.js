@@ -1,4 +1,4 @@
-const CORES = ["#03736a", "#a64029", "#255bbb", "#713ba2", "#98620b", "#657a2c"];
+const CORES = ["#5d554c", "#ae3628", "#146075", "#754273", "#875615", "#4c682c"];
 
 const formatar = (valor, casas = 3) =>
   new Intl.NumberFormat("pt-BR", {maximumFractionDigits:casas}).format(valor);
@@ -11,34 +11,6 @@ function ajustar(canvas) {
   const contexto = canvas.getContext("2d");
   contexto.scale(escala, escala);
   return {contexto, largura:width, altura:height};
-}
-
-export function desenhoInicial(canvas) {
-  const {contexto:c, largura:w, altura:h} = ajustar(canvas);
-  if (!w || !h) return;
-  const x = (tempo) => 18 + tempo/8*(w-36);
-  const y = (valor) => h-18-valor/1.28*(h-36);
-  c.strokeStyle = "#2d5362";
-  c.lineWidth = 1;
-  for (let i=0;i<=8;i++) {
-    c.beginPath(); c.moveTo(x(i), 16); c.lineTo(x(i), h-18); c.stroke();
-  }
-  for (let i=0;i<=5;i++) {
-    c.beginPath(); c.moveTo(18, y(i*.25)); c.lineTo(w-18, y(i*.25)); c.stroke();
-  }
-  c.strokeStyle = "#9bb3c0";
-  c.setLineDash([5,5]);
-  c.beginPath(); c.moveTo(x(0), y(1)); c.lineTo(x(8), y(1)); c.stroke();
-  c.setLineDash([]);
-  c.strokeStyle = "#7bf1c6";
-  c.lineWidth = 2.6;
-  c.beginPath();
-  for (let i=0;i<=160;i++) {
-    const t = i/20;
-    const saida = 1-Math.exp(-.62*t)*(Math.cos(1.3*t)+.62/1.3*Math.sin(1.3*t));
-    if (i===0) c.moveTo(x(t),y(saida)); else c.lineTo(x(t),y(saida));
-  }
-  c.stroke();
 }
 
 function maisProximo(tempo, alvo) {
@@ -112,10 +84,10 @@ export function montarGraficos(pai, dados) {
       min-=sobra; max+=sobra;
       const x = (t) => margens.e + (t-inicio)/(fim-inicio || 1)*largura;
       const y = (v) => margens.t + (max-v)/(max-min)*altura;
-      c.font = "12px Segoe UI, sans-serif";
+      c.font = "12px Consolas, monospace";
       c.lineWidth = 1;
-      c.strokeStyle = "#dce7ec";
-      c.fillStyle = "#456173";
+      c.strokeStyle = "#e1d9cb";
+      c.fillStyle = "#5e5850";
       c.textAlign = "right"; c.textBaseline = "middle";
       for (let i=0;i<=4;i++) {
         const valor=min+(max-min)*i/4, pos=y(valor);
@@ -145,7 +117,7 @@ export function montarGraficos(pai, dados) {
       if (indice !== null) {
         const pos=x(tempo[indice]);
         c.beginPath(); c.moveTo(pos,margens.t); c.lineTo(pos,margens.t+altura);
-        c.strokeStyle="#234352"; c.lineWidth=1; c.stroke();
+        c.strokeStyle="#3e312a"; c.lineWidth=1; c.stroke();
         leitura.textContent = [`${eixo}: ${formatar(tempo[indice])}`, ...curvas
           .filter((_,i)=>visiveis[i]).map(curva => `${curva.nome}: ${formatar(curva.valores[indice])}`)].join(" | ");
       }
