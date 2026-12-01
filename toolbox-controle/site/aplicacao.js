@@ -407,8 +407,8 @@ function navegar() {
     }
     else desmontar=simulacao(rota,dados);
   }
-  document.title=rota==="inicio" ? "Toolbox de Controle Avançado"
-    : `${ferramentas[rota]?.nome || "Guia da disciplina"} | Toolbox`;
+  document.title=rota==="inicio" ? "CntrlBench — Ferramentas para Controle"
+    : `${ferramentas[rota]?.nome || "Guia da disciplina"} | CntrlBench`;
   window.scrollTo(0,0);
 }
 

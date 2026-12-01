@@ -1,4 +1,4 @@
-# Toolbox de Controle Avançado · ENGF96
+# CntrlBench — Ferramentas para Controle
 
 Aplicativo local com interface no navegador. Use **Converter MATLAB** para processar uma fonte ou um pacote da disciplina e receber código Python, relatório de cobertura e dependências. As ferramentas numéricas permitem ajustar parâmetros, interagir com curvas e baixar CSV e JSON dos ensaios.
 

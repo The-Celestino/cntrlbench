@@ -16,8 +16,32 @@ PROGRAMA = ("Componente ENGF96 no projeto pedagógico da UFBA",
 LIVRO_MPC = ("Livro de MPC de Rawlings, Mayne e Diehl",
              "https://sites.engineering.ucsb.edu/~jbraw/mpc/")
 
+REGULATORIO = ("Skogestad · Advanced control using decomposition and simple elements",
+               "https://skoge.folk.ntnu.no/publications/2023/skogestad-advanced-regulatory-control_arc/README.html")
+ESTADOS = ("Åström e Murray · State Feedback",
+           "https://www.cds.caltech.edu/~murray/FBS/State_Feedback.html")
+OBSERVACAO = ("Åström e Murray · Output Feedback e estimação",
+              "https://www.cds.caltech.edu/~murray/FBS/Output_Feedback.html")
+REFERENCIAS = {
+    "tempo-morto": ("MathWorks · Projeto com preditor de Smith",
+                   "https://www.mathworks.com/help/control/ug/control-of-processes-with-long-dead-time-the-smith-predictor.html"),
+    "inferencial": OBSERVACAO,
+    "adaptativo": ("MathWorks · Implementação de ganho escalonado",
+                  "https://se.mathworks.com/help/slcontrol/ug/implement-gain-scheduled-pid-controllers.html"),
+    "multivariavel": ("Skogestad e Postlethwaite · Multivariable Feedback Control",
+                     "https://skoge.folk.ntnu.no/book/new2nd.html"),
+    "alocacao-polos": ("Python Control Systems Library · Alocação com control.place",
+                      "https://python-control.readthedocs.io/en/latest/generated/control.place.html"),
+    "observadores": OBSERVACAO,
+    "lqr": ("Tedrake · Linear Quadratic Regulators",
+           "https://underactuated.mit.edu/lqr.html"),
+    "mpc-lei": ("Tedrake · Trajectory Optimization",
+               "https://underactuated.mit.edu/trajopt.html"),
+    "mpc-economico": ("Rawlings et al. · Publicações sobre MPC econômico",
+                    "https://sites.engineering.ucsb.edu/~jbraw/publications.html"),
+}
+
 MODULOS = {
-    "1": ("Introdução", "Metas, benefícios da automação e hierarquia industrial.", "Parte II"),
     "2": ("Estratégias clássicas", "Arquiteturas de controle de processos, da cascata à interação entre malhas.", "Parte III"),
     "3": ("Projeto em espaço de estados", "Alocação de polos, servomecanismos, observadores e controle ótimo.", "Parte IV"),
     "4": ("Controle preditivo", "Predições, otimização, sintonia e objetivos econômicos.", "Parte IV e ementa"),
@@ -32,7 +56,6 @@ CLASSICOS = {
     "override": "05_controle_seletivo",
 }
 ENSAIOS = {
-    "automacao": "Compare os ensaios de Cascata e Feedforward na Toolbox.",
     "cascata": "Na Toolbox, abra Controle em cascata. Aplique a mesma carga à malha simples e à cascata e compare o IAE.",
     "feedforward": "Na Toolbox, abra Controle feedforward. Varie a amplitude da perturbação e compare as duas trajetórias.",
     "faixa-dividida": "Na Toolbox, abra Controle de faixa dividida e observe quando cada válvula é acionada.",
@@ -53,7 +76,6 @@ ENSAIOS = {
 }
 OUTROS_MATERIAIS = {
     "otimizacao": [("Convex Optimization, de Boyd e Vandenberghe", "https://web.stanford.edu/~boyd/cvxbook/")],
-    "automacao": [("Material de identificação", TREE+"materiais_comuns")],
     "tempo-morto": [("Ensaios de controle em Python", BLOB+"toolbox-controle/controle.py")],
     "inferencial": [("Ensaio de observação em Python", BLOB+"toolbox-controle/controle.py")],
     "adaptativo": [("Simulação e linearização do tanque cônico", BLOB+"toolbox-controle/modelagem.py")],
@@ -73,19 +95,20 @@ def pagina(titulo, prefixo, conteudo, atual, scripts=""):
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b3667">
-  <title>{escape(titulo)} · ENGF96</title>
+  <title>{escape(titulo)} · CntrlBench</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="{prefixo}estilo.css?v=ufba">
+  <link rel="stylesheet" href="{prefixo}estilo.css?v=cntrlbench">
 </head>
 <body>
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
   <header>
     <div class="cabecalho largura">
-      <a href="{ESCOLA}"><img class="poli" src="{prefixo}marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
-      <div class="assinatura">Projeto didático<strong>ENGF96</strong></div>
+      <a class="marca-produto" href="{prefixo}index.html"><span class="marca-sinal" aria-hidden="true"></span><span>CntrlBench<small>Ferramentas para Controle</small></span></a>
+      <a class="vinculo-poli" href="{ESCOLA}"><img class="poli" src="{prefixo}marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
     </div>
     <nav class="menu" aria-label="Navegação principal"><div class="largura">
       <a href="{prefixo}index.html"{situacao if atual == "inicio" else ""}>Início</a>
+      <a href="{prefixo}index.html#ferramentas">Ferramentas</a>
       <a href="{prefixo}assuntos/"{situacao if atual == "assuntos" else ""}>Assuntos</a>
       <a href="{prefixo}index.html#instalacao">Instalação</a>
       <a href="{prefixo}index.html#materiais">Materiais</a>
@@ -97,7 +120,7 @@ def pagina(titulo, prefixo, conteudo, atual, scripts=""):
   </main>
   <footer><div class="largura rodape">
     <a href="{UFBA}"><img src="{prefixo}marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
-    <div><strong>ENGF96 · Controle Avançado e Multivariável</strong><br>Projeto didático da disciplina</div>
+    <div><strong>CntrlBench</strong><br>Ferramentas para Controle</div>
     <a href="{ESCOLA}">Site da Escola Politécnica</a>
   </div></footer>
 {scripts}
@@ -121,6 +144,12 @@ def materiais(item):
         resultado.append(("Slides da Parte III disponíveis no repositório",
                           BLOB+"estrategias/04_split_range/materiais_aula/ENGF96_parte_III.pdf"))
     resultado.extend(OUTROS_MATERIAIS.get(slug, []))
+    if item["grupo"] == "2":
+        resultado.append(REGULATORIO)
+    elif item["grupo"] == "3" and slug in {"alocacao-polos", "servomecanismo"}:
+        resultado.append(ESTADOS)
+    if slug in REFERENCIAS:
+        resultado.append(REFERENCIAS[slug])
     if item["grupo"] == "4":
         resultado.extend([("Código e instruções do estudo MPC", TREE+"toolbox-controle/mpc"), LIVRO_MPC])
     else:
@@ -132,8 +161,17 @@ def materiais(item):
 def roteiro(item, itens):
     slug, nome, grupo = item["slug"], escape(item["titulo"]), item["grupo"]
     modulo, _, origem = MODULOS[grupo]
-    irmaos = [(a["titulo"], f'{a["slug"]}.html') for a in itens
-              if a["grupo"] == grupo and a["slug"] != slug]
+    sequencia = [a for a in itens if a["grupo"] == grupo]
+    posicao = sequencia.index(item)
+    vizinhos = (
+        ("Anterior", sequencia[posicao-1] if posicao else None),
+        ("Próximo", sequencia[posicao+1] if posicao+1 < len(sequencia) else None),
+    )
+    navegacao = "".join(
+        f'<a href="{vizinho["slug"]}.html"><small>{rotulo}</small>{escape(vizinho["titulo"])}</a>'
+        for rotulo, vizinho in vizinhos if vizinho
+    )
+    irmaos = [(a["titulo"], f'{a["slug"]}.html') for a in sequencia if a != item]
     passos = "".join(f'<li>{escape(p)}</li>' for p in item["procedimento"].split(" / "))
     ensaio = ENSAIOS.get(slug)
     pratica = f'<p class="pratica">{escape(ensaio)}</p>' if ensaio else ""
@@ -143,24 +181,29 @@ def roteiro(item, itens):
     <div class="roteiro">
       <aside class="indice-fixo"><nav aria-label="Nesta página"><h2>Nesta página</h2>
         <a href="#fundamento">Fundamento</a><a href="#procedimento">Roteiro de estudo</a>
-        <a href="#exercicio">Exercício resolvido</a><a href="#fontes">Materiais e fontes</a>
+        <a href="#aplicacao">Aplicação e diagnóstico</a><a href="#exercicio">Exercício resolvido</a><a href="#fontes">Materiais e fontes</a>
       </nav></aside>
       <article>
         <section id="fundamento"><h2>Fundamento</h2><p>{escape(item["fundamento"])}</p>
-          <p class="equacao"><code>{escape(item["relacao"])}</code></p>
+          <div class="equacao"><code>{escape(item["relacao"])}</code><button type="button" class="botao neutro compacto" data-copiar hidden>Copiar equação</button><span class="visualmente-oculto" role="status"></span></div>
         </section>
         <section id="procedimento"><h2>Roteiro de estudo</h2><ol>{passos}</ol>{pratica}</section>
+        <section id="aplicacao"><h2>Aplicação e diagnóstico</h2>
+          <p>{escape(item["aplicacao"])}</p>
+          <h3>Como interpretar</h3><p>{escape(item["criterio"])}</p>
+        </section>
         <section id="exercicio"><h2>Exercício resolvido</h2><p>{escape(item["exercicio"])}</p>
           <details><summary>Ver resolução</summary><p>{escape(item["resolucao"])}</p></details>
         </section>
         <section id="fontes"><h2>Materiais e fontes</h2>
-          <p>Base do roteiro: Márcio André Fernandes Martins, <cite>Controle Avançado e Multivariável (ENGF96)</cite>, {escape(origem)}. Texto de estudo e exercício elaborados para a Toolbox.</p>
+          <p>Base do roteiro: Márcio André Fernandes Martins, <cite>Controle Avançado e Multivariável (ENGF96)</cite>, {escape(origem)}. Texto de estudo e exercício elaborados para o CntrlBench.</p>
           <ul class="recursos">{links(materiais(item))}</ul>
         </section>
       </article>
     </div>
+    <nav class="sequencia" aria-label="Sequência de estudo">{navegacao}</nav>
     <section class="relacionados"><h2>Mais deste módulo</h2><ul class="recursos">{links(irmaos)}</ul></section>"""
-    return pagina(item["titulo"], "../", conteudo, "assuntos")
+    return pagina(item["titulo"], "../", conteudo, "assuntos", '<script src="../leitura.js" defer></script>')
 
 
 def lista_modulos(itens):
@@ -180,46 +223,69 @@ def lista_modulos(itens):
 
 def indice(itens):
     conteudo = f"""
-    <header class="titulo-pagina"><h1>Assuntos da ENGF96</h1>
-      <p>Roteiros de estudo organizados pela ementa e pelos slides da disciplina.</p></header>
+    <header class="titulo-pagina"><h1>Biblioteca de controle</h1>
+      <p>Explore técnicas de controle, compare aplicações e consulte as referências.</p></header>
     <nav class="modulos-nav" aria-label="Módulos">
-      {"".join(f'<a href="#modulo-{i}">{escape(dados[0])}</a>' for i, dados in MODULOS.items())}
+      <a href="./" data-filtro="">Todos</a>
+      {"".join(f'<a data-filtro="{i}" href="#modulo-{i}">{escape(dados[0])}</a>' for i, dados in MODULOS.items())}
     </nav>
     <div class="busca" hidden>
-      <label for="filtrar-assuntos">Buscar assunto</label>
+      <label for="filtrar-assuntos">Buscar assunto <kbd title="Atalho para a busca">/</kbd></label>
       <input type="search" id="filtrar-assuntos" placeholder="Ex.: cascata, Smith ou MPC">
       <p id="busca-resultado" role="status"></p>
     </div>
     {lista_modulos(itens)}
     """
     return pagina("Assuntos da ENGF96", "../", conteudo, "assuntos",
-                  '<script src="../buscar.js" defer></script>')
+                  '<script src="../buscar.js?v=cntrlbench" defer></script>')
 
 
 def inicio(itens):
     caminhos = []
     for grupo, (nome, descricao, _) in MODULOS.items():
         quantidade = sum(item["grupo"] == grupo for item in itens)
-        caminhos.append(f'<li><a href="assuntos/#modulo-{grupo}"><strong>{escape(nome)}</strong>'
+        caminhos.append(f'<li><a href="assuntos/?modulo={grupo}#modulo-{grupo}"><strong>{escape(nome)}</strong>'
                         f'<span>{quantidade} roteiros</span></a><p>{escape(descricao)}</p></li>')
     conteudo = f"""
     <section class="abertura">
       <div>
-        <h1>Controle Avançado<br>e Multivariável</h1>
-        <p class="lead">Material de estudo da ENGF96 e Toolbox para conversão MATLAB, simulação de controladores e edição de diagramas.</p>
+        <h1>CntrlBench<span>Ferramentas para Controle</span></h1>
+        <p class="lead">Converta projetos MATLAB para Python, compare controladores e monte diagramas de blocos. Explore os métodos e refaça os ensaios.</p>
         <div class="acoes"><a class="botao" href="assuntos/">Explorar assuntos</a>
-          <a class="botao neutro" href="downloads/Toolbox-Controle-Avancado.zip" download>Baixar Toolbox</a></div>
+          <a class="botao neutro" href="downloads/Toolbox-Controle-Avancado.zip" download="CntrlBench-Windows.zip">Baixar CntrlBench</a></div>
       </div>
       <figure class="ensaio">
         <div class="ensaio-cabecalho"><h2>MPC no tanque aquecido</h2><span>Temperatura (°C)</span></div>
         <canvas id="resposta" role="img" aria-label="Comparação entre MPC com e sem feedforward no tanque aquecido"></canvas>
         <div class="legenda" aria-hidden="true"><span><i></i> Sem feedforward</span><span><i class="legenda-ff"></i> Com feedforward</span><span><i class="legenda-ref"></i> Referência</span></div>
+        <div class="ensaio-controles" hidden>
+          <label for="tempo-ensaio">Tempo <output id="leitura-tempo" for="tempo-ensaio" aria-live="off">80,5 min</output></label>
+          <input id="tempo-ensaio" type="range" min="0" max="140" value="25" step="1">
+          <button id="reproduzir-ensaio" class="botao neutro compacto" type="button">Reproduzir</button>
+          <div class="ensaio-leitura"><span>Sem feedforward <strong id="leitura-sem"></strong></span><span>Com feedforward <strong id="leitura-com"></strong></span></div>
+        </div>
         <figcaption>Aos 80 min, a alimentação aquece 8 °C. <a href="assuntos/mpc-visao-geral.html">Ler o roteiro de MPC</a>.</figcaption>
       </figure>
     </section>
-    <section class="secao"><h2>Módulos da disciplina</h2><ul class="modulos-inicio">{"".join(caminhos)}</ul></section>
-    <section class="secao" id="instalacao"><h2>Instalação da Toolbox</h2>
-      <ol><li>Com Python 3.11 ou 3.12 instalado, <a href="downloads/Toolbox-Controle-Avancado.zip" download>baixe e extraia o ZIP</a>.</li>
+    <section class="secao" id="ferramentas"><h2>Ferramentas</h2>
+      <div class="fluxos">
+        <details open><summary>Converter MATLAB para Python</summary>
+          <p>Selecione um arquivo ou um pacote ZIP/RAR. O conversor entrega o código gerado, as dependências e os diagnósticos por arquivo. O inventário identifica blocos e referências em modelos Simulink.</p>
+          <p><a href="{BLOB}toolbox-controle/LEIA-ME.md">Consultar formatos e cobertura</a></p>
+        </details>
+        <details><summary>Simular e comparar controladores</summary>
+          <p>Ajuste parâmetros de ensaios de cascata, Smith, LQR, LQI ou MPC. Compare as curvas, confira as métricas e exporte os sinais em CSV ou JSON.</p>
+          <p><a href="assuntos/mpc-visao-geral.html">Ver o estudo do tanque aquecido</a></p>
+        </details>
+        <details><summary>Desenhar diagramas de blocos</summary>
+          <p>Organize os blocos, ligue os sinais e salve o diagrama como PNG, SVG ou projeto editável em JSON.</p>
+          <p><a href="{BLOB}toolbox-controle/LEIA-ME.md#percurso-recomendado">Ver o fluxo no aplicativo</a></p>
+        </details>
+      </div>
+    </section>
+    <section class="secao"><h2>Biblioteca de controle</h2><ul class="modulos-inicio">{"".join(caminhos)}</ul></section>
+    <section class="secao" id="instalacao"><h2>Instalação do CntrlBench</h2>
+      <ol><li>Com Python 3.11 ou 3.12 instalado, <a href="downloads/Toolbox-Controle-Avancado.zip" download="CntrlBench-Windows.zip">baixe e extraia o ZIP</a>.</li>
       <li>Abra <code>Abrir-Toolbox.cmd</code> e aguarde a instalação das dependências.</li>
       <li>Use a aba que abrir no navegador. Os cálculos e arquivos ficam neste computador.</li></ol>
     </section>
@@ -227,15 +293,22 @@ def inicio(itens):
       {links([("Notebook integrado, para Jupyter ou Colab","downloads/Estudos-ENGF96.ipynb"),
         ("Notebooks de controle clássico",TREE+"estrategias"),
         ("Dados e materiais de identificação",TREE+"materiais_comuns"),
-        ("Manual da Toolbox",BLOB+"toolbox-controle/LEIA-ME.md"), PROGRAMA])}
+        ("Manual do CntrlBench",BLOB+"toolbox-controle/LEIA-ME.md"), PROGRAMA])}
     </ul></section>"""
-    return pagina("Controle Avançado e Multivariável", "./", conteudo, "inicio",
-                  '<script src="resposta.js?v=ufba" defer></script>')
+    return pagina("Ferramentas para Controle", "./", conteudo, "inicio",
+                  '<script src="resposta.js?v=cntrlbench" defer></script>')
 
 
 def main():
     with (RAIZ/"estudos/roteiros.txt").open(encoding="utf-8-sig", newline="") as arquivo:
-        itens = list(csv.DictReader(arquivo, delimiter="|"))
+        itens = [item for item in csv.DictReader(arquivo, delimiter="|")
+                 if item["grupo"] in MODULOS]
+    with (RAIZ/"estudos/aplicacoes.txt").open(encoding="utf-8-sig", newline="") as arquivo:
+        aplicacoes = {item["slug"]: item for item in csv.DictReader(arquivo, delimiter="|")}
+    if set(aplicacoes) != {item["slug"] for item in itens}:
+        raise ValueError("Cada roteiro deve ter uma aplicação e um critério de análise.")
+    for item in itens:
+        item.update(aplicacoes[item["slug"]])
     if len({item["slug"] for item in itens}) != len(itens):
         raise ValueError("Os roteiros precisam de identificadores únicos.")
     pasta = DOCS/"assuntos"

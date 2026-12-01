@@ -4,19 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b3667">
-  <title>Observadores de estado · ENGF96</title>
+  <title>Observadores de estado · CntrlBench</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="../estilo.css?v=ufba">
+  <link rel="stylesheet" href="../estilo.css?v=cntrlbench">
 </head>
 <body>
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
   <header>
     <div class="cabecalho largura">
-      <a href="https://eng.ufba.br/"><img class="poli" src="../marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
-      <div class="assinatura">Projeto didático<strong>ENGF96</strong></div>
+      <a class="marca-produto" href="../index.html"><span class="marca-sinal" aria-hidden="true"></span><span>CntrlBench<small>Ferramentas para Controle</small></span></a>
+      <a class="vinculo-poli" href="https://eng.ufba.br/"><img class="poli" src="../marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
     </div>
     <nav class="menu" aria-label="Navegação principal"><div class="largura">
       <a href="../index.html">Início</a>
+      <a href="../index.html#ferramentas">Ferramentas</a>
       <a href="../assuntos/" aria-current="page">Assuntos</a>
       <a href="../index.html#instalacao">Instalação</a>
       <a href="../index.html#materiais">Materiais</a>
@@ -30,29 +31,34 @@
     <div class="roteiro">
       <aside class="indice-fixo"><nav aria-label="Nesta página"><h2>Nesta página</h2>
         <a href="#fundamento">Fundamento</a><a href="#procedimento">Roteiro de estudo</a>
-        <a href="#exercicio">Exercício resolvido</a><a href="#fontes">Materiais e fontes</a>
+        <a href="#aplicacao">Aplicação e diagnóstico</a><a href="#exercicio">Exercício resolvido</a><a href="#fontes">Materiais e fontes</a>
       </nav></aside>
       <article>
         <section id="fundamento"><h2>Fundamento</h2><p>Um observador de Luenberger propaga o modelo e injeta a inovação entre saída medida e prevista. Sem erro de modelo e ruído, a dinâmica do erro é A−LC. Verifique observabilidade, velocidade de estimação e efeito do ruído. Observadores muito rápidos podem amplificar ruído de medição.</p>
-          <p class="equacao"><code>x̂̇ = Ax̂+Bu+L(y−Cx̂), ė = (A−LC)e</code></p>
+          <div class="equacao"><code>x̂̇ = Ax̂+Bu+L(y−Cx̂), ė = (A−LC)e</code><button type="button" class="botao neutro compacto" data-copiar hidden>Copiar equação</button><span class="visualmente-oculto" role="status"></span></div>
         </section>
         <section id="procedimento"><h2>Roteiro de estudo</h2><ol><li>Verifique observabilidade</li><li>Defina a dinâmica desejada do erro</li><li>Varie condição inicial e ruído</li></ol><p class="pratica">Na Toolbox, abra Observador de estados e compare transientes para dois erros iniciais.</p></section>
+        <section id="aplicacao"><h2>Aplicação e diagnóstico</h2>
+          <p>Num sistema com estado inicial conhecido para simulação, inicie x̂ propositalmente errado. Rode o mesmo ensaio com um observador nominal e outro mais rápido. Depois acrescente ruído na medição preservando a mesma realização de ruído para os dois.</p>
+          <h3>Como interpretar</h3><p>Compare tempo para reduzir o erro inicial e desvio da estimativa após a acomodação. Polos mais rápidos podem melhorar a convergência nominal e piorar a sensibilidade ao ruído. A análise ideal de A−LC pressupõe o mesmo modelo usado pela planta.</p>
+        </section>
         <section id="exercicio"><h2>Exercício resolvido</h2><p>Para A = −1, C = 1 e polo do erro em −4, qual o ganho L?</p>
           <details><summary>Ver resolução</summary><p>L = 3, pois −1−3 = −4. A resposta do estimador depende também da qualidade da medição.</p></details>
         </section>
         <section id="fontes"><h2>Materiais e fontes</h2>
-          <p>Base do roteiro: Márcio André Fernandes Martins, <cite>Controle Avançado e Multivariável (ENGF96)</cite>, Parte IV. Texto de estudo e exercício elaborados para a Toolbox.</p>
-          <ul class="recursos"><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/piloto/polos/LEIA-ME.md">Exercícios de regulador, observador e servo</a></li><li><a href="https://www.eng.ufba.br/sites/eng.ufba.br/files/p_proj_curso_grad_controle_automacao.pdf#page=66">Componente ENGF96 no projeto pedagógico da UFBA</a></li><li><a href="../downloads/Estudos-ENGF96.ipynb">Baixar o notebook integrado da ENGF96</a></li></ul>
+          <p>Base do roteiro: Márcio André Fernandes Martins, <cite>Controle Avançado e Multivariável (ENGF96)</cite>, Parte IV. Texto de estudo e exercício elaborados para o CntrlBench.</p>
+          <ul class="recursos"><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/piloto/polos/LEIA-ME.md">Exercícios de regulador, observador e servo</a></li><li><a href="https://www.cds.caltech.edu/~murray/FBS/Output_Feedback.html">Åström e Murray · Output Feedback e estimação</a></li><li><a href="https://www.eng.ufba.br/sites/eng.ufba.br/files/p_proj_curso_grad_controle_automacao.pdf#page=66">Componente ENGF96 no projeto pedagógico da UFBA</a></li><li><a href="../downloads/Estudos-ENGF96.ipynb">Baixar o notebook integrado da ENGF96</a></li></ul>
         </section>
       </article>
     </div>
+    <nav class="sequencia" aria-label="Sequência de estudo"><a href="servomecanismo.html"><small>Anterior</small>Servomecanismo e ação integral</a><a href="otimizacao.html"><small>Próximo</small>Otimização de processos</a></nav>
     <section class="relacionados"><h2>Mais deste módulo</h2><ul class="recursos"><li><a href="alocacao-polos.html">Alocação de polos</a></li><li><a href="servomecanismo.html">Servomecanismo e ação integral</a></li><li><a href="otimizacao.html">Otimização de processos</a></li><li><a href="lqr.html">Regulador linear quadrático</a></li></ul></section>
   </main>
   <footer><div class="largura rodape">
     <a href="https://www.ufba.br/"><img src="../marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
-    <div><strong>ENGF96 · Controle Avançado e Multivariável</strong><br>Projeto didático da disciplina</div>
+    <div><strong>CntrlBench</strong><br>Ferramentas para Controle</div>
     <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
   </div></footer>
-
+<script src="../leitura.js" defer></script>
 </body>
 </html>

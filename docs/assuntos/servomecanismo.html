@@ -4,19 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b3667">
-  <title>Servomecanismo e ação integral · ENGF96</title>
+  <title>Servomecanismo e ação integral · CntrlBench</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="../estilo.css?v=ufba">
+  <link rel="stylesheet" href="../estilo.css?v=cntrlbench">
 </head>
 <body>
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
   <header>
     <div class="cabecalho largura">
-      <a href="https://eng.ufba.br/"><img class="poli" src="../marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
-      <div class="assinatura">Projeto didático<strong>ENGF96</strong></div>
+      <a class="marca-produto" href="../index.html"><span class="marca-sinal" aria-hidden="true"></span><span>CntrlBench<small>Ferramentas para Controle</small></span></a>
+      <a class="vinculo-poli" href="https://eng.ufba.br/"><img class="poli" src="../marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
     </div>
     <nav class="menu" aria-label="Navegação principal"><div class="largura">
       <a href="../index.html">Início</a>
+      <a href="../index.html#ferramentas">Ferramentas</a>
       <a href="../assuntos/" aria-current="page">Assuntos</a>
       <a href="../index.html#instalacao">Instalação</a>
       <a href="../index.html#materiais">Materiais</a>
@@ -30,29 +31,34 @@
     <div class="roteiro">
       <aside class="indice-fixo"><nav aria-label="Nesta página"><h2>Nesta página</h2>
         <a href="#fundamento">Fundamento</a><a href="#procedimento">Roteiro de estudo</a>
-        <a href="#exercicio">Exercício resolvido</a><a href="#fontes">Materiais e fontes</a>
+        <a href="#aplicacao">Aplicação e diagnóstico</a><a href="#exercicio">Exercício resolvido</a><a href="#fontes">Materiais e fontes</a>
       </nav></aside>
       <article>
         <section id="fundamento"><h2>Fundamento</h2><p>A realimentação de estado de um regulador estabiliza desvios no ponto de operação. Para rastrear referências em presença de certas perturbações, acrescente um estado que integra o erro. Verifique controlabilidade do sistema aumentado e disponibilidade de atuação. A saturação exige tratamento da ação integral.</p>
-          <p class="equacao"><code>ξ̇ = r−y, u = −Kₓx + Kᵢξ</code></p>
+          <div class="equacao"><code>ξ̇ = r−y, u = −Kₓx + Kᵢξ</code><button type="button" class="botao neutro compacto" data-copiar hidden>Copiar equação</button><span class="visualmente-oculto" role="status"></span></div>
         </section>
         <section id="procedimento"><h2>Roteiro de estudo</h2><ol><li>Defina saída e sinal do erro</li><li>Monte o modelo aumentado e dimensione os ganhos</li><li>Simule referência, perturbação e saturação</li></ol><p class="pratica">Na Toolbox, abra Controle LQI e compare a atuação para diferentes resistências no circuito RLC.</p></section>
+        <section id="aplicacao"><h2>Aplicação e diagnóstico</h2>
+          <p>No circuito RLC, empilhe os estados físicos com ξ, o integral do erro de tensão. Compare um degrau de referência de 10 V em dois cenários com resistências diferentes e mantenha o ganho nominal. Observe o sinal manipulado junto da tensão.</p>
+          <h3>Como interpretar</h3><p>Confira o erro final junto com o esforço. Se o atuador limita por muito tempo, a integral pode crescer apesar de o comando efetivo estar travado. Marque o intervalo saturado para avaliar proteção contra windup.</p>
+        </section>
         <section id="exercicio"><h2>Exercício resolvido</h2><p>Se r = 10 V e y = 8 V por 3 s, quanto varia ξ?</p>
           <details><summary>Ver resolução</summary><p>Aumenta 6 V·s, se o erro se mantiver e a integração não for limitada.</p></details>
         </section>
         <section id="fontes"><h2>Materiais e fontes</h2>
-          <p>Base do roteiro: Márcio André Fernandes Martins, <cite>Controle Avançado e Multivariável (ENGF96)</cite>, Parte IV. Texto de estudo e exercício elaborados para a Toolbox.</p>
-          <ul class="recursos"><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/piloto/circuito_rlc_lqi.py">Circuito RLC com LQI</a></li><li><a href="https://www.eng.ufba.br/sites/eng.ufba.br/files/p_proj_curso_grad_controle_automacao.pdf#page=66">Componente ENGF96 no projeto pedagógico da UFBA</a></li><li><a href="../downloads/Estudos-ENGF96.ipynb">Baixar o notebook integrado da ENGF96</a></li></ul>
+          <p>Base do roteiro: Márcio André Fernandes Martins, <cite>Controle Avançado e Multivariável (ENGF96)</cite>, Parte IV. Texto de estudo e exercício elaborados para o CntrlBench.</p>
+          <ul class="recursos"><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/piloto/circuito_rlc_lqi.py">Circuito RLC com LQI</a></li><li><a href="https://www.cds.caltech.edu/~murray/FBS/State_Feedback.html">Åström e Murray · State Feedback</a></li><li><a href="https://www.eng.ufba.br/sites/eng.ufba.br/files/p_proj_curso_grad_controle_automacao.pdf#page=66">Componente ENGF96 no projeto pedagógico da UFBA</a></li><li><a href="../downloads/Estudos-ENGF96.ipynb">Baixar o notebook integrado da ENGF96</a></li></ul>
         </section>
       </article>
     </div>
+    <nav class="sequencia" aria-label="Sequência de estudo"><a href="alocacao-polos.html"><small>Anterior</small>Alocação de polos</a><a href="observadores.html"><small>Próximo</small>Observadores de estado</a></nav>
     <section class="relacionados"><h2>Mais deste módulo</h2><ul class="recursos"><li><a href="alocacao-polos.html">Alocação de polos</a></li><li><a href="observadores.html">Observadores de estado</a></li><li><a href="otimizacao.html">Otimização de processos</a></li><li><a href="lqr.html">Regulador linear quadrático</a></li></ul></section>
   </main>
   <footer><div class="largura rodape">
     <a href="https://www.ufba.br/"><img src="../marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
-    <div><strong>ENGF96 · Controle Avançado e Multivariável</strong><br>Projeto didático da disciplina</div>
+    <div><strong>CntrlBench</strong><br>Ferramentas para Controle</div>
     <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
   </div></footer>
-
+<script src="../leitura.js" defer></script>
 </body>
 </html>

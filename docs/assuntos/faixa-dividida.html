@@ -4,19 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b3667">
-  <title>Controle por faixa dividida · ENGF96</title>
+  <title>Controle por faixa dividida · CntrlBench</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="../estilo.css?v=ufba">
+  <link rel="stylesheet" href="../estilo.css?v=cntrlbench">
 </head>
 <body>
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
   <header>
     <div class="cabecalho largura">
-      <a href="https://eng.ufba.br/"><img class="poli" src="../marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
-      <div class="assinatura">Projeto didático<strong>ENGF96</strong></div>
+      <a class="marca-produto" href="../index.html"><span class="marca-sinal" aria-hidden="true"></span><span>CntrlBench<small>Ferramentas para Controle</small></span></a>
+      <a class="vinculo-poli" href="https://eng.ufba.br/"><img class="poli" src="../marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
     </div>
     <nav class="menu" aria-label="Navegação principal"><div class="largura">
       <a href="../index.html">Início</a>
+      <a href="../index.html#ferramentas">Ferramentas</a>
       <a href="../assuntos/" aria-current="page">Assuntos</a>
       <a href="../index.html#instalacao">Instalação</a>
       <a href="../index.html#materiais">Materiais</a>
@@ -30,29 +31,34 @@
     <div class="roteiro">
       <aside class="indice-fixo"><nav aria-label="Nesta página"><h2>Nesta página</h2>
         <a href="#fundamento">Fundamento</a><a href="#procedimento">Roteiro de estudo</a>
-        <a href="#exercicio">Exercício resolvido</a><a href="#fontes">Materiais e fontes</a>
+        <a href="#aplicacao">Aplicação e diagnóstico</a><a href="#exercicio">Exercício resolvido</a><a href="#fontes">Materiais e fontes</a>
       </nav></aside>
       <article>
         <section id="fundamento"><h2>Fundamento</h2><p>Uma saída normalizada pode orientar dois atuadores, como aquecimento de um lado e resfriamento do outro. A divisão pode ter encontro, folga ou sobreposição conforme a física da planta. Confira sentidos de atuação, saturação e transição entre faixas.</p>
-          <p class="equacao"><code>u_A = máx(0, 1−2m), u_B = máx(0, 2m−1), 0 ≤ m ≤ 1</code></p>
+          <div class="equacao"><code>u_A = máx(0, 1−2m), u_B = máx(0, 2m−1), 0 ≤ m ≤ 1</code><button type="button" class="botao neutro compacto" data-copiar hidden>Copiar equação</button><span class="visualmente-oculto" role="status"></span></div>
         </section>
         <section id="procedimento"><h2>Roteiro de estudo</h2><ol><li>Calibre a faixa de cada válvula</li><li>Teste nas duas extremidades e na comutação</li><li>Confira desvios e atuação excessiva perto da transição</li></ol><p class="pratica">Na Toolbox, abra Controle de faixa dividida e observe quando cada válvula é acionada.</p></section>
+        <section id="aplicacao"><h2>Aplicação e diagnóstico</h2>
+          <p>Com duas válvulas de resposta diferente, caminhe m lentamente de 0,35 a 0,65 e depois no sentido inverso. Plote as duas aberturas e a variável regulada. Teste também uma pequena perturbação em torno de m = 0,5.</p>
+          <h3>Como interpretar</h3><p>Observe se há intervalo sem autoridade de controle, ações simultâneas indesejadas ou ciclos repetidos de comutação. Se fizer um mapa com folga ou sobreposição, documente os pontos de abertura e o efeito no balanço.</p>
+        </section>
         <section id="exercicio"><h2>Exercício resolvido</h2><p>Para m = 0,8 no mapa proposto, quais são as aberturas normalizadas?</p>
           <details><summary>Ver resolução</summary><p>A = 0 e B = 0,6. Esse mapa idealizado faz as duas saídas serem nulas no ponto médio.</p></details>
         </section>
         <section id="fontes"><h2>Materiais e fontes</h2>
-          <p>Base do roteiro: Márcio André Fernandes Martins, <cite>Controle Avançado e Multivariável (ENGF96)</cite>, Parte III. Texto de estudo e exercício elaborados para a Toolbox.</p>
-          <ul class="recursos"><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/estrategias/04_split_range/toolbox.ipynb">Notebook do assunto</a></li><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/tree/main/estrategias/04_split_range">Guia do assunto e ensaios</a></li><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/estrategias/04_split_range/materiais_aula/ENGF96_parte_III.pdf">Slides da Parte III disponíveis no repositório</a></li><li><a href="https://www.eng.ufba.br/sites/eng.ufba.br/files/p_proj_curso_grad_controle_automacao.pdf#page=66">Componente ENGF96 no projeto pedagógico da UFBA</a></li><li><a href="../downloads/Estudos-ENGF96.ipynb">Baixar o notebook integrado da ENGF96</a></li></ul>
+          <p>Base do roteiro: Márcio André Fernandes Martins, <cite>Controle Avançado e Multivariável (ENGF96)</cite>, Parte III. Texto de estudo e exercício elaborados para o CntrlBench.</p>
+          <ul class="recursos"><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/estrategias/04_split_range/toolbox.ipynb">Notebook do assunto</a></li><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/tree/main/estrategias/04_split_range">Guia do assunto e ensaios</a></li><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/estrategias/04_split_range/materiais_aula/ENGF96_parte_III.pdf">Slides da Parte III disponíveis no repositório</a></li><li><a href="https://skoge.folk.ntnu.no/publications/2023/skogestad-advanced-regulatory-control_arc/README.html">Skogestad · Advanced control using decomposition and simple elements</a></li><li><a href="https://www.eng.ufba.br/sites/eng.ufba.br/files/p_proj_curso_grad_controle_automacao.pdf#page=66">Componente ENGF96 no projeto pedagógico da UFBA</a></li><li><a href="../downloads/Estudos-ENGF96.ipynb">Baixar o notebook integrado da ENGF96</a></li></ul>
         </section>
       </article>
     </div>
+    <nav class="sequencia" aria-label="Sequência de estudo"><a href="limite-cruzado.html"><small>Anterior</small>Limite cruzado</a><a href="seletivo.html"><small>Próximo</small>Controle seletivo</a></nav>
     <section class="relacionados"><h2>Mais deste módulo</h2><ul class="recursos"><li><a href="cascata.html">Controle em cascata</a></li><li><a href="feedforward.html">Controle por antecipação</a></li><li><a href="razao.html">Controle de razão</a></li><li><a href="limite-cruzado.html">Limite cruzado</a></li><li><a href="seletivo.html">Controle seletivo</a></li><li><a href="override.html">Controle por restrições</a></li><li><a href="tempo-morto.html">Tempo morto e preditor de Smith</a></li><li><a href="inferencial.html">Controle inferencial</a></li><li><a href="adaptativo.html">Controle adaptativo</a></li><li><a href="multivariavel.html">Controle multivariável</a></li></ul></section>
   </main>
   <footer><div class="largura rodape">
     <a href="https://www.ufba.br/"><img src="../marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
-    <div><strong>ENGF96 · Controle Avançado e Multivariável</strong><br>Projeto didático da disciplina</div>
+    <div><strong>CntrlBench</strong><br>Ferramentas para Controle</div>
     <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
   </div></footer>
-
+<script src="../leitura.js" defer></script>
 </body>
 </html>

@@ -3,6 +3,14 @@ const sinais = {"referencia":59.02,"sem":[58.436,58.436,58.436,58.436,58.436,58.
 
 const tela = document.querySelector("#resposta");
 const pontoFormatado = new Intl.NumberFormat("pt-BR", {maximumFractionDigits: 1});
+const valorFormatado = new Intl.NumberFormat("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const tempo = document.querySelector("#tempo-ensaio");
+const botao = document.querySelector("#reproduzir-ensaio");
+const leituraTempo = document.querySelector("#leitura-tempo");
+const leituraSem = document.querySelector("#leitura-sem");
+const leituraCom = document.querySelector("#leitura-com");
+const reduzir = matchMedia("(prefers-reduced-motion: reduce)");
+let animacao = 0;
 
 function desenhar() {
   const {width, height} = tela.getBoundingClientRect();
@@ -57,8 +65,67 @@ function desenhar() {
     });
     c.stroke();
   }
+  const ponto = tempo.valueAsNumber;
+  const posicao = x(78 + ponto / 10);
+  c.beginPath();
+  c.strokeStyle = "#0b3667";
+  c.lineWidth = 1;
+  c.moveTo(posicao, y(58));
+  c.lineTo(posicao, y(63));
+  c.stroke();
+  for (const [valor, cor] of [[sinais.sem[ponto], "#965718"], [sinais.com[ponto], "#1b4e86"]]) {
+    c.beginPath();
+    c.arc(posicao, y(valor), 4, 0, 2 * Math.PI);
+    c.fillStyle = cor;
+    c.fill();
+    c.strokeStyle = "#ffffff";
+    c.stroke();
+  }
   c.textAlign = "right";
+  c.fillStyle = "#476078";
   c.fillText("min", x(92), height - 3);
 }
 
 new ResizeObserver(desenhar).observe(tela);
+
+function atualizar() {
+  const ponto = tempo.valueAsNumber;
+  const textoTempo = pontoFormatado.format(78 + ponto / 10) + " min";
+  leituraTempo.value = textoTempo;
+  tempo.setAttribute("aria-valuetext", textoTempo);
+  leituraSem.textContent = valorFormatado.format(sinais.sem[ponto]) + " °C";
+  leituraCom.textContent = valorFormatado.format(sinais.com[ponto]) + " °C";
+  desenhar();
+}
+
+function pausar() {
+  cancelAnimationFrame(animacao);
+  animacao = 0;
+  botao.textContent = "Reproduzir";
+}
+tempo.addEventListener("input", () => { pausar(); atualizar(); });
+tela.addEventListener("click", evento => {
+  const {width, left} = tela.getBoundingClientRect();
+  tempo.value = Math.round(Math.max(0, Math.min(1, (evento.clientX - left - 31) / (width - 43))) * 140);
+  pausar();
+  atualizar();
+});
+botao.addEventListener("click", () => {
+  if (animacao) { pausar(); return; }
+  if (reduzir.matches) { tempo.value = 140; atualizar(); return; }
+  tempo.value = 0;
+  atualizar();
+  botao.textContent = "Pausar";
+  const inicio = performance.now();
+  const avancar = agora => {
+    const proximo = Math.min(140, Math.floor((agora - inicio) / 28));
+    if (proximo !== tempo.valueAsNumber) { tempo.value = proximo; atualizar(); }
+    if (proximo < 140) animacao = requestAnimationFrame(avancar);
+    else pausar();
+  };
+  animacao = requestAnimationFrame(avancar);
+});
+reduzir.addEventListener("change", () => { if (reduzir.matches) pausar(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) pausar(); });
+document.querySelector(".ensaio-controles").hidden = false;
+atualizar();
