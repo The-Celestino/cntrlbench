@@ -9,8 +9,9 @@
   <link rel="stylesheet" href="./estilo.css?v=inicio3">
   <link rel="stylesheet" href="inicio.css?v=planta1">
   <link rel="stylesheet" href="home.css?v=bancada1">
+  <link rel="stylesheet" href="tanque.css?v=nivel1">
 </head>
-<body class='pagina-inicio'>
+<body class="pagina-inicio">
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
   <header>
     <div class="cabecalho largura">
@@ -38,14 +39,17 @@
         <div class="hero-acoes"><a class="botao acao-bancada" href="#caso">Experimentar o simulador <span aria-hidden="true">↘</span></a><a href="downloads/Toolbox-Controle-Avancado.zip" download="CntrlBench-Windows.zip" class="botao acao-download">Baixar para Windows</a></div>
       </div>
       <div class="largura largura-inicio hero-cena">
-        <div class="bancada-modelo" aria-hidden="true">
-          <i class="base-tanque"></i><i class="tubo-tanque tubo-entrada"></i><i class="tubo-tanque tubo-saida"></i>
-          <i class="tanque-suporte tanque-suporte-esquerdo"></i><i class="tanque-suporte tanque-suporte-direito"></i>
-          <i class="tanque-corpo"><i class="tanque-porta"></i><i class="tanque-indicador"></i></i><i class="tanque-bocal"></i>
-        </div>
-        <div class="bancada-dado" hidden>
-          <button class="bancada-chave" type="button" role="switch" aria-checked="true"><span>Alimentação +8 °C</span><i aria-hidden="true"></i></button>
-          <p>MPC com feedforward <strong id="leitura-cena">58,78 °C</strong></p>
+
+          <div class="bancada-modelo bancada-modelo-hero" data-tanque-nivel aria-hidden="true">
+            <i class="base-tanque"></i><i class="tubo-tanque tubo-entrada"></i><i class="tubo-tanque tubo-saida"></i>
+            <i class="tanque-suporte tanque-suporte-esquerdo"></i><i class="tanque-suporte tanque-suporte-direito"></i>
+            <i class="tanque-corpo"><i class="tanque-porta"></i><i class="tanque-indicador"></i><i class="tanque-janela"><i></i></i></i><i class="tanque-bocal"></i>
+          </div>
+        <div class="bancada-dado bancada-atalho" data-simulador-nivel hidden>
+          <label for="cenario-cena">Experimente na bancada</label>
+          <select id="cenario-cena" data-cenario-nivel><option value="referencia">Elevar o nível desejado</option><option value="vazao">Aumentar a vazão de saída</option><option value="limite">Limitar a abertura da válvula</option></select>
+          <div class="bancada-acao-visor"><button class="botao compacto" type="button" data-reproduzir-nivel>Reproduzir</button><p><span data-visor-nivel="modo">Controle PI</span><strong data-visor-nivel="nivel">50,0 cm</strong></p></div>
+          <a href="#caso">Ver nível e abertura no gráfico</a>
         </div>
       </div>
       <div class="largura largura-inicio hero-credito"><a href="https://commons.wikimedia.org/wiki/File:Refinery.jpg">Refinaria na baía de İzmit · isakarakus / Wikimedia Commons</a></div>
@@ -83,8 +87,8 @@
             </section>
             <section class="fluxo-painel" id="fluxo-simular" aria-label="Simular">
               <div><h3>Compare estratégias na mesma planta</h3><p>Ajuste parâmetros e veja como a resposta muda. Compare estratégias clássicas, projeto em espaço de estados e MPC, e exporte os sinais para analisar os resultados.</p>
-                <a href="ferramentas.html#demo-simular">Ver o ensaio e baixar os dados</a></div>
-              <figure class="fluxo-curva"><img src="marca/previa-mpc.png" width="900" height="300" loading="lazy" alt="Curvas de temperatura com e sem feedforward. A resposta com feedforward permanece próxima da referência."><figcaption>Temperatura (°C) ao longo do tempo (min) no ensaio de MPC.</figcaption></figure>
+                <a href="#caso">Experimentar o ensaio de nível</a></div>
+              <dl class="fluxo-comparacao"><div><dt>Controle PI</dt><dd>A abertura acompanha o erro de nível.</dd></div><div><dt>Válvula fixa</dt><dd>A abertura permanece no valor inicial.</dd></div></dl>
             </section>
             <section class="fluxo-painel" id="fluxo-diagramar" aria-label="Diagramar">
               <div><h3>Deixe a malha pronta para compartilhar</h3><p>Monte o diagrama de blocos, nomeie os sinais e exporte uma imagem para o relatório ou um JSON editável para a próxima revisão.</p>
@@ -98,32 +102,59 @@
         </div>
       </div>
     </section>
-    <section class="faixa-caso" id="caso" aria-labelledby="titulo-caso">
-      <div class="largura largura-inicio caso-layout">
-        <div class="caso-texto">
-          <h2 id="titulo-caso">E se a alimentação esquentar 8 °C?</h2>
-          <p>Num tanque aquecido simulado, a mudança chega aos 80 minutos. Compare o MPC com e sem feedforward para ver o efeito dessa informação na temperatura do tanque.</p>
-          <div class="caso-fases" aria-label="Momentos do ensaio" hidden>
-            <button type="button" data-tempo="0" aria-pressed="false">78 min <span>Antes da mudança</span></button>
-            <button type="button" data-tempo="25" aria-pressed="true">80,5 min <span>Logo após a mudança</span></button>
-            <button type="button" data-tempo="140" aria-pressed="false">92 min <span>Em regime</span></button>
-          </div>
-          <a class="caso-dados" href="downloads/exemplos/tanque-mpc.csv" download>Baixar dados do ensaio (CSV)</a>
-        </div>
 
-      <figure class="ensaio" id="ensaio-mpc">
-        <div class="ensaio-cabecalho"><strong>MPC no tanque aquecido</strong><span>Temperatura (°C)</span></div>
-        <canvas id="resposta" role="img" aria-label="Comparação entre MPC com e sem feedforward no tanque aquecido" hidden></canvas>
-        <noscript><img class="ensaio-fallback" src="marca/previa-mpc.png" width="900" height="300" alt="A temperatura com feedforward permanece perto da referência após a perturbação, enquanto a temperatura sem feedforward sobe."></noscript>
-        <div class="legenda" aria-hidden="true"><span><i></i> Sem feedforward</span><span><i class="legenda-ff"></i> Com feedforward</span><span><i class="legenda-ref"></i> Referência</span></div>
-        <div class="ensaio-controles" hidden>
-          <label for="tempo-ensaio">Tempo <output id="leitura-tempo" for="tempo-ensaio" aria-live="off">80,5 min</output></label>
-          <input id="tempo-ensaio" type="range" min="0" max="140" value="25" step="1">
-          <button id="reproduzir-ensaio" class="botao neutro compacto" type="button">Reproduzir</button>
-          <div class="ensaio-leitura"><span>Sem feedforward <strong id="leitura-sem"></strong></span><span>Com feedforward <strong id="leitura-com"></strong></span></div>
+    <section class="faixa-caso faixa-nivel" id="caso" aria-labelledby="titulo-caso">
+      <div class="largura largura-inicio">
+        <header class="nivel-cabecalho">
+          <h2 id="titulo-caso">Controle de nível em ação</h2>
+          <p>Compare uma válvula fixa com uma malha PI no mesmo tanque. Acompanhe o nível e a abertura da válvula para entender como o controle reage a uma mudança de operação.</p>
+        </header>
+        <div class="bancada-lab" data-simulador-nivel hidden>
+          <div class="nivel-painel">
+            <div class="nivel-escolhas">
+              <label for="cenario-nivel">Cenário</label><select id="cenario-nivel" data-cenario-nivel aria-describedby="explicacao-nivel"><option value="referencia">Elevar o nível desejado</option><option value="vazao">Aumentar a vazão de saída</option><option value="limite">Limitar a abertura da válvula</option></select>
+              <p id="explicacao-nivel">A referência sobe de 50 para 70 cm ao minuto 4.</p>
+              <label for="modo-nivel">Mostrar no tanque</label>
+              <select id="modo-nivel"><option value="pi">Controle PI</option><option value="fixa">Válvula fixa</option></select>
+            </div>
+            <div class="nivel-cena">
+          <div class="bancada-modelo bancada-modelo-lab" data-tanque-nivel aria-hidden="true">
+            <i class="base-tanque"></i><i class="tubo-tanque tubo-entrada"></i><i class="tubo-tanque tubo-saida"></i>
+            <i class="tanque-suporte tanque-suporte-esquerdo"></i><i class="tanque-suporte tanque-suporte-direito"></i>
+            <i class="tanque-corpo"><i class="tanque-porta"></i><i class="tanque-indicador"></i><i class="tanque-janela"><i></i></i></i><i class="tanque-bocal"></i>
+          </div></div>
+            <dl class="nivel-leituras">
+              <div><dt>Nível atual</dt><dd data-visor-nivel="nivel">50,0 cm</dd></div>
+              <div><dt>Referência</dt><dd data-visor-nivel="alvo">50 cm</dd></div>
+              <div><dt>Abertura</dt><dd data-visor-nivel="abertura">37,6%</dd></div>
+              <div><dt>Vazão de saída</dt><dd data-visor-nivel="saida">120 L/min</dd></div>
+            </dl>
+            <p id="condicao-nivel">Válvula na faixa</p>
+          </div>
+          <div class="nivel-resultados">
+            <div class="legenda nivel-legenda" aria-label="Traços dos gráficos"><span><i class="legenda-ff"></i> Controle PI</span><span><i></i> Válvula fixa</span><span><i class="legenda-ref"></i> Referência ou limite</span></div>
+            <div class="nivel-graficos">
+              <figure><figcaption>Nível do tanque <span>cm</span></figcaption><canvas data-grafico-nivel="nivel" role="img" aria-label="Nível do tanque e referência ao longo do ensaio"></canvas></figure>
+              <figure><figcaption>Abertura da válvula <span>%</span></figcaption><canvas data-grafico-nivel="abertura" role="img" aria-label="Abertura da válvula e limite de atuação ao longo do ensaio"></canvas></figure>
+            </div>
+            <div class="nivel-transporte">
+              <label for="tempo-nivel">Linha do tempo <output for="tempo-nivel" data-visor-nivel="tempo" aria-live="off">0,0 min</output></label>
+              <input id="tempo-nivel" type="range" min="0" max="600" step="1" value="0">
+              <div class="nivel-botoes"><button class="botao" type="button" data-reproduzir-nivel>Reproduzir</button><button class="botao neutro" type="button" id="reiniciar-nivel">Reiniciar</button><button class="nivel-download" type="button" id="exportar-nivel">Baixar dados (CSV)</button></div>
+              <p id="status-nivel" role="status" class="visualmente-oculto"></p>
+            </div>
+            <div class="nivel-comparacao">
+              <p><strong>Controle PI</strong> <span data-visor-nivel="nivelPI">50,0 cm</span> · IAE <span data-visor-nivel="iaePI">0,0</span> cm·min</p>
+              <p><strong>Válvula fixa</strong> <span data-visor-nivel="nivelFixo">50,0 cm</span> · IAE <span data-visor-nivel="iaeFixo">0,0</span> cm·min</p>
+            </div>
+          </div>
         </div>
-        <figcaption>Aos 80 min, a alimentação aquece 8 °C. <a href="assuntos/mpc-visao-geral.html">Ler o roteiro de MPC</a>.</figcaption>
-      </figure>
+        <noscript><p>Ative JavaScript para experimentar a simulação no navegador.</p></noscript>
+        <details class="nivel-metodo"><summary>Modelo e hipóteses do ensaio</summary>
+          <p>O balanço de volume é <code>A·dh/dt = Qentrada − Qsaída</code>. O tanque tem área de 1 m² e altura de 1 m. A entrada é proporcional à abertura, até 320 L/min. A saída por gravidade segue <code>0,17√h</code> em m³/min, com o nível em metros. Nos dois modos, o tanque parte de 50 cm em equilíbrio.</p>
+          <p>O PI usa Kp = 2,6 m⁻¹ e Ki = 0,8 (m·min)⁻¹, com integração condicional quando o atuador satura. O modelo avança por Euler com passo de 0,05 min. O IAE soma o erro absoluto a partir da mudança no minuto 4.</p>
+          <ul><li><a href="https://apmonitor.com/apps/level/instructions.php">APMonitor · Balanço e controle de nível em tanque</a></li><li><a href="https://www.mathworks.com/help/simulink/slref/anti-windup-control-using-a-pid-controller.html">MathWorks · Integração condicional em controladores PID</a></li></ul>
+        </details>
       </div>
     </section>
     <section class="faixa-recursos" aria-labelledby="titulo-recursos">
@@ -163,8 +194,8 @@
     <ul class="busca-resultados"></ul>
   </dialog>
   <script type="module" src="./busca-rapida.js"></script>
-<script src="resposta.js?v=planta1" defer></script>
-  <script src="inicio.js?v=planta1" defer></script>
-  <script src="cena.js?v=bancada1" defer></script>
+<script src="inicio.js?v=nivel1" defer></script>
+  <script src="cena.js?v=nivel1" defer></script>
+  <script type="module" src="tanque-ensaio.mjs?v=nivel1"></script>
 </body>
 </html>

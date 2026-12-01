@@ -1,5 +1,11 @@
 [
   {
+    "titulo": "Simulador de nível do tanque",
+    "grupo": "Ferramentas",
+    "url": "index.html#caso",
+    "termos": "PI válvula tanque balanço"
+  },
+  {
     "titulo": "Converter MATLAB para Python",
     "grupo": "Ferramentas",
     "url": "ferramentas.html#demo-converter"

@@ -9,20 +9,22 @@ window.addEventListener("hashchange", abrirApoio);
 abrirApoio();
 
 const fases = document.querySelector(".caso-fases");
-const momentos = [...fases.querySelectorAll("button")];
-const controleTempo = document.querySelector("#tempo-ensaio");
-controleTempo.addEventListener("amostra-ensaio", () => {
-  for (const botao of momentos) {
-    botao.setAttribute("aria-pressed", String(controleTempo.value === botao.dataset.tempo));
-  }
-});
-fases.addEventListener("click", evento => {
-  const botao = evento.target.closest("button");
-  if (!botao) return;
-  controleTempo.value = botao.dataset.tempo;
-  controleTempo.dispatchEvent(new Event("input"));
-});
-fases.hidden = false;
+if (fases) {
+  const momentos = [...fases.querySelectorAll("button")];
+  const controleTempo = document.querySelector("#tempo-ensaio");
+  controleTempo.addEventListener("amostra-ensaio", () => {
+    for (const botao of momentos) {
+      botao.setAttribute("aria-pressed", String(controleTempo.value === botao.dataset.tempo));
+    }
+  });
+  fases.addEventListener("click", evento => {
+    const botao = evento.target.closest("button");
+    if (!botao) return;
+    controleTempo.value = botao.dataset.tempo;
+    controleTempo.dispatchEvent(new Event("input"));
+  });
+  fases.hidden = false;
+}
 
 const etapas = document.querySelector(".fluxo-etapas");
 const abas = [...etapas.querySelectorAll("button")];

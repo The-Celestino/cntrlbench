@@ -11,6 +11,7 @@ const leituraSem = document.querySelector("#leitura-sem");
 const leituraCom = document.querySelector("#leitura-com");
 const reduzir = matchMedia("(prefers-reduced-motion: reduce)");
 let animacao = 0;
+let revelarCurvas = false;
 
 function desenhar() {
   const {width, height} = tela.getBoundingClientRect();
@@ -55,18 +56,22 @@ function desenhar() {
   c.lineTo(x(92), y(sinais.referencia));
   c.stroke();
   c.setLineDash([]);
-  for (const [valores, cor] of [[sinais.sem, "#965718"], [sinais.com, "#1b4e86"]]) {
+  const ponto = tempo.valueAsNumber;
+  const series = [[sinais.sem, "#965718"], [sinais.com, "#1b4e86"]];
+  function desenharSerie(valores, cor, fim) {
     c.beginPath();
     c.lineWidth = 2.2;
     c.strokeStyle = cor;
-    valores.forEach((v, i) => {
-      const t = 78 + i * .1;
-      if (i === 0) c.moveTo(x(t), y(v));
-      else c.lineTo(x(t), y(v));
-    });
+    c.moveTo(x(78), y(valores[0]));
+    for (let i = 1; i <= fim; i++) c.lineTo(x(78 + i * .1), y(valores[i]));
     c.stroke();
   }
-  const ponto = tempo.valueAsNumber;
+  if (revelarCurvas) {
+    c.globalAlpha = .2;
+    for (const [valores, cor] of series) desenharSerie(valores, cor, valores.length - 1);
+    c.globalAlpha = 1;
+  }
+  for (const [valores, cor] of series) desenharSerie(valores, cor, revelarCurvas ? ponto : valores.length - 1);
   const posicao = x(78 + ponto / 10);
   c.beginPath();
   c.strokeStyle = "#0b3667";
@@ -115,12 +120,14 @@ tela.addEventListener("click", evento => {
 botao.addEventListener("click", () => {
   if (animacao) { pausar(); return; }
   if (reduzir.matches) { tempo.value = 140; atualizar(); return; }
-  tempo.value = 0;
+  if (!revelarCurvas || tempo.valueAsNumber >= 140) tempo.value = 0;
+  revelarCurvas = true;
   atualizar();
   botao.textContent = "Pausar";
   const inicio = performance.now();
+  const pontoInicial = tempo.valueAsNumber;
   const avancar = agora => {
-    const proximo = Math.min(140, Math.floor((agora - inicio) / 28));
+    const proximo = Math.min(140, pontoInicial + Math.floor((agora - inicio) / 70));
     if (proximo !== tempo.valueAsNumber) { tempo.value = proximo; atualizar(); }
     if (proximo < 140) animacao = requestAnimationFrame(avancar);
     else pausar();

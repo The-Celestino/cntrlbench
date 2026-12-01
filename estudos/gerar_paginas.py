@@ -91,10 +91,11 @@ OUTROS_MATERIAIS = {
 def pagina(titulo, prefixo, conteudo, atual, scripts=""):
     situacao = ' aria-current="page"'
     inicio = atual == "inicio"
-    descricao_marca = "" if inicio else "<small>Ferramentas para Controle</small>"
     estilo_inicio = ('  <link rel="stylesheet" href="inicio.css?v=planta1">\n'
-                     '  <link rel="stylesheet" href="home.css?v=bancada1">\n') if inicio else ""
-    largura_conteudo = "" if inicio else ' class="largura"'
+                     '  <link rel="stylesheet" href="home.css?v=bancada1">\n'
+                     '  <link rel="stylesheet" href="tanque.css?v=nivel1">\n') if inicio else (
+                         f'  <link rel="stylesheet" href="{prefixo}internas.css?v=nivel1">\n')
+    classe_pagina = "pagina-inicio" if inicio else "pagina-interna"
     return f"""<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -105,11 +106,11 @@ def pagina(titulo, prefixo, conteudo, atual, scripts=""):
   <link rel="icon" type="image/png" href="{prefixo}marca/cntrlbench-aba.png">
   <link rel="stylesheet" href="{prefixo}estilo.css?v=inicio3">
 {estilo_inicio}</head>
-<body{" class='pagina-inicio'" if inicio else ""}>
+<body class="{classe_pagina}">
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
   <header>
     <div class="cabecalho largura">
-      <a class="marca-produto" href="{prefixo}index.html"{situacao if inicio else ""}><img class="marca-sinal" src="{prefixo}marca/cntrlbench.png" width="44" height="44" alt=""><span>CntrlBench{descricao_marca}</span></a>
+      <a class="marca-produto" href="{prefixo}index.html"{situacao if inicio else ""}><img class="marca-sinal" src="{prefixo}marca/cntrlbench.png" width="44" height="44" alt=""><span>CntrlBench</span></a>
       <a class="vinculo-poli" href="{ESCOLA}"><img class="poli" src="{prefixo}marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
     </div>
     <nav class="menu" aria-label="Navegação principal"><div class="largura">
@@ -119,7 +120,7 @@ def pagina(titulo, prefixo, conteudo, atual, scripts=""):
       <button type="button" class="menu-busca" data-buscar hidden>Buscar <kbd>Ctrl K</kbd></button>
     </div></nav>
   </header>
-  <main id="conteudo"{largura_conteudo}>
+  <main id="conteudo">
 {conteudo.rstrip()}
   </main>
   <footer><div class="largura rodape">
@@ -191,8 +192,11 @@ def roteiro(item, itens):
     ensaio = ENSAIOS.get(slug)
     pratica = f'<p class="pratica">{escape(ensaio)}</p>' if ensaio else ""
     conteudo = f"""
-    <nav class="trilha" aria-label="Localização"><a href="./">Assuntos</a><span aria-hidden="true">/</span><a href="./#modulo-{grupo}">{escape(modulo)}</a></nav>
-    <header class="titulo-pagina"><h1>{nome}</h1><p>{escape(item["resumo"])}</p></header>
+    <header class="faixa-interna faixa-roteiro"><div class="largura largura-interna">
+      <nav class="trilha" aria-label="Localização"><a href="./">Biblioteca</a><span aria-hidden="true">/</span><a href="./#modulo-{grupo}">{escape(modulo)}</a></nav>
+      <h1>{nome}</h1><p>{escape(item["resumo"])}</p>
+    </div></header>
+    <div class="miolo-interno largura largura-interna">
     <div class="roteiro">
       <aside class="indice-fixo"><nav aria-label="Nesta página"><h2>Nesta página</h2>
         <a href="#fundamento">Fundamento</a><a href="#procedimento">Roteiro de estudo</a>
@@ -217,7 +221,8 @@ def roteiro(item, itens):
       </article>
     </div>
     <nav class="sequencia" aria-label="Sequência de estudo">{navegacao}</nav>
-    <section class="relacionados"><h2>Mais deste módulo</h2><ul class="recursos">{links(irmaos)}</ul></section>"""
+    <section class="relacionados"><h2>Mais deste módulo</h2><ul class="recursos">{links(irmaos)}</ul></section>
+    </div>"""
     return pagina(item["titulo"], "../", conteudo, "assuntos", '<script src="../leitura.js" defer></script>')
 
 
@@ -238,8 +243,12 @@ def lista_modulos(itens):
 
 def indice(itens):
     conteudo = f"""
-    <header class="titulo-pagina"><h1>Biblioteca de controle</h1>
-      <p>Explore técnicas de controle, compare aplicações e consulte as referências.</p></header>
+    <header class="faixa-interna faixa-biblioteca"><div class="largura largura-interna destaque-interno">
+      <div><h1>Biblioteca de controle</h1><p>{len(itens)} assuntos com aplicações, exercícios resolvidos e referências para aprofundar.</p></div>
+      <figure class="foto-interna"><img src="../plantas/destilacao-montreal-mobile.webp" width="610" height="405" alt="Torres de destilação de uma refinaria em Montreal"><figcaption>Montreal · <a href="https://commons.wikimedia.org/wiki/File:Shell_Montreal_East_Refinery.jpg">Fredoues / Wikimedia Commons</a></figcaption></figure>
+    </div></header>
+    <div class="miolo-interno largura largura-interna">
+    <div class="filtros-biblioteca">
     <nav class="modulos-nav" aria-label="Módulos">
       <a href="./" data-filtro="">Todos</a>
       {"".join(f'<a data-filtro="{i}" href="#modulo-{i}">{escape(dados[0])}</a>' for i, dados in MODULOS.items())}
@@ -249,7 +258,9 @@ def indice(itens):
       <input type="search" id="filtrar-assuntos" placeholder="Ex.: cascata, Smith ou MPC">
       <p id="busca-resultado" role="status"></p>
     </div>
+    </div>
     {lista_modulos(itens)}
+    </div>
     """
     return pagina("Assuntos da ENGF96", "../", conteudo, "assuntos",
                   '<script src="../buscar.js?v=cntrlbench" defer></script>')
@@ -333,14 +344,17 @@ def grafico_interativo():
 
 def ferramentas():
     conteudo = f"""
-    <header class="titulo-pagina">
-      <h1>Ferramentas em ação</h1>
-      <p>Compare códigos, explore os dados do ensaio e edite a malha no CntrlBench.</p>
-    </header>
-{vitrine()}"""
+    <header class="faixa-interna faixa-ferramentas"><div class="largura largura-interna destaque-interno">
+      <div><h1>Ferramentas em ação</h1><p>Compare a conversão MATLAB–Python, examine um ensaio de MPC e baixe uma malha editável.</p>
+      <a class="botao" href="index.html#caso">Testar o simulador de nível</a></div>
+      <figure class="foto-interna"><img src="plantas/port-arthur-mobile.webp" width="720" height="490" alt="Torres e equipamentos iluminados da refinaria de Port Arthur"><figcaption>Port Arthur · <a href="https://commons.wikimedia.org/wiki/File:Industrial-720706_640.jpg">Carol M. Highsmith / Library of Congress</a></figcaption></figure>
+    </div></header>
+    <div class="miolo-interno largura largura-interna">
+{vitrine()}
+    </div>"""
     return pagina("Ferramentas em ação", "./", conteudo, "ferramentas",
                   '<script src="demonstracao.js?v=inicio3" defer></script>\n'
-                  '  <script src="resposta.js?v=planta1" defer></script>')
+                  '  <script src="resposta.js?v=nivel1" defer></script>')
 
 
 def fluxo_inicio():
@@ -367,8 +381,8 @@ def fluxo_inicio():
             </section>
             <section class="fluxo-painel" id="fluxo-simular" aria-label="Simular">
               <div><h3>Compare estratégias na mesma planta</h3><p>Ajuste parâmetros e veja como a resposta muda. Compare estratégias clássicas, projeto em espaço de estados e MPC, e exporte os sinais para analisar os resultados.</p>
-                <a href="ferramentas.html#demo-simular">Ver o ensaio e baixar os dados</a></div>
-              <figure class="fluxo-curva"><img src="marca/previa-mpc.png" width="900" height="300" loading="lazy" alt="Curvas de temperatura com e sem feedforward. A resposta com feedforward permanece próxima da referência."><figcaption>Temperatura (°C) ao longo do tempo (min) no ensaio de MPC.</figcaption></figure>
+                <a href="#caso">Experimentar o ensaio de nível</a></div>
+              <dl class="fluxo-comparacao"><div><dt>Controle PI</dt><dd>A abertura acompanha o erro de nível.</dd></div><div><dt>Válvula fixa</dt><dd>A abertura permanece no valor inicial.</dd></div></dl>
             </section>
             <section class="fluxo-painel" id="fluxo-diagramar" aria-label="Diagramar">
               <div><h3>Deixe a malha pronta para compartilhar</h3><p>Monte o diagrama de blocos, nomeie os sinais e exporte uma imagem para o relatório ou um JSON editável para a próxima revisão.</p>
@@ -380,6 +394,74 @@ def fluxo_inicio():
             </section>
           </div>
         </div>
+      </div>
+    </section>"""
+
+
+OPCOES_NIVEL = ('<option value="referencia">Elevar o nível desejado</option>'
+                '<option value="vazao">Aumentar a vazão de saída</option>'
+                '<option value="limite">Limitar a abertura da válvula</option>')
+
+
+def desenho_nivel(classe):
+    return f"""
+          <div class="bancada-modelo {classe}" data-tanque-nivel aria-hidden="true">
+            <i class="base-tanque"></i><i class="tubo-tanque tubo-entrada"></i><i class="tubo-tanque tubo-saida"></i>
+            <i class="tanque-suporte tanque-suporte-esquerdo"></i><i class="tanque-suporte tanque-suporte-direito"></i>
+            <i class="tanque-corpo"><i class="tanque-porta"></i><i class="tanque-indicador"></i><i class="tanque-janela"><i></i></i></i><i class="tanque-bocal"></i>
+          </div>"""
+
+
+def bancada_nivel():
+    return f"""
+    <section class="faixa-caso faixa-nivel" id="caso" aria-labelledby="titulo-caso">
+      <div class="largura largura-inicio">
+        <header class="nivel-cabecalho">
+          <h2 id="titulo-caso">Controle de nível em ação</h2>
+          <p>Compare uma válvula fixa com uma malha PI no mesmo tanque. Acompanhe o nível e a abertura da válvula para entender como o controle reage a uma mudança de operação.</p>
+        </header>
+        <div class="bancada-lab" data-simulador-nivel hidden>
+          <div class="nivel-painel">
+            <div class="nivel-escolhas">
+              <label for="cenario-nivel">Cenário</label><select id="cenario-nivel" data-cenario-nivel aria-describedby="explicacao-nivel">{OPCOES_NIVEL}</select>
+              <p id="explicacao-nivel">A referência sobe de 50 para 70 cm ao minuto 4.</p>
+              <label for="modo-nivel">Mostrar no tanque</label>
+              <select id="modo-nivel"><option value="pi">Controle PI</option><option value="fixa">Válvula fixa</option></select>
+            </div>
+            <div class="nivel-cena">{desenho_nivel("bancada-modelo-lab")}</div>
+            <dl class="nivel-leituras">
+              <div><dt>Nível atual</dt><dd data-visor-nivel="nivel">50,0 cm</dd></div>
+              <div><dt>Referência</dt><dd data-visor-nivel="alvo">50 cm</dd></div>
+              <div><dt>Abertura</dt><dd data-visor-nivel="abertura">37,6%</dd></div>
+              <div><dt>Vazão de saída</dt><dd data-visor-nivel="saida">120 L/min</dd></div>
+            </dl>
+            <p id="condicao-nivel">Válvula na faixa</p>
+          </div>
+          <div class="nivel-resultados">
+            <div class="legenda nivel-legenda" aria-label="Traços dos gráficos"><span><i class="legenda-ff"></i> Controle PI</span><span><i></i> Válvula fixa</span><span><i class="legenda-ref"></i> Referência ou limite</span></div>
+            <div class="nivel-graficos">
+              <figure><figcaption>Nível do tanque <span>cm</span></figcaption><canvas data-grafico-nivel="nivel" role="img" aria-label="Nível do tanque e referência ao longo do ensaio"></canvas></figure>
+              <figure><figcaption>Abertura da válvula <span>%</span></figcaption><canvas data-grafico-nivel="abertura" role="img" aria-label="Abertura da válvula e limite de atuação ao longo do ensaio"></canvas></figure>
+            </div>
+            <div class="nivel-transporte">
+              <label for="tempo-nivel">Linha do tempo <output for="tempo-nivel" data-visor-nivel="tempo" aria-live="off">0,0 min</output></label>
+              <input id="tempo-nivel" type="range" min="0" max="600" step="1" value="0">
+              <div class="nivel-botoes"><button class="botao" type="button" data-reproduzir-nivel>Reproduzir</button><button class="botao neutro" type="button" id="reiniciar-nivel">Reiniciar</button><button class="nivel-download" type="button" id="exportar-nivel">Baixar dados (CSV)</button></div>
+              <p id="status-nivel" role="status" class="visualmente-oculto"></p>
+            </div>
+            <div class="nivel-comparacao">
+              <p><strong>Controle PI</strong> <span data-visor-nivel="nivelPI">50,0 cm</span> · IAE <span data-visor-nivel="iaePI">0,0</span> cm·min</p>
+              <p><strong>Válvula fixa</strong> <span data-visor-nivel="nivelFixo">50,0 cm</span> · IAE <span data-visor-nivel="iaeFixo">0,0</span> cm·min</p>
+            </div>
+          </div>
+        </div>
+        <noscript><p>Ative JavaScript para experimentar a simulação no navegador.</p></noscript>
+        <details class="nivel-metodo"><summary>Modelo e hipóteses do ensaio</summary>
+          <p>O balanço de volume é <code>A·dh/dt = Qentrada − Qsaída</code>. O tanque tem área de 1 m² e altura de 1 m. A entrada é proporcional à abertura, até 320 L/min. A saída por gravidade segue <code>0,17√h</code> em m³/min, com o nível em metros. Nos dois modos, o tanque parte de 50 cm em equilíbrio.</p>
+          <p>O PI usa Kp = 2,6 m⁻¹ e Ki = 0,8 (m·min)⁻¹, com integração condicional quando o atuador satura. O modelo avança por Euler com passo de 0,05 min. O IAE soma o erro absoluto a partir da mudança no minuto 4.</p>
+          <ul>{links([("APMonitor · Balanço e controle de nível em tanque", "https://apmonitor.com/apps/level/instructions.php"),
+            ("MathWorks · Integração condicional em controladores PID", "https://www.mathworks.com/help/simulink/slref/anti-windup-control-using-a-pid-controller.html")])}</ul>
+        </details>
       </div>
     </section>"""
 
@@ -399,14 +481,12 @@ def inicio(itens):
         <div class="hero-acoes"><a class="botao acao-bancada" href="#caso">Experimentar o simulador <span aria-hidden="true">↘</span></a>{baixar} class="botao acao-download">Baixar para Windows</a></div>
       </div>
       <div class="largura largura-inicio hero-cena">
-        <div class="bancada-modelo" aria-hidden="true">
-          <i class="base-tanque"></i><i class="tubo-tanque tubo-entrada"></i><i class="tubo-tanque tubo-saida"></i>
-          <i class="tanque-suporte tanque-suporte-esquerdo"></i><i class="tanque-suporte tanque-suporte-direito"></i>
-          <i class="tanque-corpo"><i class="tanque-porta"></i><i class="tanque-indicador"></i></i><i class="tanque-bocal"></i>
-        </div>
-        <div class="bancada-dado" hidden>
-          <button class="bancada-chave" type="button" role="switch" aria-checked="true"><span>Alimentação +8 °C</span><i aria-hidden="true"></i></button>
-          <p>MPC com feedforward <strong id="leitura-cena">58,78 °C</strong></p>
+{desenho_nivel("bancada-modelo-hero")}
+        <div class="bancada-dado bancada-atalho" data-simulador-nivel hidden>
+          <label for="cenario-cena">Experimente na bancada</label>
+          <select id="cenario-cena" data-cenario-nivel>{OPCOES_NIVEL}</select>
+          <div class="bancada-acao-visor"><button class="botao compacto" type="button" data-reproduzir-nivel>Reproduzir</button><p><span data-visor-nivel="modo">Controle PI</span><strong data-visor-nivel="nivel">50,0 cm</strong></p></div>
+          <a href="#caso">Ver nível e abertura no gráfico</a>
         </div>
       </div>
       <div class="largura largura-inicio hero-credito"><a href="https://commons.wikimedia.org/wiki/File:Refinery.jpg">Refinaria na baía de İzmit · isakarakus / Wikimedia Commons</a></div>
@@ -422,21 +502,7 @@ def inicio(itens):
       </figure>
     </section>
 {fluxo_inicio()}
-    <section class="faixa-caso" id="caso" aria-labelledby="titulo-caso">
-      <div class="largura largura-inicio caso-layout">
-        <div class="caso-texto">
-          <h2 id="titulo-caso">E se a alimentação esquentar 8 °C?</h2>
-          <p>Num tanque aquecido simulado, a mudança chega aos 80 minutos. Compare o MPC com e sem feedforward para ver o efeito dessa informação na temperatura do tanque.</p>
-          <div class="caso-fases" aria-label="Momentos do ensaio" hidden>
-            <button type="button" data-tempo="0" aria-pressed="false">78 min <span>Antes da mudança</span></button>
-            <button type="button" data-tempo="25" aria-pressed="true">80,5 min <span>Logo após a mudança</span></button>
-            <button type="button" data-tempo="140" aria-pressed="false">92 min <span>Em regime</span></button>
-          </div>
-          <a class="caso-dados" href="downloads/exemplos/tanque-mpc.csv" download>Baixar dados do ensaio (CSV)</a>
-        </div>
-{grafico_interativo()}
-      </div>
-    </section>
+{bancada_nivel()}
     <section class="faixa-recursos" aria-labelledby="titulo-recursos">
       <div class="largura largura-inicio recursos-layout">
         <div>
@@ -460,9 +526,9 @@ def inicio(itens):
       </div>
     </section>"""
     return pagina("Ferramentas para Controle", "./", conteudo, "inicio",
-                  '<script src="resposta.js?v=planta1" defer></script>\n'
-                  '  <script src="inicio.js?v=planta1" defer></script>\n'
-                  '  <script src="cena.js?v=bancada1" defer></script>')
+                  '<script src="inicio.js?v=nivel1" defer></script>\n'
+                  '  <script src="cena.js?v=nivel1" defer></script>\n'
+                  '  <script type="module" src="tanque-ensaio.mjs?v=nivel1"></script>')
 
 
 def main():
@@ -485,6 +551,7 @@ def main():
     for item in itens:
         (pasta/f'{item["slug"]}.html').write_text(roteiro(item, itens), encoding="utf-8", newline="\n")
     indice_busca = [
+        {"titulo": "Simulador de nível do tanque", "grupo": "Ferramentas", "url": "index.html#caso", "termos": "PI válvula tanque balanço"},
         {"titulo": "Converter MATLAB para Python", "grupo": "Ferramentas", "url": "ferramentas.html#demo-converter"},
         {"titulo": "Reproduzir ensaio MPC", "grupo": "Ferramentas", "url": "ferramentas.html#ensaio-mpc"},
         {"titulo": "Editor de diagramas", "grupo": "Ferramentas", "url": "ferramentas.html#demo-diagramar"},

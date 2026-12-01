@@ -7,12 +7,13 @@
   <title>Assuntos da ENGF96 · CntrlBench</title>
   <link rel="icon" type="image/png" href="../marca/cntrlbench-aba.png">
   <link rel="stylesheet" href="../estilo.css?v=inicio3">
+  <link rel="stylesheet" href="../internas.css?v=nivel1">
 </head>
-<body>
+<body class="pagina-interna">
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
   <header>
     <div class="cabecalho largura">
-      <a class="marca-produto" href="../index.html"><img class="marca-sinal" src="../marca/cntrlbench.png" width="44" height="44" alt=""><span>CntrlBench<small>Ferramentas para Controle</small></span></a>
+      <a class="marca-produto" href="../index.html"><img class="marca-sinal" src="../marca/cntrlbench.png" width="44" height="44" alt=""><span>CntrlBench</span></a>
       <a class="vinculo-poli" href="https://eng.ufba.br/"><img class="poli" src="../marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
     </div>
     <nav class="menu" aria-label="Navegação principal"><div class="largura">
@@ -22,10 +23,14 @@
       <button type="button" class="menu-busca" data-buscar hidden>Buscar <kbd>Ctrl K</kbd></button>
     </div></nav>
   </header>
-  <main id="conteudo" class="largura">
+  <main id="conteudo">
 
-    <header class="titulo-pagina"><h1>Biblioteca de controle</h1>
-      <p>Explore técnicas de controle, compare aplicações e consulte as referências.</p></header>
+    <header class="faixa-interna faixa-biblioteca"><div class="largura largura-interna destaque-interno">
+      <div><h1>Biblioteca de controle</h1><p>21 assuntos com aplicações, exercícios resolvidos e referências para aprofundar.</p></div>
+      <figure class="foto-interna"><img src="../plantas/destilacao-montreal-mobile.webp" width="610" height="405" alt="Torres de destilação de uma refinaria em Montreal"><figcaption>Montreal · <a href="https://commons.wikimedia.org/wiki/File:Shell_Montreal_East_Refinery.jpg">Fredoues / Wikimedia Commons</a></figcaption></figure>
+    </div></header>
+    <div class="miolo-interno largura largura-interna">
+    <div class="filtros-biblioteca">
     <nav class="modulos-nav" aria-label="Módulos">
       <a href="./" data-filtro="">Todos</a>
       <a data-filtro="2" href="#modulo-2">Estratégias clássicas</a><a data-filtro="3" href="#modulo-3">Projeto em espaço de estados</a><a data-filtro="4" href="#modulo-4">Controle preditivo</a>
@@ -35,9 +40,11 @@
       <input type="search" id="filtrar-assuntos" placeholder="Ex.: cascata, Smith ou MPC">
       <p id="busca-resultado" role="status"></p>
     </div>
+    </div>
     <section class="modulo" id="modulo-2" data-modulo><div><h2>Estratégias clássicas</h2><p>Arquiteturas de controle de processos, da cascata à interação entre malhas.</p></div><ul><li data-assunto><a href="cascata.html">Controle em cascata</a><p>Usar uma medição interna para rejeitar uma perturbação antes que chegue à saída principal.</p></li><li data-assunto><a href="feedforward.html">Controle por antecipação</a><p>Compensar uma perturbação mensurável antes que seu efeito domine a saída.</p></li><li data-assunto><a href="razao.html">Controle de razão</a><p>Fazer uma corrente acompanhar proporcionalmente outra corrente medida.</p></li><li data-assunto><a href="limite-cruzado.html">Limite cruzado</a><p>Coordenar duas vazões para respeitar uma razão mínima durante a transição.</p></li><li data-assunto><a href="faixa-dividida.html">Controle por faixa dividida</a><p>Mapear uma única saída de controle para atuadores com regiões de atuação diferentes.</p></li><li data-assunto><a href="seletivo.html">Controle seletivo</a><p>Selecionar a medição ou ação que deve governar a malha naquele instante.</p></li><li data-assunto><a href="override.html">Controle por restrições</a><p>Dar prioridade a uma restrição operacional quando a malha principal se aproxima de um limite.</p></li><li data-assunto><a href="tempo-morto.html">Tempo morto e preditor de Smith</a><p>Entender como atrasos afetam fase e como a predição permite compensá-los.</p></li><li data-assunto><a href="inferencial.html">Controle inferencial</a><p>Estimar uma variável de qualidade difícil de medir e usar a estimativa na malha.</p></li><li data-assunto><a href="adaptativo.html">Controle adaptativo</a><p>Ajustar o modelo ou os ganhos quando a dinâmica do processo varia.</p></li><li data-assunto><a href="multivariavel.html">Controle multivariável</a><p>Avaliar interação entre entradas e saídas e justificar o pareamento de malhas.</p></li></ul></section>
 <section class="modulo" id="modulo-3" data-modulo><div><h2>Projeto em espaço de estados</h2><p>Alocação de polos, servomecanismos, observadores e controle ótimo.</p></div><ul><li data-assunto><a href="alocacao-polos.html">Alocação de polos</a><p>Projetar realimentação de estado para obter polos de malha fechada desejados.</p></li><li data-assunto><a href="servomecanismo.html">Servomecanismo e ação integral</a><p>Ampliar o estado para reduzir erro permanente no seguimento de uma referência constante.</p></li><li data-assunto><a href="observadores.html">Observadores de estado</a><p>Reconstruir estados internos usando entrada medida, modelo e saída disponível.</p></li><li data-assunto><a href="otimizacao.html">Otimização de processos</a><p>Formular uma decisão a partir de objetivo, restrições e conjunto de variáveis.</p></li><li data-assunto><a href="lqr.html">Regulador linear quadrático</a><p>Escolher a realimentação para equilibrar desempenho dos estados e esforço de controle.</p></li></ul></section>
 <section class="modulo" id="modulo-4" data-modulo><div><h2>Controle preditivo</h2><p>Predições, otimização, sintonia e objetivos econômicos.</p></div><ul><li data-assunto><a href="mpc-visao-geral.html">MPC e horizonte móvel</a><p>Entender o ciclo de medição, previsão, otimização e aplicação da primeira ação.</p></li><li data-assunto><a href="mpc-predicoes.html">Predições SISO e MIMO</a><p>Construir uma sequência de saídas a partir do modelo discreto e dos comandos futuros.</p></li><li data-assunto><a href="mpc-lei.html">Lei de controle preditivo</a><p>Transformar as previsões em ações com custo de rastreamento e restrições.</p></li><li data-assunto><a href="mpc-sintonia.html">Sintonia do MPC</a><p>Relacionar amostragem, horizonte e pesos com robustez, operação e tempo de cálculo.</p></li><li data-assunto><a href="mpc-economico.html">MPC e otimização econômica</a><p>Integrar metas econômicas à coordenação preditiva respeitando as restrições da unidade.</p></li></ul></section>
+    </div>
   </main>
   <footer><div class="largura rodape">
     <a href="https://www.ufba.br/"><img src="../marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>

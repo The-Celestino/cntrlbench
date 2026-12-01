@@ -1,23 +1,25 @@
 const cena = document.querySelector(".hero-bancada");
 const chave = cena.querySelector(".bancada-chave");
-const leituraCena = cena.querySelector("#leitura-cena");
-const cursorEnsaio = document.querySelector("#tempo-ensaio");
-const leituraEnsaio = document.querySelector("#leitura-com");
+if (chave) {
+  const leituraCena = cena.querySelector("#leitura-cena");
+  const cursorEnsaio = document.querySelector("#tempo-ensaio");
+  const leituraEnsaio = document.querySelector("#leitura-com");
 
-function atualizarCena() {
-  const perturbacao = String(cursorEnsaio.valueAsNumber > 20);
-  chave.setAttribute("aria-checked", perturbacao);
-  cena.dataset.perturbacao = perturbacao;
-  leituraCena.textContent = leituraEnsaio.textContent;
+  function atualizarCena() {
+    const perturbacao = String(cursorEnsaio.valueAsNumber > 20);
+    chave.setAttribute("aria-checked", perturbacao);
+    cena.dataset.perturbacao = perturbacao;
+    leituraCena.textContent = leituraEnsaio.textContent;
+  }
+
+  chave.addEventListener("click", () => {
+    cursorEnsaio.value = chave.getAttribute("aria-checked") === "true" ? 0 : 25;
+    cursorEnsaio.dispatchEvent(new Event("input"));
+  });
+  cursorEnsaio.addEventListener("amostra-ensaio", atualizarCena);
+  atualizarCena();
+  chave.closest(".bancada-dado").hidden = false;
 }
-
-chave.addEventListener("click", () => {
-  cursorEnsaio.value = chave.getAttribute("aria-checked") === "true" ? 0 : 25;
-  cursorEnsaio.dispatchEvent(new Event("input"));
-});
-cursorEnsaio.addEventListener("amostra-ensaio", atualizarCena);
-atualizarCena();
-chave.closest(".bancada-dado").hidden = false;
 
 const movimento = matchMedia("(pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)");
 cena.addEventListener("pointermove", evento => {
