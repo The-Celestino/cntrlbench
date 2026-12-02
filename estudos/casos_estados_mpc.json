@@ -1,202 +1,926 @@
 {
   "alocacao-polos": {
-    "decisao": "Quanto custa deslocar os polos para a esquerda?",
-    "titulo": "Das raízes desejadas à tensão de comando",
+    "titulo": "Dinâmica modal e limites de atuação",
     "secoes": [
-      ["Escolha os modos que a planta consegue mover", "Em coordenadas de desvio, cada modo contínuo com parte real negativa decai. Antes de escolher raízes, calcule a matriz de controlabilidade e examine seus valores singulares com estados em escalas comparáveis. Posto completo indica que os modos são alcançáveis pelo modelo. Uma direção quase inalcançável pode exigir ganho alto. Em sistemas reais, confirmar a faixa dos sensores e atuadores é parte do projeto."],
-      ["Relacione amortecimento e velocidade com o objetivo", "Uma raiz real em −0,1 s⁻¹ produz a constante de tempo de 10 s naquele modo. Se o estado inicial ou a saída quase não excita esse modo, a curva medida pode parecer mais rápida. Para um par complexo, a parte real define o envelope e a imaginária define a frequência de oscilação. Compare cada escolha a partir de múltiplas condições iniciais e também de perturbações aplicadas ao processo."],
-      ["Recalcule o espectro depois de calcular K", "Use a convenção u=−Kx ao montar A−BK. O sinal pode passar despercebido se o programa verificar a lista de polos solicitados em vez dos autovalores da matriz resultante. Para polos múltiplos, o cálculo pode ser sensível e a rotina de alocação pode limitar a multiplicidade imposta pela quantidade de entradas independentes. No exemplo de ordem três, a última linha da forma canônica permite conferir a construção por inspeção."]
+      [
+        "Sensibilidade da alocação",
+        "Em um modelo controlável, a realimentação permite atribuir o polinômio característico de malha fechada. A escolha também depende da escala dos estados e da autoridade do atuador. Valores singulares pequenos na matriz de controlabilidade, depois de normalizadas as variáveis, indicam direções que podem exigir esforço elevado."
+      ],
+      [
+        "Constantes de tempo e resposta medida",
+        "Um polo real em −0,1 s⁻¹ define uma constante de tempo de 10 s para seu modo. A contribuição desse modo na resposta depende da condição inicial e da saída medida. Em pares complexos, a parte real determina a taxa de decaimento e a parte imaginária determina a frequência de oscilação."
+      ]
     ],
     "caso": {
-      "titulo": "Um comando de 0,95 u.a. separa duas escolhas de polos",
-      "dados": "Use o sistema SISO do recorte al_polos_regulador.m. A tem linhas [0,1,0], [0,0,1] e [−1,−5,−6], com B=[0,0,1]ᵀ. Considere x(0)=[1,0,0]ᵀ, tempo em segundos e um limite ilustrativo de ±0,95 unidade de atuação.",
+      "titulo": "Alocação de polos do regulador de terceira ordem",
+      "dados": "O modelo SISO do código MATLAB tem a forma canônica controlável. A entrada altera apenas a derivada do terceiro estado. A comparação usa limite ilustrativo de ±0,95 unidade de atuação e o mesmo estado inicial para os dois projetos.",
+      "parametros": {
+        "colunas": [
+          "Parâmetro",
+          "Valor"
+        ],
+        "linhas": [
+          [
+            "Matriz A",
+            "Linhas (0, 1, 0), (0, 0, 1) e (−1, −5, −6)"
+          ],
+          [
+            "Matriz B",
+            "(0, 0, 1)ᵀ"
+          ],
+          [
+            "Estado inicial",
+            "(1, 0, 0)ᵀ"
+          ],
+          [
+            "Unidade de tempo",
+            "s"
+          ]
+        ]
+      },
       "passos": [
-        ["Desenhe a alocação do material", "As raízes −0,1, −0,5 e −2 geram s³+2,6s²+1,25s+0,1. Como o comando altera somente a última linha, o vetor K é a diferença entre os coeficientes do polinômio desejado e os do original, na ordem constante, linear e quadrática. As componentes de K são −0,90, −3,75 e −3,40."],
-        ["Teste uma alternativa mais rápida", "As raízes −0,5, −1 e −4 geram s³+5,5s²+6,5s+2. O mesmo cálculo dá as componentes 1, 1,5 e −0,5 para K. O modo mais lento passa de uma constante de 10 s para 2 s."],
-        ["Passe o estado inicial pela lei", "A escolha do material pede +0,90 na partida. A alternativa pede −1,00. Com o limitador, ela aplica −0,95, e a derivada inicial do terceiro estado passa de −2 para −1,95."]
+        {
+          "titulo": "Correspondência entre coeficientes e ganhos",
+          "texto": "Com a convenção u=−Kx, as três componentes de K se somam, respectivamente, aos coeficientes constante, linear e quadrático da planta.",
+          "contas": [
+            "p_0(s)=s^3+6s^2+5s+1",
+            "p_K(s)=s^3+(6+k_3)s^2+(5+k_2)s+1+k_1"
+          ]
+        },
+        {
+          "titulo": "Polinômios de malha fechada",
+          "texto": "Os produtos dos fatores associados aos polos do material e aos polos da alternativa dão as expressões abaixo. A tabela registra os ganhos obtidos pela igualdade dos coeficientes.",
+          "contas": [
+            "p_{\\mathrm{material}}(s)=s^3+2{,}6s^2+1{,}25s+0{,}1",
+            "p_{\\mathrm{alternativa}}(s)=s^3+5{,}5s^2+6{,}5s+2"
+          ]
+        },
+        {
+          "titulo": "Saturação na condição inicial",
+          "texto": "Como apenas o primeiro estado é diferente de zero, o comando na partida é −k₁. Na alternativa, o saturador limita a ação pedida de −1,00 a −0,95. Isso altera a derivada inicial do terceiro estado.",
+          "contas": [
+            "\\dot{x}_3(0)=-1+u(0)",
+            "\\dot{x}_{3,\\mathrm{ideal}}(0)=-2,\\quad \\dot{x}_{3,\\mathrm{sat}}(0)=-1{,}95"
+          ]
+        }
       ],
-      "resultado": "O segundo projeto perde a dinâmica nominal já na partida. O primeiro passa nessa amostra. Verifique toda a trajetória, pois o maior comando pode ocorrer depois de t=0."
+      "comparacao": {
+        "colunas": [
+          "Grandeza",
+          "Polos do material",
+          "Alternativa"
+        ],
+        "linhas": [
+          [
+            "Polos (s⁻¹)",
+            "−0,1, −0,5 e −2",
+            "−0,5, −1 e −4"
+          ],
+          [
+            "Componentes de K",
+            "−0,90, −3,75 e −3,40",
+            "1,00, 1,50 e −0,50"
+          ],
+          [
+            "Constante do modo mais lento",
+            "10 s",
+            "2 s"
+          ],
+          [
+            "Comando inicial pedido",
+            "+0,90",
+            "−1,00"
+          ],
+          [
+            "Comando inicial aplicado",
+            "+0,90",
+            "−0,95"
+          ]
+        ]
+      },
+      "resultado": "A alternativa reduz a constante de tempo do modo mais lento e excede o limite na partida. O regulador do material atende à restrição inicial. A verificação do pico de atuação requer a trajetória completa.",
+      "fonte": "Recorte original alocacao-polos-matlab.m",
+      "caminho_repo": "docs/downloads/exemplos/alocacao-polos-matlab.m"
     },
-    "checagem": "Execute o recorte Python do repositório e compare os três autovalores com as raízes pedidas. Depois simule a lei com o atuador limitado para verificar o pico de |u|, inclusive após a partida, em cada condição inicial relevante."
+    "checagem": "A validação calcula os autovalores de A−BK e verifica o pico de |u| na simulação com saturação, para cada condição inicial exigida pelo projeto."
   },
   "servomecanismo": {
-    "decisao": "A referência cabe na faixa do atuador?",
-    "titulo": "O alvo desejado precisa corresponder a um equilíbrio",
+    "titulo": "Viabilidade do rastreamento e ação integral",
     "secoes": [
-      ["Encontre o equilíbrio antes de escolher o ganho", "Para rastrear uma referência constante r, procure x* e u* que satisfaçam simultaneamente Ax*+Bu*=0 e Cx*+Du*=r. Em uma planta afim, inclua a carga estacionária no balanço. Quando esse sistema não tem solução dentro dos limites, um servo ainda consegue dar prioridade a um compromisso, mas não pode impor aquela referência com erro zero."],
-      ["Compare o pré-filtro com a integral", "Um pré-filtro calculado no modelo coloca o ganho estático de r para y em um. Ele funciona quando a estática nominal representa o processo e a saída é alcançável. A integral usa o resíduo medido para ajustar o equilíbrio. Um erro persistente com referência viável muda o nível de comando até o resíduo desaparecer. Confira o sinal do estado integral ao montar a matriz ampliada."],
-      ["Trate o atuador no modelo de validação", "Um integrador sem limite continua acumulando erro enquanto o comando está saturado. Quando a referência volta à faixa, o comando pode demorar a se recuperar. Um anti-windup por integração condicional impede o acúmulo na direção que aprofunda a saturação, sem impedir o movimento de volta. A outra opção comum usa a diferença entre o comando pedido e o aplicado para corrigir o estado integral."]
+      [
+        "Equilíbrio para referência constante",
+        "O alvo deve satisfazer o balanço da planta, a equação de saída e a faixa de atuação ao mesmo tempo. Uma perturbação estacionária modifica o equilíbrio. Com um modelo nominal correto, um pré-filtro pode ajustar o ganho estático para rastreamento unitário. A ação integral corrige erros persistentes quando o equilíbrio resultante é alcançável."
+      ],
+      [
+        "Recuperação após saturação",
+        "Durante a saturação, o erro pode continuar alimentando o integrador. Ao retornar a uma referência viável, o acúmulo prolonga a recuperação. Na integração condicional, a atualização cessa enquanto a ação integral empurra o comando na direção da saturação. Outra estrutura usa a diferença entre os comandos pedido e aplicado para corrigir o estado integral."
+      ]
     ],
     "caso": {
-      "titulo": "Um servo integral para a tensão no capacitor",
-      "dados": "Circuito RLC em série com L=1 H, C=0,5 F e R=1 Ω. A entrada u é uma tensão aplicada com teto de 1,2 V, a saída y é a tensão do capacitor e d é uma tensão de perturbação somada à entrada. Parta do repouso. Compare uma referência de 1 V com outra de 2 V, usando d=0 no ensaio inicial.",
+      "titulo": "Servo integral da tensão no capacitor",
+      "dados": "Um circuito RLC em série parte do repouso. A saída y é a tensão no capacitor e i é a corrente. O atuador fornece a tensão u. Uma perturbação d é somada à entrada da planta.",
+      "parametros": {
+        "colunas": [
+          "Grandeza",
+          "Valor"
+        ],
+        "linhas": [
+          [
+            "Indutância",
+            "1 H"
+          ],
+          [
+            "Capacitância",
+            "0,5 F"
+          ],
+          [
+            "Resistência",
+            "1 Ω"
+          ],
+          [
+            "Teto de tensão aplicada",
+            "1,2 V"
+          ]
+        ]
+      },
       "passos": [
-        ["Escreva o balanço", "Como i=Cẏ, a planta satisfaz L C ÿ+R C ẏ+y=u+d. Com os dados do caso, ÿ+ẏ+2y=2(u+d). Para tensão constante, i=0 e y=u+d. Assim, o comando estacionário esperado já é conhecido."],
-        ["Escolha os ganhos do servo", "Use ξ̇=r−y e u=−4,5y−5i+3ξ. Para r=0 e d=0, a equação característica é s³+6s²+11s+6, obtida substituindo i=0,5ẏ e derivando a dinâmica do capacitor. As raízes são −1, −2 e −3 s⁻¹."],
-        ["Passe pela restrição", "Com r=1 V e d=0, o equilíbrio exige u*=1 V e ξ*=5,5/3 V·s. Com r=2 V, exige u*=2 V. Se uma carga de −0,5 V entra durante r=1 V, o novo equilíbrio pede 1,5 V."]
+        {
+          "titulo": "Modelo e balanço estacionário",
+          "texto": "A relação i=Cẏ permite escrever a dinâmica do capacitor em função da tensão. Em regime estacionário, a corrente se anula e a tensão medida fica igual à soma do comando e da perturbação.",
+          "contas": [
+            "LC\\ddot{y}+RC\\dot{y}+y=u+d",
+            "\\ddot{y}+\\dot{y}+2y=2(u+d),\\quad y_{\\mathrm{ss}}=u_{\\mathrm{ss}}+d"
+          ]
+        },
+        {
+          "titulo": "Dinâmica nominal do servo",
+          "texto": "A lei de realimentação usa a tensão, a corrente e a integral do erro. A substituição na equação da planta produz o polinômio característico indicado nas condições nominais.",
+          "contas": [
+            "\\dot{\\xi}=r-y,\\quad u=-4{,}5y-5i+3\\xi",
+            "p(s)=s^3+6s^2+11s+6=(s+1)(s+2)(s+3)"
+          ]
+        },
+        {
+          "titulo": "Comando de equilíbrio",
+          "texto": "A referência de 1 V sem perturbação exige 1 V do atuador e um estado integral de equilíbrio de aproximadamente 1,83 V·s. Uma queda de −0,5 V na entrada eleva o comando necessário para 1,5 V.",
+          "contas": [
+            "u_{\\mathrm{ss}}=r-d,\\quad \\xi_{\\mathrm{ss}}=\\frac{u_{\\mathrm{ss}}+4{,}5r}{3}"
+          ]
+        }
       ],
-      "resultado": "A referência de 1 V tem equilíbrio nominal viável. A de 2 V e o caso de carga −0,5 V excedem o limite, apesar dos três polos nominais estáveis."
+      "comparacao": {
+        "colunas": [
+          "Referência",
+          "Perturbação",
+          "Comando necessário",
+          "Equilíbrio viável"
+        ],
+        "linhas": [
+          [
+            "1 V",
+            "0 V",
+            "1 V",
+            "Sim"
+          ],
+          [
+            "2 V",
+            "0 V",
+            "2 V",
+            "Não"
+          ],
+          [
+            "1 V",
+            "−0,5 V",
+            "1,5 V",
+            "Não"
+          ]
+        ]
+      },
+      "resultado": "Com o teto de 1,2 V, apenas a referência de 1 V sem carga tem equilíbrio viável entre os três cenários. A estabilidade nominal do servo é uma condição distinta da viabilidade do rastreamento.",
+      "fonte": "Implementação do servo LQI em circuito RLC",
+      "caminho_repo": "toolbox-controle/piloto/circuito_rlc_lqi.py"
     },
-    "checagem": "Compare r, tensão medida, comando aplicado e estado integral. Após um trecho saturado, retorne ao alvo nominal e observe o tempo para o comando voltar à faixa. O piloto LQI do repositório usa o mesmo arranjo de estados com parâmetros e método de sintonia próprios."
+    "checagem": "O ensaio inclui um retorno à faixa viável após um trecho de saturação. A recuperação é avaliada pela tensão medida, pelo comando efetivamente aplicado e pelo estado integral."
   },
   "observadores": {
-    "decisao": "O segundo nível pode ser estimado medindo só o primeiro?",
-    "titulo": "Use a dinâmica entre estados para reconstruir o que falta",
+    "titulo": "Reconstrução de estados e sensibilidade à medição",
     "secoes": [
-      ["Descubra onde o estado escondido aparece", "Um sensor de nível do primeiro tanque distingue duas trajetórias que começam com níveis iguais no primeiro tanque e níveis diferentes no segundo somente se a dinâmica transportar essa diferença até a medição. No modelo linear contínuo, as linhas C, CA e potências seguintes de A capturam essa transmissão. Uma conexão física muito fraca tende a dificultar a reconstrução mesmo com posto completo."],
-      ["Corrija pela inovação em escala física", "Calcule o resíduo y−ŷ depois de calcular a saída com o mesmo comando usado na planta. As componentes de L transformam esse resíduo em taxas de correção para cada estado. Um grande ganho no estado pouco visível corrige depressa um desvio inicial, mas um erro do sensor entra pelo mesmo caminho. Um modelo com atraso de transporte ou sensor filtrado pede uma dinâmica de medição coerente."],
-      ["Faça dois ensaios de diagnóstico separados", "Primeiro reproduza uma trajetória nominal com erro de inicialização conhecido. Em seguida inicie o estimador na condição correta e injete ruído ou um viés de leitura. O primeiro ensaio mede a convergência nominal e o segundo revela a sensibilidade ao sensor. Se só existe uma medida na planta, use dados de teste com instrumento temporário ou compare com um modelo em que os estados de referência estejam registrados."]
+      [
+        "Acoplamento e informação disponível",
+        "Num sistema de dois tanques, o sensor do primeiro nível contém informação sobre o segundo quando a dinâmica transporta diferenças de nível até a variável medida. A matriz de observabilidade descreve esse acoplamento. Uma conexão fraca pode tornar a reconstrução mais sensível ao ruído mesmo com posto completo."
+      ],
+      [
+        "Correção pela inovação",
+        "A diferença entre saída medida e prevista gera correções na dinâmica dos estados estimados. O mesmo ganho que acelera a convergência nominal também transmite erros do sensor. Os dois efeitos podem ser isolados em ensaios com erro de inicialização e, separadamente, com ruído ou viés de medição."
+      ]
     ],
     "caso": {
-      "titulo": "Estime dois níveis com um único sensor",
-      "dados": "Modelo linear local de dois tanques acoplados com níveis em metros, tempo em segundos, A=[(−0,30; 0,10), (0,20; −0,25)] em s⁻¹ e C=[1,0]. O mesmo comando aplicado à planta entra no observador. Considere um resíduo instantâneo de +0,05 m causado pelo sensor.",
+      "titulo": "Estimativa dos níveis de dois tanques com um sensor",
+      "dados": "O modelo linear contém dois níveis em metros e mede apenas o nível do primeiro tanque. Planta e estimador recebem o mesmo comando aplicado. A perturbação considerada no ensaio de sensibilidade é um resíduo de medição instantâneo de +0,05 m.",
+      "parametros": {
+        "colunas": [
+          "Grandeza",
+          "Valor"
+        ],
+        "linhas": [
+          [
+            "Matriz A (s⁻¹)",
+            "Linhas (−0,30 / 0,10) e (0,20 / −0,25)"
+          ],
+          [
+            "Matriz C",
+            "(1, 0)"
+          ],
+          [
+            "Polos desejados do erro",
+            "−0,5 e −0,6 s⁻¹"
+          ]
+        ]
+      },
       "passos": [
-        ["Confirme a observabilidade", "C e CA são [1,0] e [−0,30; 0,10]. O determinante da matriz de observabilidade é 0,10. Se o elemento A₁₂ fosse zero, a vazão de retorno deixaria de transmitir o segundo nível ao primeiro e o posto cairia para um."],
-        ["Escolha a velocidade de correção", "Fixe polos −0,5 e −0,6 s⁻¹. O traço de A−LC é −0,55−L₁ e o determinante é 0,055+0,25L₁+0,10L₂. Igualar traço a −1,10 e determinante a 0,30 dá L₁=0,55 e L₂=1,075, ambos em s⁻¹."],
-        ["Meça o efeito da leitura incorreta", "O resíduo de +0,05 m acrescenta +0,0275 m/s à correção do primeiro estado e +0,05375 m/s à do segundo. São ajustes na derivada da estimativa, não saltos instantâneos do nível."]
+        {
+          "titulo": "Posto da observabilidade",
+          "texto": "As linhas C e CA são independentes. O termo fora da diagonal que relaciona o segundo estado à primeira derivada sustenta essa independência.",
+          "contas": [
+            "\\mathcal O=\\begin{bmatrix}1&0\\\\-0{,}30&0{,}10\\end{bmatrix}",
+            "\\det(\\mathcal O)=0{,}10"
+          ]
+        },
+        {
+          "titulo": "Determinação do ganho",
+          "texto": "A soma dos polos define o traço da matriz do erro. O produto define seu determinante. Essas duas condições resultam em L₁=0,55 s⁻¹ e L₂=1,075 s⁻¹.",
+          "contas": [
+            "\\operatorname{tr}(A-LC)=-0{,}55-L_1=-1{,}10",
+            "\\det(A-LC)=0{,}055+0{,}25L_1+0{,}10L_2=0{,}30"
+          ]
+        },
+        {
+          "titulo": "Efeito instantâneo do sensor",
+          "texto": "Um resíduo de +0,05 m modifica a taxa de variação da estimativa dos dois níveis. A correção no nível sem sensor é aproximadamente duas vezes maior.",
+          "contas": [
+            "L(0{,}05)=\\begin{bmatrix}0{,}0275\\\\0{,}05375\\end{bmatrix}\\,\\mathrm{m/s}"
+          ]
+        }
       ],
-      "resultado": "A resposta nominal do erro decai com dois modos, mas o nível sem sensor recebe a maior correção instantânea para o mesmo resíduo. A dinâmica que torna o estado observável também limita a velocidade útil para estimá-lo."
+      "resultado": "O observador nominal reconstrói os dois estados e tem os polos especificados. O estado não medido é o mais sensível, neste projeto, a um resíduo instantâneo de sensor.",
+      "fonte": "Exercícios de observação e alocação no repositório",
+      "caminho_repo": "toolbox-controle/piloto/polos/LEIA-ME.md"
     },
-    "checagem": "Verifique o espectro A−LC e convergência com erro inicial. Compare o desvio máximo da estimativa para passos e ruído de leitura antes de usar a estimativa em u=−Kx̂. Inclua o comando depois da saturação na atualização."
+    "checagem": "A avaliação mede o erro de estimação com inicialização incorreta e a amplitude da estimativa diante de ruído. Em malha fechada com saturação, a atualização recebe o comando efetivamente aplicado ao processo."
   },
   "otimizacao": {
-    "decisao": "Qual limite vale a pena aliviar para baratear a mistura?",
-    "titulo": "Encontre o gargalo pelo deslocamento da solução",
+    "titulo": "Região viável e valor marginal das restrições",
     "secoes": [
-      ["Traduza o processo em um conjunto de decisões", "Num misturador em regime permanente, as vazões são entradas ajustáveis, enquanto concentração e produção dependem dos balanços. Fixar a produção elimina uma variável. A especificação de qualidade pode virar inequações lineares nas vazões quando a produção total é conhecida. Valores de mercado ou potência só entram no custo depois que as variáveis e suas unidades estão esclarecidas."],
-      ["Separe o limite ativo do limite caro", "Um limite com folga pode ser relaxado localmente sem mudar a solução. Um limite ativo pode ou não ter efeito econômico, conforme os outros limites e a função objetivo. Um teste útil é alterar apenas um número dentro da sua faixa física e resolver de novo. O quociente entre a variação do custo e a do limite indica o valor marginal no regime onde a mesma restrição domina."],
-      ["Transforme o ponto ótimo em referência para a malha", "O cálculo estacionário fornece alvos de vazão e concentração. Para uma mudança de produção, confira a velocidade de válvulas, o volume de mistura e a disponibilidade de medição. Defina uma trajetória atingível entre o ponto atual e o novo alvo verificando se as restrições continuam satisfeitas durante a transição, especialmente quando uma alimentação tem mais atraso de transporte."]
+      [
+        "Balanços de produção e qualidade",
+        "Num misturador em regime permanente, as vazões de alimentação são as variáveis ajustáveis. Fixar a produção total permite eliminar uma delas do balanço. Para composição constante nas entradas, a especificação de qualidade se traduz em um intervalo para a vazão restante."
+      ],
+      [
+        "Sensibilidade local da solução",
+        "Uma restrição é ativa quando sua desigualdade vira igualdade na solução. O valor de relaxá-la depende da interseção com os demais limites. A relação entre a variação de custo e a da capacidade expressa um valor marginal enquanto o mesmo limite continuar determinando o ótimo."
+      ]
     ],
     "caso": {
-      "titulo": "Compre a alimentação de maior concentração só quando necessário",
-      "dados": "O misturador recebe A com fração mássica de soluto de 10% e B com 40%. Produza 100 kg/h com fração mássica entre 22% e 28%. A comporta até 55 kg/h e B, 65 kg/h. Os custos são R$ 0,20/kg de A e R$ 0,60/kg de B. Considere regime permanente e mistura ideal.",
+      "titulo": "Custo de formulação de uma mistura com duas alimentações",
+      "dados": "A mistura opera em regime permanente e produz 100 kg/h. A concentração de soluto deve permanecer de 22% a 28% em massa. A composição e os custos das alimentações são constantes.",
+      "parametros": {
+        "colunas": [
+          "Alimentação",
+          "Fração de soluto",
+          "Capacidade",
+          "Custo"
+        ],
+        "linhas": [
+          [
+            "A",
+            "10%",
+            "55 kg/h",
+            "R$ 0,20/kg"
+          ],
+          [
+            "B",
+            "40%",
+            "65 kg/h",
+            "R$ 0,60/kg"
+          ]
+        ]
+      },
       "passos": [
-        ["Elimine a vazão redundante", "Com qA=100−qB, a fração do produto vale 0,10+0,003qB quando qB é dado em kg/h. A faixa de qualidade equivale a 40≤qB≤60 kg/h. A capacidade de A impõe qB≥45 kg/h. A capacidade de B permite até 65 kg/h e a especificação já corta a faixa em 60."],
-        ["Minimize o custo no intervalo", "O custo reduzido fica C=20+0,40qB em R$/h. Ele cresce ao longo de todo o intervalo admissível [45,60] kg/h. No mínimo, qA=55 e qB=45 kg/h, com concentração de 23,5% e custo de R$ 38/h."],
-        ["Calcule o valor da folga", "Aumentar a capacidade de A de 55 para 60 kg/h permite baixar B de 45 para 40 kg/h, o que economiza R$ 2/h. Acima disso o teor mínimo passa a limitar a solução, e o mesmo aumento de capacidade perde efeito."]
+        {
+          "titulo": "Redução dos balanços",
+          "texto": "Com a produção total fixa, a fração mássica do produto passa a depender somente da vazão de B. A faixa de concentração, isoladamente, admite de 40 a 60 kg/h de B.",
+          "contas": [
+            "q_A=100-q_B",
+            "w=\\frac{0{,}10q_A+0{,}40q_B}{100}=0{,}10+0{,}003q_B"
+          ]
+        },
+        {
+          "titulo": "Limite ativo no ponto ótimo",
+          "texto": "A capacidade de A eleva o limite inferior de B a 45 kg/h. O custo cresce com qB, portanto o mínimo ocorre nesse limite. O teor é 23,5%, com custo de R$ 38/h.",
+          "contas": [
+            "45\\leq q_B\\leq 60",
+            "C=0{,}20q_A+0{,}60q_B=20+0{,}40q_B"
+          ]
+        },
+        {
+          "titulo": "Mudança de capacidade",
+          "texto": "Com 60 kg/h de capacidade em A, o ótimo exige 40 kg/h de B. O teor mínimo passa a determinar a solução. O custo cai para R$ 36/h e capacidade adicional em A deixa de reduzir o custo.",
+          "contas": [
+            "\\frac{\\Delta C}{\\Delta q_{A,\\max}}=\\frac{-2\\ \\mathrm{R\\$/h}}{5\\ \\mathrm{kg/h}}=-0{,}40\\ \\mathrm{R\\$/kg}"
+          ]
+        }
       ],
-      "resultado": "O gargalo econômico inicial está em A. Depois do ponto de troca, o custo ótimo é R$ 36/h e a mistura fica em 22% de soluto. A decisão depende do regime e pode mudar com as matérias-primas."
+      "comparacao": {
+        "colunas": [
+          "Capacidade de A",
+          "Vazão ótima de B",
+          "Teor",
+          "Custo"
+        ],
+        "linhas": [
+          [
+            "55 kg/h",
+            "45 kg/h",
+            "23,5%",
+            "R$ 38/h"
+          ],
+          [
+            "60 kg/h",
+            "40 kg/h",
+            "22,0%",
+            "R$ 36/h"
+          ]
+        ]
+      },
+      "resultado": "A capacidade inicial de A limita a economia. Após a expansão para 60 kg/h, a especificação mínima de teor passa a limitar o uso da alimentação de menor custo."
     },
-    "checagem": "Recalcule os balanços com a solução e liste o resíduo de cada inequação. Se as duas alimentações estiverem sujeitas a variações de composição, teste as concentrações extremas antes de trabalhar na borda inferior de 22%."
+    "checagem": "A conferência inclui os resíduos dos balanços e a folga de cada limite. Ao usar o ponto calculado como referência, variações da matéria-prima e atrasos das válvulas podem exigir margem de concentração."
   },
   "lqr": {
-    "decisao": "Quanto de velocidade vale um comando inicial mais forte?",
-    "titulo": "Leia Q e R como preferências de projeto",
+    "titulo": "Escala dos pesos e compromisso entre estado e comando",
     "secoes": [
-      ["Defina primeiro a escala de cada desvio", "Se um desvio admissível de temperatura é 2 °C e um desvio de nível é 0,10 m, penalizar os números brutos mistura escalas diferentes. Como ponto de partida, pesos diagonais 1/(2 °C)² e 1/(0,10 m)² atribuem a ambos custo unitário quando chegam à sua faixa de referência. Faça o mesmo para comandos e ajuste os pesos a partir de resposta e margens, mantendo o equilíbrio como origem."],
-      ["Entenda a solução estabilizante", "No horizonte infinito discreto, P representa o custo restante associado ao estado, xᵀPx. O ganho minimiza a parcela conjunta do custo da amostra e do custo futuro. A Riccati elimina esse problema dinâmico numa equação algébrica, nas hipóteses de existência apropriadas. O resultado deve estabilizar A−BK e a Riccati deve ter resíduo pequeno na escala das matrizes."],
-      ["Observe o efeito da restrição nas trajetórias", "Um LQR padrão com custo de comando produz uma preferência por comandos menores. Para verificar teto, piso ou velocidade, simule a saturação explicitamente e monitore a trajetória. O ganho calculado para os desvios pode ainda ser útil como referência de desempenho e precisa ser somado ao comando estacionário antes de comparar com o limite físico."]
+      [
+        "Normalização de estados e entradas",
+        "Pesos diagonais podem ser definidos pelo inverso do quadrado de desvios representativos. Para 2 °C em temperatura e 0,10 m em nível, os pesos 1/(2 °C)² e 1/(0,10 m)² dão contribuição unitária ao custo para cada desvio informado. A mesma normalização pode ser aplicada às ações."
+      ],
+      [
+        "Custo de continuação e verificação física",
+        "No LQR discreto infinito, a solução de Riccati define o custo restante xᵀPx. O ganho minimiza a soma do custo instantâneo e desse custo futuro. Limites de amplitude ou velocidade do comando exigem verificação na trajetória, somando o comando em desvio ao seu valor estacionário."
+      ]
     ],
     "caso": {
-      "titulo": "Dois pesos para o mesmo desvio inicial",
-      "dados": "Integrador discreto normalizado x[k+1]=x[k]+u[k] com período de 1 s e x[0]=1. Minimize no horizonte infinito a soma x[k]²+R·u[k]². Compare R=1 e R=4, com atuação nominal irrestrita e teto de |u|=0,5 em uma checagem posterior.",
+      "titulo": "Efeito do peso de controle em um integrador discreto",
+      "dados": "O integrador normalizado tem período de 1 s, estado inicial unitário e peso de estado Q=1. A síntese usa comando irrestrito. A avaliação de viabilidade adota limite de módulo de 0,5 para a entrada.",
+      "parametros": {
+        "colunas": [
+          "Parâmetro",
+          "Valor"
+        ],
+        "linhas": [
+          [
+            "A e B discretos",
+            "1 e 1"
+          ],
+          [
+            "Estado inicial",
+            "1"
+          ],
+          [
+            "Pesos de entrada",
+            "R=1 e R=4"
+          ],
+          [
+            "Banda de acomodação",
+            "|x| < 0,10"
+          ]
+        ]
+      },
       "passos": [
-        ["Resolva a Riccati escalar", "Com A=B=1 e Q=1, P=1+P−P²/(R+P), portanto P²−P−R=0. A raiz positiva é (1+√(1+4R))/2. O ganho de u=−Kx é K=P/(R+P)."],
-        ["Passe pelos dois valores", "Para R=1, P≈1,6180, K≈0,6180 e o polo é 0,3820. Para R=4, P≈2,5616, K≈0,3904 e o polo é 0,6096. O estado vale (1−K)ᵏ e o comando inicial é −K. Use o mesmo x[0] para comparar os dois projetos."],
-        ["Compare tempo e uso do atuador", "Baixar |x| de 1 para menos de 0,1 leva 3 amostras para R=1 e 5 para R=4. Com o teto de 0,5, o primeiro projeto pede mais do que o atuador aplica na partida. O segundo cabe e, neste integrador, os comandos posteriores também caem em módulo."]
+        {
+          "titulo": "Solução escalar de Riccati",
+          "texto": "A equação discreta admite a raiz positiva indicada. Substituída na lei linear, ela determina o ganho para cada peso de entrada.",
+          "contas": [
+            "P=1+P-\\frac{P^2}{R+P}",
+            "P=\\frac{1+\\sqrt{1+4R}}{2},\\quad K=\\frac{P}{R+P}"
+          ]
+        },
+        {
+          "titulo": "Evolução nominal do estado",
+          "texto": "Na malha fechada, o estado decai geometricamente. O comando inicial tem módulo K. A primeira amostra dentro da banda de 10% ocorre em 3 s para R=1 e em 5 s para R=4.",
+          "contas": [
+            "x[k]=(1-K)^k,\\quad u[0]=-K"
+          ]
+        },
+        {
+          "titulo": "Verificação da amplitude",
+          "texto": "Com R=1, o comando inicial pede módulo 0,6180, acima do teto de 0,5. Com R=4, o pedido inicial é 0,3904, e os pedidos posteriores diminuem em módulo neste modelo."
+        }
       ],
-      "resultado": "Penalizar mais o comando reduz o pico inicial de aproximadamente 0,618 para 0,390, ao custo de dois segundos a mais para cruzar a banda de 10%."
+      "comparacao": {
+        "colunas": [
+          "Grandeza",
+          "R=1",
+          "R=4"
+        ],
+        "linhas": [
+          [
+            "P",
+            "1,6180",
+            "2,5616"
+          ],
+          [
+            "K",
+            "0,6180",
+            "0,3904"
+          ],
+          [
+            "Polo discreto",
+            "0,3820",
+            "0,6096"
+          ],
+          [
+            "Primeira entrada na banda",
+            "3 s",
+            "5 s"
+          ],
+          [
+            "Comando inicial",
+            "−0,6180",
+            "−0,3904"
+          ]
+        ]
+      },
+      "resultado": "O aumento de R reduz o pico do comando nominal e atrasa a entrada na banda de 10% em duas amostras. O projeto com R=4 atende ao limite do exemplo.",
+      "fonte": "LQR discreto do tanque aquecido",
+      "caminho_repo": "toolbox-controle/mpc/lqr_disciplina.py"
     },
-    "checagem": "Compare a solução de Riccati com simulação fechada e valide o pico e o tempo de acomodação com a saturação ativa no modelo. O ensaio do tanque do repositório usa três entradas independentes e pesos unitários, com estados físicos e período de 0,1 min."
+    "checagem": "O teste numérico verifica o resíduo da equação de Riccati, o polo e o tempo de acomodação. A presença de saturação exige uma simulação com a restrição aplicada."
   },
   "mpc-visao-geral": {
-    "decisao": "Quanto muda a resposta quando o MPC recebe a carga medida?",
-    "titulo": "Do estado medido à primeira ação do horizonte",
+    "titulo": "Horizonte móvel e perturbação medida",
     "secoes": [
-      ["Organize as informações da amostra", "O controlador recebe medidas, referências e o comando anterior confirmado. O preditor precisa de um estado inicial. Se algumas variáveis internas ficam sem sensor, um estimador usa o histórico de comandos e saídas para reconstruí-las, de preferência representando erros persistentes quando o rastreamento nominal não basta. Uma perturbação medida entra pelo seu canal no modelo, em uma trajetória conhecida, prevista ou mantida constante pelo horizonte."],
-      ["Planeje a interação entre as saídas", "No tanque do repositório, a vazão de alimentação afeta o nível e também altera a troca de energia. A vazão de vapor fornece calor. Otimizar as duas trajetórias juntas permite redistribuir o esforço quando a alimentação muda ou um atuador chega ao limite. Confira o desempenho das duas saídas. Uma curva térmica boa pode esconder desvio de nível ou movimentos excessivos da válvula."],
-      ["Observe a ordem da operação", "Em uma amostra, a referência e as medidas atualizadas entram no problema e a primeira ação tem de chegar ao processo dentro do período disponível. A previsão inicial é recalculada quando chega a medida seguinte, e o antigo plano serve de informação para o próximo cálculo. Ao comparar grandezas na mesma amostra, lembre que uma alteração de comando registrada junto com a carga pode anteceder a reação da saída."]
+      [
+        "Informação disponível na amostra",
+        "A cada amostra, a otimização usa um estado inicial medido ou estimado, as referências e o comando anterior efetivamente aplicado. Uma perturbação medida entra em um canal próprio do preditor. Quando só a leitura atual está disponível, uma hipótese possível é manter seu valor constante durante o horizonte."
+      ],
+      [
+        "Interação entre as saídas",
+        "No tanque aquecido, a vazão de alimentação altera o nível e o balanço de energia. A vazão de vapor atua sobre a temperatura. O planejamento conjunto permite distribuir o esforço entre as duas entradas dentro dos limites. Avaliar apenas a curva térmica deixa sem diagnóstico o nível e os movimentos das válvulas."
+      ]
     ],
     "caso": {
-      "titulo": "Compare os dois MPCs do tanque aquecido",
-      "dados": "CSV do ensaio do repositório, com período de 0,1 min e horizonte de 15 amostras. Aos 80 min, a alimentação sobe de 40 para 48 °C. A referência térmica nesse trecho é 59,02 °C. As duas versões mantêm o mesmo cenário. Uma recebe a temperatura de alimentação para o preditor.",
+      "titulo": "MPC com e sem medição da temperatura de alimentação",
+      "dados": "O ensaio em Python usa a planta não linear do tanque aquecido e preditor linear discretizado. As duas estratégias partem das mesmas condições. A diferença é o uso da temperatura da alimentação no preditor.",
+      "parametros": {
+        "colunas": [
+          "Grandeza",
+          "Valor"
+        ],
+        "linhas": [
+          [
+            "Período de amostragem",
+            "0,1 min"
+          ],
+          [
+            "Horizonte de previsão",
+            "15 amostras"
+          ],
+          [
+            "Degrau de carga em 80 min",
+            "40 °C para 48 °C"
+          ],
+          [
+            "Referência térmica no trecho",
+            "59,02 °C"
+          ],
+          [
+            "Janela de avaliação",
+            "80 a 100 min"
+          ]
+        ]
+      },
       "passos": [
-        ["Localize a reação do comando", "Em 79,9 min, os dois registros mostram cerca de 37,44 kg/min de vapor. Em 80,0 min, a versão que recebe a carga medida baixa para 22,70 kg/min. A outra continua em 37,44 kg/min nessa amostra."],
-        ["Compare a primeira resposta térmica", "Em 80,1 min a temperatura chega a 61,91 °C sem a carga no preditor e a 58,73 °C com essa informação. A medição da alimentação permite ajustar a energia antes de aparecer o erro térmico na saída."],
-        ["Integre o erro na janela comum", "Integre |T−59,02| de 80 a 100 min com a regra do trapézio e passo de 0,1 min. Com as colunas de temperatura do CSV, obtêm-se 66,045 °C·min sem a medida e 4,845 °C·min com a medida."]
+        {
+          "titulo": "Comando na amostra da perturbação",
+          "texto": "Em 79,9 min o vapor está em 37,44 kg/min em ambos os casos. Em 80,0 min o MPC com medição reduz para 22,70 kg/min. A estratégia sem essa informação mantém 37,44 kg/min na mesma amostra."
+        },
+        {
+          "titulo": "Resposta térmica após uma amostra",
+          "texto": "Em 80,1 min, a temperatura sobe para 61,91 °C sem a medição no preditor e para 58,73 °C com a medição. A correção antecipada do vapor reduz o incremento de temperatura."
+        },
+        {
+          "titulo": "Integração do erro absoluto",
+          "texto": "O IAE foi calculado pela regra do trapézio a partir das colunas de temperatura do CSV. A janela e a referência são idênticas para as duas estratégias.",
+          "contas": [
+            "\\mathrm{IAE}=\\int_{80}^{100}|T(t)-59{,}02|\\,\\mathrm dt"
+          ]
+        }
       ],
-      "resultado": "O IAE térmico cai cerca de 92,7% no cenário reconstruído em Python. A trajetória com a medida permanece perto de 58,78 °C no fim, com desvio residual de aproximadamente −0,24 °C."
+      "comparacao": {
+        "colunas": [
+          "Resultado",
+          "Sem medição",
+          "Com medição"
+        ],
+        "linhas": [
+          [
+            "Vapor em 80,0 min",
+            "37,44 kg/min",
+            "22,70 kg/min"
+          ],
+          [
+            "Temperatura em 80,1 min",
+            "61,91 °C",
+            "58,73 °C"
+          ],
+          [
+            "IAE de 80 a 100 min",
+            "66,045 °C·min",
+            "4,845 °C·min"
+          ]
+        ]
+      },
+      "resultado": "No cenário ensaiado, a medição reduz o IAE térmico em cerca de 92,7%. Ao fim da janela, a temperatura com medição permanece em 58,78 °C, com desvio residual de aproximadamente −0,24 °C.",
+      "fonte": "Série de dados do ensaio do tanque aquecido",
+      "caminho_repo": "docs/downloads/exemplos/tanque-mpc.csv"
     },
-    "checagem": "Use as colunas de nível e os dois comandos para conferir os outros efeitos da mudança. Mantenha a mesma janela e condições iniciais ao comparar. A redução registrada pertence a esta simulação e depende da qualidade da previsão e da medida."
+    "checagem": "A avaliação conjunta inclui nível, temperatura e os dois comandos. A comparação numérica pertence à simulação em Python e depende das hipóteses de modelo e medição."
   },
   "mpc-predicoes": {
-    "decisao": "Qual comando aparece em cada linha da matriz de previsão?",
-    "titulo": "Monte o mapa de influência entre amostras e canais",
+    "titulo": "Estrutura da matriz de previsão multivariável",
     "secoes": [
-      ["Declare a ordem antes de empilhar", "Considere o primeiro bloco de linhas como y[k+1], o segundo como y[k+2], e mantenha a ordem física das saídas dentro de cada bloco. Faça o mesmo com as entradas em cada instante. Isso permite localizar, por exemplo, o efeito do vapor na temperatura prevista um minuto à frente. Uma troca de canais pode conservar as dimensões e ainda produzir uma previsão fisicamente incorreta."],
-      ["Leia a causalidade dentro de Γ", "Com transmissão direta nula e decisões em comando absoluto, o primeiro bloco de linhas depende de u[k] por CB. Na linha de y[k+2], a mesma ação passa por A antes de chegar a C. A ação u[k+1] entra por CB. Isso explica os blocos triangulares e os zeros associados a uma ação futura para uma saída anterior. Perturbações medidas geram um mapa próprio pela matriz que as leva ao estado."],
-      ["Converta incrementos para comandos absolutos", "Se a decisão for a variação Δu, a primeira ação absoluta é u anterior mais a primeira variação. As seguintes somam as variações acumuladas. Portanto, a troca da variável de decisão modifica as colunas da matriz de influência e inclui o comando passado no termo independente. A prática no tanque do repositório repete a última ação depois do horizonte de controle."]
+      [
+        "Ordenação de instantes e canais",
+        "Cada bloco de linhas de Γ corresponde a um instante futuro, com as saídas na ordem física do modelo. Cada bloco de colunas corresponde a um instante da sequência de comandos. Para D=0, um comando futuro deixa colunas nulas nos blocos de saída anteriores ao seu primeiro efeito."
+      ],
+      [
+        "Comandos absolutos e incrementos",
+        "Uma formulação em incrementos recupera cada comando absoluto pela soma acumulada das variações, a partir do comando anterior. A mudança de variável altera a matriz de influência e acrescenta ao termo independente a contribuição desse comando anterior."
+      ]
     ],
     "caso": {
-      "titulo": "Duas entradas e dois passos de previsão",
-      "dados": "Modelo discreto normalizado com período de 1 min, C=I e D=0. As linhas de A são (0,8; 0,1) e (0,2; 0,7), e as de B são (0,4; 0,1) e (0; 0,5). Comece em x[k]=(1; −1) e aplique u[k]=(0,5; 0) e u[k+1]=(0; 0,4).",
+      "titulo": "Previsão de dois passos para um sistema com duas entradas",
+      "dados": "O modelo discreto normalizado tem período de 1 min, duas saídas medidas, C=I e D=0. A previsão começa em xₖ=(1, −1)ᵀ. Cada coluna do comando mantém a mesma identificação física em todos os instantes.",
+      "parametros": {
+        "colunas": [
+          "Parâmetro",
+          "Valor"
+        ],
+        "linhas": [
+          [
+            "Linhas de A",
+            "(0,8 / 0,1) e (0,2 / 0,7)"
+          ],
+          [
+            "Linhas de B",
+            "(0,4 / 0,1) e (0 / 0,5)"
+          ],
+          [
+            "uₖ",
+            "(0,5 / 0)ᵀ"
+          ],
+          [
+            "uₖ₊₁",
+            "(0 / 0,4)ᵀ"
+          ]
+        ]
+      },
       "passos": [
-        ["Propague diretamente", "A primeira atualização soma Ax[k]=(0,7; −0,5) e Bu[k]=(0,2; 0). Portanto x[k+1]=(0,9; −0,5). Aplique A ao novo estado e some Bu[k+1]=(0,04; 0,20) para obter x[k+2]=(0,71; 0,03)."],
-        ["Separe o termo livre", "Sem comandos, as previsões são (0,7; −0,5) e (0,51; −0,21). O primeiro bloco de efeito forçado é Bu[k]. O segundo soma ABu[k]=(0,16; 0,04) a Bu[k+1]=(0,04; 0,20)."],
-        ["Monte a matriz com blocos", "Em Γ, a primeira linha de blocos é [B, 0] e a segunda é [AB, B]. Γ tem quatro linhas e quatro colunas. O vetor de decisões é (0,5; 0; 0; 0,4). Teste esse produto somado à resposta livre."]
+        {
+          "titulo": "Propagação por recorrência",
+          "texto": "A primeira atualização combina o estado inicial com o primeiro comando. A segunda atualiza o novo estado com o segundo comando. A saída coincide com o estado nos dois instantes.",
+          "contas": [
+            "x_{k+1}=Ax_k+Bu_k=(0{,}9\\,;\\,-0{,}5)^\\top",
+            "x_{k+2}=Ax_{k+1}+Bu_{k+1}=(0{,}71\\,;\\,0{,}03)^\\top"
+          ]
+        },
+        {
+          "titulo": "Resposta livre",
+          "texto": "As duas saídas previstas sem ações futuras dependem somente do estado inicial.",
+          "contas": [
+            "Ax_k=(0{,}7\\,;\\,-0{,}5)^\\top",
+            "A^2x_k=(0{,}51\\,;\\,-0{,}21)^\\top"
+          ]
+        },
+        {
+          "titulo": "Resposta forçada em bloco",
+          "texto": "A matriz Γ tem quatro linhas e quatro colunas. O bloco nulo representa a ausência de influência do segundo comando na primeira saída prevista.",
+          "contas": [
+            "\\Gamma=\\begin{bmatrix}B&0\\\\AB&B\\end{bmatrix}",
+            "Y=\\begin{bmatrix}Ax_k\\\\A^2x_k\\end{bmatrix}+\\Gamma\\begin{bmatrix}u_k\\\\u_{k+1}\\end{bmatrix}"
+          ]
+        }
       ],
-      "resultado": "O vetor empilhado (0,9; −0,5; 0,71; 0,03) coincide com a propagação direta. A segunda entrada no segundo passo afeta as duas componentes de y[k+2] pelo seu bloco B."
+      "resultado": "A previsão matricial reproduz o vetor (0,9 / −0,5 / 0,71 / 0,03)ᵀ obtido por recorrência. No segundo passo, a segunda entrada afeta os dois estados pelo bloco B.",
+      "fonte": "Construção das matrizes no modelo de tanque aquecido",
+      "caminho_repo": "toolbox-controle/mpc/tanque_disciplina.py"
     },
-    "checagem": "Além de comparar uma trajetória completa, acione uma entrada por vez com impulso unitário. A série empilhada deve coincidir com a coluna correspondente de Γ e permanecer nula antes do efeito possível daquela ação."
+    "checagem": "A resposta a um impulso unitário em uma entrada e instante deve reproduzir a coluna correspondente de Γ. A saída empilhada permanece nula até o primeiro efeito causal."
   },
   "mpc-lei": {
-    "decisao": "Qual limite muda a primeira ação do problema ótimo?",
-    "titulo": "Os limites entram na escolha de toda a trajetória",
+    "titulo": "Lei de controle sob restrições de entrada e saída",
     "secoes": [
-      ["Modele amplitude e incremento separadamente", "A amplitude limita o ponto de operação que o atuador alcança. O incremento limita o movimento em uma amostra e depende do último comando aplicado. Em várias amostras, a mesma decisão participa de ambos os limites, pois a ação absoluta resulta da soma de incrementos. Parametrize o problema em uma dessas variáveis e confira as inequações na outra representação com um plano de teste."],
-      ["Verifique limites de saída pela previsão", "Quando a saída precisa permanecer em uma faixa, substitua o modelo de previsão pelas expressões da saída nas desigualdades. Medidas, previsões de carga e a dinâmica determinam a margem disponível. Com limites duros, pode não haver plano a partir do estado atual. Restrições operacionais que admitem desvio podem receber variáveis de folga penalizadas, com registro de quanto e por quanto tempo a faixa foi excedida."],
-      ["Reconheça os regimes da lei", "Com modelo linear, custo quadrático convexo e restrições lineares, parte da resposta é determinada pelo ótimo sem restrições e parte pelos limites ativos. Conferir o comando aplicado exige calcular as previsões sob a ação realmente escolhida. Um recorte aplicado depois ao primeiro comando pode satisfazer seu teto imediato, mas deixa de avaliar a solução conjunta quando existe mais de uma decisão ou restrições de saída."]
+      [
+        "Amplitude e velocidade da atuação",
+        "A amplitude limita a região em que o atuador pode operar. O incremento limita o movimento em uma amostra e depende do último comando aplicado. Para várias ações livres, os limites absolutos atuam sobre as somas acumuladas dos incrementos."
+      ],
+      [
+        "Viabilidade do horizonte",
+        "As previsões de saída transformam faixas operacionais em desigualdades sobre as decisões. Limites duros podem tornar o problema inviável a partir de certos estados. Quando o processo admite desvios temporários de uma faixa, uma variável de folga penalizada explicita a violação e permite registrá-la."
+      ]
     ],
     "caso": {
-      "titulo": "Compare o ótimo livre com o plano admissível",
-      "dados": "Planta normalizada x[k+1]=0,8x[k]+u[k] e y=x. No instante k, x=0 e o último comando foi 0,2. A referência é 1 para as duas próximas saídas. Use p=2, m=1, Q=1 e peso 0,5 para o incremento. O mesmo comando u é mantido nos dois passos previstos.",
+      "titulo": "Ótimo quadrático com um movimento livre",
+      "dados": "Na planta normalizada, o estado inicial é zero, o comando passado é 0,2 e as duas próximas saídas têm referência 1. O horizonte de previsão tem dois passos. Há um movimento livre, e o comando permanece constante nos dois passos previstos.",
+      "parametros": {
+        "colunas": [
+          "Grandeza",
+          "Valor"
+        ],
+        "linhas": [
+          [
+            "Modelo",
+            "xₖ₊₁=0,8xₖ+uₖ, com yₖ=xₖ"
+          ],
+          [
+            "Peso do erro de saída",
+            "1"
+          ],
+          [
+            "Peso do incremento",
+            "0,5"
+          ],
+          [
+            "Limite absoluto",
+            "0 a 0,7"
+          ],
+          [
+            "Limite de incremento",
+            "±0,2 por passo"
+          ]
+        ]
+      },
       "passos": [
-        ["Substitua o modelo no objetivo", "As saídas são y₁=u e y₂=1,8u. Minimize J=(u−1)²+(1,8u−1)²+0,5(u−0,2)². O mínimo livre é u=2,9/4,74≈0,612, obtido igualando a derivada a zero."],
-        ["Cruze amplitude e movimento", "A amplitude admite 0≤u≤0,7. O movimento máximo de 0,2 impõe 0≤u≤0,4 a partir de u anterior=0,2. Na interseção, o custo é decrescente até a borda superior. Escolha u=0,4, obtendo saídas 0,4 e 0,72 e custo J=0,4584."],
-        ["Acrescente uma restrição de saída", "Se y₂≤0,65 for obrigatório, então u≤0,65/1,8≈0,361. O ótimo passa para essa borda. Se, além disso, y₁≥0,5 for obrigatório, as duas faixas não têm interseção neste problema."]
+        {
+          "titulo": "Mínimo sem restrições",
+          "texto": "As próximas saídas são u e 1,8u. A derivada do custo se anula no ótimo livre, cerca de 0,612.",
+          "contas": [
+            "J(u)=(u-1)^2+(1{,}8u-1)^2+0{,}5(u-0{,}2)^2",
+            "J'(u)=9{,}48u-5{,}8,\\quad u^\\star_{\\mathrm{livre}}=\\frac{2{,}9}{4{,}74}"
+          ]
+        },
+        {
+          "titulo": "Interseção com os limites do atuador",
+          "texto": "O incremento e a amplitude restringem o comando ao intervalo de 0 a 0,4. O custo decresce nesse intervalo. Na borda, as duas saídas previstas são 0,4 e 0,72, e o custo vale 0,4584.",
+          "contas": [
+            "0\\leq u\\leq 0{,}7,\\quad |u-0{,}2|\\leq 0{,}2",
+            "u^\\star=0{,}4,\\quad J(0{,}4)=0{,}4584"
+          ]
+        },
+        {
+          "titulo": "Inclusão de limites de saída",
+          "texto": "Um teto de 0,65 na segunda saída reduz o comando a aproximadamente 0,361. Um piso simultâneo de 0,5 na primeira saída torna o problema inviável.",
+          "contas": [
+            "1{,}8u\\leq 0{,}65\\ \\Rightarrow\\ u\\leq 0{,}361\\ldots",
+            "y_1\\geq 0{,}5\\ \\Rightarrow\\ u\\geq 0{,}5"
+          ]
+        }
       ],
-      "resultado": "O limite de movimento reduz o comando para 0,4. O limite de saída adicional reduz para aproximadamente 0,361. Registre qual inequação determinou a resposta e reaplique o cálculo na próxima amostra."
+      "comparacao": {
+        "colunas": [
+          "Restrições",
+          "Comando ótimo",
+          "Limite determinante"
+        ],
+        "linhas": [
+          [
+            "Sem limites",
+            "0,612",
+            "Ponto estacionário do custo"
+          ],
+          [
+            "Amplitude e incremento",
+            "0,400",
+            "Incremento máximo"
+          ],
+          [
+            "Com teto adicional em y₂",
+            "0,361",
+            "Teto da segunda saída"
+          ],
+          [
+            "Com piso simultâneo em y₁",
+            "Inviável",
+            "Intervalos incompatíveis"
+          ]
+        ]
+      },
+      "resultado": "A restrição ativa muda do incremento máximo para a segunda saída quando o teto é introduzido. A combinação com o piso da primeira saída elimina a região viável.",
+      "fonte": "Problema quadrático e horizonte móvel na toolbox",
+      "caminho_repo": "toolbox-controle/mpc/mpc.py"
     },
-    "checagem": "Verifique todos os limites sobre o plano e calcule o valor do objetivo. Em uma planta simulada, inclua casos em que nenhuma decisão atende a todas as desigualdades, e confira qual estratégia mantém os limites físicos obrigatórios."
+    "checagem": "A validação considera todas as desigualdades ao longo da trajetória prevista. A lógica de operação para casos inviáveis preserva os limites físicos obrigatórios."
   },
   "mpc-sintonia": {
-    "decisao": "A previsão enxerga o efeito da válvula a tempo?",
-    "titulo": "Escolha horizontes em tempo físico e pesos em escala de processo",
+    "titulo": "Horizontes, escalas e tempo de execução",
     "secoes": [
-      ["Comece pelo tempo entre causa e resposta", "Identifique o atraso e o tempo de subida das variáveis que precisam ser controladas. Dê à previsão tempo para enxergar a consequência de novas ações, antes de aumentar pesos de rastreamento. Se o efeito do comando não entrar na janela de custo, o otimizador não consegue preferir uma ação por antecipar aquela saída. O horizonte de controle define quantos movimentos livres o otimizador pode usar nessa previsão."],
-      ["Ajuste prioridade e suavidade em escalas comparáveis", "Normalize erros pelo desvio relevante de cada saída e incrementos por uma faixa representativa de atuação. Aumentar o peso de uma saída tende a torná-la prioritária no compromisso. Aumentar o peso dos incrementos tende a reduzir movimentos e, em alguns casos, deixar a correção mais lenta. Registre a mudança em termos de desvio, oscilações e amplitude do comando, sem confundir o papel dos pesos com o de restrições duras."],
-      ["Olhe a pior amostra, além da curva média", "Simule com a mesma referência e carga em duas ou mais condições de planta, variando um parâmetro de sintonia por vez. Observe o pico da saída, o IAE, a soma de |Δu| e quantos instantes a entrada fica limitada. Quando aumentar p ou m, meça se o tempo de solução continua abaixo do período de amostragem, inclusive nas condições que mudam quais limites ficam ativos."]
+      [
+        "Cobertura da dinâmica dominante",
+        "O horizonte de previsão precisa incluir o atraso e uma parte suficiente do transiente. Quando a saída não recebe influência da ação atual dentro da janela, o erro previsto não orienta essa decisão. O horizonte de controle determina quantos movimentos futuros variam independentemente."
+      ],
+      [
+        "Peso do erro e peso dos movimentos",
+        "A normalização por desvios relevantes e por faixas de atuação permite comparar canais com unidades diferentes. Elevar o peso do incremento tende a suavizar a ação. O efeito na acomodação depende das dinâmicas, das restrições ativas e das prioridades entre saídas."
+      ],
+      [
+        "Tempo de resolução",
+        "O aumento dos horizontes pode elevar o custo de cálculo. A avaliação em malha fechada inclui o tempo das amostras em que mudam os conjuntos de restrições ativas, além das medidas de erro e esforço de controle."
+      ]
     ],
     "caso": {
-      "titulo": "Um atraso que uma janela de 2 min não vê",
-      "dados": "Planta de primeira ordem normalizada, descrita por y[k+1]=0,8y[k]+0,2u[k−4]. Use período de 0,5 min, estado inicial zero e comando passado zero. Em k, aplique um degrau unitário e mantenha-o. Esse ensaio de previsão ajuda a escolher p antes de solucionar o MPC.",
+      "titulo": "Horizonte de previsão em uma planta com atraso discreto",
+      "dados": "Uma planta normalizada de primeira ordem tem período de 0,5 min e atraso de quatro amostras na entrada. A saída e os comandos anteriores começam em zero. O comando recebe um degrau unitário no instante k e permanece constante.",
+      "parametros": {
+        "colunas": [
+          "Grandeza",
+          "Valor"
+        ],
+        "linhas": [
+          [
+            "Modelo",
+            "yₖ₊₁=0,8yₖ+0,2uₖ₋₄"
+          ],
+          [
+            "Período",
+            "0,5 min"
+          ],
+          [
+            "Primeira saída afetada",
+            "k+5"
+          ],
+          [
+            "Critério ilustrativo",
+            "Janela inclui 95% do degrau"
+          ]
+        ]
+      },
       "passos": [
-        ["Marque a primeira saída que muda", "As previsões y[k+1] a y[k+4] não dependem do degrau em k. A primeira saída afetada é y[k+5]=0,2, aos 2,5 min. Com p=4, o movimento atual não aparece no objetivo de rastreamento."],
-        ["Calcule a fração capturada", "Para p>4, o valor no fim da janela é 1−0,8^(p−4). Com p=10, a janela é 5 min e inclui cerca de 73,8% do degrau. Com p=20, cobre 10 min e inclui cerca de 97,2%."],
-        ["Encontre um ponto de partida", "Para ver pelo menos 95% do efeito, são necessárias pelo menos 14 contribuições do degrau, pois 0,8¹⁴≈0,044. Some os quatro passos de atraso. Isso dá p≥18, ou 9 min, nesta planta nominal."]
+        {
+          "titulo": "Primeira influência do comando",
+          "texto": "O termo uₖ aparece pela primeira vez no cálculo de yₖ₊₅. As quatro primeiras saídas previstas permanecem em zero. Com p=4, o comando atual fica fora do termo de rastreamento.",
+          "contas": [
+            "y_{k+1}=\\cdots=y_{k+4}=0,\\quad y_{k+5}=0{,}2"
+          ]
+        },
+        {
+          "titulo": "Valor previsto no fim da janela",
+          "texto": "Depois do atraso, o transiente converge geometricamente. Para p=10, a janela de 5 min contém cerca de 73,8% da resposta. Para p=20, a janela de 10 min contém cerca de 97,2%.",
+          "contas": [
+            "y_{k+p}=1-0{,}8^{p-4}\\quad (p>4)"
+          ]
+        },
+        {
+          "titulo": "Horizonte para 95% do degrau",
+          "texto": "A desigualdade exige ao menos 14 atualizações após o atraso. Com as quatro amostras iniciais, o primeiro horizonte que atende ao critério é p=18, totalizando 9 min.",
+          "contas": [
+            "0{,}8^{p-4}\\leq 0{,}05\\ \\Rightarrow\\ p\\geq 18"
+          ]
+        }
       ],
-      "resultado": "O exemplo identifica um horizonte candidato se o critério é prever 95% do degrau. Com outro atraso, exigência de desempenho ou custo de cálculo, repita o mesmo teste."
+      "comparacao": {
+        "colunas": [
+          "Horizonte p",
+          "Janela",
+          "Resposta ao fim"
+        ],
+        "linhas": [
+          [
+            "4",
+            "2 min",
+            "0,0%"
+          ],
+          [
+            "10",
+            "5 min",
+            "73,8%"
+          ],
+          [
+            "18",
+            "9 min",
+            "95,6%"
+          ],
+          [
+            "20",
+            "10 min",
+            "97,2%"
+          ]
+        ]
+      },
+      "resultado": "O ensaio indica p=18 como ponto de partida pelo critério de 95%. A escolha final depende do desempenho fechado e do tempo disponível por amostra.",
+      "fonte": "Parâmetros dos ensaios de MPC da toolbox",
+      "caminho_repo": "toolbox-controle/mpc/interface.py"
     },
-    "checagem": "Compare p=10, 18 e 20 em malha fechada com a mesma carga e restrições. Avalie se o ganho de previsão melhora o desempenho e cabe no tempo da aplicação. Depois ajuste o peso de Δu e compare o esforço no atuador."
+    "checagem": "Ao comparar p=10, 18 e 20, o cenário de carga e os limites permanecem fixos. Os indicadores incluem o IAE, os movimentos de entrada, os intervalos em saturação e o maior tempo de resolução."
   },
   "mpc-economico": {
-    "decisao": "Vale guardar calor quando a energia custa menos?",
-    "titulo": "Transforme energia e especificação em uma decisão no tempo",
+    "titulo": "Custo operacional ao longo da trajetória",
     "secoes": [
-      ["Separe a especificação da preferência", "Uma faixa de qualidade define temperaturas aceitáveis, como 60 a 64 °C. O preço e a potência determinam o custo quando a variável permanece nessa faixa. Se a qualidade admitir somente um alvo fixo, elimina-se parte da flexibilidade para transferir consumo entre amostras. Uma boa formulação expressa as regras efetivas do processo e mede também perdas de qualidade dentro da faixa quando elas têm importância econômica."],
-      ["Use o horizonte para explorar a dinâmica", "Numa camada estacionária, o cálculo econômico pode recomendar um nível de produção, vazão ou temperatura a manter. Com custo econômico ao longo do horizonte, a trajetória pode aproveitar armazenamento, flutuação de tarifa e inércia. Para energia, some preço em R$/kWh vezes potência em kW e duração em h. Previsão de preço e de carga tem incerteza e pede uma verificação de cenários."],
-      ["Compare planos com o mesmo saldo físico", "Reduzir o comando no fim do horizonte pode aparentar economia simplesmente por deixar o tanque mais frio e deslocar consumo para depois. Compare soluções com o mesmo estado inicial e uma condição terminal comparável, ou atribua valor ao inventário térmico remanescente. Em um MPC real, verifique a viabilidade ao repetir o problema e mantenha os requisitos obrigatórios de segurança e qualidade."]
+      [
+        "Especificação do produto e custo de operação",
+        "Uma faixa de qualidade estabelece os valores de saída admissíveis. Dentro dessa faixa, um custo econômico pode combinar potência, preço, matéria-prima e perdas de produção. O componente de energia resulta do produto entre tarifa em R$/kWh, potência em kW e duração em horas."
+      ],
+      [
+        "Inventário térmico e condição terminal",
+        "Quando a planta armazena calor, o preditor calcula a possibilidade de transferir consumo entre instantes. A comparação entre planos deve considerar a energia térmica remanescente. Um estado final fixo ou um custo terminal evita contabilizar como economia o consumo simplesmente adiado."
+      ]
     ],
     "caso": {
-      "titulo": "Aqueça na primeira hora para gastar menos na segunda",
-      "dados": "Modelo térmico simplificado T[k+1]=0,8T[k]+0,2(20+2u[k]), com T em °C e u em kW. Cada passo dura uma hora. Tome T[0]=60 °C, faixa de 60 a 64 °C, potência entre 0 e 25 kW, tarifas de R$ 0,10 e R$ 0,60/kWh. Exija T[2]=60 °C para comparar o mesmo saldo térmico.",
+      "titulo": "Programação do aquecimento sob duas tarifas",
+      "dados": "Um tanque com dinâmica térmica simplificada parte de 60 °C. A temperatura prevista ao fim de cada hora deve ficar entre 60 e 64 °C e voltar a 60 °C após duas horas. O atuador admite potência de 0 a 25 kW.",
+      "parametros": {
+        "colunas": [
+          "Grandeza",
+          "Valor"
+        ],
+        "linhas": [
+          [
+            "Modelo",
+            "Tₖ₊₁=0,8Tₖ+0,2(20+2uₖ)"
+          ],
+          [
+            "Duração de cada intervalo",
+            "1 h"
+          ],
+          [
+            "Tarifa de energia na primeira hora",
+            "R$ 0,10/kWh"
+          ],
+          [
+            "Tarifa de energia na segunda hora",
+            "R$ 0,60/kWh"
+          ]
+        ]
+      },
       "passos": [
-        ["Calcule a referência de custo", "Manter 60 °C requer u=20 kW em cada hora pelo balanço. O custo é 20·0,10+20·0,60=R$ 14,00."],
-        ["Use armazenamento térmico", "Com u₀=25 kW, a primeira temperatura prevista é T[1]=62 °C. Para retornar a 60 °C ao término, u₁=16 kW. As temperaturas e os comandos permanecem dentro dos limites."],
-        ["Verifique a preferência econômica", "A condição terminal implica u₁=36−0,8u₀, então o custo é 21,60−0,38u₀ em reais. Ele diminui com u₀ e u₀=25 é admissível. O custo calculado é 2,50+9,60=R$ 12,10."]
+        {
+          "titulo": "Plano com temperatura constante",
+          "texto": "O balanço requer 20 kW para manter o tanque em 60 °C em cada hora. O consumo total é 40 kWh.",
+          "contas": [
+            "C_{\\mathrm{constante}}=20(0{,}10)+20(0{,}60)=14{,}00"
+          ]
+        },
+        {
+          "titulo": "Relação entre comandos e saldo térmico",
+          "texto": "A condição terminal vincula a potência da segunda hora à primeira. Igualados os estados finais, o custo diminui até a maior potência admissível na primeira hora.",
+          "contas": [
+            "T_2=60\\ \\Rightarrow\\ u_1=36-0{,}8u_0",
+            "C(u_0)=21{,}60-0{,}38u_0"
+          ]
+        },
+        {
+          "titulo": "Plano econômico dentro da faixa",
+          "texto": "A potência de 25 kW na primeira hora eleva a temperatura para 62 °C. A potência de 16 kW na segunda hora repõe a condição de 60 °C. Ambas respeitam a faixa do atuador.",
+          "contas": [
+            "C_{\\mathrm{plano}}=25(0{,}10)+16(0{,}60)=12{,}10"
+          ]
+        }
       ],
-      "resultado": "A economia é R$ 1,90, cerca de 13,6%. O plano consome 41 kWh contra 40 kWh do plano constante, mas compra mais energia no intervalo em que ela custa menos."
+      "comparacao": {
+        "colunas": [
+          "Indicador",
+          "Temperatura constante",
+          "Plano econômico"
+        ],
+        "linhas": [
+          [
+            "Potências da 1ª e 2ª horas",
+            "20 e 20 kW",
+            "25 e 16 kW"
+          ],
+          [
+            "Temperatura após 1 h",
+            "60 °C",
+            "62 °C"
+          ],
+          [
+            "Temperatura após 2 h",
+            "60 °C",
+            "60 °C"
+          ],
+          [
+            "Consumo total",
+            "40 kWh",
+            "41 kWh"
+          ],
+          [
+            "Custo total",
+            "R$ 14,00",
+            "R$ 12,10"
+          ]
+        ]
+      },
+      "resultado": "O plano reduz o custo em R$ 1,90, cerca de 13,6%, com o mesmo saldo térmico e 1 kWh a mais de consumo. A economia decorre da transferência de parte do consumo para a hora de tarifa menor."
     },
-    "checagem": "Confira a faixa, a potência e o saldo terminal, e compare o plano sob previsão de tarifa alterada. O exemplo é de duas horas com tarifa conhecida. Um controlador real deve recalcular com o estado medido e verificar o efeito de erros do modelo."
+    "checagem": "Em aplicações de horizonte móvel, a política precisa preservar a faixa e a viabilidade nas resoluções seguintes. Erros do modelo e mudanças de tarifa afetam o valor do armazenamento térmico."
   }
 }

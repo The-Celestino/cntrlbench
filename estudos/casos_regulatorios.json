@@ -1,420 +1,941 @@
 {
   "cascata": {
-    "decisao": "A malha interna consegue corrigir a perturbação enquanto a sua consequência ainda está na etapa rápida?",
-    "titulo": "O que muda quando o PI de vazão fecha",
+    "titulo": "Identificação e sintonia da cascata",
     "secoes": [
       [
-        "Localize a entrada da carga",
-        "No refervedor, uma queda na pressão da rede de vapor altera a vazão efetiva mesmo com a válvula na posição anterior. Se o medidor de vazão percebe a queda, o PI interno abre a válvula e recupera a variável intermediária antes que o PI térmico precise corrigir todo o desvio. Para uma carga aplicada depois da etapa rápida, como uma perda térmica no equipamento, essa mesma recuperação depende da malha externa."
+        "Localização da perturbação",
+        "No refervedor, variações da pressão de suprimento alteram a vazão de vapor. O PI de vazão atua a partir dessa medição. Uma perda térmica no equipamento, a jusante da medição de vapor, depende da correção da malha externa."
       ],
       [
-        "Separe sintonia e avaliação",
-        "Feche a malha interna e faça um pequeno degrau na sua referência. Registre referência e vazão medida, comando e temperatura. Para identificar o modelo externo, repita com o PI de vazão já em automático. Usar um ensaio feito com a válvula em manual mistura duas configurações diferentes e pode levar a uma sintonia externa excessivamente agressiva."
+        "Modelo visto pelo PI externo",
+        "A identificação externa começa com o PI de vazão em automático. O degrau é aplicado à referência de vazão e a temperatura fornece a saída de identificação. Com a válvula em manual, o ensaio identificaria outra relação de entrada e saída."
       ],
       [
-        "Meça esforço além de erro",
-        "Um PI interno mais rápido tende a rejeitar melhor as cargas que ele mede, porém pode amplificar ruído e aumentar a movimentação da válvula. Compare dois ajustes com o mesmo ponto inicial, a mesma carga e a mesma janela. Registre o IAE da temperatura, os extremos do comando, a variação total da válvula e os intervalos de saturação. Assim é possível localizar o benefício sem confundir rapidez com esforço."
+        "Critérios de desempenho",
+        "O ajuste interno afeta a rejeição de carga, a sensibilidade a ruído e a movimentação da válvula. A comparação entre ajustes usa o mesmo degrau, a mesma janela de cálculo do IAE térmico e os registros de variação total e saturação do atuador."
       ]
     ],
     "caso": {
-      "titulo": "Dois ajustes internos no exemplo do repositório",
-      "dados": "A etapa rápida do estudo tem ganho 3, constante de tempo 13,3 s e atraso 3 s. O PI por IMC usa Tᵢ = 13,3 s. O estudo aproxima a dinâmica externa por primeiros momentos e utiliza λ externo igual a 120 s.",
-      "passos": [
-        [
-          "Calcule os ganhos internos",
-          "Com λ interno de 10 s, Kc = 13,3/[3(10 + 3)] = 0,341. Para 30 s, Kc = 13,3/[3(30 + 3)] = 0,134, mantendo o mesmo Tᵢ."
+      "titulo": "Sintonia IMC para duas velocidades de malha interna",
+      "dados": "O estudo compara dois ajustes do PI de vazão. Para cada ajuste, o notebook estima o modelo visto pelo PI de temperatura por primeiros momentos e recalcula os ganhos da malha externa.",
+      "parametros": {
+        "colunas": [
+          "Parâmetro",
+          "Malha interna",
+          "Malha externa"
         ],
-        [
-          "Atualize o modelo externo",
-          "A parcela de primeiro momento da malha fechada é m₂ = Tᵢ/(3Kc). Assim, m₂ vale 13 s ou 33 s. A aproximação do notebook usa τ externo = 112 + m₂, resultando em 125 s ou 145 s."
-        ],
-        [
-          "Recalcule o PI externo",
-          "Para ganho 10 e atraso 8 s, Kc externo = τ externo/[10(120 + 8)]. Os valores são 0,0977 e 0,1133. Use Tᵢ externo igual à constante de tempo aproximada de cada caso."
+        "linhas": [
+          [
+            "Ganho do modelo",
+            "3",
+            "10"
+          ],
+          [
+            "Atraso",
+            "3 s",
+            "8 s"
+          ],
+          [
+            "Constante de tempo",
+            "13,3 s",
+            "112 s + m₂"
+          ],
+          [
+            "Parâmetro IMC λ",
+            "10 s ou 30 s",
+            "120 s"
+          ]
         ]
+      },
+      "passos": [
+        {
+          "titulo": "PI interno",
+          "texto": "A regra IMC fixa o tempo integral em 13,3 s. O parâmetro λ₂ entra apenas no denominador do ganho proporcional.",
+          "contas": [
+            "T_{i,2}=13{,}3\\,\\mathrm{s}",
+            "K_{c,2}=\\frac{13{,}3}{3(\\lambda_2+3)}"
+          ]
+        },
+        {
+          "titulo": "Modelo externo",
+          "texto": "O termo m₂ representa o primeiro momento da malha de vazão fechada e entra na aproximação da etapa térmica.",
+          "contas": [
+            "m_2=\\frac{T_{i,2}}{3K_{c,2}}=\\lambda_2+3",
+            "\\tau_{\\mathrm{ext}}=112\\,\\mathrm{s}+m_2"
+          ]
+        },
+        {
+          "titulo": "PI externo",
+          "texto": "Para o PI de temperatura, a regra IMC é aplicada ao modelo externo, com λ externo de 120 s nos dois ajustes.",
+          "contas": [
+            "T_{i,1}=\\tau_{\\mathrm{ext}}",
+            "K_{c,1}=\\frac{\\tau_{\\mathrm{ext}}}{10(120+8)}"
+          ]
+        }
       ],
-      "resultado": "Os dois projetos têm ações internas e modelos externos distintos. Comparar as cascatas com o mesmo PI externo isolaria outro experimento, a sensibilidade de uma sintonia fixa à troca da malha interna."
+      "comparacao": {
+        "colunas": [
+          "Grandeza calculada",
+          "λ₂ = 10 s",
+          "λ₂ = 30 s"
+        ],
+        "linhas": [
+          [
+            "Ganho do PI interno",
+            "0,341",
+            "0,134"
+          ],
+          [
+            "Primeiro momento m₂",
+            "13 s",
+            "33 s"
+          ],
+          [
+            "Constante de tempo externa",
+            "125 s",
+            "145 s"
+          ],
+          [
+            "Tempo integral do PI externo",
+            "125 s",
+            "145 s"
+          ],
+          [
+            "Ganho do PI externo",
+            "0,0977",
+            "0,1133"
+          ]
+        ]
+      },
+      "resultado": "Elevar λ interno de 10 s para 30 s aumenta a constante de tempo do modelo externo de 125 s para 145 s. A comparação usa uma sintonia externa própria para cada ajuste interno.",
+      "caminho_repo": "estrategias/01_controle_cascata/README.md",
+      "fonte": "Modelo e procedimento de sintonia no repositório"
     },
-    "checagem": "No notebook Controle em cascata, comece com a carga entre as etapas e depois mova-a para a saída principal. Compare o IAE na mesma janela em ambos os testes. O modelo contém resposta inversa na etapa lenta e opera sem saturação. Uma verificação de planta precisa incluir ruído de vazão e limites da válvula."
+    "checagem": "O notebook permite introduzir a mesma carga entre as etapas e na saída principal. O IAE e o comando devem ser comparados nos dois pontos de injeção. A etapa lenta tem resposta inversa e o modelo de referência opera sem saturação."
   },
   "feedforward": {
-    "decisao": "A medição da carga chega a tempo e o atuador tem autoridade para compensá-la?",
-    "titulo": "Um balanço de ganhos antes de projetar a dinâmica",
+    "titulo": "Antecipação realizável e erro de modelo",
     "secoes": [
       [
-        "Encontre o caminho de cada sinal",
-        "Meça separadamente como a saída reage ao comando e à carga a partir do mesmo ponto. Se os dois ensaios mostram ganho positivo, a compensação para uma carga positiva deve diminuir o comando. Se um ganho mudou de sinal, o compensador anterior pode reforçar a perturbação. Use unidades de engenharia ou a mesma base normalizada nos dois caminhos."
+        "Identificação dos caminhos",
+        "Os ganhos da ação e da carga devem ser obtidos na mesma condição de operação. Se ambos são positivos, a compensação de um aumento de carga reduz o comando. Um erro de sinal na identificação reforça a perturbação."
       ],
       [
-        "Veja se a inversão é realizável",
-        "Em primeira aproximação, a antecipação usa F(s) = −Gd(s)/Gu(s). Se o efeito da carga chega à saída antes do efeito da ação, inverter literalmente os atrasos exigiria um avanço temporal, salvo quando a carga é medida suficientemente a montante. Zeros de Gu no semiplano direito também exigem cuidado, pois a inversão introduz polos instáveis. Um ganho ou filtro próprio e estável pode reduzir o desvio sem tentar cancelar toda a dinâmica."
+        "Atrasos e zeros",
+        "A divisão do modelo da carga pelo modelo do atuador pode exigir avanço temporal quando o canal de atuação é mais lento em atraso. A medição a montante pode fornecer a antecedência. A inversão de zeros de fase não mínima introduziria polos instáveis no compensador."
       ],
       [
-        "Interprete o desvio residual",
-        "Desvio inicial seguido de bom regime sugere atraso de detecção ou diferença entre os transientes. Erro que permanece antes de o PI corrigir indica discrepância de ganho estático. Compare também o comando da válvula, pois uma antecipação pode reduzir o pico da saída e ao mesmo tempo atingir um limite de atuação."
+        "Diagnóstico após o degrau",
+        "Um pico logo após o degrau pode indicar atraso de medição ou incompatibilidade entre as dinâmicas. Um desvio que persiste até o PI agir indica possível erro de ganho. O comando revela se a compensação usou a reserva de atuação disponível."
       ]
     ],
     "caso": {
-      "titulo": "Queda de alimentação no modelo de compressor do repositório",
-      "dados": "O estudo usa as funções Gu e Gd do artigo de referência. Em regime, Gu(0) = 0,1927/0,16 e Gd(0) = 0,08813/0,1764. Os sinais estão em desvio normalizado e o ensaio aplica Δd = −0,20.",
-      "passos": [
-        [
-          "Estime a ação estática",
-          "Os ganhos são 1,2044 e 0,4996. Portanto, o ganho de antecipação vale aproximadamente −0,4148 e acrescenta +0,0830 ao comando diante da queda de alimentação."
+      "titulo": "Queda de alimentação no modelo do compressor",
+      "dados": "Gu representa a válvula e Gd representa a alimentação no modelo do compressor usado no repositório. Os sinais estão em desvio normalizado. O degrau de alimentação é −0,20.",
+      "parametros": {
+        "colunas": [
+          "Grandeza",
+          "Valor"
         ],
-        [
-          "Confira o balanço ideal",
-          "Sem correção integral, a carga deslocaria a saída em −0,0999, enquanto a ação piloto produziria +0,0999. Em regime, os dois termos se anulam no modelo nominal."
-        ],
-        [
-          "Aumente o efeito real da carga",
-          "Use Gd real 30% maior e conserve o compensador. A ação continua produzindo +0,0999, mas a carga passa a produzir −0,1299. Sobra aproximadamente −0,0300 antes de considerar a correção integral."
+        "linhas": [
+          [
+            "Ganho da ação Gu(0)",
+            "1,2044"
+          ],
+          [
+            "Ganho nominal da carga Gd(0)",
+            "0,4996"
+          ],
+          [
+            "Degrau de carga Δd",
+            "−0,20"
+          ]
         ]
+      },
+      "passos": [
+        {
+          "titulo": "Ação antecipativa em regime",
+          "texto": "O ganho de compensação é negativo porque ação e carga têm ganhos positivos.",
+          "contas": [
+            "F(0)=-\\frac{0{,}4996}{1{,}2044}\\approx-0{,}4148",
+            "\\Delta u_{\\mathrm{ff}}=F(0)(-0{,}20)\\approx 0{,}0830"
+          ]
+        },
+        {
+          "titulo": "Contribuições nominais",
+          "texto": "O aumento do comando anula o deslocamento da saída previsto pelo modelo de carga.",
+          "contas": [
+            "\\Delta y_{d}\\approx-0{,}0999,\\quad \\Delta y_{u}\\approx 0{,}0999"
+          ]
+        },
+        {
+          "titulo": "Erro de ganho de 30%",
+          "texto": "Com ganho real da carga 30% maior, o compensador nominal produz a mesma ação e sobra um desvio antes da correção do PI.",
+          "contas": [
+            "\\Delta y\\approx-1{,}3(0{,}0999)+0{,}0999=-0{,}0300"
+          ]
+        }
       ],
-      "resultado": "A antecipação de ganho nominal absorve a maior parte desta carga quando o modelo erra em 30%. O PI elimina o desvio estacionário restante se houver estabilidade e reserva de atuação."
+      "resultado": "O compensador antecipativo reduz o efeito de uma perturbação medida mesmo com esse erro de ganho. O PI pode remover o desvio estacionário restante se a malha for estável e houver reserva de atuação.",
+      "caminho_repo": "estrategias/02_antecipacao/README.md",
+      "fonte": "Modelo e ensaio de antecipação no repositório"
     },
-    "checagem": "No notebook Controle por antecipação, reproduza a queda com antecipação nominal e depois desloque a medição no tempo. Compare pico, IAE e variação de comando. As contas acima são de regime. Um ganho estático não reproduz a compensação transitória do filtro dinâmico usado no notebook."
+    "checagem": "O notebook permite atrasar a medição mantendo o mesmo degrau. Para avaliar efeito transitório, compare o pico, o IAE e a variação de comando. As contas do caso usam ganhos estacionários."
   },
   "razao": {
-    "decisao": "Com a vazão líder variando, qual deve ser a referência da corrente seguidora para manter a composição?",
-    "titulo": "A proporção sai do balanço de material",
+    "titulo": "Razão de vazões em uma mistura",
     "secoes": [
       [
-        "Escolha primeiro a base de cálculo",
-        "Em mistura líquida, medir ambas as vazões em volume só preserva uma proporção em massa se as densidades forem consideradas. Converta cada sinal para kg/h usando a densidade na condição pertinente. Em gases, alinhe as condições de referência antes de dividir os medidores. Um número de razão sem base definida engana mesmo quando os controladores seguem seus setpoints."
+        "Base de medição",
+        "Uma proporção em massa exige vazões na mesma base mássica. Medições volumétricas podem ser convertidas com as densidades na condição correspondente. Em gases, vazões em volume precisam de condições de referência compatíveis."
       ],
       [
-        "Transforme uma qualidade em referência de vazão",
-        "Sem reação nem perdas, o fluxo mássico de um componente na saída é a soma de suas contribuições nas duas entradas. Se x é a fração mássica desejada na mistura e xA e xB são as frações das entradas, qB/qA = (x − xA)/(xB − x). Uma razão positiva existe para uma meta entre as duas composições. Uma análise lenta da saída pode ajustar a razão calculada quando as composições das entradas mudam."
-      ],
-      [
-        "Trate as extremidades da faixa",
-        "A estação multiplicadora calcula diretamente qB,ref = RqA. Isso permite reduzir a meta da seguidora quando a líder diminui e evita dividir pelo fluxo baixo no cálculo principal. Se usar a razão medida qB/qA para diagnóstico, suprima sua indicação abaixo de uma vazão mínima válida. Durante partida ou perda de medição, defina explicitamente qual referência vale e como o controle retoma a operação."
+        "Faixa válida de operação",
+        "Para duas correntes de composição constante e sem reação ou perdas, uma razão positiva existe se a meta estiver entre as composições das entradas. A estação multiplicadora calcula a referência sem dividir pelo fluxo medido. A indicação da razão medida perde utilidade perto de vazão líder nula e pode ser bloqueada abaixo de uma faixa válida."
       ]
     ],
     "caso": {
       "titulo": "Dosagem contínua em um misturador ideal",
-      "dados": "Corrente A contém 10% em massa do componente. Corrente B contém 40%. A meta é 17,5%. Assuma mistura sem reação e ausência de perdas, com composições constantes e vazões medidas em kg/h.",
-      "passos": [
-        [
-          "Ache a razão",
-          "R = (0,175 − 0,10)/(0,40 − 0,175) = 1/3. Para A = 240 kg/h, o controlador da seguidora recebe 80 kg/h."
+      "dados": "Duas correntes se misturam sem reação nem perdas. As composições das entradas são constantes.",
+      "parametros": {
+        "colunas": [
+          "Grandeza",
+          "Valor"
         ],
-        [
-          "Recalcule após uma queda da líder",
-          "Se A cai para 180 kg/h, a meta de B passa a 60 kg/h. Em regime, a saída carrega 0,10 × 180 + 0,40 × 60 = 42 kg/h do componente em um total de 240 kg/h."
-        ],
-        [
-          "Calcule o efeito de congelar a seguidora",
-          "Se B permanecesse a 80 kg/h na nova condição, o componente valeria 18 + 32 = 50 kg/h sobre 260 kg/h. A fração calculada subiria a 19,23%."
+        "linhas": [
+          [
+            "Fração mássica do componente em A",
+            "10%"
+          ],
+          [
+            "Fração mássica do componente em B",
+            "40%"
+          ],
+          [
+            "Fração mássica desejada",
+            "17,5%"
+          ],
+          [
+            "Vazão de A antes e após o degrau",
+            "240 e 180 kg/h"
+          ]
         ]
+      },
+      "passos": [
+        {
+          "titulo": "Razão, balanço e referência inicial",
+          "texto": "O balanço estacionário determina a razão entre as vazões de B e A.",
+          "contas": [
+            "R=\\frac{q_B}{q_A}=\\frac{x-x_A}{x_B-x}=\\frac13",
+            "q_{B,\\mathrm{ref}}=\\frac{240}{3}=80\\,\\mathrm{kg/h}"
+          ]
+        },
+        {
+          "titulo": "Nova vazão da seguidora",
+          "texto": "Com a queda na líder, a referência da seguidora passa a 60 kg/h e recupera a concentração de 17,5% em regime.",
+          "contas": [
+            "q_{B,\\mathrm{ref}}=\\frac{180}{3}=60\\,\\mathrm{kg/h}",
+            "x=\\frac{0{,}10(180)+0{,}40(60)}{180+60}=0{,}175"
+          ]
+        },
+        {
+          "titulo": "Seguidora sem atualização",
+          "texto": "Com B mantida em 80 kg/h, o balanço fornece 19,23% em massa.",
+          "contas": [
+            "x=\\frac{0{,}10(180)+0{,}40(80)}{180+80}\\approx0{,}1923"
+          ]
+        }
       ],
-      "resultado": "Atualizar a referência mantém 17,5% em ambos os pontos estacionários. Enquanto B se desloca de 80 a 60 kg/h, a dinâmica da malha de vazão e a retenção do misturador definem o desvio no produto."
+      "resultado": "A referência proporcional mantém 17,5% nos dois estados estacionários. Durante a transição, a dinâmica da malha de vazão e a retenção da mistura determinam o desvio de composição."
     },
-    "checagem": "Confira a concentração por balanço e registre vazão medida, referência e saturação da seguidora no mesmo eixo de tempo. Se a seguidora só puder entregar 65 kg/h, o ponto nominal com A = 240 kg/h é inviável e exige reavaliar as metas."
+    "checagem": "Compare composição, vazões e saturação da seguidora na mesma janela. Uma capacidade de 65 kg/h na seguidora torna inviável a meta de composição quando a líder está a 240 kg/h."
   },
   "limite-cruzado": {
-    "decisao": "O que deve esperar na subida de carga e o que deve esperar na descida?",
-    "titulo": "Leia o seletor pelo sinal que está limitando",
+    "titulo": "Condições de liberação das referências",
     "secoes": [
       [
-        "Subida de carga",
-        "Quando a demanda sobe, a referência de ar avança com a demanda. O combustível recebe o menor valor entre a demanda e o equivalente permitido pelo ar medido. A referência de combustível cresce conforme a indicação de ar permite. A dinâmica real das vazões depende das malhas de vazão, portanto registre as duas medições e as duas referências."
+        "Sequência das referências",
+        "Na subida de demanda, a referência de ar aumenta e o combustível fica limitado pelo ar medido. Na descida, o combustível pode receber a referência menor imediatamente, enquanto o valor solicitado de ar considera o combustível que ainda está passando. Os PIs determinam a dinâmica das duas vazões."
       ],
       [
-        "Descida de carga",
-        "Na redução, a referência de combustível pode cair imediatamente. A referência de ar permanece pelo menos no valor proporcional ao combustível que ainda está passando. Se o combustível responde lentamente, essa parcela mantém o ar solicitado acima do valor proporcional à nova demanda. O objetivo é entender quem governa cada seletor durante a transição."
-      ],
-      [
-        "Observe a base dos fluxômetros",
-        "No notebook de forno, os canais são normalizados separadamente pelos seus ganhos estacionários. Isso facilita comparar coordenação. A razão que aparece no painel é entre dois fluxos normalizados. Qualquer comparação com fluxo físico exige a conversão de volta a uma base coerente. Um erro de escala muda a decisão dos seletores mesmo quando cada PI individual parece acompanhar sua referência."
+        "Escala dos fluxômetros",
+        "O notebook normaliza cada canal pelo seu ganho estacionário. A razão no painel é entre vazões normalizadas e serve para estudar a coordenação. Uma razão de vazões físicas exige que as medições estejam expressas em bases compatíveis."
       ]
     ],
     "caso": {
-      "titulo": "Duas trocas de prioridade em um ensaio normalizado",
-      "dados": "Use razão de ensaio R = 1,2. A demanda D e as vazões Qa e Qg são sinais normalizados. Calcule apenas as referências de ar e combustível diante dos valores medidos no momento da troca.",
+      "titulo": "Seleção de referências durante dois degraus de demanda",
+      "dados": "Use R = 1,2 e grandezas normalizadas. D indica demanda de combustível, Qa é ar medido e Qg é combustível medido. A tabela fornece valores instantâneos para o cálculo das referências.",
       "passos": [
-        [
-          "Suba de 0,30 para 0,40",
-          "Com Qg = 0,30 e Qa = 0,36, o combustível recebe min(0,40, 0,36/1,2) = 0,30. O ar recebe max(1,2 × 0,40, 1,2 × 0,30) = 0,48."
-        ],
-        [
-          "Autorize a nova referência de combustível",
-          "Quando Qa chega a 0,48, o teto pela medição passa a 0,48/1,2 = 0,40. O seletor de combustível libera todo o pedido."
-        ],
-        [
-          "Volte de 0,40 para 0,30",
-          "Se Qg ainda vale 0,40 e Qa vale 0,48, o combustível recebe 0,30 e o ar fica em 0,48. Após Qg cair a 0,30, a referência de ar pode retornar a 0,36."
-        ]
+        {
+          "titulo": "Regra dos seletores",
+          "texto": "O seletor de mínimo limita a referência de combustível e o seletor de máximo estabelece o limite inferior da referência de ar.",
+          "contas": [
+            "r_g=\\min\\left(D,\\frac{Q_a}{R}\\right)",
+            "r_a=\\max(RD,RQ_g)"
+          ]
+        },
+        {
+          "titulo": "Subida da demanda",
+          "texto": "A referência de combustível só alcança 0,40 quando a medição de ar chega a 0,48.",
+          "contas": [
+            "r_g=\\min(0{,}40,0{,}36/1{,}2)=0{,}30",
+            "r_a=\\max(0{,}48,0{,}36)=0{,}48"
+          ]
+        },
+        {
+          "titulo": "Descida da demanda",
+          "texto": "A referência de ar só retorna a 0,36 quando o combustível medido volta a 0,30.",
+          "contas": [
+            "r_g=\\min(0{,}30,0{,}48/1{,}2)=0{,}30",
+            "r_a=\\max(0{,}36,0{,}48)=0{,}48"
+          ]
+        }
       ],
-      "resultado": "Na subida, a primeira mudança de referência é do ar. Na descida, a primeira mudança é do combustível. Essa conta mostra a lógica das referências e deixa visível a condição de liberação em cada sentido."
+      "comparacao": {
+        "colunas": [
+          "Estado",
+          "D",
+          "Qa",
+          "Qg",
+          "Ref. ar",
+          "Ref. combustível"
+        ],
+        "linhas": [
+          [
+            "Após subida",
+            "0,40",
+            "0,36",
+            "0,30",
+            "0,48",
+            "0,30"
+          ],
+          [
+            "Ar estabelecido",
+            "0,40",
+            "0,48",
+            "0,30",
+            "0,48",
+            "0,40"
+          ],
+          [
+            "Após descida",
+            "0,30",
+            "0,48",
+            "0,40",
+            "0,48",
+            "0,30"
+          ],
+          [
+            "Combustível estabelecido",
+            "0,30",
+            "0,48",
+            "0,30",
+            "0,36",
+            "0,30"
+          ]
+        ]
+      },
+      "resultado": "O ar recebe a primeira mudança de referência na subida. O combustível recebe a primeira mudança na descida.",
+      "caminho_repo": "estrategias/03_razao_limites_cruzados/README.md",
+      "fonte": "Arquitetura e ensaio de limites cruzados no repositório"
     },
-    "checagem": "No notebook Razão e limites cruzados, aplique degraus nos dois sentidos e registre a duração de cada seleção, a menor razão medida e os picos do comando. Atrasos, ruído, saturação e erro de escala podem gerar desvios transitórios mesmo quando a álgebra dos seletores está correta."
+    "checagem": "Registre as referências e as medições para os dois sentidos do degrau. Atrasos, saturação, ruído e erros de escala podem produzir desvios transitórios na razão medida."
   },
   "faixa-dividida": {
-    "decisao": "Em que ponto o recurso primário chega ao máximo e o segundo precisa atuar?",
-    "titulo": "Dividir pela capacidade muda a curva estacionária",
+    "titulo": "Divisão por capacidade de atuação",
     "secoes": [
       [
-        "Conheça a aplicação do divisor",
-        "Uma forma comum usa vapor para aquecer e água fria para retirar calor. O notebook usa dois recursos de aquecimento, mantendo a água quente como primeira escolha e acionando o aquecedor elétrico para complementar capacidade. A direção das válvulas e a interpolação dependem de qual dessas arquiteturas se quer representar."
+        "Mapa de atuação",
+        "No notebook, a água quente é o recurso prioritário e a potência elétrica entra quando a água atinge sua capacidade. Em outra aplicação da estratégia, um atuador pode aquecer e o outro resfriar. O sentido do mapa deve representar o efeito real do atuador sobre a temperatura."
       ],
       [
-        "Use os ganhos para escolher a quebra",
-        "Se cada recurso cresce de zero a máximo na sua região e os ganhos estacionários são K₁ e K₂, as inclinações são K₁/p e K₂/(1 − p). Igualá-las dá p = K₁/(K₁ + K₂). Isso deixa a curva de saída estacionária mais regular quando um único PI atravessa o ponto de divisão."
-      ],
-      [
-        "Teste mudanças nos dois sentidos",
-        "Igualar inclinações em regime deixa intocadas as constantes de tempo e os atrasos. Perto da divisão, compare degraus de subida e descida e veja se o controlador alterna entre recursos repetidamente. Registre separadamente comando total e a atuação individual. Se o divisor usa faixa morta ou sobreposição para atender uma limitação do equipamento, inclua essa região na calibração."
+        "Transição entre recursos",
+        "A sintonia precisa acomodar tempos de resposta e atrasos diferentes. Degraus em ambos os sentidos perto da divisão indicam se o PI faz o comando retornar repetidamente à região anterior. Os comandos individuais identificam se o efeito observado vem da comutação ou do atraso do novo recurso."
       ]
     ],
     "caso": {
-      "titulo": "Água quente primeiro, potência elétrica depois",
-      "dados": "No notebook, T ambiente = 17 °C. O canal de água quente adiciona até 12 °C com τ = 10 min e atraso 3 min. O canal elétrico adiciona até 8 °C com τ = 5 min e atraso 1 min. Os comandos de cada canal variam de zero a um.",
-      "passos": [
-        [
-          "Ache a divisão",
-          "p = 12/(12 + 8) = 0,60. O comando total de 60% leva a água ao máximo e deixa o elétrico desligado. Em regime, a temperatura é 17 + 12 = 29 °C."
+      "titulo": "Divisão entre água quente e aquecimento elétrico",
+      "dados": "O modelo do notebook parte de uma temperatura ambiental constante de 17 °C e soma as contribuições térmicas dos dois canais. Os comandos são normalizados de zero a um.",
+      "parametros": {
+        "colunas": [
+          "Recurso",
+          "Ganho de regime",
+          "Constante de tempo",
+          "Atraso"
         ],
-        [
-          "Suba de 60% para 80%",
-          "A água segue no máximo. O elétrico recebe (0,80 − 0,60)/(1 − 0,60) = 0,50 e acrescenta em regime 0,50 × 8 = 4 °C. A nova temperatura é 33 °C."
-        ],
-        [
-          "Estime o transiente",
-          "Partindo dos 29 °C em equilíbrio, 5 min depois do degrau o elétrico reagiu por 4 min após seu atraso. T = 29 + 4(1 − exp(−4/5)) ≈ 31,20 °C."
+        "linhas": [
+          [
+            "Água quente",
+            "12 °C",
+            "10 min",
+            "3 min"
+          ],
+          [
+            "Aquecimento elétrico",
+            "8 °C",
+            "5 min",
+            "1 min"
+          ]
         ]
+      },
+      "passos": [
+        {
+          "titulo": "Ponto de divisão",
+          "texto": "Os ganhos por unidade de comando total são 12/p e 8/(1 − p). O ponto de divisão iguala essas inclinações.",
+          "contas": [
+            "\\frac{12}{p}=\\frac{8}{1-p}\\quad\\Longrightarrow\\quad p=0{,}60"
+          ]
+        },
+        {
+          "titulo": "Regime a 80%",
+          "texto": "A água permanece em 100% e o recurso elétrico opera a 50%.",
+          "contas": [
+            "u_{\\mathrm{el}}=\\frac{0{,}80-0{,}60}{1-0{,}60}=0{,}50",
+            "T_{\\infty}=17+12+0{,}50(8)=33\\,^\\circ\\mathrm{C}"
+          ]
+        },
+        {
+          "titulo": "Resposta após cinco minutos",
+          "texto": "Partindo do equilíbrio a 60%, o canal elétrico já respondeu por quatro minutos, descontado seu atraso.",
+          "contas": [
+            "T(5)=29+4\\left(1-\\exp[-4/5]\\right)\\approx31{,}20\\,^\\circ\\mathrm{C}"
+          ]
+        }
       ],
-      "resultado": "O patamar de água é 29 °C e o teto com os dois recursos vale 37 °C neste modelo. Uma referência de 39 °C satura o comando total."
+      "comparacao": {
+        "colunas": [
+          "Comando total",
+          "Água quente",
+          "Elétrico",
+          "Temperatura de equilíbrio"
+        ],
+        "linhas": [
+          [
+            "60%",
+            "100%",
+            "0%",
+            "29 °C"
+          ],
+          [
+            "80%",
+            "100%",
+            "50%",
+            "33 °C"
+          ],
+          [
+            "100%",
+            "100%",
+            "100%",
+            "37 °C"
+          ]
+        ]
+      },
+      "resultado": "Nesse modelo, o recurso primário alcança 29 °C e o conjunto alcança 37 °C. Uma referência de 39 °C excede a capacidade estacionária.",
+      "caminho_repo": "estrategias/04_split_range/README.md",
+      "fonte": "Modelo dos dois recursos e ensaios no repositório"
     },
-    "checagem": "Compare no notebook do repositório as duas saídas a 40%, 60% e 80%. Depois altere o tempo do ajuste IMC e faça o comando atravessar a divisão. Use os traços individuais para distinguir atraso físico, saturação e comutação."
+    "checagem": "No notebook, compare as atuações a 40%, 60% e 80%. Nos degraus que cruzam a divisão, verifique o atraso, a saturação e a quantidade de trocas entre recursos."
   },
   "seletivo": {
-    "decisao": "Qual medição deve representar a malha quando o objetivo é observar o ponto mais quente?",
-    "titulo": "Do termopar selecionado ao sentido da ação",
+    "titulo": "Seleção de medições distribuídas",
     "secoes": [
       [
-        "Separe localização e redundância",
-        "Com sensores em trechos distintos de um reator, a maior leitura representa o ponto mais quente entre os locais instrumentados. Com três instrumentos redundantes medindo o mesmo volume, a mediana pode excluir temporariamente um valor isolado. Aplicar mediana em sensores de regiões diferentes pode ocultar um pico físico e mudar o objetivo da malha."
+        "Sensores distribuídos e redundantes",
+        "Sensores distribuídos descrevem regiões físicas distintas. A mediana de termopares que medem a mesma região pode atenuar uma falha isolada. A mediana de sensores distribuídos pode ocultar uma região quente real."
       ],
       [
-        "Defina a qualidade de cada entrada",
-        "Além da leitura, o seletor deve receber o estado do instrumento. Em um projeto real, verifique diagnóstico do transmissor, sinais congelados e validade temporal antes de usar um canal. Documente o que ocorre quando os canais restantes não cobrem o local crítico, incluindo alarme e a estratégia escolhida para a malha."
-      ],
-      [
-        "Acompanhe o índice do canal",
-        "Quando dois sensores trocam de ordem perto do mesmo valor, a variável selecionada pode parecer contínua, mas sua origem muda. Grave as três leituras e o índice em cada instante. Se for necessário reduzir trocas por ruído, avalie a consequência do atraso de seleção sobre o principal objetivo de controle."
+        "Validade e identificação do canal",
+        "A lógica pode considerar a qualidade de cada sinal antes da seleção. Quando um canal inválido é excluído, a indicação deve mostrar que aquela região perdeu cobertura. O registro do índice ativo identifica a migração do ponto mais quente mesmo quando a leitura selecionada varia pouco."
       ]
     ],
     "caso": {
-      "titulo": "Migração do ponto quente em três amostras",
-      "dados": "Três termopares distribuídos num reator medem temperaturas em °C. As amostras de A, B e C são (159, 164, 172), (163, 168, 168) e (169, 166, 165). Use referência de 166 °C e, no empate, preserve o último canal ativo.",
-      "passos": [
-        [
-          "Calcule a variável selecionada",
-          "A regra de máximo produz 172, 168 e 169 °C. Os canais ativos são C, C e A."
+      "titulo": "Seleção térmica e comando de resfriamento",
+      "dados": "Três termopares medem regiões distintas. A referência é 166 °C e a ação proporcional parte de 40% de abertura, com ganho de 2 pontos percentuais por °C. No empate, permanece o canal já selecionado.",
+      "parametros": {
+        "colunas": [
+          "Amostra",
+          "A",
+          "B",
+          "C"
         ],
-        [
-          "Calcule a ação proporcional de resfriamento",
-          "Com u = 40% + 2 pontos percentuais por °C × (T selecionada − 166 °C), os comandos antes dos limites são 52%, 44% e 46%. O ganho positivo corresponde a abrir mais a água quando a temperatura sobe."
-        ],
-        [
-          "Compare com a média das leituras",
-          "A média inicial vale 165 °C, levando o mesmo cálculo a 38% de abertura, apesar de C estar 6 °C acima da meta."
+        "linhas": [
+          [
+            "1",
+            "159 °C",
+            "164 °C",
+            "172 °C"
+          ],
+          [
+            "2",
+            "163 °C",
+            "168 °C",
+            "168 °C"
+          ],
+          [
+            "3",
+            "169 °C",
+            "166 °C",
+            "165 °C"
+          ]
         ]
+      },
+      "passos": [
+        {
+          "titulo": "Temperatura selecionada",
+          "texto": "Os canais ativos são C, C e A.",
+          "contas": [
+            "T_{\\mathrm{sel}}=\\max(T_A,T_B,T_C)"
+          ]
+        },
+        {
+          "titulo": "Ação de resfriamento",
+          "texto": "O ganho positivo abre mais a válvula quando a temperatura sobe.",
+          "contas": [
+            "u=40+2(T_{\\mathrm{sel}}-166)\\quad[\\%]"
+          ]
+        },
+        {
+          "titulo": "Comparação com a média inicial",
+          "texto": "Na primeira amostra, a média levaria a uma abertura menor mesmo com um ponto 6 °C acima da referência.",
+          "contas": [
+            "\\bar T=\\frac{159+164+172}{3}=165\\,^\\circ\\mathrm{C}",
+            "u=40+2(165-166)=38\\%"
+          ]
+        }
       ],
-      "resultado": "O máximo identifica a região mais quente observada e muda o comando em 14 pontos percentuais na primeira amostra em relação à média. A regra de empate preserva a leitura máxima e estabiliza apenas a identificação do canal."
+      "comparacao": {
+        "colunas": [
+          "Amostra",
+          "Temperatura selecionada",
+          "Canal ativo",
+          "Abertura"
+        ],
+        "linhas": [
+          [
+            "1",
+            "172 °C",
+            "C",
+            "52%"
+          ],
+          [
+            "2",
+            "168 °C",
+            "C",
+            "44%"
+          ],
+          [
+            "3",
+            "169 °C",
+            "A",
+            "46%"
+          ]
+        ]
+      },
+      "resultado": "Na primeira amostra, selecionar o máximo aumenta a abertura em 14 pontos percentuais em relação ao comando calculado pela média. No empate da segunda amostra, a regra preserva C."
     },
-    "checagem": "Repita com um termopar marcado inválido e confira se a interface indica a perda de cobertura. Compare os resultados de máximo em sensores distribuídos e mediana em sensores redundantes, que representam objetivos diferentes."
+    "checagem": "A validação da seleção deve incluir empate, ruído e perda de canal. A maior leitura representa o máximo nos locais instrumentados e depende da cobertura espacial dos termopares."
   },
   "override": {
-    "decisao": "Quando atender à vazão começa a puxar o nível para além da faixa de operação?",
-    "titulo": "A restrição aparece na ação, o conflito aparece no processo",
+    "titulo": "Prioridade e rastreamento do atuador",
     "secoes": [
       [
-        "Defina o que o atuador faz",
-        "No módulo de nível e vazão do repositório, aumentar o comando da bomba aumenta as duas saídas. Quando a vazão pede reduzir a bomba e o nível se aproxima do mínimo, a proteção deve solicitar um comando maior que o nominal. O seletor MAX aplica esse pedido. Se o atuador retira líquido do vaso protegido, o ganho do nível muda de sinal e a lógica deve ser reavaliada."
+        "Sentido de atuação",
+        "No módulo estudado, aumentar o comando da bomba eleva o nível e a vazão de retorno. O PI de vazão solicita redução de comando diante de uma referência menor. Se o PI de nível exigir um comando superior para preservar o mínimo, o seletor MAX passa a aplicar esse valor. Em uma configuração com outro sentido físico, o tipo de seletor deve ser reavaliado."
       ],
       [
-        "Rastreie a ação efetiva",
-        "Os dois controladores continuam calculando comandos durante a seleção. Se o integral do controlador em espera acumula erro indefinidamente, o retorno ao objetivo nominal pode começar com um comando incompatível com a posição atual. Para acompanhar, devolva ao mecanismo de rastreamento a ação realmente aplicada depois da seleção e dos limites. Registre o estado de seleção, o comando da bomba e as duas trajetórias."
+        "Rastreamento dos controladores",
+        "A realimentação do comando efetivamente aplicado, após seleção e saturação, mantém o estado integral do controlador em espera próximo da ação disponível. Isso favorece uma retomada contínua da malha nominal quando a restrição deixa de atuar."
       ],
       [
-        "Considere margem e capacidade",
-        "Um seletor pode alterar a referência de atuação imediatamente e ainda assim observar uma violação durante o transiente. O nível precisa de tempo para reagir e o atuador tem capacidade finita. Em uma avaliação de desempenho, registre a menor distância à restrição, a duração do desvio e o tamanho do erro da variável liberada. Teste também o retorno da prioridade ao controlador nominal."
+        "Avaliação da restrição",
+        "A primeira comutação pode ocorrer antes que o processo consiga se recuperar. Os critérios de avaliação incluem nível mínimo, duração da violação, erro de vazão e continuidade do comando no retorno à operação nominal."
       ]
     ],
     "caso": {
-      "titulo": "O conflito vazão–nível nos ganhos do módulo experimental",
-      "dados": "Use os ganhos estacionários do notebook. Uma unidade de comando acrescenta 0,0252 L/min à vazão de retorno e 0,1693 cm ao nível. Tome vazão inicial de 2,45 L/min, nível inicial de 8,6 cm e limite inferior de 7,2 cm. Considere o modelo linear em desvio.",
-      "passos": [
-        [
-          "Atenda só à vazão",
-          "Para chegar a 1,80 L/min, a ação em desvio seria (1,80 − 2,45)/0,0252 ≈ −25,79. O nível correspondente seria 8,6 + 0,1693 × (−25,79) ≈ 4,23 cm."
+      "titulo": "Compatibilidade entre a referência de vazão e o nível mínimo",
+      "dados": "No modelo linear em desvio do notebook, uma unidade de comando acrescenta 0,0252 L/min à vazão de retorno e 0,1693 cm ao nível.",
+      "parametros": {
+        "colunas": [
+          "Grandeza",
+          "Valor"
         ],
-        [
-          "Encontre a ação compatível com o nível",
-          "O menor incremento admissível em regime vale (7,2 − 8,6)/0,1693 ≈ −8,27 unidades de comando."
-        ],
-        [
-          "Identifique o efeito no objetivo nominal",
-          "Com ação de −8,27, a vazão resultaria em 2,45 + 0,0252 × (−8,27) ≈ 2,24 L/min, cerca de 0,44 L/min acima da referência."
+        "linhas": [
+          [
+            "Vazão inicial",
+            "2,45 L/min"
+          ],
+          [
+            "Referência de vazão",
+            "1,80 L/min"
+          ],
+          [
+            "Nível inicial",
+            "8,6 cm"
+          ],
+          [
+            "Nível mínimo",
+            "7,2 cm"
+          ]
         ]
+      },
+      "passos": [
+        {
+          "titulo": "Ação solicitada pela vazão",
+          "texto": "A solução de regime para a referência nominal deixa o nível abaixo de 7,2 cm.",
+          "contas": [
+            "\\Delta u_q=\\frac{1{,}80-2{,}45}{0{,}0252}\\approx-25{,}79",
+            "h=8{,}6+0{,}1693\\,\\Delta u_q\\approx4{,}23\\,\\mathrm{cm}"
+          ]
+        },
+        {
+          "titulo": "Ação compatível com o nível",
+          "texto": "O menor comando que preserva o nível em regime corresponde a −8,27 unidades de desvio.",
+          "contas": [
+            "\\Delta u_h=\\frac{7{,}2-8{,}6}{0{,}1693}\\approx-8{,}27"
+          ]
+        },
+        {
+          "titulo": "Vazão resultante",
+          "texto": "No limite de nível, a vazão fica aproximadamente 0,44 L/min acima da referência.",
+          "contas": [
+            "q=2{,}45+0{,}0252\\,\\Delta u_h\\approx2{,}24\\,\\mathrm{L/min}"
+          ]
+        }
       ],
-      "resultado": "Mesmo sem saturar o limite de comando do notebook, a meta de 1,80 L/min e o nível mínimo são incompatíveis no modelo estacionário. A ação mais alta preserva a prioridade do nível nesse cálculo."
+      "comparacao": {
+        "colunas": [
+          "Prioridade",
+          "Ação em desvio",
+          "Vazão em regime",
+          "Nível em regime"
+        ],
+        "linhas": [
+          [
+            "Vazão",
+            "−25,79",
+            "1,80 L/min",
+            "4,23 cm"
+          ],
+          [
+            "Nível",
+            "−8,27",
+            "2,24 L/min",
+            "7,20 cm"
+          ]
+        ]
+      },
+      "resultado": "O ponto de 1,80 L/min é incompatível com o limite de 7,2 cm no modelo estacionário. O seletor aplica a maior solicitação e preserva a prioridade do nível.",
+      "caminho_repo": "estrategias/05_controle_seletivo/README.md",
+      "fonte": "Modelo do módulo e ensaio de override no repositório"
     },
-    "checagem": "No notebook, compare o ensaio com e sem seletor para o mesmo patamar. A conta usa ganhos de regime. O nível possui constante de tempo de 54,813 s e a vazão tem atraso de 4,024 s, por isso examine também o mínimo durante o transiente."
+    "checagem": "O cálculo usa ganhos estacionários. No ensaio dinâmico, o nível tem constante de 54,813 s e a vazão tem atraso de 4,024 s. A verificação deve incluir o menor nível transitório."
   },
   "tempo-morto": {
-    "decisao": "Como melhorar a resposta de um processo atrasado sem fingir que a medição já chegou?",
-    "titulo": "O preditor separa o modelo rápido da correção atrasada",
+    "titulo": "Modelo nominal e erro de previsão",
     "secoes": [
       [
-        "Separe atraso de inércia no teste",
-        "Após um degrau de entrada, o atraso corresponde ao intervalo sem reação detectável. A constante de tempo descreve a evolução depois do início da resposta. Por exemplo, temperaturas medidas em dois pontos de uma tubulação podem ter atrasos distintos e dinâmicas de sensor parecidas. Para identificar o atraso, alinhe os relógios do comando e da medição e repita o degrau com amplitude suficiente para distinguir resposta e ruído."
+        "Identificação do atraso",
+        "Após um degrau, o atraso é o intervalo antes do início da resposta. A constante de tempo descreve sua evolução depois desse intervalo. Relógios desalinhados entre os registros de comando e medição contaminam a estimativa de atraso."
       ],
       [
-        "Entenda as duas saídas do modelo",
-        "O esquema de Smith calcula uma previsão sem atraso e outra com o atraso nominal. A diferença entre a medição e a saída nominal atrasada corrige a previsão sem atraso fornecida ao controlador. Com modelo exato e sem perturbações, essa diferença é zero. A malha virtual pode então ser projetada usando a dinâmica rápida, enquanto a saída física mantém o tempo de transporte."
+        "Realimentação do modelo",
+        "O esquema calcula a saída nominal sem atraso e a saída nominal atrasada. A diferença entre a medição e o modelo atrasado corrige o sinal sem atraso fornecido ao controlador. Com modelo exato, estados iniciais coincidentes e ausência de perturbações, a diferença é zero."
       ],
       [
-        "Trate o atraso estimado como hipótese",
-        "Se o processo ficou mais lento para transmitir a ação, a saída prevista com atraso pode se mover antes da medição real. A diferença entra na realimentação como erro de modelo. Um ajuste muito agressivo que funciona nominalmente pode oscilar quando o atraso cresce. Compare uma grade de atrasos e ganhos, registrando sobressinal, assentamento e saturação."
+        "Efeito do desajuste",
+        "Se o atraso real aumenta, a previsão atrasada se move antes da medição. O erro deixa de ser nulo e altera o comando. A sensibilidade pode ser avaliada variando atraso e ganho e medindo sobressinal, assentamento e saturação."
       ]
     ],
     "caso": {
-      "titulo": "Quando a previsão anda 12 segundos à frente",
-      "dados": "A planta nominal tem ganho unitário, constante de tempo 20 s e atraso puro de 12 s. Para a dinâmica sem atraso, use PI C(s) = (20s + 1)/(5s). Faça um degrau unitário de referência em t = 0 e assuma estados iniciais em equilíbrio.",
+      "titulo": "Resposta nominal com 12 segundos de atraso",
+      "dados": "A planta tem ganho nominal unitário, constante de tempo de 20 s e atraso puro de 12 s. O exemplo assume estados iniciais em equilíbrio, ausência de limites de atuação e degrau unitário de referência.",
       "passos": [
-        [
-          "Obtenha a malha virtual",
-          "Multiplicar o PI por 1/(20s + 1) dá ganho de malha 1/(5s). A referência para a previsão tem função de transferência 1/(5s + 1), portanto sua subida é de primeira ordem com constante de 5 s."
-        ],
-        [
-          "Desloque a saída física",
-          "No caso nominal, a saída física fica em zero até t = 12 s. Depois vale 1 − exp[−(t − 12)/5]. Em t = 17 s ela chega a 0,632 e em t = 27 s, a 0,950."
-        ],
-        [
-          "Introduza desajuste de atraso",
-          "Mantenha o modelo em 12 s e mude a planta para um transporte de 16 s. Entre os instantes 12 e 16 s, a previsão atrasada já mudou e a planta ainda não respondeu. Agora a diferença entre elas altera o comando e a fórmula nominal deixa de descrever a curva real."
-        ]
+        {
+          "titulo": "Modelo sem atraso e PI",
+          "texto": "O cancelamento nominal da constante de 20 s reduz o modelo virtual de malha fechada a uma primeira ordem.",
+          "contas": [
+            "G_0(s)=\\frac{1}{20s+1},\\quad C(s)=\\frac{20s+1}{5s}",
+            "\\frac{C(s)G_0(s)}{1+C(s)G_0(s)}=\\frac{1}{5s+1}"
+          ]
+        },
+        {
+          "titulo": "Saída física nominal",
+          "texto": "A saída fica em zero até 12 s e depois segue a resposta de primeira ordem deslocada.",
+          "contas": [
+            "y(t)=1-\\exp[-(t-12)/5]\\quad (t\\ge 12\\,\\mathrm{s})",
+            "y(17)\\approx0{,}632,\\quad y(27)\\approx0{,}950"
+          ]
+        },
+        {
+          "titulo": "Aumento do atraso real",
+          "texto": "Com atraso real de 16 s e nominal de 12 s, a previsão atrasada já mudou entre 12 e 16 s. A medição ainda não respondeu e a diferença corrige o comando.",
+          "contas": []
+        }
       ],
-      "resultado": "A previsão começa a mudar imediatamente, enquanto a saída exige 17 s para atingir 63,2%. Use a previsão e a medição como sinais diferentes no gráfico."
+      "resultado": "A saída física nominal alcança 63,2% do degrau aos 17 s. A previsão sem atraso alcança o mesmo valor aos 5 s.",
+      "caminho_repo": "toolbox-controle/controle.py",
+      "fonte": "Implementação do ensaio de Smith no repositório",
+      "parametros": {
+        "colunas": [
+          "Parâmetro",
+          "Valor"
+        ],
+        "linhas": [
+          [
+            "Ganho nominal",
+            "1"
+          ],
+          [
+            "Constante de tempo",
+            "20 s"
+          ],
+          [
+            "Atraso nominal",
+            "12 s"
+          ],
+          [
+            "Atraso no teste de desajuste",
+            "16 s"
+          ]
+        ]
+      }
     },
-    "checagem": "No ensaio do CntrlBench, altere o atraso real mantendo o modelo fixo. Compare velocidade e sobressinal no caso nominal e no desajustado. O cálculo acima é para planta estável de primeira ordem com cancelamento nominal e sem limites de ação."
+    "checagem": "No ensaio do CntrlBench, mantenha fixo o modelo e varie o atraso real. Compare as curvas nominais e com desajuste e verifique o sobressinal."
   },
   "inferencial": {
-    "decisao": "Quanto confiar na medida indireta quando ela entra em conflito com o modelo?",
-    "titulo": "A inovação mostra o que o estimador ainda precisa explicar",
+    "titulo": "Informação de processo e correção estatística",
     "secoes": [
       [
-        "Defina o que torna a qualidade inferível",
-        "Na estimativa de composição de um flash, temperatura e pressão contêm informação porque as composições das fases estão relacionadas ao equilíbrio. A inferência depende do sistema químico e da condição do escoamento. Mudanças de composição da alimentação, pressão medida com erro e saída da região com duas fases podem alterar a relação. Reserve amostras de laboratório fora do conjunto de calibração."
+        "Composição inferida em um flash",
+        "Temperatura e pressão fornecem informação sobre as composições das fases quando a relação de equilíbrio é conhecida. Alterações da composição de alimentação, erros de medição e operação fora da região bifásica podem alterar a inferência. Amostras de composição fora da calibração permitem verificar o estimador."
       ],
       [
-        "Separe previsão de correção",
-        "Um filtro de Kalman prevê o estado e a sua incerteza pelo modelo. A correção usa a inovação, diferença entre a medida e a saída prevista. A matriz de covariância representa incerteza nas unidades do estado e do sensor. Aumentar a incerteza de medição reduz o peso daquela medida no caso escalar. Aumentar a incerteza prevista do estado aumenta a correção para a mesma inovação."
-      ],
-      [
-        "Procure estrutura nos resíduos",
-        "Uma inovação persistentemente deslocada do zero sugere erro de calibração, viés ou modelo inadequado. Mudanças de dispersão por regime indicam que a confiança pode variar com a operação. O EKF usa derivadas locais para previsões com relações não lineares. A correção perto de baixa sensibilidade do sensor pode ser pequena mesmo quando o erro de qualidade é grande."
+        "Inovação e confiança",
+        "A inovação é a diferença entre a medida e a saída prevista. No filtro escalar, maior variância de medição reduz o peso da medida. Uma inovação sistematicamente deslocada indica possível viés ou erro de modelo. Em um EKF, a correção depende das derivadas locais da relação não linear entre estado e medida."
       ]
     ],
     "caso": {
-      "titulo": "Uma correção de composição com uma medição térmica",
-      "dados": "Considere um estimador escalar local. O estado x é a concentração em pontos percentuais. A temperatura prevista é 20 + 2x em °C. Antes da medida, x previsto = 10,0 e sua variância é 4 pp². O termômetro mediu 42 °C, com variância de 9 °C². A hipótese é de erros independentes.",
-      "passos": [
-        [
-          "Calcule o erro de previsão",
-          "A temperatura prevista é 40 °C, logo a inovação é 42 − 40 = 2 °C."
+      "titulo": "Atualização de concentração a partir da temperatura",
+      "dados": "Um estimador escalar local representa a concentração x em pontos percentuais. A temperatura prevista é 20 + 2x, em °C. Os erros de estado e medição são independentes.",
+      "parametros": {
+        "colunas": [
+          "Grandeza",
+          "Valor"
         ],
-        [
-          "Pese o desvio da medida",
-          "A variância da inovação vale 2² × 4 + 9 = 25 °C². O ganho escalar é 4 × 2/25 = 0,32 ponto percentual por °C."
-        ],
-        [
-          "Atualize estimativa e incerteza",
-          "A concentração corrigida é 10,0 + 0,32 × 2 = 10,64%. A nova variância vale (1 − 0,32 × 2) × 4 = 1,44 pp²."
+        "linhas": [
+          [
+            "Concentração prevista",
+            "10,00%"
+          ],
+          [
+            "Variância prevista da concentração",
+            "4 pp²"
+          ],
+          [
+            "Temperatura medida",
+            "42 °C"
+          ],
+          [
+            "Variância de medição",
+            "9 °C²"
+          ]
         ]
+      },
+      "passos": [
+        {
+          "titulo": "Inovação",
+          "texto": "A temperatura medida supera a previsão em 2 °C.",
+          "contas": [
+            "\\hat y^{-}=20+2(10)=40\\,^\\circ\\mathrm{C}",
+            "\\nu=42-40=2\\,^\\circ\\mathrm{C}"
+          ]
+        },
+        {
+          "titulo": "Variância de inovação e ganho",
+          "texto": "A sensibilidade da temperatura à concentração é 2 °C por ponto percentual.",
+          "contas": [
+            "S=2^2(4)+9=25\\,^\\circ\\mathrm{C}^2",
+            "K=\\frac{4(2)}{25}=0{,}32\\,\\mathrm{pp}/^\\circ\\mathrm{C}"
+          ]
+        },
+        {
+          "titulo": "Concentração e variância corrigidas",
+          "texto": "A correção acrescenta 0,64 ponto percentual e reduz a incerteza.",
+          "contas": [
+            "\\hat x^+=10+0{,}32(2)=10{,}64\\%",
+            "P^+=(1-0{,}32\\cdot2)4=1{,}44\\,\\mathrm{pp}^2"
+          ]
+        }
       ],
-      "resultado": "A leitura isolada equivaleria a 11%. A estimativa fica em 10,64% ao combinar previsão e medida com as incertezas assumidas."
+      "resultado": "A leitura isolada equivaleria a 11,00%. A estimativa de 10,64% combina a medição com a previsão e suas incertezas."
     },
-    "checagem": "Separe por período os dados de calibração e os dados de validação. Compare viés, erro absoluto médio e dispersão das inovações em diferentes regimes. O exercício tem uma única variável e uma relação térmica local inventada para reproduzir a conta."
+    "checagem": "A validação usa períodos separados dos dados de calibração. Compare o viés de concentração e a distribuição das inovações em mais de um regime. A relação térmica do exercício é local e ilustrativa."
   },
   "adaptativo": {
-    "decisao": "A mesma sintonia serve quando o nível do tanque dobra?",
-    "titulo": "O nível altera a dinâmica que o PI precisa controlar",
+    "titulo": "Mudança de dinâmica e escalonamento",
     "secoes": [
       [
-        "Comece pela geometria e pelo balanço",
-        "Para um tanque cônico com vértice embaixo, a área é π(Rh/H)² e o mesmo desbalanço de vazão produz mudança de nível mais rápida perto do vértice. Se a saída é k√h, o ganho estático e a constante de tempo mudam com h. O modelo do repositório integra o volume e converte para nível, conservando o balanço mesmo quando a área muda ao longo do ensaio."
+        "Modelo do tanque",
+        "A seção transversal cresce com o quadrado do nível. Para o mesmo desbalanço inicial de vazão, a velocidade do nível é maior perto do vértice. O modelo do repositório integra o balanço de volume e obtém o nível pela geometria do cone."
       ],
       [
-        "Diferencie três modos de ajustar",
-        "No escalonamento, uma variável medida escolhe ou interpola ganhos previamente testados. Em um controlador com modelo de referência, a adaptação procura reduzir a diferença entre a resposta desejada e a observada. No autoajuste por identificação, o algoritmo estima parâmetros da planta e recalcula o controlador. Cada estratégia depende de informações distintas, especialmente quando faltam variações informativas na entrada."
+        "Estratégias de adaptação",
+        "O escalonamento seleciona ou interpola ganhos pré-calculados usando uma variável medida. O controle adaptativo por modelo de referência ajusta parâmetros para aproximar a resposta desejada. O autoajuste por identificação estima a planta e recalcula a sintonia quando há dados informativos."
       ],
       [
-        "Prepare a transição entre sintonias",
-        "Se o escalonamento troca Kc ou Tᵢ, mantenha a continuidade da ação ajustando o estado integral ao comando anterior. Limite os ganhos à faixa testada e verifique o efeito de um sensor de nível ruidoso na interpolação. Um ajuste agressivo na partida pode agravar saturação ou amplificar ruído perto do fundo."
+        "Troca de sintonia",
+        "O estado integral pode ser recalculado para preservar a continuidade da ação durante uma troca de ganhos. A validação precisa abranger cruzamentos entre pontos de ajuste, ruído na variável de escalonamento e saturação do atuador."
       ]
     ],
     "caso": {
-      "titulo": "Duas linearizações do mesmo tanque cônico",
-      "dados": "Use altura H = 4 m, raio R = 1 m e k = 0,04 m⁵ᐟ²/s em Q saída = k√h. Compare os equilíbrios a 1 m e 2 m. Considere afluência igual à saída em cada ponto e um acréscimo posterior de 0,002 m³/s.",
+      "titulo": "Duas linearizações de um tanque cônico",
+      "dados": "O tanque tem altura de 4 m, raio de 1 m e descarga proporcional à raiz do nível, com k = 0,04 m⁵ᐟ²/s. A afluência inicial iguala a descarga. O degrau posterior acrescenta 0,002 m³/s.",
       "passos": [
-        [
-          "Calcule a área local",
-          "A(h) = π(h/4)². A área vale 0,1963 m² a 1 m e 0,7854 m² a 2 m. O mesmo desbalanço inicial gera respectivamente 0,0102 m/s e 0,00255 m/s."
-        ],
-        [
-          "Calcule as constantes de tempo",
-          "A linearização fornece τ(h) = 2√h A(h)/k. Os valores são 9,82 s e 55,54 s, respectivamente."
-        ],
-        [
-          "Compare o equilíbrio exato com o ganho linear",
-          "Dois novos níveis exatos são 1,1025 m e 2,1439 m, calculados por [(k√h + 0,002)/k]². O modelo linear fornece 1,1000 m e 2,1414 m."
-        ]
+        {
+          "titulo": "Área e inclinação inicial",
+          "texto": "A velocidade inicial do nível é o desbalanço dividido pela área do líquido.",
+          "contas": [
+            "A(h)=\\pi(h/4)^2",
+            "\\dot h(0^+)=\\frac{0{,}002}{A(h_0)}"
+          ]
+        },
+        {
+          "titulo": "Constante de tempo local",
+          "texto": "O coeficiente de restauração é a derivada da descarga em relação ao nível, dividida pela área.",
+          "contas": [
+            "\\tau(h_0)=\\frac{2\\sqrt{h_0}A(h_0)}{k}"
+          ]
+        },
+        {
+          "titulo": "Estimativa de equilíbrio",
+          "texto": "A linearização fornece a primeira ordem da variação de equilíbrio. O balanço exato inclui ainda o termo quadrático em Δq.",
+          "contas": [
+            "h_{\\infty}=\\left(\\sqrt{h_0}+\\frac{\\Delta q}{k}\\right)^2",
+            "h_{\\mathrm{lin}}=h_0+\\frac{2\\sqrt{h_0}\\,\\Delta q}{k}"
+          ]
+        }
       ],
-      "resultado": "O tanque mais cheio reage quase 5,7 vezes mais devagar para esse conjunto de parâmetros. Uma tabela de sintonias baseada em h pode tratar a mudança de regime se a transição também for verificada."
+      "comparacao": {
+        "colunas": [
+          "Nível inicial",
+          "Área",
+          "Velocidade inicial",
+          "Constante de tempo",
+          "Equilíbrio exato",
+          "Estimativa linear"
+        ],
+        "linhas": [
+          [
+            "1 m",
+            "0,1963 m²",
+            "0,0102 m/s",
+            "9,82 s",
+            "1,1025 m",
+            "1,1000 m"
+          ],
+          [
+            "2 m",
+            "0,7854 m²",
+            "0,00255 m/s",
+            "55,54 s",
+            "2,1439 m",
+            "2,1414 m"
+          ]
+        ]
+      },
+      "resultado": "A constante de tempo a 2 m é aproximadamente 5,7 vezes a constante a 1 m. A diferença de dinâmica sustenta a avaliação de sintonias por ponto de operação.",
+      "caminho_repo": "toolbox-controle/modelagem.py",
+      "fonte": "Modelo de balanço e linearização no repositório",
+      "parametros": {
+        "colunas": [
+          "Parâmetro",
+          "Valor"
+        ],
+        "linhas": [
+          [
+            "Altura",
+            "4 m"
+          ],
+          [
+            "Raio na borda superior",
+            "1 m"
+          ],
+          [
+            "Coeficiente de descarga k",
+            "0,04 m⁵ᐟ²/s"
+          ],
+          [
+            "Degrau de afluência",
+            "0,002 m³/s"
+          ]
+        ]
+      }
     },
-    "checagem": "Na ferramenta Modelar tanque cônico, compare a aproximação com o balanço não linear para degraus pequenos e maiores. Verifique se o novo nível de equilíbrio continua dentro do tanque. Em malha fechada, repita o teste atravessando os níveis de escala."
+    "checagem": "Na ferramenta de modelagem, compare as respostas não linear e linear para degraus pequenos e maiores dentro da capacidade do tanque. Para avaliar um escalonamento, registre também a ação enquanto o nível atravessa a faixa de transição."
   },
   "multivariavel": {
-    "decisao": "As malhas escolhidas continuam com o mesmo sentido de ação quando ambas fecham?",
-    "titulo": "Da matriz de ganhos à escolha do emparelhamento",
+    "titulo": "Emparelhamento e interação residual",
     "secoes": [
       [
-        "Meça as colunas separadamente",
-        "Em um processo de duas entradas e duas saídas, cada coluna da matriz G(0) reúne as mudanças estacionárias nas duas saídas para uma mudança em uma única entrada. Faça os ensaios no mesmo ponto e normalize por escalas significativas. Compare patamares depois de o processo estabilizar. Se a própria planta possui integradores, essa matriz de ganhos estacionários exige tratamento diferente."
+        "Identificação da matriz de ganhos",
+        "Cada coluna da matriz estacionária contém as variações nas saídas por unidade de variação aplicada a uma entrada. Os ensaios precisam partir do mesmo ponto de operação. Se a planta tiver integradores, a existência de ganhos estacionários finitos exige atenção."
       ],
       [
-        "Leia o sinal do ganho relativo",
-        "Um elemento negativo da RGA indica que o ganho de um par muda de sinal quando as demais saídas são mantidas fixas, no modelo de regime. Elementos positivos próximos de um são candidatos para emparelhamento. Se o determinante fica pequeno perante os produtos de ganhos, o cálculo pode ser sensível e indicar combinações que exigem grande esforço dos atuadores."
+        "Seleção e verificação dinâmica",
+        "Ganhos relativos negativos indicam inversão de sinal com as demais saídas mantidas fixas no modelo de regime. Ganhos positivos próximos da unidade são candidatos a emparelhamento. Atrasos e zeros podem mudar o comportamento nas frequências relevantes, por isso degraus com as duas malhas fechadas completam a avaliação."
       ],
       [
-        "Teste a dinâmica após escolher os pares",
-        "A RGA em regime ajuda a escolher a arquitetura inicial. Atrasos diferentes e zeros podem tornar o emparelhamento lento ou difícil na faixa de frequências da malha. Faça um degrau em cada referência com as duas malhas fechadas e registre a excursão na outra saída. Um desacoplador parcial pode reduzir a interação dominante enquanto as realimentações corrigem o resíduo."
+        "Compensação parcial",
+        "Um desacoplador pode reduzir um canal de interação dominante quando há uma trajetória auxiliar de atuação. A correção exige reserva nesse atuador. Se as dinâmicas dos canais diferem, a compensação estática ainda admite excursão transitória."
       ]
     ],
     "caso": {
-      "titulo": "Uma decisão de emparelhamento em um sistema 2 × 2",
-      "dados": "Em unidades de desvio normalizadas, a matriz de regime tem primeira linha [2, 3] e segunda linha [4, 1]. O elemento na linha i e coluna j mede a influência de uⱼ na saída yᵢ. Assuma que o modelo representa o ponto de operação testado.",
-      "passos": [
-        [
-          "Calcule o determinante e a RGA",
-          "det(G) = 2 × 1 − 3 × 4 = −10. A diagonal da RGA vale (2 × 1)/(−10) = −0,2. Os termos cruzados valem 1 − (−0,2) = 1,2."
+      "titulo": "Seleção de pares e compensação em um processo 2 × 2",
+      "dados": "Os ganhos do processo estão em unidades normalizadas de desvio. Cada linha corresponde a uma saída e cada coluna, a uma entrada.",
+      "parametros": {
+        "colunas": [
+          "Saída",
+          "Ganho de u₁",
+          "Ganho de u₂"
         ],
-        [
-          "Escolha os pares candidatos",
-          "Use u₂ para y₁ e u₁ para y₂. Os pares diretos têm ganho relativo negativo. Os pares cruzados preservam o sinal e ficam mais próximos de um."
-        ],
-        [
-          "Projete uma compensação estática parcial",
-          "Para reduzir a ação de u₁ sobre y₁, aplique a correção Δu₂ = −(2/3)Δu₁. Assim Δy₁ = 2Δu₁ + 3Δu₂ = 0, enquanto Δy₂ = (4 − 2/3)Δu₁ = (10/3)Δu₁."
+        "linhas": [
+          [
+            "y₁",
+            "2",
+            "3"
+          ],
+          [
+            "y₂",
+            "4",
+            "1"
+          ]
         ]
+      },
+      "passos": [
+        {
+          "titulo": "Matriz de ganhos relativos",
+          "texto": "Os pares cruzados têm ganho relativo positivo. Os pares diretos têm ganho relativo negativo.",
+          "contas": [
+            "\\det G=2(1)-3(4)=-10",
+            "\\Lambda=G\\circ(G^{-1})^{\\mathsf T}=\\begin{bmatrix}-0{,}2&1{,}2\\\\1{,}2&-0{,}2\\end{bmatrix}"
+          ]
+        },
+        {
+          "titulo": "Emparelhamento inicial",
+          "texto": "A saída y₁ é associada a u₂, e a saída y₂, a u₁.",
+          "contas": []
+        },
+        {
+          "titulo": "Redução da influência de u₁ sobre y₁",
+          "texto": "Uma correção simultânea em u₂ anula em regime o efeito do movimento de u₁ na primeira saída. O ganho visto pela segunda saída passa a 10/3.",
+          "contas": [
+            "\\Delta u_2=-\\frac{2}{3}\\,\\Delta u_1",
+            "\\Delta y_1=0,\\quad \\Delta y_2=\\frac{10}{3}\\,\\Delta u_1"
+          ]
+        }
       ],
-      "resultado": "A compensação cancela a interação no regime do modelo nominal. A troca de emparelhamento decorre do sinal e da magnitude dos ganhos relativos."
+      "resultado": "Os pares cruzados são candidatos à arquitetura inicial. A compensação parcial cancela a interação de u₁ sobre y₁ no regime do modelo."
     },
-    "checagem": "Recalcule a RGA em mais de um ponto e repita o ensaio com restrições de comando. Compare a excursão de y₁ após um degrau em y₂ com e sem compensação. O cancelamento estacionário admite desvio durante a resposta se os canais têm dinâmicas diferentes."
+    "checagem": "Calcule a matriz em mais de um ponto e compare a excursão de y₁ após mudança da referência de y₂. Inclua os limites de atuação e avalie o efeito da compensação no outro comando."
   }
 }

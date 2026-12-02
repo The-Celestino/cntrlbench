@@ -8,7 +8,7 @@
   --marca-plot: #e3eff9;
   --grade: #cfdfed;
   --miolo: minmax(170px, .3fr) minmax(0, 1fr);
-  --caso-fundo: #edf5fb;
+  --linha-leitura: #c7d6e3;
 }
 
 .assunto-abertura { background: var(--painel); color: var(--texto-painel); }
@@ -31,16 +31,14 @@
   text-wrap: balance;
 }
 .assunto-chamada p { margin-top: 1.1rem; max-width: 48ch; font-size: clamp(1.04rem, 1.35vw, 1.24rem); }
-.assunto-pergunta {
+.assunto-caso-link {
   display: inline-flex;
   align-items: baseline;
-  gap: .5rem;
   padding-block: .45rem;
   margin-top: 1.05rem;
   font-weight: 700;
   text-decoration-thickness: 1px;
 }
-.assunto-pergunta::after { content: "↓" / ""; font-weight: 400; }
 .assunto-figura {
   min-width: 0;
   padding: clamp(.85rem, 2.2vw, 1.65rem);
@@ -100,41 +98,57 @@
 .economia-assunto thead th { color: var(--tinta); }
 .economia-assunto tbody tr:last-child { background: var(--marca-plot); color: var(--tinta); }
 
-.assunto-miolo { padding-top: clamp(1.55rem, 5vw, 4.8rem); }
+.assunto-miolo { padding-top: clamp(1.65rem, 4.5vw, 4.3rem); }
 .assunto-leitura { display: grid; grid-template-columns: var(--miolo); gap: clamp(1.45rem, 5vw, 5.15rem); padding-bottom: 1.7rem; }
-.assunto-leitura article { width: 100%; max-width: 86ch; }
+.assunto-leitura article { width: 100%; max-width: 84ch; font-size: clamp(1rem, 1.5vw, 1.075rem); line-height: 1.62; }
 .assunto-leitura article section { scroll-margin-top: 1.25rem; }
 .assunto-leitura article section + section { margin-top: clamp(1.9rem, 3.7vw, 3.55rem); padding-top: clamp(1.35rem, 2.8vw, 2.45rem); }
 .assunto-leitura section > p { margin-top: .75rem; }
-.assunto-leitura h3 { color: #0b3667; font: 700 clamp(1.02rem, 1.33vw, 1.19rem)/1.3 var(--titulo); }
-.assunto-leitura #aplicacao h3 { margin: 1rem 0 .4rem; }
+.assunto-leitura h3 { color: #0b3667; font: 700 clamp(1.05rem, 1.38vw, 1.22rem)/1.28 var(--titulo); }
 .assunto-leitura #procedimento ol { padding-left: 1.35rem; }
+.pagina-interna .pagina-assunto .assunto-indice { border-radius: 0; background: transparent; border-left: 1px solid var(--linha-leitura); }
 .assunto-indice a { line-height: 1.35; margin: .1rem 0; padding: .37rem .44rem; }
-.assunto-conceitos { display: grid; gap: 1.05rem; margin-top: 1.05rem; }
+.assunto-conceitos { display: grid; gap: 1.3rem; margin-top: 1.05rem; }
 .assunto-conceitos h3 { margin: 0 0 .28rem; }
-.assunto-conceitos p, .assunto-leitura :is(#fundamento, #aplicacao, #exercicio) p { max-width: 75ch; }
-.pagina-interna .pagina-assunto .assunto-caso {
+.assunto-conceitos p, .assunto-leitura section > p, .assunto-calculos p { max-width: 72ch; }
+.pagina-interna .assunto-leitura .assunto-caso { border-top: 2px solid #2c6593; }
+.assunto-modelo { margin-top: .95rem; padding: .45rem clamp(.6rem, 2.2vw, 1.3rem) .7rem; background: #f2f7fb; }
+.formula-assunto {
+  overflow-x: auto;
+  padding: .3rem 0;
+  color: #0b3667;
+  font-size: clamp(.96rem, 1.63vw, 1.13rem);
+}
+.formula-assunto svg { display: block; }
+.formula-assunto code { white-space: pre-wrap; }
+.acoes-equacao { margin-top: .22rem; font-size: .84rem; }
+.acoes-equacao button {
+  padding: .25rem 0;
+  background: transparent;
   border: 0;
-  border-top: 4px solid #2c6593;
-  padding: clamp(.95rem, 2.8vw, 2.1rem);
-  background: var(--caso-fundo);
+  color: #1b4e86;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  cursor: pointer;
 }
-.assunto-tipo-caso { margin-bottom: .3rem; color: #365c7a; font-size: .86rem; font-weight: 700; }
-.assunto-caso header > p:last-child { margin-top: .65rem; }
-.assunto-calculos {
-  list-style: none;
-  counter-reset: conta;
-  display: grid;
-  gap: .9rem;
-  padding: 0;
-  margin-top: 1.2rem;
-}
-.assunto-calculos li { position: relative; padding: .77rem 0 .2rem 2.35rem; margin: 0; border-top: 1px solid #a8c1d6; counter-increment: conta; min-width: 0; }
-.assunto-calculos li::before { content: counter(conta); position: absolute; inset: .77rem auto auto 0; width: 1.65rem; line-height: 1.65rem; text-align: center; border: 1px solid #567a99; border-radius: 50%; font-weight: 700; color: #0b3667; }
-.assunto-calculos h3 { margin: 0 0 .24rem; }
-.assunto-resultado { border-top: 1px solid #a8c1d6; padding-top: .8rem; }
-.assunto-resultado strong, .assunto-checagem strong { color: #0b3667; display: block; margin-bottom: .15rem; }
-.assunto-checagem { padding: .7rem .85rem; border-left: 3px solid #2c6593; background: #f2f7fc; }
+.acoes-equacao code { display: block; white-space: pre-wrap; }
+.assunto-calculos { display: grid; gap: 1.32rem; margin-top: 1.4rem; }
+.assunto-calculos > div { min-width: 0; }
+.assunto-calculos h3 { margin: 0 0 .35rem; }
+.assunto-calculos p + .formula-assunto { margin-top: .36rem; }
+.tabela-caso { overflow-x: auto; margin-top: 1.2rem; }
+.tabela-caso table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .925em; line-height: 1.4; }
+.tabela-caso caption { text-align: left; color: #0b3667; font-weight: 700; margin-bottom: .36rem; }
+.tabela-caso :is(th, td) { padding: .48rem clamp(.4rem, 1.5vw, .8rem); border-bottom: 1px solid var(--linha-leitura); text-align: left; vertical-align: top; }
+.tabela-caso thead th { color: #0b3667; background: #edf4fa; }
+.tabela-caso tbody th { font-weight: 600; }
+.assunto-leitura section > .assunto-resultado { max-width: none; margin-top: 1.3rem; border-top: 1px solid var(--linha-leitura); padding-top: .88rem; }
+.fontes-caso { font-size: .88em; padding: 0; list-style: none; margin-top: .55rem; }
+.assunto-leitura article details { margin-top: .7rem; padding: .58rem 0; border: 0; border-block: 1px solid var(--linha-leitura); border-radius: 0; background: none; scroll-margin-top: 1rem; }
+.assunto-leitura article details summary { font: 700 .94em/1.45 var(--titulo); }
+.assunto-leitura details p, .assunto-leitura details ol { margin-top: .65rem; }
 .assunto-leitura .bloco-slide:last-child { border-bottom: 0; }
 
 /* A composição acompanha a natureza da figura e do estudo de caso. */
@@ -156,7 +170,7 @@
 [data-perfil="balanco"] .assunto-chamada :is(h1, p) { margin-inline: auto; }
 [data-perfil="balanco"] .assunto-figura { width: min(680px, 100%); border-block-width: 2px; border-inline: 0; border-radius: 0; }
 
-[data-perfil="operacao"] { --painel: #eaf3f9; --papel: #f8fcff; --caso-fundo: #f1f6fa; }
+[data-perfil="operacao"] { --painel: #eaf3f9; --papel: #f8fcff; }
 [data-perfil="operacao"] .assunto-composicao { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
 [data-perfil="operacao"] .assunto-figura { border-left: 5px solid #1c526f; border-radius: 0; }
 
@@ -164,7 +178,7 @@
 [data-perfil="plot-faixa"] .assunto-composicao { grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); }
 [data-perfil="plot-faixa"] .assunto-figura { border-radius: 14px 14px 0 0; border-bottom: 4px solid #326f9e; }
 
-[data-perfil="decisao"] { --painel: #dcecf8; --caso-fundo: #eef4f8; }
+[data-perfil="decisao"] { --painel: #dcecf8; }
 [data-perfil="decisao"] .assunto-composicao { grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr); }
 [data-perfil="decisao"] .assunto-figura { background: none; border-inline: 0; border-radius: 0; }
 
@@ -175,7 +189,7 @@
 [data-assunto="inferencial"] .assunto-figura { border-radius: 2px 28px 28px 2px; }
 [data-assunto="inferencial"] .assunto-composicao { grid-template-columns: minmax(0, .87fr) minmax(0, 1.13fr); }
 
-[data-perfil="plot-atraso"] { --painel: #fff; --papel: #eef5fb; --caso-fundo: #f1f5f9; }
+[data-perfil="plot-atraso"] { --painel: #fff; --papel: #eef5fb; }
 [data-perfil="plot-atraso"] .assunto-composicao { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
 [data-perfil="plot-atraso"] .assunto-figura { border-top: 4px solid #1c4b7c; border-radius: 0; }
 
@@ -206,7 +220,7 @@
 .pagina-assunto:is([data-perfil="regiao"], [data-perfil="ciclo"], [data-perfil="janela"]) .assunto-indice nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .6rem; }
 .pagina-assunto:is([data-perfil="regiao"], [data-perfil="ciclo"], [data-perfil="janela"]) article { justify-self: center; }
 
-[data-perfil="plot-lqr"] { --painel: #ecf4f8; --papel: #fff; --caso-fundo: #eaf3f8; }
+[data-perfil="plot-lqr"] { --painel: #ecf4f8; --papel: #fff; }
 [data-perfil="plot-lqr"] .assunto-figura { border-top-width: 3px; border-bottom-width: 3px; border-inline: 0; border-radius: 0; }
 
 [data-perfil="ciclo"] { --painel: #082544; --papel: #102f4e; --tinta: #f1f8ff; --texto-painel: #c8def0; --borda-painel: #476e90; --marca-plot: #1c4769; --sinal: #ffcb92; --miolo: minmax(0, 1fr); }
@@ -229,45 +243,30 @@
 [data-perfil="economia"] { --painel: #092843; --papel: #0e3557; --tinta: #f6fbff; --texto-painel: #cbdfed; --borda-painel: #487597; --grade: #3a6082; --marca-plot: #1f4b6c; --sinal: #ffc488; }
 [data-perfil="economia"] .assunto-composicao { grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); }
 [data-perfil="economia"] .assunto-figura { border-radius: 14px 0 0 14px; border-right-width: 5px; }
-.pagina-assunto:is([data-perfil="balanco"], [data-perfil="regiao"], [data-perfil="plot-lei"], [data-perfil="economia"]) .assunto-caso { border-top: 0; border-left: 4px solid #2c6593; }
-
-@media (min-width: 1050px) {
-  .pagina-assunto:is([data-perfil="processo"], [data-perfil="operacao"], [data-perfil="matriz"], [data-perfil="balanco"]) .assunto-calculos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; }
-  .pagina-assunto:is([data-perfil="processo"], [data-perfil="operacao"], [data-perfil="matriz"], [data-perfil="balanco"]) .assunto-calculos li { padding-left: 0; padding-top: 2.9rem; }
-  .pagina-assunto:is([data-perfil="operacao"], [data-perfil="matriz"], [data-perfil="janela"]) .assunto-conceitos {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.3rem;
-  }
-  .pagina-assunto:is([data-perfil="operacao"], [data-perfil="matriz"], [data-perfil="janela"]) .assunto-conceitos > div {
-    border-top: 1px solid #a9c3d8;
-    padding-top: .8rem;
-  }
-  .pagina-assunto:is([data-perfil="operacao"], [data-perfil="matriz"], [data-perfil="janela"]) .assunto-conceitos > div:first-child { grid-column: 1 / -1; }
-}
 
 @media (min-width: 791px) {
   /* Instrumentação com leitura do diagrama e justificativa em colunas distintas. */
   [data-assunto="inferencial"] .assunto-composicao {
     grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
-    grid-template-areas: "titulo titulo" "figura resumo" "figura pergunta";
+    grid-template-areas: "titulo titulo" "figura resumo" "figura atalho";
     gap: 1.15rem clamp(2rem, 6vw, 6rem);
   }
   [data-assunto="inferencial"] .assunto-chamada { display: contents; }
   [data-assunto="inferencial"] .assunto-chamada h1 { grid-area: titulo; max-width: none; }
   [data-assunto="inferencial"] .assunto-chamada p { grid-area: resumo; align-self: end; }
-  [data-assunto="inferencial"] .assunto-pergunta { grid-area: pergunta; align-self: start; justify-self: start; margin: 0; }
+  [data-assunto="inferencial"] .assunto-caso-link { grid-area: atalho; align-self: start; justify-self: start; margin: 0; }
   [data-assunto="inferencial"] .assunto-figura { grid-area: figura; }
 
   /* A tabela de operação tem prioridade visual sobre a descrição do MPC econômico. */
   [data-perfil="economia"] .assunto-composicao {
     grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr);
-    grid-template-areas: "titulo titulo" "resumo figura" "pergunta figura";
+    grid-template-areas: "titulo titulo" "resumo figura" "atalho figura";
     gap: .75rem clamp(2rem, 6vw, 6rem);
   }
   [data-perfil="economia"] .assunto-chamada { display: contents; }
   [data-perfil="economia"] .assunto-chamada h1 { grid-area: titulo; max-width: none; margin-bottom: .6rem; }
   [data-perfil="economia"] .assunto-chamada p { grid-area: resumo; align-self: end; }
-  [data-perfil="economia"] .assunto-pergunta { grid-area: pergunta; align-self: start; justify-self: start; margin: 0; }
+  [data-perfil="economia"] .assunto-caso-link { grid-area: atalho; align-self: start; justify-self: start; margin: 0; }
   [data-perfil="economia"] .assunto-figura { grid-area: figura; }
 
   /* Vista vertical compacta para comparar durações a partir da mesma origem. */
@@ -288,5 +287,4 @@
 
 @media (max-width: 390px) {
   .assunto-visual svg .rotulo-menor { font-size: 18px; }
-  .assunto-calculos li { padding-left: 1.95rem; }
 }

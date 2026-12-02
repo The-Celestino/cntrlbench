@@ -30,126 +30,126 @@
     "titulo": "Controle em cascata",
     "grupo": "Estratégias clássicas",
     "url": "assuntos/cascata.html",
-    "termos": "Usar uma medição interna para rejeitar uma perturbação antes que chegue à saída principal."
+    "termos": "No refervedor, a temperatura define a referência de vazão de vapor. A malha interna absorve variações no suprimento antes que a temperatura se afaste da referência."
   },
   {
     "titulo": "Controle por antecipação",
     "grupo": "Estratégias clássicas",
     "url": "assuntos/feedforward.html",
-    "termos": "Compensar uma perturbação mensurável antes que seu efeito domine a saída."
+    "termos": "Quando a carga é medida, o controlador pode antecipar parte da correção. A relação entre ganhos e atrasos define o quanto é possível compensar."
   },
   {
     "titulo": "Controle de razão",
     "grupo": "Estratégias clássicas",
     "url": "assuntos/razao.html",
-    "termos": "Fazer uma corrente acompanhar proporcionalmente outra corrente medida."
+    "termos": "A vazão da corrente líder determina a referência da seguidora. Em um misturador, essa proporção fixa a composição em regime."
   },
   {
     "titulo": "Limite cruzado",
     "grupo": "Estratégias clássicas",
     "url": "assuntos/limite-cruzado.html",
-    "termos": "Coordenar duas vazões para respeitar uma razão mínima durante a transição."
+    "termos": "Na subida de carga, o ar precisa anteceder o combustível. Na descida, o combustível cai primeiro. Os seletores coordenam as referências com as vazões medidas."
   },
   {
     "titulo": "Controle por faixa dividida",
     "grupo": "Estratégias clássicas",
     "url": "assuntos/faixa-dividida.html",
-    "termos": "Mapear uma única saída de controle para atuadores com regiões de atuação diferentes."
+    "termos": "Uma única saída de controle é repartida entre dois atuadores. As curvas de divisão definem quando cada recurso atua e quanto ele contribui."
   },
   {
     "titulo": "Controle seletivo",
     "grupo": "Estratégias clássicas",
     "url": "assuntos/seletivo.html",
-    "termos": "Selecionar a medição ou ação que deve governar a malha naquele instante."
+    "termos": "Um seletor entrega ao controlador a medição relevante. No reator, o máximo dos termopares acompanha o ponto mais quente."
   },
   {
     "titulo": "Controle por restrições",
     "grupo": "Estratégias clássicas",
     "url": "assuntos/override.html",
-    "termos": "Dar prioridade a uma restrição operacional quando a malha principal se aproxima de um limite."
+    "termos": "Quando o processo se aproxima de um limite, a malha de restrição assume o atuador. O sentido de ação determina qual comando o seletor aplica."
   },
   {
     "titulo": "Tempo morto e preditor de Smith",
     "grupo": "Estratégias clássicas",
     "url": "assuntos/tempo-morto.html",
-    "termos": "Entender como atrasos afetam fase e como a predição permite compensá-los."
+    "termos": "O preditor de Smith usa um modelo para compensar o atraso nominal no cálculo do controle. A saída física continua sujeita ao tempo de transporte."
   },
   {
     "titulo": "Controle inferencial",
     "grupo": "Estratégias clássicas",
     "url": "assuntos/inferencial.html",
-    "termos": "Estimar uma variável de qualidade difícil de medir e usar a estimativa na malha."
+    "termos": "Medições frequentes, como temperatura e pressão, permitem estimar uma qualidade que só é medida no laboratório. A comparação com amostras independentes verifica o modelo."
   },
   {
     "titulo": "Controle adaptativo",
     "grupo": "Estratégias clássicas",
     "url": "assuntos/adaptativo.html",
-    "termos": "Ajustar o modelo ou os ganhos quando a dinâmica do processo varia."
+    "termos": "O ganho adequado pode variar com o ponto de operação. No tanque cônico, a geometria faz a resposta depender do nível."
   },
   {
     "titulo": "Controle multivariável",
     "grupo": "Estratégias clássicas",
     "url": "assuntos/multivariavel.html",
-    "termos": "Avaliar interação entre entradas e saídas e justificar o pareamento de malhas."
+    "termos": "Quando um atuador afeta várias saídas, o pareamento altera o comportamento das malhas. A matriz de ganhos relativos orienta a escolha inicial."
   },
   {
     "titulo": "Alocação de polos",
     "grupo": "Projeto em espaço de estados",
     "url": "assuntos/alocacao-polos.html",
-    "termos": "Projetar realimentação de estado para obter polos de malha fechada desejados."
+    "termos": "A realimentação de estado modifica os modos do sistema. Polos mais rápidos podem exigir um comando maior do que o atuador consegue aplicar."
   },
   {
     "titulo": "Servomecanismo e ação integral",
     "grupo": "Projeto em espaço de estados",
     "url": "assuntos/servomecanismo.html",
-    "termos": "Ampliar o estado para reduzir erro permanente no seguimento de uma referência constante."
+    "termos": "A integral do erro permite rastrear uma referência constante quando existe um equilíbrio dentro dos limites do atuador."
   },
   {
     "titulo": "Observadores de estado",
     "grupo": "Projeto em espaço de estados",
     "url": "assuntos/observadores.html",
-    "termos": "Reconstruir estados internos usando entrada medida, modelo e saída disponível."
+    "termos": "O observador combina o modelo e a saída medida para reconstruir estados internos. O ganho de correção também determina a sensibilidade ao ruído."
   },
   {
     "titulo": "Otimização de processos",
     "grupo": "Projeto em espaço de estados",
     "url": "assuntos/otimizacao.html",
-    "termos": "Formular uma decisão a partir de objetivo, restrições e conjunto de variáveis."
+    "termos": "Os balanços e limites do processo determinam as alternativas viáveis. A função objetivo seleciona a de menor custo ou maior desempenho."
   },
   {
     "titulo": "Regulador linear quadrático",
     "grupo": "Projeto em espaço de estados",
     "url": "assuntos/lqr.html",
-    "termos": "Escolher a realimentação para equilibrar desempenho dos estados e esforço de controle."
+    "termos": "Os pesos do LQR determinam quanto custa desviar do estado desejado e quanto custa atuar. A resposta depende da escala usada para cada variável."
   },
   {
     "titulo": "MPC e horizonte móvel",
     "grupo": "Controle preditivo",
     "url": "assuntos/mpc-visao-geral.html",
-    "termos": "Entender o ciclo de medição, previsão, otimização e aplicação da primeira ação."
+    "termos": "O MPC prevê a trajetória da planta, resolve um problema com restrições e aplica a primeira ação. O cálculo é repetido com a medição seguinte."
   },
   {
     "titulo": "Predições SISO e MIMO",
     "grupo": "Controle preditivo",
     "url": "assuntos/mpc-predicoes.html",
-    "termos": "Construir uma sequência de saídas a partir do modelo discreto e dos comandos futuros."
+    "termos": "O modelo discreto relaciona as saídas futuras ao estado atual e aos próximos comandos. Em sistemas multivariáveis, cada bloco registra como as entradas afetam as saídas ao longo do tempo."
   },
   {
     "titulo": "Lei de controle preditivo",
     "grupo": "Controle preditivo",
     "url": "assuntos/mpc-lei.html",
-    "termos": "Transformar as previsões em ações com custo de rastreamento e restrições."
+    "termos": "O MPC escolhe a sequência admissível de menor custo. Limites de movimento do atuador e de saída prevista podem mudar a primeira ação."
   },
   {
     "titulo": "Sintonia do MPC",
     "grupo": "Controle preditivo",
     "url": "assuntos/mpc-sintonia.html",
-    "termos": "Relacionar amostragem, horizonte e pesos com robustez, operação e tempo de cálculo."
+    "termos": "O período de amostragem e o horizonte determinam quanto da resposta aparece na previsão. Os pesos definem a prioridade entre rastreamento e atuação."
   },
   {
     "titulo": "MPC e otimização econômica",
     "grupo": "Controle preditivo",
     "url": "assuntos/mpc-economico.html",
-    "termos": "Integrar metas econômicas à coordenação preditiva respeitando as restrições da unidade."
+    "termos": "Uma tarifa variável pode justificar armazenar calor antes que a energia fique mais cara. O plano é comparado sob os mesmos limites e o mesmo saldo térmico."
   }
 ]

@@ -188,8 +188,9 @@ def base_nos_slides(item):
         equacao = f'<code>{escape(bloco["equacao"])}</code>' if bloco.get("equacao") else ""
         partes.append(f'<div class="bloco-slide"><h3>{escape(bloco["titulo"])}</h3>'
                       f'<p>{escape(bloco["texto"])}</p>{equacao}</div>')
-    return (f'<section id="slides" class="base-slides"><h2>Base nos slides</h2>'
-            f'<p>{escape(item["slide"])}</p>{"".join(partes)}</section>')
+    return (f'<section id="slides" class="base-slides"><h2>Correspondência com os slides</h2>'
+            f'<p>{escape(item["slide"])}</p><details><summary>Consultar os tópicos das lâminas</summary>'
+            f'{"".join(partes)}</details></section>')
 
 
 def aprofundamento(dados):
@@ -201,18 +202,44 @@ def aprofundamento(dados):
             f'<div class="assunto-conceitos">{secoes}</div></section>')
 
 
+def formula(latex, alternativa=None):
+    rotulo = alternativa or latex
+    return (f'<div class="formula-assunto" data-tex="{escape(latex, quote=True)}" '
+            f'role="math" aria-label="{escape(rotulo, quote=True)}">'
+            f'<code aria-hidden="true">{escape(rotulo)}</code></div>')
+
+
+def tabela_caso(dados, titulo):
+    titulo = dados.get("titulo", titulo)
+    colunas = "".join(f'<th scope="col">{escape(c)}</th>' for c in dados["colunas"])
+    linhas = []
+    for nome, *valores in dados["linhas"]:
+        celulas = "".join(f'<td>{escape(v)}</td>' for v in valores)
+        linhas.append(f'<tr><th scope="row">{escape(nome)}</th>{celulas}</tr>')
+    return (f'<div class="tabela-caso" data-regiao-tabela aria-label="{escape(titulo, quote=True)}">'
+            f'<table><caption>{escape(titulo)}</caption><thead><tr>{colunas}</tr></thead>'
+            f'<tbody>{"".join(linhas)}</tbody></table></div>')
+
+
 def estudo_de_caso(dados):
     caso = dados["caso"]
-    passos = "".join(
-        f'<li><h3>{escape(titulo)}</h3><p>{escape(texto)}</p></li>'
-        for titulo, texto in caso["passos"]
-    )
-    link_csv = ('<p><a href="../downloads/exemplos/tanque-mpc.csv" download>Baixar o CSV do ensaio</a></p>'
-                if dados.get("csv") else "")
-    return (f'<section id="caso" class="assunto-caso"><header><p class="assunto-tipo-caso">Estudo de caso</p>'
-            f'<h2>{escape(caso["titulo"])}</h2><p>{escape(caso["dados"])}</p></header>'
-            f'<ol class="assunto-calculos">{passos}</ol>'
-            f'<p class="assunto-resultado"><strong>Resultado</strong> {escape(caso["resultado"])}</p>{link_csv}</section>')
+    passos = []
+    for passo in caso["passos"]:
+        explicacao = f'<p>{escape(passo["texto"])}</p>' if passo.get("texto") else ""
+        contas = "".join(formula(conta) for conta in passo.get("contas", []))
+        passos.append(f'<div><h3>{escape(passo["titulo"])}</h3>{explicacao}{contas}</div>')
+    entrada = tabela_caso(caso["parametros"], "Parâmetros do ensaio") if caso.get("parametros") else ""
+    saida = tabela_caso(caso["comparacao"], "Resultados") if caso.get("comparacao") else ""
+    fontes = []
+    if caso.get("fonte") and caso.get("caminho_repo"):
+        fontes.append((caso["fonte"], BLOB + caso["caminho_repo"]))
+    if dados.get("csv"):
+        fontes.append(("Dados do ensaio (CSV)", "../downloads/exemplos/tanque-mpc.csv"))
+    nota = f'<ul class="fontes-caso">{links(fontes)}</ul>' if fontes else ""
+    return (f'<section id="caso" class="assunto-caso"><h2>{escape(caso["titulo"])}</h2>'
+            f'<p>{escape(caso["dados"])}</p>{entrada}'
+            f'<div class="assunto-calculos">{"".join(passos)}</div>{saida}'
+            f'<p class="assunto-resultado">{escape(caso["resultado"])}</p>{nota}</section>')
 
 
 def roteiro(item, itens):
@@ -236,32 +263,35 @@ def roteiro(item, itens):
     if slug == "mpc-visao-geral":
         dados = {**dados, "csv": True}
     perfil, figura = figura_assunto(slug)
-    caso_primeiro = perfil in {"balanco", "decisao", "economia", "plot-faixa", "plot-lei", "regiao"}
+    equacoes = "".join(
+        formula(eq, item["relacao"] if len(item["latex"]) == 1 else None)
+        for eq in item["latex"]
+    )
+    tex_copia = escape("\n".join(item["latex"]))
     secoes = [
-        ("projeto", dados["titulo"], aprofundamento(dados)),
-        ("caso", dados["caso"]["titulo"], estudo_de_caso(dados)),
-        ("fundamento", "Equação e hipóteses", f"""
-        <section id="fundamento"><h2>Equação e hipóteses</h2><p>{escape(item["fundamento"])}</p>
-          <div class="equacao"><code>{escape(item["relacao"])}</code><button type="button" class="botao neutro compacto" data-copiar hidden>Copiar equação</button><span class="visualmente-oculto" role="status"></span></div>
+        ("fundamento", "Modelo", f"""
+        <section id="fundamento"><h2>{escape(item["modelo"])}</h2><p>{escape(item["fundamento"])}</p>
+          <div class="assunto-modelo">
+            {equacoes}
+            <div class="acoes-equacao"><code data-fonte-equacao hidden>{tex_copia}</code><button type="button" data-copiar hidden>Copiar LaTeX</button><span class="visualmente-oculto" role="status"></span></div>
+          </div>
         </section>"""),
-        ("aplicacao", "Aplicação e diagnóstico", f"""
-        <section id="aplicacao"><h2>Aplicação e diagnóstico</h2>
-          <p>{escape(item["aplicacao"])}</p>
-          <h3>Como interpretar</h3><p>{escape(item["criterio"])}</p>
-          <p class="assunto-checagem"><strong>Como validar</strong> {escape(dados["checagem"])}</p>
+        ("projeto", "Projeto", aprofundamento(dados)),
+        ("caso", "Estudo de caso", estudo_de_caso(dados)),
+        ("aplicacao", "Verificação", f"""
+        <section id="aplicacao"><h2>Verificação em ensaio</h2>
+          <p>{escape(dados["checagem"])}</p>
+          <details id="procedimento"><summary>Consultar o ensaio complementar</summary>
+            <p>{escape(item["aplicacao"])}</p><ol>{passos}</ol><p>{escape(item["criterio"])}</p>{pratica}
+          </details>
+          <details id="exercicio"><summary>Consultar o exercício resolvido</summary>
+            <p>{escape(item["exercicio"])}</p><p>{escape(item["resolucao"])}</p>
+          </details>
         </section>"""),
-        ("procedimento", "Roteiro de estudo",
-         f'<section id="procedimento"><h2>Roteiro de estudo</h2><ol>{passos}</ol>{pratica}</section>'),
-        ("exercicio", "Exercício resolvido", f"""
-        <section id="exercicio"><h2>Exercício resolvido</h2><p>{escape(item["exercicio"])}</p>
-          <details><summary>Ver resolução</summary><p>{escape(item["resolucao"])}</p></details>
-        </section>"""),
-        ("slides", "Base nos slides", base_nos_slides(item)),
-        ("fontes", "Materiais e fontes",
-         f'<section id="fontes"><h2>Materiais e fontes</h2><ul class="recursos">{links(materiais(item))}</ul></section>'),
+        ("slides", "Slides", base_nos_slides(item)),
+        ("fontes", "Referências",
+         f'<section id="fontes"><h2>Referências e arquivos</h2><ul class="recursos">{links(materiais(item))}</ul></section>'),
     ]
-    if caso_primeiro:
-        secoes[0], secoes[1] = secoes[1], secoes[0]
     atalhos = "".join(f'<a href="#{ancora}">{escape(rotulo)}</a>' for ancora, rotulo, _ in secoes)
     secoes_html = "".join(html for _, _, html in secoes)
     conteudo = f"""
@@ -272,7 +302,7 @@ def roteiro(item, itens):
         <div class="assunto-composicao">
           <div class="assunto-chamada">
             <h1>{nome}</h1><p>{escape(item["resumo"])}</p>
-            <a class="assunto-pergunta" href="#caso">{escape(dados["decisao"])}</a>
+            <a class="assunto-caso-link" href="#caso">Estudo de caso</a>
           </div>
           {figura}
         </div>
@@ -290,8 +320,8 @@ def roteiro(item, itens):
     interacao = ('\n  <script src="../assuntos-interacao.js?v=1" defer></script>'
                  if slug in {"razao", "faixa-dividida", "mpc-lei"} else "")
     return pagina(item["titulo"], "../", conteudo, "assuntos",
-                  '<script src="../leitura.js?v=biblioteca2" defer></script>' + interacao,
-                  '  <link rel="stylesheet" href="../assuntos.css?v=editorial1">\n')
+                  '<script type="module" src="../leitura.js?v=referencia1"></script>' + interacao,
+                  '  <link rel="stylesheet" href="../assuntos.css?v=referencia1">\n')
 
 
 def lista_modulos(itens):
@@ -634,6 +664,7 @@ def main():
     if set(conteudo) != slugs or set(FIGURAS) != slugs:
         raise ValueError("Cada assunto precisa de um estudo de caso e de uma figura técnica.")
     for item in itens:
+        item["latex"] = [item["latex"], item["latex_cont"]] if item["latex_cont"] else [item["latex"]]
         item.update(aplicacoes[item["slug"]])
         item.update(fontes_aulas[item["slug"]])
         item["conteudo"] = conteudo[item["slug"]]
