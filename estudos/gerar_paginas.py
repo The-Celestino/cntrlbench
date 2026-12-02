@@ -6,6 +6,8 @@ from html import escape
 from pathlib import Path
 from shutil import copyfile
 
+from figuras_assuntos import FIGURAS, figura_assunto
+
 RAIZ = Path(__file__).resolve().parents[1]
 DOCS = RAIZ / "docs"
 REPO = "https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado"
@@ -89,7 +91,7 @@ OUTROS_MATERIAIS = {
 }
 
 
-def pagina(titulo, prefixo, conteudo, atual, scripts=""):
+def pagina(titulo, prefixo, conteudo, atual, scripts="", estilo_extra=""):
     situacao = ' aria-current="page"'
     inicio = atual == "inicio"
     estilo_inicio = ('  <link rel="stylesheet" href="inicio.css?v=planta1">\n'
@@ -109,7 +111,7 @@ def pagina(titulo, prefixo, conteudo, atual, scripts=""):
   <title>{escape(titulo)} · CntrlBench</title>
   <link rel="icon" type="image/png" href="{prefixo}marca/cntrlbench-aba.png">
   <link rel="stylesheet" href="{prefixo}estilo.css?v=maker1">
-{estilo_inicio}{estilo_maker}{refinamentos}</head>
+{estilo_inicio}{estilo_maker}{refinamentos}{estilo_extra}</head>
 <body class="{classe_pagina}">
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
   <header>
@@ -190,6 +192,29 @@ def base_nos_slides(item):
             f'<p>{escape(item["slide"])}</p>{"".join(partes)}</section>')
 
 
+def aprofundamento(dados):
+    secoes = "".join(
+        f'<div><h3>{escape(titulo)}</h3><p>{escape(texto)}</p></div>'
+        for titulo, texto in dados["secoes"]
+    )
+    return (f'<section id="projeto" class="assunto-projeto"><h2>{escape(dados["titulo"])}</h2>'
+            f'<div class="assunto-conceitos">{secoes}</div></section>')
+
+
+def estudo_de_caso(dados):
+    caso = dados["caso"]
+    passos = "".join(
+        f'<li><h3>{escape(titulo)}</h3><p>{escape(texto)}</p></li>'
+        for titulo, texto in caso["passos"]
+    )
+    link_csv = ('<p><a href="../downloads/exemplos/tanque-mpc.csv" download>Baixar o CSV do ensaio</a></p>'
+                if dados.get("csv") else "")
+    return (f'<section id="caso" class="assunto-caso"><header><p class="assunto-tipo-caso">Estudo de caso</p>'
+            f'<h2>{escape(caso["titulo"])}</h2><p>{escape(caso["dados"])}</p></header>'
+            f'<ol class="assunto-calculos">{passos}</ol>'
+            f'<p class="assunto-resultado"><strong>Resultado</strong> {escape(caso["resultado"])}</p>{link_csv}</section>')
+
+
 def roteiro(item, itens):
     slug, nome, grupo = item["slug"], escape(item["titulo"]), item["grupo"]
     modulo = MODULOS[grupo][0]
@@ -207,41 +232,66 @@ def roteiro(item, itens):
     passos = "".join(f'<li>{escape(p)}</li>' for p in item["procedimento"].split(" / "))
     ensaio = ENSAIOS.get(slug)
     pratica = f'<p class="pratica">{escape(ensaio)}</p>' if ensaio else ""
-    secao_slides = base_nos_slides(item)
-    conteudo = f"""
-    <header class="faixa-interna faixa-roteiro"><div class="largura largura-interna">
-      <nav class="trilha" aria-label="Localização"><a href="./">Biblioteca</a><span aria-hidden="true">/</span><a href="./#modulo-{grupo}">{escape(modulo)}</a></nav>
-      <h1>{nome}</h1><p>{escape(item["resumo"])}</p>
-    </div></header>
-    <div class="miolo-interno largura largura-interna">
-    <div class="roteiro">
-      <aside class="indice-fixo"><nav aria-label="Nesta página"><h2>Nesta página</h2>
-        <a href="#fundamento">Fundamento</a><a href="#slides">Base nos slides</a><a href="#procedimento">Roteiro de estudo</a>
-        <a href="#aplicacao">Aplicação e diagnóstico</a><a href="#exercicio">Exercício resolvido</a><a href="#fontes">Materiais e fontes</a>
-      </nav></aside>
-      <article>
-        <section id="fundamento"><h2>Fundamento</h2><p>{escape(item["fundamento"])}</p>
+    dados = item["conteudo"]
+    if slug == "mpc-visao-geral":
+        dados = {**dados, "csv": True}
+    perfil, figura = figura_assunto(slug)
+    caso_primeiro = perfil in {"balanco", "decisao", "economia", "plot-faixa", "plot-lei", "regiao"}
+    secoes = [
+        ("projeto", dados["titulo"], aprofundamento(dados)),
+        ("caso", dados["caso"]["titulo"], estudo_de_caso(dados)),
+        ("fundamento", "Equação e hipóteses", f"""
+        <section id="fundamento"><h2>Equação e hipóteses</h2><p>{escape(item["fundamento"])}</p>
           <div class="equacao"><code>{escape(item["relacao"])}</code><button type="button" class="botao neutro compacto" data-copiar hidden>Copiar equação</button><span class="visualmente-oculto" role="status"></span></div>
-        </section>
-        {secao_slides}
-        <section id="procedimento"><h2>Roteiro de estudo</h2><ol>{passos}</ol>{pratica}</section>
+        </section>"""),
+        ("aplicacao", "Aplicação e diagnóstico", f"""
         <section id="aplicacao"><h2>Aplicação e diagnóstico</h2>
           <p>{escape(item["aplicacao"])}</p>
           <h3>Como interpretar</h3><p>{escape(item["criterio"])}</p>
-        </section>
+          <p class="assunto-checagem"><strong>Como validar</strong> {escape(dados["checagem"])}</p>
+        </section>"""),
+        ("procedimento", "Roteiro de estudo",
+         f'<section id="procedimento"><h2>Roteiro de estudo</h2><ol>{passos}</ol>{pratica}</section>'),
+        ("exercicio", "Exercício resolvido", f"""
         <section id="exercicio"><h2>Exercício resolvido</h2><p>{escape(item["exercicio"])}</p>
           <details><summary>Ver resolução</summary><p>{escape(item["resolucao"])}</p></details>
-        </section>
-        <section id="fontes"><h2>Materiais e fontes</h2>
-          <p>Consulte os materiais de aula, as referências e as implementações do CntrlBench.</p>
-          <ul class="recursos">{links(materiais(item))}</ul>
-        </section>
-      </article>
+        </section>"""),
+        ("slides", "Base nos slides", base_nos_slides(item)),
+        ("fontes", "Materiais e fontes",
+         f'<section id="fontes"><h2>Materiais e fontes</h2><ul class="recursos">{links(materiais(item))}</ul></section>'),
+    ]
+    if caso_primeiro:
+        secoes[0], secoes[1] = secoes[1], secoes[0]
+    atalhos = "".join(f'<a href="#{ancora}">{escape(rotulo)}</a>' for ancora, rotulo, _ in secoes)
+    secoes_html = "".join(html for _, _, html in secoes)
+    conteudo = f"""
+    <div class="pagina-assunto" data-perfil="{perfil}" data-assunto="{slug}">
+    <header class="assunto-abertura">
+      <div class="largura largura-interna">
+        <nav class="trilha" aria-label="Localização"><a href="./">Biblioteca</a><span aria-hidden="true">/</span><a href="./#modulo-{grupo}">{escape(modulo)}</a></nav>
+        <div class="assunto-composicao">
+          <div class="assunto-chamada">
+            <h1>{nome}</h1><p>{escape(item["resumo"])}</p>
+            <a class="assunto-pergunta" href="#caso">{escape(dados["decisao"])}</a>
+          </div>
+          {figura}
+        </div>
+      </div>
+    </header>
+    <div class="assunto-miolo largura largura-interna">
+      <div class="assunto-leitura">
+        <aside class="indice-fixo assunto-indice"><nav aria-label="Nesta página"><h2>Nesta página</h2>{atalhos}</nav></aside>
+        <article>{secoes_html}</article>
+      </div>
+      <nav class="sequencia" aria-label="Sequência de estudo">{navegacao}</nav>
+      <section class="relacionados"><h2>Mais deste módulo</h2><ul class="recursos">{links(irmaos)}</ul></section>
     </div>
-    <nav class="sequencia" aria-label="Sequência de estudo">{navegacao}</nav>
-    <section class="relacionados"><h2>Mais deste módulo</h2><ul class="recursos">{links(irmaos)}</ul></section>
     </div>"""
-    return pagina(item["titulo"], "../", conteudo, "assuntos", '<script src="../leitura.js" defer></script>')
+    interacao = ('\n  <script src="../assuntos-interacao.js?v=1" defer></script>'
+                 if slug in {"razao", "faixa-dividida", "mpc-lei"} else "")
+    return pagina(item["titulo"], "../", conteudo, "assuntos",
+                  '<script src="../leitura.js?v=biblioteca2" defer></script>' + interacao,
+                  '  <link rel="stylesheet" href="../assuntos.css?v=editorial1">\n')
 
 
 def lista_modulos(itens):
@@ -574,9 +624,19 @@ def main():
         not fonte.get("slide") or len(fonte.get("blocos", ())) < 2 for fonte in fontes_aulas.values()
     ):
         raise ValueError("Cada roteiro deve indicar os slides e as referências aplicáveis.")
+    conteudo = {}
+    for nome in ("casos_regulatorios.json", "casos_estados_mpc.json"):
+        casos = json.loads((RAIZ/"estudos"/nome).read_text(encoding="utf-8"))
+        if set(conteudo) & set(casos):
+            raise ValueError("Um dos assuntos foi definido em dois arquivos de estudos de caso.")
+        conteudo.update(casos)
+    slugs = {item["slug"] for item in itens}
+    if set(conteudo) != slugs or set(FIGURAS) != slugs:
+        raise ValueError("Cada assunto precisa de um estudo de caso e de uma figura técnica.")
     for item in itens:
         item.update(aplicacoes[item["slug"]])
         item.update(fontes_aulas[item["slug"]])
+        item["conteudo"] = conteudo[item["slug"]]
     if len({item["slug"] for item in itens}) != len(itens):
         raise ValueError("Os roteiros precisam de identificadores únicos.")
     pasta = DOCS/"assuntos"

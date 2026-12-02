@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../estilo.css?v=maker1">
   <link rel="stylesheet" href="../internas.css?v=nivel1">
   <link rel="stylesheet" href="../revisao.css?v=guia1">
+  <link rel="stylesheet" href="../assuntos.css?v=editorial1">
 </head>
 <body class="pagina-interna">
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
@@ -27,37 +28,38 @@
   </header>
   <main id="conteudo">
 
-    <header class="faixa-interna faixa-roteiro"><div class="largura largura-interna">
-      <nav class="trilha" aria-label="Localização"><a href="./">Biblioteca</a><span aria-hidden="true">/</span><a href="./#modulo-4">Controle preditivo</a></nav>
-      <h1>Sintonia do MPC</h1><p>Relacionar amostragem, horizonte e pesos com robustez, operação e tempo de cálculo.</p>
-    </div></header>
-    <div class="miolo-interno largura largura-interna">
-    <div class="roteiro">
-      <aside class="indice-fixo"><nav aria-label="Nesta página"><h2>Nesta página</h2>
-        <a href="#fundamento">Fundamento</a><a href="#slides">Base nos slides</a><a href="#procedimento">Roteiro de estudo</a>
-        <a href="#aplicacao">Aplicação e diagnóstico</a><a href="#exercicio">Exercício resolvido</a><a href="#fontes">Materiais e fontes</a>
-      </nav></aside>
-      <article>
-        <section id="fundamento"><h2>Fundamento</h2><p>Os slides tratam Q, R, p e m como parâmetros de sintonia. Q prioriza o rastreamento de saídas e R penaliza movimentos de entrada. p representa quantos passos entram na previsão e m, quantos movimentos têm liberdade. Compare mudanças mantendo a planta, a carga e as escalas. Teste também estimação e rastreamento sob erro de modelo.</p>
+    <div class="pagina-assunto" data-perfil="janela" data-assunto="mpc-sintonia">
+    <header class="assunto-abertura">
+      <div class="largura largura-interna">
+        <nav class="trilha" aria-label="Localização"><a href="./">Biblioteca</a><span aria-hidden="true">/</span><a href="./#modulo-4">Controle preditivo</a></nav>
+        <div class="assunto-composicao">
+          <div class="assunto-chamada">
+            <h1>Sintonia do MPC</h1><p>Relacionar amostragem, horizonte e pesos com robustez, operação e tempo de cálculo.</p>
+            <a class="assunto-pergunta" href="#caso">A previsão enxerga o efeito da válvula a tempo?</a>
+          </div>
+          <figure class="assunto-figura" aria-labelledby="titulo-figura"><h2 id="titulo-figura">Quanto da resposta cabe no horizonte?</h2><div class="assunto-visual"><svg viewBox="0 0 520 260" aria-hidden="true" focusable="false"><path d="M20 222H480" class="eixo"/><path d="M112 20V222" class="sinal"/><text x="119" y="18" text-anchor="start" class="rotulo-menor">Atraso de 2 min</text><rect x="20" y="58" width="92" height="30" class="janela"/><text x="28" y="79" text-anchor="start" class="rotulo-eixo">2 min</text><text x="480" y="79" text-anchor="end" class="rotulo-eixo">0%</text><rect x="20" y="110" width="230" height="30" class="janela"/><text x="28" y="131" text-anchor="start" class="rotulo-eixo">5 min</text><text x="480" y="131" text-anchor="end" class="rotulo-eixo">73,8%</text><rect x="20" y="162" width="460" height="30" class="janela"/><text x="28" y="183" text-anchor="start" class="rotulo-eixo">10 min</text><text x="480" y="183" text-anchor="end" class="rotulo-eixo">97,2%</text><text x="480" y="250" text-anchor="end" class="rotulo-eixo">Fração do degrau prevista</text></svg></div><figcaption>A janela de 2 minutos termina antes da primeira saída afetada. Em 10 minutos, a previsão já inclui 97,2% da resposta ao degrau.</figcaption></figure>
+        </div>
+      </div>
+    </header>
+    <div class="assunto-miolo largura largura-interna">
+      <div class="assunto-leitura">
+        <aside class="indice-fixo assunto-indice"><nav aria-label="Nesta página"><h2>Nesta página</h2><a href="#projeto">Escolha horizontes em tempo físico e pesos em escala de processo</a><a href="#caso">Um atraso que uma janela de 2 min não vê</a><a href="#fundamento">Equação e hipóteses</a><a href="#aplicacao">Aplicação e diagnóstico</a><a href="#procedimento">Roteiro de estudo</a><a href="#exercicio">Exercício resolvido</a><a href="#slides">Base nos slides</a><a href="#fontes">Materiais e fontes</a></nav></aside>
+        <article><section id="projeto" class="assunto-projeto"><h2>Escolha horizontes em tempo físico e pesos em escala de processo</h2><div class="assunto-conceitos"><div><h3>Comece pelo tempo entre causa e resposta</h3><p>Identifique o atraso e o tempo de subida das variáveis que precisam ser controladas. Dê à previsão tempo para enxergar a consequência de novas ações, antes de aumentar pesos de rastreamento. Se o efeito do comando não entrar na janela de custo, o otimizador não consegue preferir uma ação por antecipar aquela saída. O horizonte de controle define quantos movimentos livres o otimizador pode usar nessa previsão.</p></div><div><h3>Ajuste prioridade e suavidade em escalas comparáveis</h3><p>Normalize erros pelo desvio relevante de cada saída e incrementos por uma faixa representativa de atuação. Aumentar o peso de uma saída tende a torná-la prioritária no compromisso. Aumentar o peso dos incrementos tende a reduzir movimentos e, em alguns casos, deixar a correção mais lenta. Registre a mudança em termos de desvio, oscilações e amplitude do comando, sem confundir o papel dos pesos com o de restrições duras.</p></div><div><h3>Olhe a pior amostra, além da curva média</h3><p>Simule com a mesma referência e carga em duas ou mais condições de planta, variando um parâmetro de sintonia por vez. Observe o pico da saída, o IAE, a soma de |Δu| e quantos instantes a entrada fica limitada. Quando aumentar p ou m, meça se o tempo de solução continua abaixo do período de amostragem, inclusive nas condições que mudam quais limites ficam ativos.</p></div></div></section><section id="caso" class="assunto-caso"><header><p class="assunto-tipo-caso">Estudo de caso</p><h2>Um atraso que uma janela de 2 min não vê</h2><p>Planta de primeira ordem normalizada, descrita por y[k+1]=0,8y[k]+0,2u[k−4]. Use período de 0,5 min, estado inicial zero e comando passado zero. Em k, aplique um degrau unitário e mantenha-o. Esse ensaio de previsão ajuda a escolher p antes de solucionar o MPC.</p></header><ol class="assunto-calculos"><li><h3>Marque a primeira saída que muda</h3><p>As previsões y[k+1] a y[k+4] não dependem do degrau em k. A primeira saída afetada é y[k+5]=0,2, aos 2,5 min. Com p=4, o movimento atual não aparece no objetivo de rastreamento.</p></li><li><h3>Calcule a fração capturada</h3><p>Para p&gt;4, o valor no fim da janela é 1−0,8^(p−4). Com p=10, a janela é 5 min e inclui cerca de 73,8% do degrau. Com p=20, cobre 10 min e inclui cerca de 97,2%.</p></li><li><h3>Encontre um ponto de partida</h3><p>Para ver pelo menos 95% do efeito, são necessárias pelo menos 14 contribuições do degrau, pois 0,8¹⁴≈0,044. Some os quatro passos de atraso. Isso dá p≥18, ou 9 min, nesta planta nominal.</p></li></ol><p class="assunto-resultado"><strong>Resultado</strong> O exemplo identifica um horizonte candidato se o critério é prever 95% do degrau. Com outro atraso, exigência de desempenho ou custo de cálculo, repita o mesmo teste.</p></section>
+        <section id="fundamento"><h2>Equação e hipóteses</h2><p>Os slides tratam Q, R, p e m como parâmetros de sintonia. Q prioriza o rastreamento de saídas e R penaliza movimentos de entrada. p representa quantos passos entram na previsão e m, quantos movimentos têm liberdade. Compare mudanças mantendo a planta, a carga e as escalas. Teste também estimação e rastreamento sob erro de modelo.</p>
           <div class="equacao"><code>Janela prevista = p·Tₛ, 0 &lt; m ≤ p na formulação convencional</code><button type="button" class="botao neutro compacto" data-copiar hidden>Copiar equação</button><span class="visualmente-oculto" role="status"></span></div>
         </section>
-        <section id="slides" class="base-slides"><h2>Base nos slides</h2><p>Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 36–40 e 48 (páginas 88–106 e 126–129 do PDF).</p><div class="bloco-slide"><h3>Amostragem e dois horizontes</h3><p>O período Δt define a frequência de atualização. O horizonte p determina quanto do futuro entra no cálculo e m quantifica quantas ações podem mudar de forma independente na formulação convencional. Estabeleça p·Δt em minutos ou segundos ao comparar projetos e confira se ele inclui o atraso e a extensão da resposta de interesse.</p><code>janela de predição = p·Δt, movimentos livres = m</code></div><div class="bloco-slide"><h3>O ponto de partida da coluna</h3><p>O exemplo da aula usa p=120, m=3 e período de 1 min. Q tem pesos diagonais 0,5 e 1, e R tem 0,01 para cada incremento. Compare essas escolhas pensando nas unidades: nível e temperatura têm escalas diferentes. Reutilize os valores em reprodução do exemplo, registre novas escalas quando mudar de planta.</p></div><div class="bloco-slide"><h3>Verifique o preditor sob desajuste</h3><p>A lâmina 40 muda ganhos e constantes de tempo da planta mantendo o projeto nominal para discutir estimação e erro persistente. Faça varreduras com o modelo nominal e com parâmetros alterados. Observe IAE, picos, tempo em saturação e tempo de resolução de cada problema.</p></div></section>
-        <section id="procedimento"><h2>Roteiro de estudo</h2><ol><li>Defina escalas aceitáveis de erro e de movimento</li><li>Varie um parâmetro por vez</li><li>Compare IAE, atuação, saturação e tempo de solução</li></ol><p class="pratica">Na Toolbox, abra Controle preditivo MPC. Varie o horizonte ou o peso da variação do comando e exporte o CSV.</p></section>
         <section id="aplicacao"><h2>Aplicação e diagnóstico</h2>
           <p>Parta do exemplo da coluna com p=120, m=3 e Tₛ=1 min. Essa janela vê 120 min, e os primeiros três movimentos são livres. Refaça com outro p, mantendo m, Q e R. Depois fixe p e varie R. No tanque do repositório, a configuração default usa p=15, m=2 e Tₛ=0,1 min, uma janela de 1,5 min.</p>
           <h3>Como interpretar</h3><p>Informe IAE e pico de atuação, tempo em saturação e custo de execução por passo quando medido. Melhor rastreamento pode exigir comandos mais agressivos. Um horizonte maior agrega valor quando inclui efeitos relevantes ainda ausentes no horizonte menor.</p>
-        </section>
+          <p class="assunto-checagem"><strong>Como validar</strong> Compare p=10, 18 e 20 em malha fechada com a mesma carga e restrições. Avalie se o ganho de previsão melhora o desempenho e cabe no tempo da aplicação. Depois ajuste o peso de Δu e compare o esforço no atuador.</p>
+        </section><section id="procedimento"><h2>Roteiro de estudo</h2><ol><li>Defina escalas aceitáveis de erro e de movimento</li><li>Varie um parâmetro por vez</li><li>Compare IAE, atuação, saturação e tempo de solução</li></ol><p class="pratica">Na Toolbox, abra Controle preditivo MPC. Varie o horizonte ou o peso da variação do comando e exporte o CSV.</p></section>
         <section id="exercicio"><h2>Exercício resolvido</h2><p>Com Nₚ = 15 e Tₛ = 0,1 min, quanto tempo o controlador enxerga?</p>
           <details><summary>Ver resolução</summary><p>1,5 min. Se o atraso relevante for maior que isso, o horizonte não verá o efeito de novas ações no trecho previsto.</p></details>
-        </section>
-        <section id="fontes"><h2>Materiais e fontes</h2>
-          <p>Consulte os materiais de aula, as referências e as implementações do CntrlBench.</p>
-          <ul class="recursos"><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/tree/main/toolbox-controle/mpc">Código e instruções do estudo MPC</a></li><li><a href="https://sites.engineering.ucsb.edu/~jbraw/mpc/">Livro de MPC de Rawlings, Mayne e Diehl</a></li><li><a href="../downloads/Estudos-ENGF96.ipynb">Baixar o notebook integrado da ENGF96</a></li></ul>
-        </section>
-      </article>
+        </section><section id="slides" class="base-slides"><h2>Base nos slides</h2><p>Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 36–40 e 48 (páginas 88–106 e 126–129 do PDF).</p><div class="bloco-slide"><h3>Amostragem e dois horizontes</h3><p>O período Δt define a frequência de atualização. O horizonte p determina quanto do futuro entra no cálculo e m quantifica quantas ações podem mudar de forma independente na formulação convencional. Estabeleça p·Δt em minutos ou segundos ao comparar projetos e confira se ele inclui o atraso e a extensão da resposta de interesse.</p><code>janela de predição = p·Δt, movimentos livres = m</code></div><div class="bloco-slide"><h3>O ponto de partida da coluna</h3><p>O exemplo da aula usa p=120, m=3 e período de 1 min. Q tem pesos diagonais 0,5 e 1, e R tem 0,01 para cada incremento. Compare essas escolhas pensando nas unidades: nível e temperatura têm escalas diferentes. Reutilize os valores em reprodução do exemplo, registre novas escalas quando mudar de planta.</p></div><div class="bloco-slide"><h3>Verifique o preditor sob desajuste</h3><p>A lâmina 40 muda ganhos e constantes de tempo da planta mantendo o projeto nominal para discutir estimação e erro persistente. Faça varreduras com o modelo nominal e com parâmetros alterados. Observe IAE, picos, tempo em saturação e tempo de resolução de cada problema.</p></div></section><section id="fontes"><h2>Materiais e fontes</h2><ul class="recursos"><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/tree/main/toolbox-controle/mpc">Código e instruções do estudo MPC</a></li><li><a href="https://sites.engineering.ucsb.edu/~jbraw/mpc/">Livro de MPC de Rawlings, Mayne e Diehl</a></li><li><a href="../downloads/Estudos-ENGF96.ipynb">Baixar o notebook integrado da ENGF96</a></li></ul></section></article>
+      </div>
+      <nav class="sequencia" aria-label="Sequência de estudo"><a href="mpc-lei.html"><small>Anterior</small>Lei de controle preditivo</a><a href="mpc-economico.html"><small>Próximo</small>MPC e otimização econômica</a></nav>
+      <section class="relacionados"><h2>Mais deste módulo</h2><ul class="recursos"><li><a href="mpc-visao-geral.html">MPC e horizonte móvel</a></li><li><a href="mpc-predicoes.html">Predições SISO e MIMO</a></li><li><a href="mpc-lei.html">Lei de controle preditivo</a></li><li><a href="mpc-economico.html">MPC e otimização econômica</a></li></ul></section>
     </div>
-    <nav class="sequencia" aria-label="Sequência de estudo"><a href="mpc-lei.html"><small>Anterior</small>Lei de controle preditivo</a><a href="mpc-economico.html"><small>Próximo</small>MPC e otimização econômica</a></nav>
-    <section class="relacionados"><h2>Mais deste módulo</h2><ul class="recursos"><li><a href="mpc-visao-geral.html">MPC e horizonte móvel</a></li><li><a href="mpc-predicoes.html">Predições SISO e MIMO</a></li><li><a href="mpc-lei.html">Lei de controle preditivo</a></li><li><a href="mpc-economico.html">MPC e otimização econômica</a></li></ul></section>
     </div>
   </main>
   <footer><div class="largura rodape">
@@ -77,6 +79,6 @@
     <ul class="busca-resultados"></ul>
   </dialog>
   <script type="module" src="../busca-rapida.js"></script>
-<script src="../leitura.js" defer></script>
+<script src="../leitura.js?v=biblioteca2" defer></script>
 </body>
 </html>

@@ -1,0 +1,292 @@
+.pagina-assunto {
+  --painel: #e8f2f9;
+  --papel: #fff;
+  --tinta: #0b3667;
+  --texto-painel: #3b5770;
+  --borda-painel: #b6ccdf;
+  --sinal: #986124;
+  --marca-plot: #e3eff9;
+  --grade: #cfdfed;
+  --miolo: minmax(170px, .3fr) minmax(0, 1fr);
+  --caso-fundo: #edf5fb;
+}
+
+.assunto-abertura { background: var(--painel); color: var(--texto-painel); }
+.assunto-abertura > div { padding-block: clamp(1.2rem, 3.2vw, 2.65rem) clamp(2rem, 5vw, 4.6rem); }
+.assunto-abertura .trilha { margin: 0 0 clamp(1.45rem, 3.4vw, 3rem); }
+.assunto-abertura :is(h1, h2, a) { color: var(--tinta); }
+.assunto-abertura :focus-visible { outline-color: var(--tinta); }
+.assunto-abertura .trilha, .assunto-figura figcaption { color: var(--texto-painel); }
+.assunto-composicao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.45rem, 5vw, 5rem);
+}
+.assunto-chamada h1 {
+  font-size: clamp(2.15rem, 5.4vw, 5.2rem);
+  max-width: 16ch;
+  letter-spacing: -.062em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.assunto-chamada p { margin-top: 1.1rem; max-width: 48ch; font-size: clamp(1.04rem, 1.35vw, 1.24rem); }
+.assunto-pergunta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .5rem;
+  padding-block: .45rem;
+  margin-top: 1.05rem;
+  font-weight: 700;
+  text-decoration-thickness: 1px;
+}
+.assunto-pergunta::after { content: "↓" / ""; font-weight: 400; }
+.assunto-figura {
+  min-width: 0;
+  padding: clamp(.85rem, 2.2vw, 1.65rem);
+  border: 1px solid var(--borda-painel);
+  border-radius: 8px;
+  background: var(--papel);
+}
+.assunto-figura h2 { font-size: clamp(1rem, 1.5vw, 1.3rem); }
+.assunto-figura figcaption { border-color: var(--borda-painel); line-height: 1.46; }
+.assunto-visual { margin-block: .75rem .25rem; }
+.assunto-visual svg { display: block; width: 100%; height: auto; overflow: visible; }
+.assunto-visual svg text {
+  fill: var(--tinta);
+  font: 600 18px Arial, sans-serif;
+}
+.assunto-visual svg .rotulo-bloco { font-size: 19px; font-weight: 700; }
+.assunto-visual svg .rotulo-menor { font-size: 16px; font-weight: 400; }
+.assunto-visual svg .rotulo-eixo { font-size: 17px; }
+.assunto-visual svg .operador { font-size: 22px; }
+.assunto-visual svg :is(.fio, .curva, .sinal, .referencia, .eixo, .grade) {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.assunto-visual svg .curva { stroke-width: 3.6; }
+.assunto-visual svg .sinal { stroke: var(--sinal); stroke-width: 2.8; stroke-dasharray: 8 5; }
+.assunto-visual svg .referencia { stroke: var(--texto-painel); stroke-dasharray: 1 5; }
+.assunto-visual svg .grade { stroke: var(--grade); stroke-width: 1; }
+.assunto-visual svg .eixo { stroke: var(--texto-painel); stroke-width: 1.4; }
+.assunto-visual svg marker path, .assunto-visual svg .ponto { fill: var(--tinta); }
+.assunto-visual svg .bloco { stroke: var(--tinta); stroke-width: 1.5; fill: var(--papel); }
+.assunto-visual svg :is(.bloco-forte, .janela) { fill: var(--marca-plot); }
+.assunto-visual svg .marcador-interativo { fill: none; stroke: var(--sinal); stroke-width: 2.5; stroke-dasharray: 3 3; }
+.assunto-interacao { display: grid; grid-template-columns: minmax(0, 1fr) minmax(3.4rem, auto); gap: .3rem .7rem; align-items: center; margin-top: .65rem; }
+.assunto-interacao :is(label, p) { grid-column: 1 / -1; }
+.assunto-interacao label { font-weight: 700; color: var(--tinta); }
+.assunto-interacao input { margin: 0; min-width: 0; min-height: 30px; accent-color: var(--azul); }
+.assunto-interacao :is(output, p) { font-size: .9rem; font-variant-numeric: tabular-nums; }
+.assunto-interacao output { color: var(--tinta); }
+[data-ajuste-razao] output { grid-column: 1 / -1; }
+[data-ajuste-razao] input { grid-column: 1 / -1; }
+.matriz-assunto { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: clamp(.82rem, 1.5vw, 1.12rem); }
+.matriz-assunto :is(th, td) { padding: clamp(.35rem, 1.1vw, .8rem); text-align: center; border-bottom: 1px solid var(--borda-painel); }
+.matriz-assunto thead th { font: 700 .87em var(--titulo); }
+.matriz-assunto tbody th { text-align: left; }
+.matriz-assunto tbody td { background: var(--marca-plot); border-inline: 1px solid var(--borda-painel); }
+.balanco-assunto { display: grid; grid-template-columns: 1fr auto 1fr; gap: clamp(.4rem, 1.7vw, 1rem); align-items: center; text-align: center; padding: .7rem 0; }
+.balanco-assunto > div { display: grid; line-height: 1.2; justify-items: center; gap: .33rem; }
+.balanco-assunto strong { font: 700 clamp(2.15rem, 6vw, 5.3rem)/1 var(--titulo); letter-spacing: -.07em; color: var(--tinta); font-variant-numeric: lining-nums; }
+.balanco-assunto span, .balanco-assunto small { color: var(--texto-painel); font-size: clamp(.8rem, 1.4vw, 1.06rem); }
+.balanco-fator b { color: var(--tinta); font-size: clamp(1.9rem, 4vw, 3.6rem); line-height: .8; }
+.economia-assunto { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: clamp(.73rem, 1.24vw, 1.05rem); font-variant-numeric: tabular-nums; }
+.economia-assunto :is(th, td) { padding: clamp(.35rem, 1vw, .8rem) .17rem; border-bottom: 1px solid var(--borda-painel); text-align: center; }
+.economia-assunto :is(th:first-child, td:first-child) { text-align: left; width: 29%; }
+.economia-assunto thead th { color: var(--tinta); }
+.economia-assunto tbody tr:last-child { background: var(--marca-plot); color: var(--tinta); }
+
+.assunto-miolo { padding-top: clamp(1.55rem, 5vw, 4.8rem); }
+.assunto-leitura { display: grid; grid-template-columns: var(--miolo); gap: clamp(1.45rem, 5vw, 5.15rem); padding-bottom: 1.7rem; }
+.assunto-leitura article { width: 100%; max-width: 86ch; }
+.assunto-leitura article section { scroll-margin-top: 1.25rem; }
+.assunto-leitura article section + section { margin-top: clamp(1.9rem, 3.7vw, 3.55rem); padding-top: clamp(1.35rem, 2.8vw, 2.45rem); }
+.assunto-leitura section > p { margin-top: .75rem; }
+.assunto-leitura h3 { color: #0b3667; font: 700 clamp(1.02rem, 1.33vw, 1.19rem)/1.3 var(--titulo); }
+.assunto-leitura #aplicacao h3 { margin: 1rem 0 .4rem; }
+.assunto-leitura #procedimento ol { padding-left: 1.35rem; }
+.assunto-indice a { line-height: 1.35; margin: .1rem 0; padding: .37rem .44rem; }
+.assunto-conceitos { display: grid; gap: 1.05rem; margin-top: 1.05rem; }
+.assunto-conceitos h3 { margin: 0 0 .28rem; }
+.assunto-conceitos p, .assunto-leitura :is(#fundamento, #aplicacao, #exercicio) p { max-width: 75ch; }
+.pagina-interna .pagina-assunto .assunto-caso {
+  border: 0;
+  border-top: 4px solid #2c6593;
+  padding: clamp(.95rem, 2.8vw, 2.1rem);
+  background: var(--caso-fundo);
+}
+.assunto-tipo-caso { margin-bottom: .3rem; color: #365c7a; font-size: .86rem; font-weight: 700; }
+.assunto-caso header > p:last-child { margin-top: .65rem; }
+.assunto-calculos {
+  list-style: none;
+  counter-reset: conta;
+  display: grid;
+  gap: .9rem;
+  padding: 0;
+  margin-top: 1.2rem;
+}
+.assunto-calculos li { position: relative; padding: .77rem 0 .2rem 2.35rem; margin: 0; border-top: 1px solid #a8c1d6; counter-increment: conta; min-width: 0; }
+.assunto-calculos li::before { content: counter(conta); position: absolute; inset: .77rem auto auto 0; width: 1.65rem; line-height: 1.65rem; text-align: center; border: 1px solid #567a99; border-radius: 50%; font-weight: 700; color: #0b3667; }
+.assunto-calculos h3 { margin: 0 0 .24rem; }
+.assunto-resultado { border-top: 1px solid #a8c1d6; padding-top: .8rem; }
+.assunto-resultado strong, .assunto-checagem strong { color: #0b3667; display: block; margin-bottom: .15rem; }
+.assunto-checagem { padding: .7rem .85rem; border-left: 3px solid #2c6593; background: #f2f7fc; }
+.assunto-leitura .bloco-slide:last-child { border-bottom: 0; }
+
+/* A composição acompanha a natureza da figura e do estudo de caso. */
+[data-perfil="processo"] { --painel: #e8f2f9; }
+[data-perfil="processo"] .assunto-composicao { grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); }
+[data-perfil="processo"] .assunto-figura { border-radius: 0; box-shadow: 7px 7px 0 #cedfea; }
+[data-perfil="processo"] .assunto-visual { background: repeating-linear-gradient(0deg, #dbe6ef 0 1px, transparent 1px 22px); }
+
+[data-perfil="ramais"] .assunto-composicao { grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); }
+[data-perfil="ramais"] .assunto-figura { grid-area: 1 / 1; }
+[data-perfil="ramais"] .assunto-chamada { grid-area: 1 / 2; }
+[data-assunto="feedforward"] { --painel: #082544; --papel: #102f4e; --tinta: #f1f8ff; --texto-painel: #c8def0; --borda-painel: #476e90; --marca-plot: #1c4769; --sinal: #f1bd78; }
+[data-assunto="observadores"] { --painel: #f1f7fb; --papel: #fff; }
+[data-assunto="observadores"] .assunto-figura { border-radius: 1.8rem 1.8rem .25rem 1.8rem; }
+
+[data-perfil="balanco"] { --painel: #fff; --papel: #e8f3fb; }
+[data-perfil="balanco"] .assunto-composicao { grid-template-columns: 1fr; justify-items: center; gap: 1.5rem; }
+[data-perfil="balanco"] .assunto-chamada { text-align: center; }
+[data-perfil="balanco"] .assunto-chamada :is(h1, p) { margin-inline: auto; }
+[data-perfil="balanco"] .assunto-figura { width: min(680px, 100%); border-block-width: 2px; border-inline: 0; border-radius: 0; }
+
+[data-perfil="operacao"] { --painel: #eaf3f9; --papel: #f8fcff; --caso-fundo: #f1f6fa; }
+[data-perfil="operacao"] .assunto-composicao { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+[data-perfil="operacao"] .assunto-figura { border-left: 5px solid #1c526f; border-radius: 0; }
+
+[data-perfil="plot-faixa"] { --painel: #f4f9fd; }
+[data-perfil="plot-faixa"] .assunto-composicao { grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); }
+[data-perfil="plot-faixa"] .assunto-figura { border-radius: 14px 14px 0 0; border-bottom: 4px solid #326f9e; }
+
+[data-perfil="decisao"] { --painel: #dcecf8; --caso-fundo: #eef4f8; }
+[data-perfil="decisao"] .assunto-composicao { grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr); }
+[data-perfil="decisao"] .assunto-figura { background: none; border-inline: 0; border-radius: 0; }
+
+[data-perfil="instrumento"] .assunto-figura { border: 0; border-radius: 13px; }
+[data-assunto="override"] { --painel: #0b2d4d; --papel: #153c5e; --tinta: #edf7ff; --texto-painel: #d1e3f1; --borda-painel: #547892; --grade: #426587; --sinal: #ffc68e; }
+[data-assunto="override"] .assunto-figura { box-shadow: inset 0 0 0 1px #527792; }
+[data-assunto="inferencial"] { --painel: #f1f7f9; --papel: #e1edf3; --marca-plot: #c5dfee; }
+[data-assunto="inferencial"] .assunto-figura { border-radius: 2px 28px 28px 2px; }
+[data-assunto="inferencial"] .assunto-composicao { grid-template-columns: minmax(0, .87fr) minmax(0, 1.13fr); }
+
+[data-perfil="plot-atraso"] { --painel: #fff; --papel: #eef5fb; --caso-fundo: #f1f5f9; }
+[data-perfil="plot-atraso"] .assunto-composicao { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+[data-perfil="plot-atraso"] .assunto-figura { border-top: 4px solid #1c4b7c; border-radius: 0; }
+
+[data-perfil="calibracao"] { --painel: #edf3f8; }
+[data-perfil="calibracao"] .assunto-composicao { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: end; }
+[data-perfil="calibracao"] .assunto-chamada { padding-bottom: 1rem; }
+[data-perfil="calibracao"] .assunto-figura { border-radius: 18px 18px 3px 3px; }
+
+[data-perfil="matriz"] { --painel: #dcecf9; }
+[data-perfil="matriz"] .assunto-composicao { grid-template-columns: minmax(0, 1.22fr) minmax(0, .78fr); }
+[data-perfil="matriz"] .assunto-figura { border-radius: 0; border-width: 2px; }
+[data-perfil="matriz"] .matriz-assunto tr:first-child td:last-child,
+[data-perfil="matriz"] .matriz-assunto tr:last-child td:first-of-type { background: #bcd8ee; font-weight: 700; }
+
+[data-perfil="complexo"] { --painel: #0b2948; --papel: #08213b; --tinta: #edf7ff; --texto-painel: #cbdff0; --borda-painel: #496a85; --grade: #375875; --miolo: minmax(0, 1fr) minmax(175px, .3fr); }
+[data-perfil="complexo"] .assunto-indice, [data-perfil="matriz-prev"] .assunto-indice { grid-column: 2; grid-row: 1; }
+[data-perfil="complexo"] article, [data-perfil="matriz-prev"] article { grid-column: 1; grid-row: 1; justify-self: end; }
+[data-perfil="complexo"] .assunto-figura { border-radius: 0; border-block-width: 3px; }
+
+[data-perfil="plot-servo"] { --painel: #e7f2f8; --papel: #f6fbff; }
+[data-perfil="plot-servo"] .assunto-composicao { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.3rem, 3vw, 3rem); }
+[data-perfil="plot-servo"] .assunto-figura { background: none; border-color: transparent; border-radius: 0; padding-inline: 0; }
+
+[data-perfil="regiao"] { --painel: #fff; --papel: #e8f2fa; --miolo: minmax(0, 1fr); }
+[data-perfil="regiao"] .assunto-composicao { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+[data-perfil="regiao"] .assunto-figura { border-radius: 2px 2px 2.4rem 2px; border: 0; }
+.pagina-assunto:is([data-perfil="regiao"], [data-perfil="ciclo"], [data-perfil="janela"]) .assunto-indice { position: static; border-left: 0; border-bottom: 1px solid #b4cbdc; background: none; border-radius: 0; }
+.pagina-assunto:is([data-perfil="regiao"], [data-perfil="ciclo"], [data-perfil="janela"]) .assunto-indice nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .6rem; }
+.pagina-assunto:is([data-perfil="regiao"], [data-perfil="ciclo"], [data-perfil="janela"]) article { justify-self: center; }
+
+[data-perfil="plot-lqr"] { --painel: #ecf4f8; --papel: #fff; --caso-fundo: #eaf3f8; }
+[data-perfil="plot-lqr"] .assunto-figura { border-top-width: 3px; border-bottom-width: 3px; border-inline: 0; border-radius: 0; }
+
+[data-perfil="ciclo"] { --painel: #082544; --papel: #102f4e; --tinta: #f1f8ff; --texto-painel: #c8def0; --borda-painel: #476e90; --marca-plot: #1c4769; --sinal: #ffcb92; --miolo: minmax(0, 1fr); }
+[data-perfil="ciclo"] .assunto-composicao { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+[data-perfil="ciclo"] .assunto-figura { border-radius: 0; border: 0; outline: 1px solid var(--borda-painel); outline-offset: 5px; }
+
+[data-perfil="matriz-prev"] { --painel: #deedf8; --papel: #f7fbff; --miolo: minmax(0, 1fr) minmax(175px, .3fr); }
+[data-perfil="matriz-prev"] .assunto-figura { border-radius: 3px; border-bottom: 4px solid #3e709a; }
+[data-perfil="matriz-prev"] .matriz-assunto tr:first-child td:nth-of-type(n + 2),
+[data-perfil="matriz-prev"] .matriz-assunto tr:nth-child(2) td:nth-of-type(3) { background: none; color: var(--texto-painel); }
+
+[data-perfil="plot-lei"] { --painel: #e4eef5; --papel: #f3f8fd; --marca-plot: #c9dfee; }
+[data-perfil="plot-lei"] .assunto-figura { grid-area: 1 / 1; border: 0; border-radius: .3rem 2.2rem .3rem .3rem; }
+[data-perfil="plot-lei"] .assunto-chamada { grid-area: 1 / 2; }
+
+[data-perfil="janela"] { --painel: #f2f7fb; --papel: #f2f7fb; --marca-plot: #b7d5ed; --miolo: minmax(0, 1fr); }
+[data-perfil="janela"] .assunto-composicao { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+[data-perfil="janela"] .assunto-figura { border-inline: 0; border-radius: 0; }
+
+[data-perfil="economia"] { --painel: #092843; --papel: #0e3557; --tinta: #f6fbff; --texto-painel: #cbdfed; --borda-painel: #487597; --grade: #3a6082; --marca-plot: #1f4b6c; --sinal: #ffc488; }
+[data-perfil="economia"] .assunto-composicao { grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); }
+[data-perfil="economia"] .assunto-figura { border-radius: 14px 0 0 14px; border-right-width: 5px; }
+.pagina-assunto:is([data-perfil="balanco"], [data-perfil="regiao"], [data-perfil="plot-lei"], [data-perfil="economia"]) .assunto-caso { border-top: 0; border-left: 4px solid #2c6593; }
+
+@media (min-width: 1050px) {
+  .pagina-assunto:is([data-perfil="processo"], [data-perfil="operacao"], [data-perfil="matriz"], [data-perfil="balanco"]) .assunto-calculos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; }
+  .pagina-assunto:is([data-perfil="processo"], [data-perfil="operacao"], [data-perfil="matriz"], [data-perfil="balanco"]) .assunto-calculos li { padding-left: 0; padding-top: 2.9rem; }
+  .pagina-assunto:is([data-perfil="operacao"], [data-perfil="matriz"], [data-perfil="janela"]) .assunto-conceitos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.3rem;
+  }
+  .pagina-assunto:is([data-perfil="operacao"], [data-perfil="matriz"], [data-perfil="janela"]) .assunto-conceitos > div {
+    border-top: 1px solid #a9c3d8;
+    padding-top: .8rem;
+  }
+  .pagina-assunto:is([data-perfil="operacao"], [data-perfil="matriz"], [data-perfil="janela"]) .assunto-conceitos > div:first-child { grid-column: 1 / -1; }
+}
+
+@media (min-width: 791px) {
+  /* Instrumentação com leitura do diagrama e justificativa em colunas distintas. */
+  [data-assunto="inferencial"] .assunto-composicao {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+    grid-template-areas: "titulo titulo" "figura resumo" "figura pergunta";
+    gap: 1.15rem clamp(2rem, 6vw, 6rem);
+  }
+  [data-assunto="inferencial"] .assunto-chamada { display: contents; }
+  [data-assunto="inferencial"] .assunto-chamada h1 { grid-area: titulo; max-width: none; }
+  [data-assunto="inferencial"] .assunto-chamada p { grid-area: resumo; align-self: end; }
+  [data-assunto="inferencial"] .assunto-pergunta { grid-area: pergunta; align-self: start; justify-self: start; margin: 0; }
+  [data-assunto="inferencial"] .assunto-figura { grid-area: figura; }
+
+  /* A tabela de operação tem prioridade visual sobre a descrição do MPC econômico. */
+  [data-perfil="economia"] .assunto-composicao {
+    grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr);
+    grid-template-areas: "titulo titulo" "resumo figura" "pergunta figura";
+    gap: .75rem clamp(2rem, 6vw, 6rem);
+  }
+  [data-perfil="economia"] .assunto-chamada { display: contents; }
+  [data-perfil="economia"] .assunto-chamada h1 { grid-area: titulo; max-width: none; margin-bottom: .6rem; }
+  [data-perfil="economia"] .assunto-chamada p { grid-area: resumo; align-self: end; }
+  [data-perfil="economia"] .assunto-pergunta { grid-area: pergunta; align-self: start; justify-self: start; margin: 0; }
+  [data-perfil="economia"] .assunto-figura { grid-area: figura; }
+
+  /* Vista vertical compacta para comparar durações a partir da mesma origem. */
+  [data-perfil="janela"] .assunto-abertura > div { padding-bottom: 0; }
+  [data-perfil="janela"] .assunto-composicao { align-items: start; }
+  [data-perfil="janela"] .assunto-figura { position: relative; top: 1.5rem; background: #e5f0f9; border: 1px solid #bad1e5; }
+  [data-perfil="janela"] .assunto-chamada { padding-bottom: 2.05rem; }
+}
+
+@media (max-width: 790px) {
+  .pagina-assunto .assunto-composicao, .assunto-leitura { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .pagina-assunto :is(.assunto-figura, .assunto-chamada, .assunto-indice, article) { grid-area: auto; }
+  .pagina-assunto .assunto-indice { position: static; }
+  .pagina-assunto .assunto-indice nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: .12rem .45rem; }
+  .assunto-indice nav h2 { flex-basis: 100%; }
+  .assunto-chamada h1 { max-width: 19ch; }
+}
+
+@media (max-width: 390px) {
+  .assunto-visual svg .rotulo-menor { font-size: 18px; }
+  .assunto-calculos li { padding-left: 1.95rem; }
+}
