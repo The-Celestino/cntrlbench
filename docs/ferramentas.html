@@ -8,6 +8,7 @@
   <link rel="icon" type="image/png" href="./marca/cntrlbench-aba.png">
   <link rel="stylesheet" href="./estilo.css?v=maker1">
   <link rel="stylesheet" href="./internas.css?v=nivel1">
+  <link rel="stylesheet" href="./revisao.css?v=guia1">
 </head>
 <body class="pagina-interna">
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
@@ -27,8 +28,8 @@
   <main id="conteudo">
 
     <header class="faixa-interna faixa-ferramentas"><div class="largura largura-interna destaque-interno">
-      <div><h1>Ferramentas em ação</h1><p>Compare a conversão MATLAB–Python, examine um ensaio de MPC e baixe uma malha editável.</p>
-      <a class="botao" href="maker.html">Abrir o Maker</a></div>
+      <div><h1>Ferramentas em ação</h1><p>Veja um código real de alocação de polos em MATLAB e Python. Explore também o ensaio de controle preditivo.</p>
+      <a class="botao" href="guia-zip.html">Abrir o guia do ZIP</a></div>
       <figure class="foto-interna"><img src="plantas/port-arthur-mobile.webp" width="720" height="490" alt="Torres e equipamentos iluminados da refinaria de Port Arthur"><figcaption>Port Arthur · <a href="https://commons.wikimedia.org/wiki/File:Industrial-720706_640.jpg">Carol M. Highsmith / Library of Congress</a></figcaption></figure>
     </div></header>
     <div class="miolo-interno largura largura-interna">
@@ -37,56 +38,49 @@
       <div class="vitrine-tabs" hidden>
         <button type="button" data-demo="converter">Converter</button>
         <button type="button" data-demo="simular">Simular</button>
-        <button type="button" data-demo="diagramar">Diagramar</button>
       </div>
       <section class="vitrine-painel" id="demo-converter">
-        <header><h3>MATLAB → Python</h3><p>Exemplos processados pelo conversor. Compare o código e baixe os dois lados.</p></header>
-        <label class="amostra-seletor" hidden>Exemplo
-          <select id="seletor-amostra"><option value="matrizes">Operações matriciais</option><option value="modelo">Função de transferência</option></select>
-        </label>
 
-          <section class="exemplo-codigo" data-amostra="matrizes">
-            <h4>Operações matriciais</h4>
-            <div class="codigo-pares">
-              <figure><figcaption>MATLAB</figcaption><pre tabindex="0"><code>% Produto de uma matriz por um vetor
-A = [1 2; 3 4];
-b = [2; 1];
-y = A*b;
-saida = y(2);</code></pre></figure>
-              <figure><figcaption>Python gerado</figcaption><pre tabindex="0"><code># Conversão automática. Confira os resultados com a referência MATLAB.
-import _operacoes_matlab as _matlab
+        <header><h3>Alocação de polos em MATLAB e Python</h3><p>O recorte vem de <code>al_polos_regulador.m</code>, do ZIP de materiais da ENGF96. Em Python, a matriz de controlabilidade e o ganho usam <code>control.ctrb</code> e <code>control.place</code>.</p></header>
+        <div class="codigo-pares exemplo-real">
+          <figure><figcaption>MATLAB · trecho do material</figcaption><pre tabindex="0"><code>% Recorte de al_polos_regulador.m, material da ENGF96.
+% Linhas 6–10, 22, 24 e 32 do arquivo original.
+A = [0   1  0
+     0   0  1
+    -1  -5 -6];
+B = [0; 0; 1] ;
 
-# Produto de uma matriz por um vetor
-A = _matlab.bloco([[1.0, 2.0], [3.0, 4.0]])
-b = _matlab.bloco([[2.0], [1.0]])
-y = _matlab.multiplicar(A, b)
-saida = _matlab.indice(y, 2.0)</code></pre></figure>
-            </div>
-            <ul class="links-demo">
-              <li><a href="downloads/exemplos/matrizes.m" download>Baixar fonte MATLAB</a></li>
-              <li><a href="downloads/exemplos/matrizes-python.zip" download>Baixar projeto Python e relatório</a></li>
-            </ul>
-          </section>
-          <section class="exemplo-codigo" data-amostra="modelo">
-            <h4>Função de transferência</h4>
-            <div class="codigo-pares">
-              <figure><figcaption>MATLAB</figcaption><pre tabindex="0"><code>% Planta de primeira ordem
-numerador = [2];
-denominador = [4 1];
-planta = tf(numerador, denominador);</code></pre></figure>
-              <figure><figcaption>Python gerado</figcaption><pre tabindex="0"><code># Conversão automática. Confira os resultados com a referência MATLAB.
-import _operacoes_matlab as _matlab
+J = [-0.1; -2; -0.5];
+rho = rank(ctrb(A,B));
+K = place(A,B,J);</code></pre></figure>
+          <figure><figcaption>Python · tradução direta</figcaption><pre tabindex="0"><code>&quot;&quot;&quot;Porta o recorte de al_polos_regulador.m da ENGF96 para Python.&quot;&quot;&quot;
 
-# Planta de primeira ordem
-numerador = _matlab.bloco([[2.0]])
-denominador = _matlab.bloco([[4.0, 1.0]])
-planta = _matlab.tf(numerador, denominador)</code></pre></figure>
-            </div>
-            <ul class="links-demo">
-              <li><a href="downloads/exemplos/modelo.m" download>Baixar fonte MATLAB</a></li>
-              <li><a href="downloads/exemplos/modelo-python.zip" download>Baixar projeto Python e relatório</a></li>
-            </ul>
-          </section>
+import control
+import numpy as np
+
+A = np.array([[0, 1, 0], [0, 0, 1], [-1, -5, -6]])
+B = np.array([[0], [0], [1]])
+J = np.array([-0.1, -2, -0.5])
+
+# Equivalentes de ctrb, rank e place do MATLAB.
+rho = np.linalg.matrix_rank(control.ctrb(A, B))
+K = control.place(A, B, J)
+
+# Confira os polos obtidos para u = -Kx.
+polos = np.sort(np.linalg.eigvals(A - B @ K))
+np.testing.assert_allclose(polos, np.sort(J), atol=1e-10)
+print(f&quot;Posto: {rho}&quot;)
+print(f&quot;Ganho K: {K.round(6)}&quot;)
+print(f&quot;Polos: {polos.round(6)}&quot;)</code></pre></figure>
+        </div>
+        <p class="resultado-exemplo"><strong>Resultado conferido em Python</strong> · posto 3, <code>K = [−0,90, −3,75, −3,40]</code> e polos de <code>A − BK</code> em −2, −0,5 e −0,1.</p>
+        <ul class="links-demo">
+          <li><a href="downloads/exemplos/alocacao-polos-matlab.m" download>Baixar recorte MATLAB</a></li>
+          <li><a href="downloads/exemplos/alocacao-polos-python.py" download>Baixar versão Python</a></li>
+          <li><a href="assuntos/alocacao-polos.html">Ler o assunto</a></li>
+          <li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/tree/main/toolbox-controle/piloto/polos">Ver o estudo completo no GitHub</a></li>
+        </ul>
+        <ul class="links-demo referencias-exemplo"><li><a href="https://www.mathworks.com/help/control/ref/place.html">MathWorks · place</a></li><li><a href="https://python-control.readthedocs.io/en/stable/generated/control.place.html">Python Control · place</a></li><li><a href="https://python-control.readthedocs.io/en/stable/generated/control.ctrb.html">Python Control · ctrb</a></li></ul>
       </section>
       <section class="vitrine-painel" id="demo-simular">
         <header><h3>MPC com e sem feedforward</h3><p>Mesma planta e mesmos limites de atuação, sob uma mudança na temperatura de alimentação.</p></header>
@@ -114,20 +108,12 @@ planta = _matlab.tf(numerador, denominador)</code></pre></figure>
         <figcaption>Aos 80 min, a alimentação aquece 8 °C. <a href="assuntos/mpc-visao-geral.html">Ler o roteiro de MPC</a>.</figcaption>
       </figure>
       </section>
-      <section class="vitrine-painel" id="demo-diagramar">
-        <header><h3>Malha de controle</h3><p>Acompanhe o trajeto do sinal medido. Baixe o projeto para editar no CntrlBench.</p></header>
-        <div class="diagrama-demo" aria-label="Referência, somador, controlador e planta">
-          <span>Referência</span><i aria-hidden="true">›</i><span>Somador</span><i aria-hidden="true">›</i><span>Controlador</span><i aria-hidden="true">›</i><span>Planta</span>
-          <div class="diagrama-retorno">Retorno pelo sensor</div>
-        </div>
-        <label class="controle-retorno" hidden><input id="retorno-ensaio" type="checkbox" checked> Mostrar realimentação</label>
-        <ul class="links-demo"><li><a href="maker.html">Editar no Maker</a></li><li><a href="downloads/exemplos/malha-fechada.json" download>Baixar malha editável em JSON</a></li></ul>
-      </section>
     </section>
     </div>
   </main>
   <footer><div class="largura rodape">
     <a href="https://www.ufba.br/"><img src="./marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
+    <a href="./guia-zip.html">Guia do ZIP</a>
     <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">GitHub</a>
     <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
   </div></footer>
@@ -142,7 +128,7 @@ planta = _matlab.tf(numerador, denominador)</code></pre></figure>
     <ul class="busca-resultados"></ul>
   </dialog>
   <script type="module" src="./busca-rapida.js"></script>
-<script src="demonstracao.js?v=inicio3" defer></script>
+<script src="demonstracao.js?v=guia1" defer></script>
   <script src="resposta.js?v=nivel1" defer></script>
 </body>
 </html>

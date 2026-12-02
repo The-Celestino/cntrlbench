@@ -8,6 +8,7 @@
   <link rel="icon" type="image/png" href="../marca/cntrlbench-aba.png">
   <link rel="stylesheet" href="../estilo.css?v=maker1">
   <link rel="stylesheet" href="../internas.css?v=nivel1">
+  <link rel="stylesheet" href="../revisao.css?v=guia1">
 </head>
 <body class="pagina-interna">
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
@@ -33,24 +34,25 @@
     <div class="miolo-interno largura largura-interna">
     <div class="roteiro">
       <aside class="indice-fixo"><nav aria-label="Nesta página"><h2>Nesta página</h2>
-        <a href="#fundamento">Fundamento</a><a href="#procedimento">Roteiro de estudo</a>
+        <a href="#fundamento">Fundamento</a><a href="#slides">Base nos slides</a><a href="#procedimento">Roteiro de estudo</a>
         <a href="#aplicacao">Aplicação e diagnóstico</a><a href="#exercicio">Exercício resolvido</a><a href="#fontes">Materiais e fontes</a>
       </nav></aside>
       <article>
-        <section id="fundamento"><h2>Fundamento</h2><p>Uma arquitetura hierárquica pode usar otimização econômica em regime para fornecer referências a um MPC regulatório. O MPC econômico incorpora um custo operacional diretamente no problema dinâmico. Nos dois casos, declare restrições e o que o modelo econômico mede, como custo de energia ou receita líquida.</p>
-          <div class="equacao"><code>Arquitetura hierárquica: otimização econômica → alvos viáveis → MPC regulatório</code><button type="button" class="botao neutro compacto" data-copiar hidden>Copiar equação</button><span class="visualmente-oculto" role="status"></span></div>
+        <section id="fundamento"><h2>Fundamento</h2><p>A aula mostra uma hierarquia e uma forma de MPC convencional que opera com faixas de qualidade e alvos econômicos de entrada. Uma camada estacionária pode propor alvos viáveis. O MPC econômico em sentido estrito coloca o custo de operação no horizonte dinâmico. Documente qual formulação se usa e como se confere o atendimento às faixas e a estabilidade.</p>
+          <div class="equacao"><code>CEE → alvos viáveis → MPC regulatório, y_mín ≤ y_sp ≤ y_máx</code><button type="button" class="botao neutro compacto" data-copiar hidden>Copiar equação</button><span class="visualmente-oculto" role="status"></span></div>
         </section>
+        <section id="slides" class="base-slides"><h2>Base nos slides</h2><p>Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 44–45 e 49–51 (páginas 117–120 e 130–138 do PDF). Hierarquia também na Parte II, páginas 23–24.</p><div class="bloco-slide"><h3>Hierarquia, faixas e metas</h3><p>A hierarquia industrial separa decisões de produção e regulação. A lâmina 49 nota que o número de saídas e atuadores pode diferir e que a especificação de qualidade frequentemente é uma faixa. Um cálculo estacionário pode propor alvos realizáveis e o MPC dinâmico conduz a planta conforme a resposta e as restrições.</p></div><div class="bloco-slide"><h3>Controle por faixa com target econômico</h3><p>A aula descreve uma regra que zera o peso do erro quando a previsão permanece na faixa. Ao ultrapassar a faixa, a borda mais próxima funciona como alvo para aquela previsão. Outra formulação torna a referência da saída uma variável de decisão dentro da faixa. Uma penalização adicional aproxima a entrada de um alvo economicamente desejado.</p><code>y_mín ≤ y_sp ≤ y_máx, termo de alvo de entrada = ‖u−u_des‖²_Qᵤ</code></div><div class="bloco-slide"><h3>Extensão · custo econômico dinâmico</h3><p>Na literatura, o MPC econômico pode usar diretamente o custo de energia, matéria-prima e produto em cada etapa prevista. O target estacionário e o custo econômico dinâmico são formulações distintas. Em ambas, registre como verifica restrições, viabilidade e estabilidade para as hipóteses consideradas.</p></div></section>
         <section id="procedimento"><h2>Roteiro de estudo</h2><ol><li>Defina custo e restrições de operação</li><li>Separe indicadores econômicos e de rastreamento</li><li>Teste mudanças de preço, capacidade e perturbações</li></ol><p class="pratica">Use o ensaio MPC como referência regulatória. Proponha um custo econômico adicional e justifique suas unidades.</p></section>
         <section id="aplicacao"><h2>Aplicação e diagnóstico</h2>
-          <p>Compare duas formulações de tanque: uma minimiza desvio térmico de uma referência e outra atribui custo ao vapor, mantendo a qualidade numa faixa. Se o uso de vapor for medido em kg/min, multiplique pelo período e pelo preço por kg para somar custo monetário ao longo do horizonte.</p>
+          <p>Considere uma qualidade aceitável entre 50 e 60 unidades. Se a previsão da aula indica 63, um controlador por faixa pode tomar 60 como borda de referência. Se a previsão indica 55, a solução usual indica peso de erro zero para esse passo. Em um ensaio com custo de vapor, use preço por kg vezes vazão em kg/min e período em min para calcular o custo.</p>
           <h3>Como interpretar</h3><p>Separe o resultado financeiro, a qualidade e o cumprimento de restrições. Uma temperatura mais próxima do centro da faixa pode custar mais sem agregar valor econômico. O ensaio atual da bancada é regulatório e serve como base para essa extensão.</p>
         </section>
         <section id="exercicio"><h2>Exercício resolvido</h2><p>Se a energia fica mais cara sem mudança de limite de qualidade, que decisão a camada econômica pode tomar?</p>
           <details><summary>Ver resolução</summary><p>Gerar uma referência viável de menor custo, desde que preserve especificação e demais limites. O controlador acompanha o novo alvo dentro da dinâmica permitida.</p></details>
         </section>
         <section id="fontes"><h2>Materiais e fontes</h2>
-          <p>Base do roteiro: Márcio André Fernandes Martins, <cite>Controle Avançado e Multivariável (ENGF96)</cite>, Parte IV e ementa. Texto de estudo e exercício elaborados para o CntrlBench.</p>
-          <ul class="recursos"><li><a href="https://sites.engineering.ucsb.edu/~jbraw/publications.html">Rawlings et al. · Publicações sobre MPC econômico</a></li><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/tree/main/toolbox-controle/mpc">Código e instruções do estudo MPC</a></li><li><a href="https://sites.engineering.ucsb.edu/~jbraw/mpc/">Livro de MPC de Rawlings, Mayne e Diehl</a></li><li><a href="../downloads/Estudos-ENGF96.ipynb">Baixar o notebook integrado da ENGF96</a></li></ul>
+          <p>Consulte os materiais de aula, as referências e as implementações do CntrlBench.</p>
+          <ul class="recursos"><li><a href="https://sites.engineering.ucsb.edu/~jbraw/mpc/MPC-book-2nd-edition-4th-printing.pdf#page=203">Rawlings, Mayne e Diehl · Custo econômico no horizonte, seção 2.8</a></li><li><a href="https://sites.engineering.ucsb.edu/~jbraw/publications.html">Rawlings et al. · Publicações sobre MPC econômico</a></li><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/tree/main/toolbox-controle/mpc">Código e instruções do estudo MPC</a></li><li><a href="https://sites.engineering.ucsb.edu/~jbraw/mpc/">Livro de MPC de Rawlings, Mayne e Diehl</a></li><li><a href="../downloads/Estudos-ENGF96.ipynb">Baixar o notebook integrado da ENGF96</a></li></ul>
         </section>
       </article>
     </div>
@@ -60,6 +62,7 @@
   </main>
   <footer><div class="largura rodape">
     <a href="https://www.ufba.br/"><img src="../marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
+    <a href="../guia-zip.html">Guia do ZIP</a>
     <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">GitHub</a>
     <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
   </div></footer>

@@ -47,8 +47,8 @@ tablist.addEventListener("keydown", evento => {
 function mostrarAmostra() {
   amostras.forEach(amostra => { amostra.hidden = amostra.dataset.amostra !== seletor.value; });
 }
-seletor.addEventListener("change", mostrarAmostra);
-retorno.addEventListener("change", () => {
+seletor?.addEventListener("change", mostrarAmostra);
+retorno?.addEventListener("change", () => {
   vitrine.querySelector(".diagrama-retorno").classList.toggle("retorno-desligado", !retorno.checked);
 });
 function abrirDemonstracao() {
@@ -61,9 +61,8 @@ function abrirDemonstracao() {
 }
 
 selecionar(botoes[0]);
-mostrarAmostra();
 tablist.hidden = false;
-seletor.closest("label").hidden = false;
-retorno.closest("label").hidden = false;
+if (seletor) { mostrarAmostra(); seletor.closest("label").hidden = false; }
+if (retorno) retorno.closest("label").hidden = false;
 window.addEventListener("hashchange", abrirDemonstracao);
 abrirDemonstracao();

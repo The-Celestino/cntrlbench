@@ -28,11 +28,12 @@ PAGINAS = {
     "/aplicacao.js": ("site/aplicacao.js", "text/javascript; charset=utf-8"),
     "/grafico.js": ("site/grafico.js", "text/javascript; charset=utf-8"),
     "/diagramas.js": ("site/diagramas.js", "text/javascript; charset=utf-8"),
+    "/maker-matematica.js": ("site/maker-matematica.js", "text/javascript; charset=utf-8"),
     "/ferramentas.js": ("site/ferramentas.js", "text/javascript; charset=utf-8"),
     "/exemplos/rlc.html": ("piloto/relatorio_rlc.html", "text/html; charset=utf-8"),
     "/guia.txt": ("LEIA-ME.md", "text/plain; charset=utf-8"),
 }
-MODULOS = {"numpy", "scipy", "control", "plotly", "rarfile"}
+MODULOS = {"numpy", "scipy", "control", "plotly", "rarfile", "sympy"}
 VAGAS = threading.BoundedSemaphore(2)
 
 

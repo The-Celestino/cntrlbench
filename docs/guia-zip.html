@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3667">
+  <title>Guia do ZIP · CntrlBench</title>
+  <link rel="icon" type="image/png" href="./marca/cntrlbench-aba.png">
+  <link rel="stylesheet" href="./estilo.css?v=maker1">
+  <link rel="stylesheet" href="./internas.css?v=nivel1">
+  <link rel="stylesheet" href="./revisao.css?v=guia1">
+</head>
+<body class="pagina-interna">
+  <a class="pular" href="#conteudo">Ir ao conteúdo</a>
+  <header>
+    <div class="cabecalho largura">
+      <a class="marca-produto" href="./index.html"><img class="marca-sinal" src="./marca/cntrlbench.png" width="44" height="44" alt=""><span>CntrlBench</span></a>
+      <a class="vinculo-poli" href="https://eng.ufba.br/"><img class="poli" src="./marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
+    </div>
+    <nav class="menu menu-maker" aria-label="Navegação principal"><div class="largura">
+      <a href="./ferramentas.html">Ferramentas</a>
+      <a href="./maker.html">Maker</a>
+      <a href="./assuntos/">Biblioteca</a>
+      <a href="./index.html#materiais">Materiais</a>
+      <button type="button" class="menu-busca" data-buscar hidden>Buscar <kbd>Ctrl K</kbd></button>
+    </div></nav>
+  </header>
+  <main id="conteudo">
+
+    <header class="faixa-interna faixa-guia"><div class="largura largura-interna">
+      <h1>Guia do ZIP</h1>
+      <p>Instale o CntrlBench no Windows, converta um projeto e confira o que o relatório diz sobre cada arquivo.</p>
+      <a class="botao" href="downloads/Toolbox-Controle-Avancado.zip" download="CntrlBench-Windows.zip">Baixar CntrlBench para Windows</a>
+    </div></header>
+    <div class="largura largura-interna guia-zip">
+      <nav class="guia-indice" aria-label="Nesta página"><a href="#instalar">Instalação</a><a href="#converter">Primeira conversão</a><a href="#cobertura">Cobertura</a><a href="#problemas">Solução de problemas</a><a href="#conferencia">Conferência</a></nav>
+      <article>
+        <section id="instalar"><h2>Instalar e abrir</h2>
+          <ol><li>Instale Python <strong>3.11 ou 3.12</strong>. O Windows precisa conseguir localizar uma dessas versões pelo executável <code>py</code> ou <code>python</code>.</li>
+          <li>Extraia <strong>todo</strong> o ZIP para uma pasta gravável. Abra a pasta <code>toolbox-controle</code> e execute <code>Abrir-Toolbox.cmd</code>.</li>
+          <li>Na preparação inicial, o lançador cria <code>.venv</code> e baixa as dependências. Depois, acesse a aba aberta no navegador ou entre em <a href="http://127.0.0.1:8765/">127.0.0.1:8765</a>.</li>
+          <li>Mantenha o terminal aberto durante o uso. Pressione <kbd>Ctrl</kbd> + <kbd>C</kbd> no terminal para encerrar.</li></ol>
+        </section>
+        <section id="converter"><h2>Fazer a primeira conversão</h2>
+          <ol><li>Abra <strong>Inventariar projeto</strong> e selecione uma fonte MATLAB ou um arquivo compactado. Confira os tipos detectados e as mensagens de leitura.</li>
+          <li>Em <strong>Converter MATLAB</strong>, selecione a entrada e baixe o projeto gerado. Extraia o resultado antes de abrir os arquivos Python.</li>
+          <li>Leia <code>relatorio.json</code> para encontrar o arquivo de origem, o módulo Python, as dependências e as pendências por linha. O <code>requirements.txt</code> do resultado informa as bibliotecas usadas.</li>
+          <li>Compare as saídas com os traços do original usando as mesmas entradas, condições iniciais e tolerâncias. O estado <strong>Gerado</strong> indica que o Python passou pela tradução e pela validação de sintaxe.</li></ol>
+          <p>Para conhecer o fluxo com um arquivo curto, <a href="downloads/exemplos/alocacao-polos-matlab.m" download>baixe o exemplo MATLAB de alocação de polos</a> e compare com a <a href="ferramentas.html#demo-converter">tradução de referência em Python</a>.</p>
+        </section>
+        <section id="cobertura"><h2>Entradas e saídas</h2>
+          <dl class="guia-formatos">
+            <div><dt>MATLAB <code>.m</code></dt><dd>As construções reconhecidas geram fontes Python. Dependências e operações fora da cobertura aparecem no relatório de conversão.</dd></div>
+            <div><dt>Simulink <code>.slx</code> e <code>.mdl</code></dt><dd>O inventário lê a estrutura disponível e classifica os blocos. A tradução automática trabalha nas fontes <code>.m</code> do pacote.</dd></div>
+            <div><dt>Live Script <code>.mlx</code>, dados <code>.mat</code> e arquivos auxiliares</dt><dd>Aparecem no inventário para ajudar a identificar dados e dependências do projeto.</dd></div>
+            <div><dt>ZIP e RAR</dt><dd>O inventário procura componentes em arquivos aninhados, dentro dos limites de leitura. Para RAR, instale WinRAR/UnRAR ou outro leitor compatível com a ferramenta.</dd></div>
+            <div><dt>Ensaios e diagramas</dt><dd>As ferramentas de controle exportam os dados das simulações disponíveis. Use o <a href="maker.html">Maker</a> para criar imagens PNG/SVG e reabrir diagramas em JSON.</dd></div>
+          </dl>
+          <p>O inventário aplica limites de 32 MiB por arquivo, 128 MiB de leitura acumulada, 2.500 itens e três níveis de aninhamento.</p>
+        </section>
+        <section id="problemas"><h2>Resolver problemas</h2>
+          <dl class="guia-formatos"><div><dt>A aba não abriu</dt><dd>Confira se o terminal continua em execução e abra o endereço mostrado nele. Se a porta padrão estiver ocupada, rode <code>Abrir-Toolbox.cmd --porta 8766</code> na pasta da aplicação.</dd></div>
+          <div><dt>Erro ao preparar o ambiente</dt><dd>Confira a versão do Python, a conexão e a permissão de escrita. Se o lançador informar que o ambiente é incompatível, renomeie a pasta <code>.venv</code> e execute o inicializador novamente.</dd></div>
+          <div><dt>Arquivo bloqueado</dt><dd>Veja o caminho, a linha e o motivo no relatório. Quando o relatório indicar função auxiliar ausente, envie também a dependência no mesmo pacote. Se o arquivo exceder um limite, divida o conjunto em lotes menores.</dd></div></dl>
+        </section>
+        <section id="conferencia"><h2>O que foi testado</h2>
+          <p>Em Windows com Python 3.11, conferimos a instalação limpa em uma pasta com espaços e acento, a abertura em outra porta e os 13 ensaios padrão. Para o conversor, verificamos ZIP aninhado, fonte MATLAB em UTF-16, inventário SLX/MDL/MLX, diagnóstico de operação especializada e uma resposta ao degrau comparada com a solução analítica.</p>
+          <p>No ZIP fornecido com os materiais da ENGF96, foram inventariados 120 registros, incluindo 27 modelos Simulink e 36 fontes MATLAB. Dessas fontes, 32 geraram Python com sintaxe validada. As outras quatro tiveram o bloqueio registrado no relatório.</p>
+          <p>Para testar o seu projeto, comece por uma fonte conhecida e depois envie um pacote com as dependências. Confira se cada caminho aparece no inventário e se o relatório explica as diferenças de cobertura. A equivalência é medida comparando as saídas com a referência executada no MATLAB ou no Simulink.</p>
+          <p><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/LEIA-ME.md">Consultar o manual e o histórico de cobertura</a></p>
+        </section>
+      </article>
+    </div>
+  </main>
+  <footer><div class="largura rodape">
+    <a href="https://www.ufba.br/"><img src="./marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
+    <a href="./guia-zip.html">Guia do ZIP</a>
+    <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">GitHub</a>
+    <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
+  </div></footer>
+  <dialog class="busca-rapida" aria-labelledby="titulo-busca" data-raiz="./">
+    <form method="dialog" class="busca-rapida-cabecalho">
+      <h2 id="titulo-busca">Buscar no CntrlBench</h2>
+      <button class="botao neutro compacto" type="submit">Fechar</button>
+    </form>
+    <label for="pesquisa-geral">Assunto ou ferramenta</label>
+    <input id="pesquisa-geral" type="search" placeholder="Ex.: MPC, cascata ou converter MATLAB" autocomplete="off">
+    <p class="busca-contagem" role="status"></p>
+    <ul class="busca-resultados"></ul>
+  </dialog>
+  <script type="module" src="./busca-rapida.js"></script>
+
+</body>
+</html>

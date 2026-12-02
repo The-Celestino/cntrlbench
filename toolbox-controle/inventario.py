@@ -26,6 +26,15 @@ class Item:
     detalhes: dict = field(default_factory=dict)
 
 
+def decodificar(dados):
+    if dados.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return dados.decode("utf-16", errors="replace")
+    try:
+        return dados.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return dados.decode("cp1252", errors="replace")
+
+
 def tipo_arquivo(nome):
     caminho = PurePosixPath(nome.lower())
     if any(parte in {"slprj", "codegen"} or parte.endswith("_rtw") for parte in caminho.parts) or caminho.suffix == ".slxc":
@@ -116,7 +125,7 @@ def detalhes_simulink(nome, dados):
 def classificar(nome, dados=None):
     tipo = tipo_arquivo(nome)
     if tipo == "Código MATLAB":
-        texto = (dados or b"").decode("utf-8-sig", errors="replace")
+        texto = decodificar(dados or b"")
         linha = next((linha.strip() for linha in texto.splitlines()
                       if linha.strip() and not linha.lstrip().startswith("%")), "")
         variante = "classe" if re.match(r"classdef\b", linha) else (

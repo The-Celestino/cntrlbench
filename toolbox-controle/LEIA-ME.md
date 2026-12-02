@@ -4,9 +4,9 @@ Aplicativo local com interface no navegador. Use **Converter MATLAB** para proce
 
 ## Abrir no Windows
 
-1. Extraia o ZIP de distribuição para uma pasta gravável. Mantenha o conteúdo na estrutura extraída.
-2. Com Python 3.11 ou 3.12 disponível, abra `Abrir-Toolbox.cmd`. Na primeira execução, o inicializador instala as dependências em um ambiente virtual da pasta.
-3. Use a aba que abre em `http://127.0.0.1:8765/`. Mantenha o terminal aberto enquanto usa a Toolbox. Para encerrar, pressione Ctrl+C no terminal.
+1. Extraia o ZIP de distribuição para uma pasta gravável. Entre na subpasta `toolbox-controle`.
+2. Com Python 3.11 ou 3.12 disponível, abra `Abrir-Toolbox.cmd`. Na primeira execução, deixe a internet disponível para baixar as dependências. A partir da instalação, o inicializador reaproveita o ambiente virtual `.venv` na pasta extraída.
+3. Use a aba que abre em `http://127.0.0.1:8765/`. Mantenha o terminal aberto enquanto usa a Toolbox. Para encerrar, pressione Ctrl+C no terminal. Se a porta estiver ocupada, abra o Prompt de Comando na pasta e execute `Abrir-Toolbox.cmd --porta 8766`.
 4. Para ler RARs, use um leitor compatível. A Toolbox procura o UnRAR do WinRAR na instalação padrão do Windows ou um leitor disponível no PATH. O inventário explica a limitação quando o leitor não estiver disponível.
 
 Em outro sistema operacional, ou para escolher uma porta diferente:
@@ -39,6 +39,8 @@ Depois de instaladas as dependências, o motor e os gráficos funcionam no compu
 **Implementações e modelos.** Os ensaios de cascata, feedforward, Smith, identificação, faixa dividida e seletivo são didáticos. O ensaio de alocação de polos usa as matrizes de aula. Também há conversões manuais dos três exercícios de polos em `piloto/polos`, do RLC com LQI em `piloto` e do tanque LQR discreto em `mpc`. O MPC usa os balanços e o cenário do tanque aquecido da disciplina, com controlador próprio, solver genérico do SciPy e hipóteses descritas no guia do módulo. A modelagem parametrizada do tanque cônico é um ponto de partida de simulação. Um gêmeo digital exige medições, calibração e acompanhamento da planta.
 
 **Equivalência.** Os ensaios com referências em Python conferem forma, resposta ou cálculo por caminhos independentes. Para afirmar equivalência com uma execução original, use traços exportados do MATLAB ou Simulink com as mesmas entradas e condições, em uma tolerância acordada. Os diagramas Simulink são inspecionados e mapeados por tipo de bloco. A geração de um executável Python correspondente a um diagrama completo permanece pendente.
+
+**Limites de entrada.** A interface aceita até 32 MiB por envio. Cada entrada extraída também tem limite de 32 MiB, com orçamento acumulado de leitura de 128 MiB, até três níveis de compactados internos e até 2.500 entradas por contêiner, sujeito ao orçamento do inventário. Arquivos protegidos por senha ou ilegíveis ficam acompanhados de um diagnóstico. O inventário reconhece `.mlx`, `.mat`, MEX, código `.p` e outros auxiliares. O tradutor gera Python para o subconjunto MATLAB suportado em fontes `.m`.
 
 ## Cobertura no acervo fornecido
 

@@ -1,0 +1,449 @@
+{
+  "cascata": {
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 4–10 do PDF, em especial o refervedor da página 7.",
+    "blocos": [
+      {
+        "titulo": "Malha única e malhas aninhadas",
+        "texto": "O slide compara um TC que move diretamente a válvula com o arranjo em cascata. Na cascata, a temperatura do processo é a variável primária. A saída do TC passa a ser a referência do FC, que mede a vazão de vapor na linha do refervedor e comanda a válvula. Uma queda de pressão no coletor altera a vazão antes de o tanque responder em temperatura.",
+        "equacao": "T desejada → TC → referência de vapor → FC → válvula"
+      },
+      {
+        "titulo": "O que a malha primária enxerga",
+        "texto": "Se G₂ representa o trecho entre a válvula e a vazão e C₂ é o regulador interno, a dinâmica vista do ponto de ajuste do FC até a vazão é T₂. A etapa lenta G₁ fica em série com essa malha já fechada. O TC é sintonizado para esse conjunto. O notebook usa as duas funções de transferência de Franklin, Santos e Araújo e compara uma carga entre as etapas com outra aplicada depois de ambas.",
+        "equacao": "T₂ = C₂G₂/(1+C₂G₂), planta equivalente para TC = G₁T₂"
+      },
+      {
+        "titulo": "Seleção da medição interna",
+        "texto": "O sensor secundário precisa perceber a perturbação relevante e sua variável precisa responder ao atuador com antecedência útil. Na prática, registre as duas medições e o comando para distinguir a rejeição antecipada de uma recuperação que ocorreu apenas pela malha de temperatura."
+      }
+    ],
+    "itens": [
+      [
+        "Franklin, Santos e Araújo · Modelos em cascata",
+        "https://ojs.sba.org.br/index.php/cba/article/view/1258"
+      ]
+    ]
+  },
+  "feedforward": {
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 12–16 do PDF.",
+    "blocos": [
+      {
+        "titulo": "A carga medida vira uma ação",
+        "texto": "A aula começa separando entradas manipuladas de perturbações externas. O caminho antecipativo recebe a carga medida e leva sua contribuição à válvula. Na figura com tanque de mistura, F₁ é a corrente perturbadora e F₂ é alterada para compensar seu efeito sobre a variável controlada."
+      },
+      {
+        "titulo": "Antecipação e realimentação trabalham juntas",
+        "texto": "As duas ações podem ser somadas. O modelo calcula a parcela antecipativa e a medição da saída informa ao controlador de realimentação o erro que restou. Uma aproximação só com ganho é útil quando a dinâmica completa exige avanço de tempo, amplifica ruído ou requer inversão instável.",
+        "equacao": "u = u_fb + u_ff, u_ff = −(G_d/G_u)·d"
+      },
+      {
+        "titulo": "Experimento no repositório",
+        "texto": "Faça o mesmo ensaio com PI e PI mais antecipação. O notebook usa dois canais de um compressor e permite conferir o sinal da carga, o pico da variável controlada e quanto a válvula se moveu. Use o mesmo intervalo de integração e mantenha o PI fixo ao comparar o IAE."
+      }
+    ],
+    "itens": [
+      [
+        "Yang et al. · PI e feedforward aplicado a compressores",
+        "https://ojs.sba.org.br/index.php/cba/article/view/812"
+      ]
+    ]
+  },
+  "razao": {
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 18–27 do PDF. A sequência de três métodos está nas páginas 21–25.",
+    "blocos": [
+      {
+        "titulo": "Método 1 · referências independentes",
+        "texto": "Cada corrente tem sua malha de vazão e seu ajuste. A relação entre as referências pode satisfazer a receita em equilíbrio. Ao variar o ponto de operação, é preciso coordenar as duas referências e os transitórios podem desviar da proporção.",
+        "equacao": "R = SP_B/SP_A"
+      },
+      {
+        "titulo": "Método 2 · estação multiplicadora",
+        "texto": "A medição de A passa por uma estação de razão. A multiplicação por R fornece diretamente a referência da corrente B. Essa ação antecipa a correção da vazão seguidora quando A muda e é a forma indicada para interpretar o notebook de razão.",
+        "equacao": "SP_B = R·F_A"
+      },
+      {
+        "titulo": "Método 3 · divisão das medições",
+        "texto": "Medem-se A e B, calcula-se F_B/F_A e o erro da razão move a válvula de B. A divisão torna a relação não linear e sensível quando A se aproxima de zero. Nos esquemas de tanque de mistura e forno, acompanhe qual corrente estabelece a receita e qual recebe a ação para evitar inverter a convenção da razão.",
+        "equacao": "PV_R = F_B/F_A, F_A > 0"
+      }
+    ]
+  },
+  "limite-cruzado": {
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 28–29 do PDF. A página 29 contém o esquema de forno com seletores.",
+    "blocos": [
+      {
+        "titulo": "Seleção baixa do combustível",
+        "texto": "O combustível segue a demanda de calor enquanto houver ar medido suficiente. A medição de ar convertida para uma quantidade admissível de combustível entra no seletor de sinal baixo. Assim, a autorização usa a vazão efetivamente disponível.",
+        "equacao": "SP_comb = mín(D, F_ar/R)"
+      },
+      {
+        "titulo": "Seleção alta do ar",
+        "texto": "A referência de ar considera tanto a demanda quanto o combustível já medido. Para aumentar a carga, o ar ganha antecedência. Para diminuir a carga, a medição de combustível preserva a referência mínima de ar enquanto ainda houver combustível em circulação.",
+        "equacao": "SP_ar = máx(R·D, R·F_comb)"
+      },
+      {
+        "titulo": "Leitura do diagrama da aula",
+        "texto": "O slide marca vazões 10 de ar e 5 de combustível, com fator 2. Os dois caminhos de conversão concordam no ponto mostrado. Esse valor é um exemplo em uma base normalizada. No notebook, verifique os seletores, as duas medições e os sentidos de transição. As vazões foram normalizadas, então a proporção do ensaio é um indicador de coordenação do modelo."
+      }
+    ],
+    "itens": [
+      [
+        "Teixeira, Jota e Teixeira · Modelagem e controle de fornos",
+        "https://www.scielo.br/j/ca/a/FhFyNdV79BJ48tF6SXCrjWF/"
+      ]
+    ]
+  },
+  "faixa-dividida": {
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 31–37 do PDF. As páginas 35–36 mostram água de resfriamento e vapor no reator.",
+    "blocos": [
+      {
+        "titulo": "Dois recursos com um único sinal",
+        "texto": "A saída do controlador é repartida em intervalos. No reator térmico da aula, a válvula de água fria fecha à medida que se aproxima o ponto de divisão. A válvula de vapor passa a abrir na metade superior. O desenho representa essa sequência em 4–12 mA e 12–20 mA.",
+        "equacao": "m = (I−4)/16, 0 ≤ m ≤ 1"
+      },
+      {
+        "titulo": "Sentido da ação e posição em falha",
+        "texto": "A aula apresenta falha-abre e falha-fecha. Distinga a posição adotada pela válvula ao perder energia ou ar de sua curva abertura versus corrente durante o funcionamento. No mapa ideal em que m maior eleva o efeito líquido de aquecimento, temperatura medida acima do alvo pede diminuição de m."
+      },
+      {
+        "titulo": "O notebook usa dois aquecedores",
+        "texto": "No exercício do repositório, ambas as fontes fornecem calor: água quente primeiro e resistência elétrica em seguida. A divisão nominal é 0,60 para os ganhos 12 e 8 °C por comando unitário. Isso iguala as inclinações estáticas dos dois trechos do mapa. O reator do slide tem recursos de efeitos opostos.",
+        "equacao": "p = 12/(12+8) = 0,60"
+      }
+    ],
+    "itens": [
+      [
+        "Luna et al. · Formulação generalizada de faixa dividida",
+        "https://ojs.sba.org.br/index.php/cba/article/download/4340/3824/"
+      ]
+    ]
+  },
+  "seletivo": {
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 39–41 do PDF. A página 41 mostra as medições ao longo do reator.",
+    "blocos": [
+      {
+        "titulo": "A grandeza selecionada vem antes do controlador",
+        "texto": "Na arquitetura da aula, vários transmissores de temperatura observam pontos do reator. Um seletor de máximo envia o ponto mais quente a um único TC, que atua no resfriamento. Nesse caso, a troca de sensor mantém o mesmo controlador e o mesmo atuador.",
+        "equacao": "TT₁, TT₂, TT₃ → seletor alto → TC → válvula"
+      },
+      {
+        "titulo": "A regra depende do objetivo",
+        "texto": "Máximo e mínimo privilegiam condições extremas. Média e mediana também aparecem na apresentação como formas de combinar sinais. A mediana de um conjunto redundante é útil quando uma medição isolada fica discrepante e a maioria continua confiável."
+      },
+      {
+        "titulo": "Interprete também o índice selecionado",
+        "texto": "Compare as temperaturas individuais e o índice vencedor antes de diagnosticar oscilações. Um sensor enviesado para cima pode dominar o máximo. Uma troca repetida próxima de empate torna útil investigar ruído e atraso antes de alterar a sintonia."
+      }
+    ]
+  },
+  "override": {
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 43–50 do PDF. Forno nas páginas 44–45 e proteção por nível baixo nas páginas 46–47.",
+    "blocos": [
+      {
+        "titulo": "Dois controladores disputam o mesmo atuador",
+        "texto": "O controlador da temperatura de saída busca a meta de produção. O controlador da temperatura dos tubos limita a ação para proteger a restrição metalúrgica. Em coordenadas de vazão de combustível, quando mais combustível aquece os tubos, o menor pedido é o que respeita a prioridade do limitador.",
+        "equacao": "u_comb = mín(u_temperatura, u_tubos)"
+      },
+      {
+        "titulo": "O caso da bomba muda a variável protegida",
+        "texto": "A tarefa do tanque é atender à vazão a jusante mantendo nível suficiente para a bomba. Quando o nível cai, a restrição passa a limitar a retirada. Determine os sentidos dos controladores e da válvula antes de escolher o seletor em coordenadas do sinal elétrico ou pneumático."
+      },
+      {
+        "titulo": "Acompanhamento do comando efetivo",
+        "texto": "Observe simultaneamente o pedido nominal, o pedido protetor e a saída do seletor. Fazer a integral do controlador inativo acompanhar a ação efetivamente aplicada reduz o salto quando ele reassume a malha. O override implementa prioridade regulatória dentro do modelo de operação."
+      }
+    ]
+  },
+  "tempo-morto": {
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 52–56 do PDF. O esquema de Smith aparece nas páginas 55–56.",
+    "blocos": [
+      {
+        "titulo": "De onde vem o atraso",
+        "texto": "A aula usa transporte de fluidos e amostragem ou análise como origens de tempo morto. No modelo, a saída permanece sem resposta a uma mudança de entrada durante θ. A dinâmica inercial define a evolução que acontece após esse intervalo.",
+        "equacao": "Gₚ(s) = G₀(s)e^(−θs)"
+      },
+      {
+        "titulo": "O sinal que fecha a realimentação",
+        "texto": "O preditor calcula uma saída nominal adiantada no modelo sem atraso e acrescenta a diferença entre a saída real e a saída do modelo com atraso. Com modelo exato e sem carga, a diferença se anula. O controlador pode então ser projetado sobre a dinâmica sem atraso que vê no laço interno. A saída física continua sujeita a θ.",
+        "equacao": "y_pred = ŷ_sem atraso + (y_medido−ŷ_atrasado)"
+      },
+      {
+        "titulo": "Teste o desajuste do modelo",
+        "texto": "Simule primeiro com o atraso nominal. Depois modifique apenas o atraso da planta e acompanhe a diferença entre medida e previsão atrasada. Compare o efeito em degraus de referência e em perturbações. Um bom ajuste nominal pode degradar quando o transporte varia com a vazão."
+      }
+    ]
+  },
+  "inferencial": {
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 58–93 do PDF. Flash nas páginas 68–72, filtro de Kalman nas páginas 75–88 e EKF nas páginas 89–93.",
+    "blocos": [
+      {
+        "titulo": "Inferência determinística · tambor de flash",
+        "texto": "A composição pode chegar lentamente do laboratório. O exemplo estima a fração molar líquida xᵢ a partir da composição de alimentação zᵢ, da fração vaporizada φ e da relação de equilíbrio Kᵢ. A expressão vem de zᵢ=(1−φ)xᵢ+φyᵢ e yᵢ=Kᵢxᵢ. No limite de solução ideal e baixa pressão, a aproximação de Raoult dá Kᵢ≈Pᵢˢᵃᵗ/P.",
+        "equacao": "xᵢ = zᵢ/[1+φ(Kᵢ−1)]"
+      },
+      {
+        "titulo": "Inferência estocástica · predizer e corrigir",
+        "texto": "O filtro de Kalman combina o modelo linear discreto com a inovação da medida. Q e R representam as covariâncias do ruído de processo e de medição. A predição também propaga a incerteza. A correção pondera a inovação em função da nova medida e dessa incerteza.",
+        "equacao": "x̂ₖ|ₖ = x̂ₖ|ₖ₋₁ + Kₖ[yₖ−Cx̂ₖ|ₖ₋₁]"
+      },
+      {
+        "titulo": "Extensão para modelos não lineares",
+        "texto": "O EKF propaga o estado pelas funções do modelo e usa Jacobianas locais na propagação da covariância. A aproximação é mais sensível ao ponto inicial, ao desajuste e à sintonia. Valide o sensor virtual em condições fora do conjunto de ajuste, com os instantes da análise de laboratório alinhados."
+      }
+    ],
+    "itens": [
+      [
+        "MathWorks · Filtros de Kalman e modelo em espaço de estados",
+        "https://www.mathworks.com/help/control/ug/kalman-filtering.html"
+      ]
+    ]
+  },
+  "adaptativo": {
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 95–129 do PDF. Tanque cônico na página 107, MRAC nas páginas 108–121 e PI adaptativo nas páginas 128–129.",
+    "blocos": [
+      {
+        "titulo": "Escalonamento de ganhos",
+        "texto": "A aula propõe modelar o tanque cônico, linearizar em cinco níveis e obter cinco sintonias PID. A seção transversal varia com o nível. Partindo da geometria de cone ideal, r=Rh/H, o balanço de volume mostra por que o mesmo desbalanço de vazão produz velocidades diferentes. Planeje a transição dos ganhos entre regimes.",
+        "equacao": "π(Rh/H)²·dh/dt = q_entrada−q_saída"
+      },
+      {
+        "titulo": "MRAC e autoajuste",
+        "texto": "No MRAC, uma dinâmica de referência descreve o comportamento desejado. A adaptação usa o erro entre saída real e saída do modelo. No regulador autoajustável, a identificação em operação atualiza os parâmetros da planta e a lei de sintonia calcula novos ganhos. Cada abordagem depende de hipóteses de estabilidade e de qualidade dos dados."
+      },
+      {
+        "titulo": "O exemplo de neutralização",
+        "texto": "A sensibilidade do pH pode variar fortemente entre a vizinhança do neutro e os extremos. A sequência proposta na aula usa resíduo de predição como gatilho, identifica por mínimos quadrados recursivos, valida o novo modelo e então resintoniza o PI. Verifique a informação disponível nos sinais e volte à sintonia anterior se o ajuste perder desempenho."
+      }
+    ]
+  },
+  "multivariavel": {
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 131–153 do PDF. Índices nas páginas 136–140, RGA nas páginas 141–147 e desacoplamento nas páginas 148–153.",
+    "blocos": [
+      {
+        "titulo": "Seleção de variáveis vem antes da sintonia",
+        "texto": "O roteiro da aula primeiro identifica objetivos, variáveis controladas e atuadores. Compare autoridade, atraso, qualidade da medição e acoplamento. Os slides colocam RGA, número de condição e índice de resiliência como diagnósticos que respondem a perguntas diferentes."
+      },
+      {
+        "titulo": "Como ler a RGA",
+        "texto": "A RGA usa a matriz de ganhos em regime e compara, para cada par, o ganho com as demais malhas abertas ao ganho quando as outras saídas são mantidas constantes. Em uma matriz quadrada inversível, prefira inicialmente pares com valores positivos próximos de um. Entradas negativas indicam reversão do sinal de ganho nas duas condições.",
+        "equacao": "Λ = K ⊙ (K⁻¹)ᵀ"
+      },
+      {
+        "titulo": "Desacoplamento antecipativo",
+        "texto": "Em vez de fechar malhas ignorando o acoplamento, é possível usar uma compensação cruzada. Para reduzir na saída 1 o efeito da atuação v₂, faça u₁=v₁+D₁₂v₂ e u₂=v₂. A escolha ideal D₁₂ depende dos dois caminhos. Atrasos, zeros instáveis ou modelo incerto motivam compensações aproximadas ou parciais.",
+        "equacao": "D₁₂ = −G₁₂/G₁₁"
+      }
+    ]
+  },
+  "alocacao-polos": {
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 3 e 5–7 (páginas 3–4 e 6–13 do PDF).",
+    "blocos": [
+      {
+        "titulo": "Regulador em torno do ponto de operação",
+        "texto": "A apresentação parte de um modelo em espaço de estados. Aplicar u=−Kx aos desvios leva a uma matriz dinâmica de malha fechada A−BK. Os autovalores determinam a evolução local para uma condição inicial. Para colocar todos os polos arbitrariamente, verifique primeiro se o par (A,B) é controlável.",
+        "equacao": "ẋ = (A−BK)x, det(sI−A+BK) = ∏ᵢ(s−μᵢ)"
+      },
+      {
+        "titulo": "Três métodos apresentados",
+        "texto": "A lâmina 7 mostra transformação à forma canônica controlável, substituição direta de coeficientes e fórmula de Ackermann. Em pequena dimensão, igualar os coeficientes explicita a escolha das raízes. Use uma rotina numérica e recalcule eig(A−BK) para evitar confiar somente no ganho retornado."
+      },
+      {
+        "titulo": "Conferência com o piloto Python",
+        "texto": "O regulador do repositório preserva a recorrência do MATLAB e apresenta também uma resposta no tempo físico. O script original aplica a transição de tᵢ a um estado já avançado, o que acumula os intervalos. Para interpretar o gráfico, use x(t)=exp[(A−BK)t]x₀ ou propague passo a passo com diferenças tᵢ−tᵢ₋₁."
+      }
+    ],
+    "itens": [
+      [
+        "Piloto de alocação · Hipóteses de comparação e código",
+        "https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/piloto/polos/LEIA-ME.md"
+      ]
+    ]
+  },
+  "servomecanismo": {
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 8–12 (páginas 14–18 do PDF), com o servo LQR na lâmina 24 (página 48).",
+    "blocos": [
+      {
+        "titulo": "Método 1 · entrada pela primeira variável de estado",
+        "texto": "Na realização escolhida na aula, y=x₁ e D=0. O primeiro ganho multiplica o erro de referência, enquanto os outros ganhos realimentam os demais estados. Nessa hipótese, a lei equivale a u=−Kx+k₁r. Para outra escolha de saída ou realização, confira o ganho estático e calcule a alimentação de referência correspondente.",
+        "equacao": "u = k₁(r−x₁) − k₂x₂ − ⋯ − kₙxₙ"
+      },
+      {
+        "titulo": "Método 2 · ampliação com integral",
+        "texto": "Integre r−y como um estado adicional e projete a realimentação no sistema aumentado. Para D=0, o termo que leva x ao integrador é −C. A integral acumula erro persistente. Verifique a controlabilidade da ampliação, a viabilidade da referência e a saturação do comando.",
+        "equacao": "A_a = [[A,0],[−C,0]], B_a = [B;0], ξ̇ = r−Cx"
+      },
+      {
+        "titulo": "Ensaio em circuito RLC",
+        "texto": "No piloto do repositório, a saída é a tensão no capacitor. Acompanhe a referência, a tensão e a atuação quando a resistência muda. Para comparar métodos, mantenha as condições iniciais e a referência. O servo ótimo da lâmina 24 também permite calcular primeiro um alvo estacionário e depois regular os desvios."
+      }
+    ],
+    "itens": [
+      [
+        "CntrlBench · Servo integral no circuito RLC",
+        "https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/piloto/circuito_rlc_lqi.py"
+      ]
+    ]
+  },
+  "observadores": {
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 13–14 (páginas 19–28 do PDF). Princípio da inovação também na Parte III, página 67.",
+    "blocos": [
+      {
+        "titulo": "Estimador e inovação",
+        "texto": "O observador recebe o comando aplicado e a saída medida. Prediz a saída a partir dos estados estimados e corrige a trajetória com a inovação y−ŷ. Se há transmissão direta, use ŷ=Cx̂+Du para que a comparação tenha a mesma contribuição de u.",
+        "equacao": "x̂̇ = Ax̂+Bu+L(y−ŷ), ė = (A−LC)e"
+      },
+      {
+        "titulo": "Projeto dual e separação",
+        "texto": "Teste o posto de [C; CA; …; CAⁿ⁻¹]. Para um par observável, o projeto por polos do estimador usa o problema dual (Aᵀ,Cᵀ) e transpõe o ganho. No modelo linear nominal, o regulador com u=−Kx̂ reúne os polos de A−BK e A−LC. A escolha do estimador também precisa considerar ruído."
+      },
+      {
+        "titulo": "Do MATLAB à ferramenta de observador",
+        "texto": "O piloto do MATLAB original parte de erro inicial zero e, naquele exemplo, a medida perturbada calculada fica fora da atualização da estimativa. A ferramenta Observador de estados permite variar erro inicial e observar a correção pela medida. Compare convergência e sensibilidade em ensaios separados."
+      }
+    ]
+  },
+  "otimizacao": {
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Tema transversal. Parte II, páginas 4–10 e 23–24 do PDF. Parte IV, lâminas 17, 24, 34–35 e 44–45.",
+    "blocos": [
+      {
+        "titulo": "Decisão, objetivo e região viável",
+        "texto": "A Parte II relaciona desempenho industrial a objetivos de produção e a restrições de qualidade, atuação e segurança. Na Parte IV, o LQR exemplifica uma função objetivo quadrática. O MPC explicita limites de entrada e movimento. Separe o custo que orienta a preferência das restrições que definem as decisões permitidas.",
+        "equacao": "min J(z) sujeito a g(z)≤0 e h(z)=0"
+      },
+      {
+        "titulo": "Restrições ativas e viabilidade",
+        "texto": "Um limite fica ativo quando sua inequação vira igualdade na solução. Teste primeiro se existe uma decisão admissível. Verifique também o que mudaria ao relaxar cada limite compatível com as hipóteses. Escolher uma solução por um custo baixo só faz sentido depois de verificar os limites e os balanços."
+      },
+      {
+        "titulo": "Da operação estacionária à trajetória",
+        "texto": "O CEE na Parte IV é um exemplo de problema estacionário: calcula um par (xss,uss) dentro dos limites. O regulador em seguida escolhe ações futuras usando o modelo dinâmico. A referência final pode ser viável e ainda assim exigir tempo para atingir o alvo dentro das restrições de movimento."
+      }
+    ],
+    "itens": [
+      [
+        "Boyd e Vandenberghe · Problemas convexos e restrições ativas",
+        "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf#page=142"
+      ]
+    ]
+  },
+  "lqr": {
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 16–24 (páginas 30–48 do PDF). Riccati contínua na lâmina 22 e discreta na lâmina 23.",
+    "blocos": [
+      {
+        "titulo": "O custo substitui a escolha explícita dos polos",
+        "texto": "A aula parte da necessidade de escolher autovalores no método de alocação e introduz um critério de compromisso. Q pondera estados e R pondera a ação. Use variáveis em desvios e escalas adequadas a cada grandeza. Para o LQR infinito padrão, verifique estabilizabilidade de (A,B) e detectabilidade de (Q¹ᐟ²,A)."
+      },
+      {
+        "titulo": "Riccati no contínuo e no discreto",
+        "texto": "No caso contínuo, use a solução estabilizante P da Riccati algébrica e K=R⁻¹BᵀP. No discreto, use a equação própria em A_d e B_d. A expressão do ganho contém B_dᵀPB_d e A_d. Confira o espectro de malha fechada na região apropriada de estabilidade.",
+        "equacao": "Contínuo: AᵀP+PA−PBR⁻¹BᵀP+Q=0. Discreto: K=(R+B_dᵀPB_d)⁻¹B_dᵀPA_d."
+      },
+      {
+        "titulo": "Tanque aquecido no repositório",
+        "texto": "O exercício publicado usa a linearização do script MATLAB, três entradas manipuladas e amostragem de 0,1 min. Refaça a comparação com pesos unitários e registre os polos, os desvios do nível e da temperatura e as três ações. O ensaio linear preserva a ausência de saturação do script de referência."
+      }
+    ],
+    "itens": [
+      [
+        "CntrlBench · Implementação do LQR discreto do tanque",
+        "https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/mpc/lqr_disciplina.py"
+      ]
+    ]
+  },
+  "mpc-visao-geral": {
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 27–31, 37–38 e 46–48 (páginas 58–73, 91–97 e 121–129 do PDF).",
+    "blocos": [
+      {
+        "titulo": "Passado medido e futuro previsto",
+        "texto": "O desenho de horizonte móvel coloca medidas e ações passadas à esquerda e previsões e ações candidatas à direita. Na amostra k, mede-se ou estima-se o estado do processo. O modelo discretizado gera as previsões. Só a primeira ação do plano vai ao atuador e a amostra seguinte reinicia o cálculo.",
+        "equacao": "medida → x̂(k) → previsões até k+p → plano de atuação → u(k|k)"
+      },
+      {
+        "titulo": "O exemplo multivariável dos slides",
+        "texto": "A coluna de destilação usa como saídas o nível do vaso acumulador e a temperatura do prato 68. As duas ações são vazão de vapor no refervedor e vazão de refluxo. O ensaio posterior acrescenta a temperatura da alimentação como perturbação medida. Ela entra nas previsões sem se tornar um comando do otimizador."
+      },
+      {
+        "titulo": "Onde entra o tanque do CntrlBench",
+        "texto": "O repositório aplica a mesma estrutura de comparação a um tanque aquecido, com o mesmo cenário para os controladores que recebem e que deixam de receber a medida da carga. O ensaio Python serve para testar o princípio e registrar as hipóteses de modelos, limites e estados medidos."
+      }
+    ]
+  },
+  "mpc-predicoes": {
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 31–34 (páginas 64–81 do PDF), com exemplo 2×2 na lâmina 33.",
+    "blocos": [
+      {
+        "titulo": "Da função de transferência ao modelo discreto",
+        "texto": "A aula apresenta função de transferência, resposta ao impulso e espaço de estados como representações possíveis. O exemplo 2×2 da lâmina 33 escreve G(s), discretiza com retenção de ordem zero a cada minuto e obtém A, B, C e D de uma realização. Preserve o período e os canais ao trocar a representação."
+      },
+      {
+        "titulo": "Empilhamento para o caso D=0",
+        "texto": "A primeira previsão é y(k+1|k)=CAx(k)+CBu(k). A segunda contém CA²x(k), CABu(k) e CBu(k+1). Empilhar p saídas de dimensão nᵧ produz um vetor de dimensão p·nᵧ. Use as colunas de entrada na mesma ordem ao montar a matriz de previsão.",
+        "equacao": "Y = Φx(k)+ΓU, Φ = [CA; CA²; …; CAᵖ]"
+      },
+      {
+        "titulo": "Cheque as dimensões no caso MIMO",
+        "texto": "Para o arranjo 2×2, o primeiro bloco de Γ é CB, com duas linhas de saída e duas colunas de comando. Se a variável de decisão for Δu, recupere u por somas desde o comando anterior ou amplie o estado. Para verificar, propague o estado diretamente usando uma sequência de teste e compare amostra por amostra."
+      }
+    ]
+  },
+  "mpc-lei": {
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 34–35, 39 e 41–45 (páginas 79–87, 98–101 e 107–120 do PDF).",
+    "blocos": [
+      {
+        "titulo": "Função de custo da aula",
+        "texto": "A formulação usa p previsões e m movimentos livres. Q pesa desvios das saídas e R pesa incrementos de entrada. A primeira diferença é entre o comando proposto e o último comando aplicado. Depois do horizonte de controle, na formulação convencional, adota-se Δu=0 e mantém-se a última ação prevista.",
+        "equacao": "J = Σⱼ₌₁ᵖ ‖y(k+j|k)−y_sp‖²_Q + Σⱼ₌₀ᵐ⁻¹ ‖Δu(k+j|k)‖²_R"
+      },
+      {
+        "titulo": "De previsões ao problema quadrático",
+        "texto": "Com preditor linear e pesos fixos, a expansão do custo produz uma forma quadrática no vetor de decisão. Limites absolutos e incrementais são inequações da otimização. Os limites de saída da lâmina 39 entram usando o modelo previsto. Dependendo do conjunto ativo, o primeiro comando muda de regime mesmo com preditor linear."
+      },
+      {
+        "titulo": "Uma camada ou duas",
+        "texto": "A forma incremental pode resolver um problema por amostra. A formulação de duas camadas calcula primeiro um estado estacionário atingível (CEE) e depois um plano que regula desvios desse alvo. Ao reproduzir o notebook, explicite qual variante, que restrições e quais hipóteses de viabilidade estão sendo testadas."
+      }
+    ]
+  },
+  "mpc-sintonia": {
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 36–40 e 48 (páginas 88–106 e 126–129 do PDF).",
+    "blocos": [
+      {
+        "titulo": "Amostragem e dois horizontes",
+        "texto": "O período Δt define a frequência de atualização. O horizonte p determina quanto do futuro entra no cálculo e m quantifica quantas ações podem mudar de forma independente na formulação convencional. Estabeleça p·Δt em minutos ou segundos ao comparar projetos e confira se ele inclui o atraso e a extensão da resposta de interesse.",
+        "equacao": "janela de predição = p·Δt, movimentos livres = m"
+      },
+      {
+        "titulo": "O ponto de partida da coluna",
+        "texto": "O exemplo da aula usa p=120, m=3 e período de 1 min. Q tem pesos diagonais 0,5 e 1, e R tem 0,01 para cada incremento. Compare essas escolhas pensando nas unidades: nível e temperatura têm escalas diferentes. Reutilize os valores em reprodução do exemplo, registre novas escalas quando mudar de planta."
+      },
+      {
+        "titulo": "Verifique o preditor sob desajuste",
+        "texto": "A lâmina 40 muda ganhos e constantes de tempo da planta mantendo o projeto nominal para discutir estimação e erro persistente. Faça varreduras com o modelo nominal e com parâmetros alterados. Observe IAE, picos, tempo em saturação e tempo de resolução de cada problema."
+      }
+    ]
+  },
+  "mpc-economico": {
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 44–45 e 49–51 (páginas 117–120 e 130–138 do PDF). Hierarquia também na Parte II, páginas 23–24.",
+    "blocos": [
+      {
+        "titulo": "Hierarquia, faixas e metas",
+        "texto": "A hierarquia industrial separa decisões de produção e regulação. A lâmina 49 nota que o número de saídas e atuadores pode diferir e que a especificação de qualidade frequentemente é uma faixa. Um cálculo estacionário pode propor alvos realizáveis e o MPC dinâmico conduz a planta conforme a resposta e as restrições."
+      },
+      {
+        "titulo": "Controle por faixa com target econômico",
+        "texto": "A aula descreve uma regra que zera o peso do erro quando a previsão permanece na faixa. Ao ultrapassar a faixa, a borda mais próxima funciona como alvo para aquela previsão. Outra formulação torna a referência da saída uma variável de decisão dentro da faixa. Uma penalização adicional aproxima a entrada de um alvo economicamente desejado.",
+        "equacao": "y_mín ≤ y_sp ≤ y_máx, termo de alvo de entrada = ‖u−u_des‖²_Qᵤ"
+      },
+      {
+        "titulo": "Extensão · custo econômico dinâmico",
+        "texto": "Na literatura, o MPC econômico pode usar diretamente o custo de energia, matéria-prima e produto em cada etapa prevista. O target estacionário e o custo econômico dinâmico são formulações distintas. Em ambas, registre como verifica restrições, viabilidade e estabilidade para as hipóteses consideradas."
+      }
+    ],
+    "itens": [
+      [
+        "Rawlings, Mayne e Diehl · Custo econômico no horizonte, seção 2.8",
+        "https://sites.engineering.ucsb.edu/~jbraw/mpc/MPC-book-2nd-edition-4th-printing.pdf#page=203"
+      ]
+    ]
+  }
+}

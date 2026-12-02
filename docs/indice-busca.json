@@ -21,6 +21,12 @@
     "url": "index.html#instalacao"
   },
   {
+    "titulo": "Guia do ZIP do CntrlBench",
+    "grupo": "Instalação",
+    "url": "guia-zip.html",
+    "termos": "manual abrir extrair conversor diagnóstico cobertura"
+  },
+  {
     "titulo": "Controle em cascata",
     "grupo": "Estratégias clássicas",
     "url": "assuntos/cascata.html",

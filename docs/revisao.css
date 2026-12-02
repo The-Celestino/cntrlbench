@@ -1,0 +1,53 @@
+.faixa-maker { background: #082544; color: #fff; }
+.faixa-maker h2, .faixa-maker .chamada-maker-texto p { color: #fff; }
+.faixa-maker .chamada-maker-texto p { opacity: .88; }
+.faixa-maker .maker-acoes-inicio .botao { background: #f7fbff; color: #082544; border-color: #f7fbff; }
+.faixa-maker .maker-acoes-inicio a:not(.botao), .faixa-maker figcaption { color: #d2e6f7; }
+.faixa-maker a:focus-visible { outline-color: #a6d0ef; }
+.faixa-maker .maker-ilustracao { box-shadow: none; border: 0; border-radius: 0; background: none; overflow: visible; }
+.faixa-maker .maker-diagrama { border-block: 1px solid #4c7091; background: none; padding: 1.6rem .1rem 2.55rem; }
+.faixa-maker .maker-trajeto { gap: clamp(.2rem,1vw,.9rem); }
+.faixa-maker .maker-trajeto span, .faixa-maker .maker-retorno span { border-color: #83a9c8; color: #f4f9ff; background: #153b5e; font: italic 600 clamp(.95rem,2.5vw,1.75rem) Georgia,serif; }
+.faixa-maker .maker-trajeto span:first-child { border-color: transparent; background: none; }
+.faixa-maker .maker-trajeto .maker-soma { justify-self: center; display: grid; place-items: center; width: clamp(33px,4vw,54px); aspect-ratio: 1; padding: 0; border-radius: 50%; font-style: normal; }
+.faixa-maker .maker-trajeto i, .faixa-maker .maker-retorno i { color: #add1ee; }
+.faixa-maker .maker-retorno { border-color: #83a9c8; }
+.faixa-maker .maker-retorno span { border-radius: 1px; width: 37%; padding: .2rem; }
+.faixa-maker .maker-previa figcaption { padding: .6rem 0 0; background: none; border: 0; font: .82rem/1.45 Arial,sans-serif; }
+.pagina-inicio .faixa-recursos { background: #f5f9fc; }
+.pagina-inicio .faixa-recursos h2 { font-size: clamp(1.9rem,3.4vw,3.1rem); }
+.pagina-inicio .recursos-layout { gap: clamp(1.5rem,5vw,5rem); }
+.pagina-inicio .recursos-links { padding: .3rem 0 .3rem 1.5rem; border-left: 1px solid #bccfdf; }
+.guia-download-acoes { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; margin-top: 1.05rem; }
+.pagina-inicio .guia-download-acoes .botao { margin: 0; }
+.guia-download-acoes > a:not(.botao) { font-weight: 700; }
+.pagina-inicio .rodape a { overflow-wrap: anywhere; }
+.maker-referencia { margin-top: 1rem; font-size: .84rem; color: #425a71; }
+
+.exemplo-real { margin-top: .92rem; }
+.resultado-exemplo { margin-top: .95rem; padding: .5rem .7rem; border-left: 2px solid #578bb0; color: #0b3667; background: #e7f1f9; }
+.referencias-exemplo { color: #426486; font-size: .8rem; }
+
+.faixa-guia { background: #e8f1f8; }
+.faixa-guia > div { padding-block: clamp(2rem,5vw,4.2rem); }
+.faixa-guia .botao { margin-top: 1.05rem; }
+.guia-zip { display: grid; grid-template-columns: minmax(145px, .24fr) minmax(0,1fr); gap: 1.2rem clamp(1rem,4vw,4.2rem); align-items: start; padding-block: clamp(1.3rem,4vw,3rem); }
+.guia-indice { position: sticky; top: 1rem; display: grid; gap: .08rem; padding: .65rem; border-left: 2px solid #96b4cd; background: #edf5fb; }
+.guia-indice a { display: block; padding: .28rem .4rem; }
+.guia-zip article { max-width: 78ch; }
+.guia-zip section > p, .guia-zip section > :is(ol,dl) { margin-top: .65rem; }
+.guia-zip ol { padding-left: 1.4rem; }
+.guia-zip li + li { margin-top: .32rem; }
+.guia-formatos { margin-bottom: 0; }
+.guia-formatos > div { padding-block: .46rem; border-bottom: 1px solid #cbdeed; }
+.guia-formatos dt { color: #0b3667; font-weight: 700; }
+.guia-formatos dd { margin: .18rem 0 0; }
+.base-slides > p { color: #425a71; }
+.bloco-slide { padding: .58rem 0 .7rem; border-bottom: 1px solid #d9e6f0; }
+.bloco-slide h3 { margin: 0 0 .2rem; }
+.bloco-slide code { display: inline-block; margin-top: .3rem; padding: .22rem .45rem; color: #0b3667; background: #e9f2f8; }
+@media (max-width: 760px) {
+  .pagina-inicio .recursos-links { padding-left: 0; border-left: 0; border-top: 1px solid #bccfdf; padding-top: 1.05rem; }
+  .guia-zip { grid-template-columns: minmax(0,1fr); }
+  .guia-indice { position: static; }
+}

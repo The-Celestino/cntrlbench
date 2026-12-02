@@ -127,6 +127,23 @@ class ConversorTest(unittest.TestCase):
                 self.assertIn("_operacoes_matlab.py", saida.namelist())
                 self.assertIn("scipy", saida.read("requirements.txt").decode().splitlines())
 
+    def test_funcao_utf16_e_dependencia_de_grafico(self):
+        entrada = "function y=visualizar(x)\n% Série convertida\ny = x;\nplot(x,y);\nend".encode("utf-16")
+        relatorio, programas = montar_projeto("visualizar.m", entrada)
+        self.assertEqual(relatorio["inventario"][0]["tipo"], "Código MATLAB (função)")
+        self.assertEqual(len(programas), 1)
+        with tempfile.TemporaryDirectory() as temp:
+            p = Path(temp) / "saida.zip"
+            salvar_projeto(p, relatorio, programas)
+            with zipfile.ZipFile(p) as saida:
+                self.assertIn("matplotlib", saida.read("requirements.txt").decode().splitlines())
+
+    def test_nome_de_modulo_cabe_no_windows(self):
+        nome = "a" * 250 + ".m"
+        _, programas = montar_projeto(nome, b"x = 1;")
+        self.assertEqual(len(programas), 1)
+        self.assertLess(len(next(iter(programas))), 255)
+
     def test_expoente_colchetes_texto_comentario_e_modulos(self):
         contexto = executar_fonte("""
             termo=-2^2; %% observação

@@ -61,7 +61,7 @@ ENSAIOS = {
     "cascata": "Na Toolbox, abra Controle em cascata. Aplique a mesma carga à malha simples e à cascata e compare o IAE.",
     "feedforward": "Na Toolbox, abra Controle feedforward. Varie a amplitude da perturbação e compare as duas trajetórias.",
     "faixa-dividida": "Na Toolbox, abra Controle de faixa dividida e observe quando cada válvula é acionada.",
-    "seletivo": "Na Toolbox, abra Controle seletivo e compare a trajetória com e sem a prioridade de proteção.",
+    "seletivo": "Para praticar a seleção antes do controlador, compare as três medições do exercício. O ensaio local Controle seletivo aplica seleção entre comandos e é discutido em Override.",
     "override": "Na Toolbox, abra Controle seletivo. Altere o limite de proteção e compare o rastreamento.",
     "tempo-morto": "Na Toolbox, abra Preditor de Smith e repita o ensaio com atrasos diferentes.",
     "inferencial": "Na Toolbox, abra Observador de estados. Varie o erro inicial e acompanhe a convergência.",
@@ -96,8 +96,9 @@ def pagina(titulo, prefixo, conteudo, atual, scripts=""):
                      '  <link rel="stylesheet" href="home.css?v=bancada1">\n'
                      '  <link rel="stylesheet" href="ciclo.css?v=maker1">\n') if inicio else (
                          f'  <link rel="stylesheet" href="{prefixo}internas.css?v=nivel1">\n')
-    estilo_maker = (f'  <link rel="stylesheet" href="{prefixo}maker.css?v=maker1">\n'
+    estilo_maker = (f'  <link rel="stylesheet" href="{prefixo}maker.css?v=maker2">\n'
                     if inicio or atual == "maker" else "")
+    refinamentos = f'  <link rel="stylesheet" href="{prefixo}revisao.css?v=guia1">\n'
     classe_pagina = "pagina-inicio" if inicio else "pagina-interna"
     return f"""<!doctype html>
 <html lang="pt-BR">
@@ -108,7 +109,7 @@ def pagina(titulo, prefixo, conteudo, atual, scripts=""):
   <title>{escape(titulo)} · CntrlBench</title>
   <link rel="icon" type="image/png" href="{prefixo}marca/cntrlbench-aba.png">
   <link rel="stylesheet" href="{prefixo}estilo.css?v=maker1">
-{estilo_inicio}{estilo_maker}</head>
+{estilo_inicio}{estilo_maker}{refinamentos}</head>
 <body class="{classe_pagina}">
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
   <header>
@@ -129,6 +130,7 @@ def pagina(titulo, prefixo, conteudo, atual, scripts=""):
   </main>
   <footer><div class="largura rodape">
     <a href="{UFBA}"><img src="{prefixo}marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
+    <a href="{prefixo}guia-zip.html">Guia do ZIP</a>
     <a href="{REPO}">GitHub</a>
     <a href="{ESCOLA}">Site da Escola Politécnica</a>
   </div></footer>
@@ -155,7 +157,7 @@ def links(itens):
 
 def materiais(item):
     slug = item["slug"]
-    resultado = []
+    resultado = list(item.get("itens", ()))
     if slug in CLASSICOS:
         pasta = f"estrategias/{CLASSICOS[slug]}"
         resultado.extend([("Notebook do assunto", BLOB+f"{pasta}/toolbox.ipynb"),
@@ -175,12 +177,22 @@ def materiais(item):
     else:
         resultado.append(PROGRAMA)
     resultado.append(("Baixar o notebook integrado da ENGF96", "../downloads/Estudos-ENGF96.ipynb"))
-    return resultado
+    return list({url: (nome, url) for nome, url in resultado}.values())
+
+
+def base_nos_slides(item):
+    partes = []
+    for bloco in item.get("blocos", ()):
+        equacao = f'<code>{escape(bloco["equacao"])}</code>' if bloco.get("equacao") else ""
+        partes.append(f'<div class="bloco-slide"><h3>{escape(bloco["titulo"])}</h3>'
+                      f'<p>{escape(bloco["texto"])}</p>{equacao}</div>')
+    return (f'<section id="slides" class="base-slides"><h2>Base nos slides</h2>'
+            f'<p>{escape(item["slide"])}</p>{"".join(partes)}</section>')
 
 
 def roteiro(item, itens):
     slug, nome, grupo = item["slug"], escape(item["titulo"]), item["grupo"]
-    modulo, _, origem = MODULOS[grupo]
+    modulo = MODULOS[grupo][0]
     sequencia = [a for a in itens if a["grupo"] == grupo]
     posicao = sequencia.index(item)
     vizinhos = (
@@ -195,6 +207,7 @@ def roteiro(item, itens):
     passos = "".join(f'<li>{escape(p)}</li>' for p in item["procedimento"].split(" / "))
     ensaio = ENSAIOS.get(slug)
     pratica = f'<p class="pratica">{escape(ensaio)}</p>' if ensaio else ""
+    secao_slides = base_nos_slides(item)
     conteudo = f"""
     <header class="faixa-interna faixa-roteiro"><div class="largura largura-interna">
       <nav class="trilha" aria-label="Localização"><a href="./">Biblioteca</a><span aria-hidden="true">/</span><a href="./#modulo-{grupo}">{escape(modulo)}</a></nav>
@@ -203,13 +216,14 @@ def roteiro(item, itens):
     <div class="miolo-interno largura largura-interna">
     <div class="roteiro">
       <aside class="indice-fixo"><nav aria-label="Nesta página"><h2>Nesta página</h2>
-        <a href="#fundamento">Fundamento</a><a href="#procedimento">Roteiro de estudo</a>
+        <a href="#fundamento">Fundamento</a><a href="#slides">Base nos slides</a><a href="#procedimento">Roteiro de estudo</a>
         <a href="#aplicacao">Aplicação e diagnóstico</a><a href="#exercicio">Exercício resolvido</a><a href="#fontes">Materiais e fontes</a>
       </nav></aside>
       <article>
         <section id="fundamento"><h2>Fundamento</h2><p>{escape(item["fundamento"])}</p>
           <div class="equacao"><code>{escape(item["relacao"])}</code><button type="button" class="botao neutro compacto" data-copiar hidden>Copiar equação</button><span class="visualmente-oculto" role="status"></span></div>
         </section>
+        {secao_slides}
         <section id="procedimento"><h2>Roteiro de estudo</h2><ol>{passos}</ol>{pratica}</section>
         <section id="aplicacao"><h2>Aplicação e diagnóstico</h2>
           <p>{escape(item["aplicacao"])}</p>
@@ -219,7 +233,7 @@ def roteiro(item, itens):
           <details><summary>Ver resolução</summary><p>{escape(item["resolucao"])}</p></details>
         </section>
         <section id="fontes"><h2>Materiais e fontes</h2>
-          <p>Base do roteiro: Márcio André Fernandes Martins, <cite>Controle Avançado e Multivariável (ENGF96)</cite>, {escape(origem)}. Texto de estudo e exercício elaborados para o CntrlBench.</p>
+          <p>Consulte os materiais de aula, as referências e as implementações do CntrlBench.</p>
           <ul class="recursos">{links(materiais(item))}</ul>
         </section>
       </article>
@@ -270,23 +284,27 @@ def indice(itens):
                   '<script src="../buscar.js?v=cntrlbench" defer></script>')
 
 
-def bloco_conversao(chave, nome):
+def exemplo_alocacao():
     base = "downloads/exemplos/"
     arquivos = DOCS/base
-    original = escape((arquivos/f"{chave}.m").read_text(encoding="utf-8").rstrip())
-    convertido = escape((arquivos/f"{chave}.txt").read_text(encoding="utf-8").rstrip())
+    original = escape((arquivos/"alocacao-polos-matlab.m").read_text(encoding="utf-8").rstrip())
+    convertido = escape((arquivos/"alocacao-polos-python.py").read_text(encoding="utf-8").rstrip())
     return f"""
-          <section class="exemplo-codigo" data-amostra="{chave}">
-            <h4>{nome}</h4>
-            <div class="codigo-pares">
-              <figure><figcaption>MATLAB</figcaption><pre tabindex="0"><code>{original}</code></pre></figure>
-              <figure><figcaption>Python gerado</figcaption><pre tabindex="0"><code>{convertido}</code></pre></figure>
-            </div>
-            <ul class="links-demo">
-              <li><a href="{base}{chave}.m" download>Baixar fonte MATLAB</a></li>
-              <li><a href="{base}{chave}-python.zip" download>Baixar projeto Python e relatório</a></li>
-            </ul>
-          </section>"""
+        <header><h3>Alocação de polos em MATLAB e Python</h3><p>O recorte vem de <code>al_polos_regulador.m</code>, do ZIP de materiais da ENGF96. Em Python, a matriz de controlabilidade e o ganho usam <code>control.ctrb</code> e <code>control.place</code>.</p></header>
+        <div class="codigo-pares exemplo-real">
+          <figure><figcaption>MATLAB · trecho do material</figcaption><pre tabindex="0"><code>{original}</code></pre></figure>
+          <figure><figcaption>Python · tradução direta</figcaption><pre tabindex="0"><code>{convertido}</code></pre></figure>
+        </div>
+        <p class="resultado-exemplo"><strong>Resultado conferido em Python</strong> · posto 3, <code>K = [−0,90, −3,75, −3,40]</code> e polos de <code>A − BK</code> em −2, −0,5 e −0,1.</p>
+        <ul class="links-demo">
+          <li><a href="{base}alocacao-polos-matlab.m" download>Baixar recorte MATLAB</a></li>
+          <li><a href="{base}alocacao-polos-python.py" download>Baixar versão Python</a></li>
+          <li><a href="assuntos/alocacao-polos.html">Ler o assunto</a></li>
+          <li><a href="{TREE}toolbox-controle/piloto/polos">Ver o estudo completo no GitHub</a></li>
+        </ul>
+        <ul class="links-demo referencias-exemplo">{links([("MathWorks · place", "https://www.mathworks.com/help/control/ref/place.html"),
+          ("Python Control · place", "https://python-control.readthedocs.io/en/stable/generated/control.place.html"),
+          ("Python Control · ctrb", "https://python-control.readthedocs.io/en/stable/generated/control.ctrb.html")])}</ul>"""
 
 
 def vitrine():
@@ -295,14 +313,9 @@ def vitrine():
       <div class="vitrine-tabs" hidden>
         <button type="button" data-demo="converter">Converter</button>
         <button type="button" data-demo="simular">Simular</button>
-        <button type="button" data-demo="diagramar">Diagramar</button>
       </div>
       <section class="vitrine-painel" id="demo-converter">
-        <header><h3>MATLAB → Python</h3><p>Exemplos processados pelo conversor. Compare o código e baixe os dois lados.</p></header>
-        <label class="amostra-seletor" hidden>Exemplo
-          <select id="seletor-amostra"><option value="matrizes">Operações matriciais</option><option value="modelo">Função de transferência</option></select>
-        </label>
-{bloco_conversao("matrizes", "Operações matriciais")}{bloco_conversao("modelo", "Função de transferência")}
+{exemplo_alocacao()}
       </section>
       <section class="vitrine-painel" id="demo-simular">
         <header><h3>MPC com e sem feedforward</h3><p>Mesma planta e mesmos limites de atuação, sob uma mudança na temperatura de alimentação.</p></header>
@@ -316,15 +329,6 @@ def vitrine():
           <li><a href="assuntos/mpc-visao-geral.html">Ler o estudo completo</a></li>
         </ul>
 {grafico_interativo()}
-      </section>
-      <section class="vitrine-painel" id="demo-diagramar">
-        <header><h3>Malha de controle</h3><p>Acompanhe o trajeto do sinal medido. Baixe o projeto para editar no CntrlBench.</p></header>
-        <div class="diagrama-demo" aria-label="Referência, somador, controlador e planta">
-          <span>Referência</span><i aria-hidden="true">›</i><span>Somador</span><i aria-hidden="true">›</i><span>Controlador</span><i aria-hidden="true">›</i><span>Planta</span>
-          <div class="diagrama-retorno">Retorno pelo sensor</div>
-        </div>
-        <label class="controle-retorno" hidden><input id="retorno-ensaio" type="checkbox" checked> Mostrar realimentação</label>
-        <ul class="links-demo"><li><a href="maker.html">Editar no Maker</a></li><li><a href="downloads/exemplos/malha-fechada.json" download>Baixar malha editável em JSON</a></li></ul>
       </section>
     </section>"""
 
@@ -349,15 +353,15 @@ def grafico_interativo():
 def ferramentas():
     conteudo = f"""
     <header class="faixa-interna faixa-ferramentas"><div class="largura largura-interna destaque-interno">
-      <div><h1>Ferramentas em ação</h1><p>Compare a conversão MATLAB–Python, examine um ensaio de MPC e baixe uma malha editável.</p>
-      <a class="botao" href="maker.html">Abrir o Maker</a></div>
+      <div><h1>Ferramentas em ação</h1><p>Veja um código real de alocação de polos em MATLAB e Python. Explore também o ensaio de controle preditivo.</p>
+      <a class="botao" href="guia-zip.html">Abrir o guia do ZIP</a></div>
       <figure class="foto-interna"><img src="plantas/port-arthur-mobile.webp" width="720" height="490" alt="Torres e equipamentos iluminados da refinaria de Port Arthur"><figcaption>Port Arthur · <a href="https://commons.wikimedia.org/wiki/File:Industrial-720706_640.jpg">Carol M. Highsmith / Library of Congress</a></figcaption></figure>
     </div></header>
     <div class="miolo-interno largura largura-interna">
 {vitrine()}
     </div>"""
     return pagina("Ferramentas em ação", "./", conteudo, "ferramentas",
-                  '<script src="demonstracao.js?v=inicio3" defer></script>\n'
+                  '<script src="demonstracao.js?v=guia1" defer></script>\n'
                   '  <script src="resposta.js?v=nivel1" defer></script>')
 
 
@@ -377,10 +381,9 @@ def fluxo_inicio():
             <section class="fluxo-painel" id="fluxo-converter" aria-label="Converter">
               <div><h3>Traga seus modelos para Python</h3><p>Importe arquivos MATLAB ou um ZIP. Leve o código gerado, as dependências e um relatório que explica o que foi convertido e o que exige revisão.</p>
                 <a href="ferramentas.html#demo-converter">Comparar MATLAB e Python</a></div>
-              <div class="fluxo-codigo" aria-label="Trecho de um modelo de primeira ordem">
-                <div><span>MATLAB</span><pre><code>planta = tf([2], [4 1]);</code></pre></div>
-                <div><span>Python</span><pre><code>planta = _matlab.tf(numerador,
-                     denominador)</code></pre></div>
+              <div class="fluxo-codigo" aria-label="Alocação de polos com a função place">
+                <div><span>MATLAB</span><pre><code>K = place(A,B,J);</code></pre></div>
+                <div><span>Python</span><pre><code>K = control.place(A, B, J)</code></pre></div>
               </div>
             </section>
             <section class="fluxo-painel" id="fluxo-simular" aria-label="Simular">
@@ -418,16 +421,16 @@ def chamada_maker():
       <span id="caso" aria-hidden="true"></span>
       <div class="largura largura-inicio chamada-maker">
         <div class="chamada-maker-texto">
-          <h2 id="titulo-maker">Da ideia à malha de controle</h2>
-          <p>Use o Maker para montar diagramas de blocos no navegador. Adicione componentes, conecte os sinais e baixe uma imagem para o relatório ou um arquivo editável para continuar depois.</p>
-          <div class="maker-acoes-inicio"><a class="botao" href="maker.html">Abrir o Maker de diagramas</a><a href="downloads/exemplos/malha-fechada.json" download>Baixar malha de exemplo (JSON)</a></div>
+          <h2 id="titulo-maker">Desenhe a arquitetura do seu controle</h2>
+          <p>Do somador à planta, documente como cada sinal percorre a malha. Use o Maker para editar equações e exportar a figura para o relatório.</p>
+          <div class="maker-acoes-inicio"><a class="botao" href="maker.html">Abrir o Maker de diagramas</a><a href="downloads/exemplos/malha-fechada.json" download>Baixar exemplo editável</a></div>
         </div>
-        <figure class="maker-previa">
-          <figcaption>Malha de realimentação</figcaption>
+        <figure class="maker-previa maker-ilustracao">
           <div class="maker-diagrama" role="img" aria-label="Uma referência entra no somador, que envia o erro ao controlador. O controlador atua na planta e a saída volta ao somador pelo sensor.">
-            <div class="maker-trajeto"><span>Referência</span><i aria-hidden="true">→</i><span>Somador</span><i aria-hidden="true">→</i><span>Controle</span><i aria-hidden="true">→</i><span>Planta</span></div>
-            <div class="maker-retorno"><i aria-hidden="true">↑</i><span>Sensor</span></div>
+            <div class="maker-trajeto"><span><var>r</var></span><i aria-hidden="true">→</i><span class="maker-soma">Σ</span><i aria-hidden="true">→</i><span><var>C(s)</var></span><i aria-hidden="true">→</i><span><var>G(s)</var></span></div>
+            <div class="maker-retorno"><i aria-hidden="true">↑</i><span><var>H(s)</var></span></div>
           </div>
+          <figcaption>Exemplo de malha com realimentação negativa.</figcaption>
         </figure>
       </div>
     </section>"""
@@ -437,15 +440,65 @@ def maker():
     conteudo = """
     <header class="faixa-interna faixa-editor"><div class="largura largura-interna">
       <h1>Maker de diagramas</h1>
-      <p>Comece com a malha de exemplo ou com uma folha vazia. Adicione blocos, conecte os sinais e exporte o resultado.</p>
+      <p>Comece com a malha de exemplo ou com uma folha vazia. Conecte os sinais e use LaTeX nas equações dos blocos.</p>
     </div></header>
     <section class="largura largura-interna area-maker" aria-label="Editor de diagramas">
       <p class="maker-armazenamento">O rascunho fica salvo neste navegador. Salve um JSON para abrir o projeto em outro computador.</p>
       <div id="editor-maker"></div>
       <noscript><p>Ative o JavaScript para usar o editor. <a href="downloads/exemplos/malha-fechada.json" download>Baixar malha de exemplo em JSON</a>.</p></noscript>
+      <p class="maker-referencia">Referências de notação · <a href="https://www.mathworks.com/help/simulink/slref/sum.html">Somador</a> e <a href="https://www.mathworks.com/help/simulink/slref/transferfcn.html">Função de transferência</a> no Simulink.</p>
     </section>"""
     return pagina("Maker de diagramas", "./", conteudo, "maker",
-                  '<script type="module" src="maker-editor.js?v=maker1"></script>')
+                  '<script type="module" src="maker-editor.js?v=maker2"></script>')
+
+
+def guia_zip():
+    conteudo = """
+    <header class="faixa-interna faixa-guia"><div class="largura largura-interna">
+      <h1>Guia do ZIP</h1>
+      <p>Instale o CntrlBench no Windows, converta um projeto e confira o que o relatório diz sobre cada arquivo.</p>
+      <a class="botao" href="downloads/Toolbox-Controle-Avancado.zip" download="CntrlBench-Windows.zip">Baixar CntrlBench para Windows</a>
+    </div></header>
+    <div class="largura largura-interna guia-zip">
+      <nav class="guia-indice" aria-label="Nesta página"><a href="#instalar">Instalação</a><a href="#converter">Primeira conversão</a><a href="#cobertura">Cobertura</a><a href="#problemas">Solução de problemas</a><a href="#conferencia">Conferência</a></nav>
+      <article>
+        <section id="instalar"><h2>Instalar e abrir</h2>
+          <ol><li>Instale Python <strong>3.11 ou 3.12</strong>. O Windows precisa conseguir localizar uma dessas versões pelo executável <code>py</code> ou <code>python</code>.</li>
+          <li>Extraia <strong>todo</strong> o ZIP para uma pasta gravável. Abra a pasta <code>toolbox-controle</code> e execute <code>Abrir-Toolbox.cmd</code>.</li>
+          <li>Na preparação inicial, o lançador cria <code>.venv</code> e baixa as dependências. Depois, acesse a aba aberta no navegador ou entre em <a href="http://127.0.0.1:8765/">127.0.0.1:8765</a>.</li>
+          <li>Mantenha o terminal aberto durante o uso. Pressione <kbd>Ctrl</kbd> + <kbd>C</kbd> no terminal para encerrar.</li></ol>
+        </section>
+        <section id="converter"><h2>Fazer a primeira conversão</h2>
+          <ol><li>Abra <strong>Inventariar projeto</strong> e selecione uma fonte MATLAB ou um arquivo compactado. Confira os tipos detectados e as mensagens de leitura.</li>
+          <li>Em <strong>Converter MATLAB</strong>, selecione a entrada e baixe o projeto gerado. Extraia o resultado antes de abrir os arquivos Python.</li>
+          <li>Leia <code>relatorio.json</code> para encontrar o arquivo de origem, o módulo Python, as dependências e as pendências por linha. O <code>requirements.txt</code> do resultado informa as bibliotecas usadas.</li>
+          <li>Compare as saídas com os traços do original usando as mesmas entradas, condições iniciais e tolerâncias. O estado <strong>Gerado</strong> indica que o Python passou pela tradução e pela validação de sintaxe.</li></ol>
+          <p>Para conhecer o fluxo com um arquivo curto, <a href="downloads/exemplos/alocacao-polos-matlab.m" download>baixe o exemplo MATLAB de alocação de polos</a> e compare com a <a href="ferramentas.html#demo-converter">tradução de referência em Python</a>.</p>
+        </section>
+        <section id="cobertura"><h2>Entradas e saídas</h2>
+          <dl class="guia-formatos">
+            <div><dt>MATLAB <code>.m</code></dt><dd>As construções reconhecidas geram fontes Python. Dependências e operações fora da cobertura aparecem no relatório de conversão.</dd></div>
+            <div><dt>Simulink <code>.slx</code> e <code>.mdl</code></dt><dd>O inventário lê a estrutura disponível e classifica os blocos. A tradução automática trabalha nas fontes <code>.m</code> do pacote.</dd></div>
+            <div><dt>Live Script <code>.mlx</code>, dados <code>.mat</code> e arquivos auxiliares</dt><dd>Aparecem no inventário para ajudar a identificar dados e dependências do projeto.</dd></div>
+            <div><dt>ZIP e RAR</dt><dd>O inventário procura componentes em arquivos aninhados, dentro dos limites de leitura. Para RAR, instale WinRAR/UnRAR ou outro leitor compatível com a ferramenta.</dd></div>
+            <div><dt>Ensaios e diagramas</dt><dd>As ferramentas de controle exportam os dados das simulações disponíveis. Use o <a href="maker.html">Maker</a> para criar imagens PNG/SVG e reabrir diagramas em JSON.</dd></div>
+          </dl>
+          <p>O inventário aplica limites de 32 MiB por arquivo, 128 MiB de leitura acumulada, 2.500 itens e três níveis de aninhamento.</p>
+        </section>
+        <section id="problemas"><h2>Resolver problemas</h2>
+          <dl class="guia-formatos"><div><dt>A aba não abriu</dt><dd>Confira se o terminal continua em execução e abra o endereço mostrado nele. Se a porta padrão estiver ocupada, rode <code>Abrir-Toolbox.cmd --porta 8766</code> na pasta da aplicação.</dd></div>
+          <div><dt>Erro ao preparar o ambiente</dt><dd>Confira a versão do Python, a conexão e a permissão de escrita. Se o lançador informar que o ambiente é incompatível, renomeie a pasta <code>.venv</code> e execute o inicializador novamente.</dd></div>
+          <div><dt>Arquivo bloqueado</dt><dd>Veja o caminho, a linha e o motivo no relatório. Quando o relatório indicar função auxiliar ausente, envie também a dependência no mesmo pacote. Se o arquivo exceder um limite, divida o conjunto em lotes menores.</dd></div></dl>
+        </section>
+        <section id="conferencia"><h2>O que foi testado</h2>
+          <p>Em Windows com Python 3.11, conferimos a instalação limpa em uma pasta com espaços e acento, a abertura em outra porta e os 13 ensaios padrão. Para o conversor, verificamos ZIP aninhado, fonte MATLAB em UTF-16, inventário SLX/MDL/MLX, diagnóstico de operação especializada e uma resposta ao degrau comparada com a solução analítica.</p>
+          <p>No ZIP fornecido com os materiais da ENGF96, foram inventariados 120 registros, incluindo 27 modelos Simulink e 36 fontes MATLAB. Dessas fontes, 32 geraram Python com sintaxe validada. As outras quatro tiveram o bloqueio registrado no relatório.</p>
+          <p>Para testar o seu projeto, comece por uma fonte conhecida e depois envie um pacote com as dependências. Confira se cada caminho aparece no inventário e se o relatório explica as diferenças de cobertura. A equivalência é medida comparando as saídas com a referência executada no MATLAB ou no Simulink.</p>
+          <p><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/LEIA-ME.md">Consultar o manual e o histórico de cobertura</a></p>
+        </section>
+      </article>
+    </div>"""
+    return pagina("Guia do ZIP", "./", conteudo, "guia")
 
 
 def inicio(itens):
@@ -483,9 +536,9 @@ def inicio(itens):
     <section class="faixa-recursos" aria-labelledby="titulo-recursos">
       <div class="largura largura-inicio recursos-layout">
         <div>
-          <h2 id="titulo-recursos">Use o CntrlBench no seu próximo projeto</h2>
-          <p>A toolbox roda no seu computador. Instale com Python 3.11 ou 3.12 e use a interface no navegador.</p>
-          {baixar} class="botao">Baixar para Windows</a>
+          <h2 id="titulo-recursos">Instale o CntrlBench</h2>
+          <p>Use o conversor, os ensaios e o Maker no seu computador com Python 3.11 ou 3.12.</p>
+          <div class="guia-download-acoes">{baixar} class="botao">Baixar para Windows</a><a href="guia-zip.html">Ler o guia do ZIP</a></div>
           <details class="instalacao-inicio">
             <summary>Como instalar</summary>
             <ol id="instalacao"><li>Instale o Python 3.11 ou 3.12 e extraia o ZIP do CntrlBench.</li>
@@ -515,8 +568,15 @@ def main():
         aplicacoes = {item["slug"]: item for item in csv.DictReader(arquivo, delimiter="|")}
     if set(aplicacoes) != {item["slug"] for item in itens}:
         raise ValueError("Cada roteiro deve ter uma aplicação e um critério de análise.")
+    arquivo_fontes = RAIZ/"estudos/fontes_aulas.json"
+    fontes_aulas = json.loads(arquivo_fontes.read_text(encoding="utf-8"))
+    if set(fontes_aulas) != {item["slug"] for item in itens} or any(
+        not fonte.get("slide") or len(fonte.get("blocos", ())) < 2 for fonte in fontes_aulas.values()
+    ):
+        raise ValueError("Cada roteiro deve indicar os slides e as referências aplicáveis.")
     for item in itens:
         item.update(aplicacoes[item["slug"]])
+        item.update(fontes_aulas[item["slug"]])
     if len({item["slug"] for item in itens}) != len(itens):
         raise ValueError("Os roteiros precisam de identificadores únicos.")
     pasta = DOCS/"assuntos"
@@ -524,7 +584,10 @@ def main():
     (DOCS/"index.html").write_text(inicio(itens), encoding="utf-8", newline="\n")
     (DOCS/"ferramentas.html").write_text(ferramentas(), encoding="utf-8", newline="\n")
     (DOCS/"maker.html").write_text(maker(), encoding="utf-8", newline="\n")
+    (DOCS/"guia-zip.html").write_text(guia_zip(), encoding="utf-8", newline="\n")
     copyfile(RAIZ/"toolbox-controle/site/diagramas.js", DOCS/"maker-core.js")
+    for nome in ("maker-matematica.js", "maker-matematica.LICENSE.txt"):
+        copyfile(RAIZ/"toolbox-controle/site"/nome, DOCS/nome)
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
     for item in itens:
         (pasta/f'{item["slug"]}.html').write_text(roteiro(item, itens), encoding="utf-8", newline="\n")
@@ -533,6 +596,7 @@ def main():
         {"titulo": "Reproduzir ensaio MPC", "grupo": "Ferramentas", "url": "ferramentas.html#ensaio-mpc"},
         {"titulo": "Maker de diagramas de blocos", "grupo": "Ferramentas", "url": "maker.html", "termos": "editor malha exportar svg png json"},
         {"titulo": "Instalar o CntrlBench", "grupo": "Instalação", "url": "index.html#instalacao"},
+        {"titulo": "Guia do ZIP do CntrlBench", "grupo": "Instalação", "url": "guia-zip.html", "termos": "manual abrir extrair conversor diagnóstico cobertura"},
     ]
     indice_busca.extend({
         "titulo": item["titulo"], "grupo": MODULOS[item["grupo"]][0],
@@ -541,7 +605,7 @@ def main():
     } for item in itens)
     (DOCS/"indice-busca.json").write_text(json.dumps(indice_busca, ensure_ascii=False, indent=2)+"\n",
                                        encoding="utf-8", newline="\n")
-    print(f"{len(itens)} roteiros, a home e a página de ferramentas gerados.")
+    print(f"{len(itens)} roteiros e as páginas de entrada, ferramentas, Maker e guia gerados.")
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@
   <link rel="icon" type="image/png" href="../marca/cntrlbench-aba.png">
   <link rel="stylesheet" href="../estilo.css?v=maker1">
   <link rel="stylesheet" href="../internas.css?v=nivel1">
+  <link rel="stylesheet" href="../revisao.css?v=guia1">
 </head>
 <body class="pagina-interna">
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
@@ -33,14 +34,15 @@
     <div class="miolo-interno largura largura-interna">
     <div class="roteiro">
       <aside class="indice-fixo"><nav aria-label="Nesta página"><h2>Nesta página</h2>
-        <a href="#fundamento">Fundamento</a><a href="#procedimento">Roteiro de estudo</a>
+        <a href="#fundamento">Fundamento</a><a href="#slides">Base nos slides</a><a href="#procedimento">Roteiro de estudo</a>
         <a href="#aplicacao">Aplicação e diagnóstico</a><a href="#exercicio">Exercício resolvido</a><a href="#fontes">Materiais e fontes</a>
       </nav></aside>
       <article>
-        <section id="fundamento"><h2>Fundamento</h2><p>O esquema adaptativo pode estimar parâmetros em operação e recalcular o controlador. Um escalonamento de ganhos usa regiões previamente calibradas. A adaptação precisa de informação suficiente nos sinais, limites coerentes para a estimativa e critérios para lidar com ruído e mudanças de regime.</p>
+        <section id="fundamento"><h2>Fundamento</h2><p>A apresentação diferencia escalonamento de ganhos, adaptação por modelo de referência e reguladores autoajustáveis. Escalonar significa selecionar ou interpolar ganhos calculados fora de operação. No MRAC, o erro de acompanhamento do modelo de referência orienta o ajuste. No autoajuste, a identificação em operação alimenta uma nova regra de sintonia após validação.</p>
           <div class="equacao"><code>θ̂(k) → projeto do controlador → K(k)</code><button type="button" class="botao neutro compacto" data-copiar hidden>Copiar equação</button><span class="visualmente-oculto" role="status"></span></div>
         </section>
-        <section id="procedimento"><h2>Roteiro de estudo</h2><ol><li>Identifique a origem da variação de dinâmica</li><li>Escolha a regra de atualização</li><li>Compare estabilidade e transitórios com uma sintonia fixa</li></ol><p class="pratica">Na Toolbox, abra Modelar tanque cônico. Gere duas linearizações em níveis iniciais diferentes.</p></section>
+        <section id="slides" class="base-slides"><h2>Base nos slides</h2><p>Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 95–129 do PDF. Tanque cônico na página 107, MRAC nas páginas 108–121 e PI adaptativo nas páginas 128–129.</p><div class="bloco-slide"><h3>Escalonamento de ganhos</h3><p>A aula propõe modelar o tanque cônico, linearizar em cinco níveis e obter cinco sintonias PID. A seção transversal varia com o nível. Partindo da geometria de cone ideal, r=Rh/H, o balanço de volume mostra por que o mesmo desbalanço de vazão produz velocidades diferentes. Planeje a transição dos ganhos entre regimes.</p><code>π(Rh/H)²·dh/dt = q_entrada−q_saída</code></div><div class="bloco-slide"><h3>MRAC e autoajuste</h3><p>No MRAC, uma dinâmica de referência descreve o comportamento desejado. A adaptação usa o erro entre saída real e saída do modelo. No regulador autoajustável, a identificação em operação atualiza os parâmetros da planta e a lei de sintonia calcula novos ganhos. Cada abordagem depende de hipóteses de estabilidade e de qualidade dos dados.</p></div><div class="bloco-slide"><h3>O exemplo de neutralização</h3><p>A sensibilidade do pH pode variar fortemente entre a vizinhança do neutro e os extremos. A sequência proposta na aula usa resíduo de predição como gatilho, identifica por mínimos quadrados recursivos, valida o novo modelo e então resintoniza o PI. Verifique a informação disponível nos sinais e volte à sintonia anterior se o ajuste perder desempenho.</p></div></section>
+        <section id="procedimento"><h2>Roteiro de estudo</h2><ol><li>Identifique como a dinâmica muda com a condição de operação</li><li>Defina a variável de escala, o modelo de referência ou o estimador</li><li>Valide a transição e o esforço de controle</li><li>Compare com uma sintonia fixa</li></ol><p class="pratica">Na Toolbox, abra Modelar tanque cônico. Gere duas linearizações em níveis iniciais diferentes.</p></section>
         <section id="aplicacao"><h2>Aplicação e diagnóstico</h2>
           <p>Em um tanque cônico, compare linearizações para dois níveis e use uma trajetória que atravesse ambos. Em escalonamento, a variável de operação escolhe os ganhos de uma tabela. Em adaptação por identificação, o modelo é atualizado a partir dos sinais disponíveis.</p>
           <h3>Como interpretar</h3><p>Compare os modelos em seus pontos locais e valide a transição. Registre a frequência de atualização e verifique saltos no comando. Se o sinal não excita a dinâmica, uma estimativa em tempo real pode ter grande incerteza mesmo com erro aparente pequeno.</p>
@@ -49,7 +51,7 @@
           <details><summary>Ver resolução</summary><p>A área transversal depende do nível. O mesmo desbalanço de vazão produz velocidades de nível diferentes em cada ponto.</p></details>
         </section>
         <section id="fontes"><h2>Materiais e fontes</h2>
-          <p>Base do roteiro: Márcio André Fernandes Martins, <cite>Controle Avançado e Multivariável (ENGF96)</cite>, Parte III. Texto de estudo e exercício elaborados para o CntrlBench.</p>
+          <p>Consulte os materiais de aula, as referências e as implementações do CntrlBench.</p>
           <ul class="recursos"><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/estrategias/04_split_range/materiais_aula/ENGF96_parte_III.pdf">Slides da Parte III disponíveis no repositório</a></li><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/modelagem.py">Simulação e linearização do tanque cônico</a></li><li><a href="https://skoge.folk.ntnu.no/publications/2023/skogestad-advanced-regulatory-control_arc/README.html">Skogestad · Advanced control using decomposition and simple elements</a></li><li><a href="https://se.mathworks.com/help/slcontrol/ug/implement-gain-scheduled-pid-controllers.html">MathWorks · Implementação de ganho escalonado</a></li><li><a href="https://www.eng.ufba.br/sites/eng.ufba.br/files/p_proj_curso_grad_controle_automacao.pdf#page=66">Componente ENGF96 no projeto pedagógico da UFBA</a></li><li><a href="../downloads/Estudos-ENGF96.ipynb">Baixar o notebook integrado da ENGF96</a></li></ul>
         </section>
       </article>
@@ -60,6 +62,7 @@
   </main>
   <footer><div class="largura rodape">
     <a href="https://www.ufba.br/"><img src="../marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
+    <a href="../guia-zip.html">Guia do ZIP</a>
     <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">GitHub</a>
     <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
   </div></footer>

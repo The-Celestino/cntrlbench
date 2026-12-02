@@ -136,6 +136,10 @@ summary { cursor: pointer; color: var(--azul-escuro); }
 .edicao { display: grid; gap: clamp(1rem, 3vw, 2.1rem); grid-template-columns: minmax(0, 1fr) minmax(206px, .4fr); }
 .edicao .painel { margin: 0; }
 .edicao .campo { margin-bottom: .55rem; }
+.edicao .maker-formula { margin: .7rem 0; padding: .45rem .6rem; border-left: 2px solid #6892b5; background: #edf4fa; }
+.edicao .maker-formula [data-latex] { font-family: ui-monospace,Consolas,monospace; }
+.edicao .maker-formula p { margin: .2rem 0 .45rem; font-size: .8rem; }
+.edicao .maker-formula .maker-erro-formula { color: #8c3029; }
 .edicao .secao { margin-top: .9rem; }
 .edicao hr { border: 0; border-top: 1px solid var(--regua-clara); margin: .9rem 0; }
 .folha { border: 1px solid var(--regua); width: 100%; display: block; aspect-ratio: 2/1; margin-top: .75rem; touch-action: none; }

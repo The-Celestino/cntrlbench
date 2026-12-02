@@ -8,7 +8,8 @@
   <link rel="icon" type="image/png" href="./marca/cntrlbench-aba.png">
   <link rel="stylesheet" href="./estilo.css?v=maker1">
   <link rel="stylesheet" href="./internas.css?v=nivel1">
-  <link rel="stylesheet" href="./maker.css?v=maker1">
+  <link rel="stylesheet" href="./maker.css?v=maker2">
+  <link rel="stylesheet" href="./revisao.css?v=guia1">
 </head>
 <body class="pagina-interna">
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
@@ -29,16 +30,18 @@
 
     <header class="faixa-interna faixa-editor"><div class="largura largura-interna">
       <h1>Maker de diagramas</h1>
-      <p>Comece com a malha de exemplo ou com uma folha vazia. Adicione blocos, conecte os sinais e exporte o resultado.</p>
+      <p>Comece com a malha de exemplo ou com uma folha vazia. Conecte os sinais e use LaTeX nas equações dos blocos.</p>
     </div></header>
     <section class="largura largura-interna area-maker" aria-label="Editor de diagramas">
       <p class="maker-armazenamento">O rascunho fica salvo neste navegador. Salve um JSON para abrir o projeto em outro computador.</p>
       <div id="editor-maker"></div>
       <noscript><p>Ative o JavaScript para usar o editor. <a href="downloads/exemplos/malha-fechada.json" download>Baixar malha de exemplo em JSON</a>.</p></noscript>
+      <p class="maker-referencia">Referências de notação · <a href="https://www.mathworks.com/help/simulink/slref/sum.html">Somador</a> e <a href="https://www.mathworks.com/help/simulink/slref/transferfcn.html">Função de transferência</a> no Simulink.</p>
     </section>
   </main>
   <footer><div class="largura rodape">
     <a href="https://www.ufba.br/"><img src="./marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
+    <a href="./guia-zip.html">Guia do ZIP</a>
     <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">GitHub</a>
     <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
   </div></footer>
@@ -53,6 +56,6 @@
     <ul class="busca-resultados"></ul>
   </dialog>
   <script type="module" src="./busca-rapida.js"></script>
-<script type="module" src="maker-editor.js?v=maker1"></script>
+<script type="module" src="maker-editor.js?v=maker2"></script>
 </body>
 </html>

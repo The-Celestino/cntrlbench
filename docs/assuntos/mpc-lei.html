@@ -8,6 +8,7 @@
   <link rel="icon" type="image/png" href="../marca/cntrlbench-aba.png">
   <link rel="stylesheet" href="../estilo.css?v=maker1">
   <link rel="stylesheet" href="../internas.css?v=nivel1">
+  <link rel="stylesheet" href="../revisao.css?v=guia1">
 </head>
 <body class="pagina-interna">
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
@@ -33,13 +34,14 @@
     <div class="miolo-interno largura largura-interna">
     <div class="roteiro">
       <aside class="indice-fixo"><nav aria-label="Nesta página"><h2>Nesta página</h2>
-        <a href="#fundamento">Fundamento</a><a href="#procedimento">Roteiro de estudo</a>
+        <a href="#fundamento">Fundamento</a><a href="#slides">Base nos slides</a><a href="#procedimento">Roteiro de estudo</a>
         <a href="#aplicacao">Aplicação e diagnóstico</a><a href="#exercicio">Exercício resolvido</a><a href="#fontes">Materiais e fontes</a>
       </nav></aside>
       <article>
-        <section id="fundamento"><h2>Fundamento</h2><p>O otimizador compara previsões e referências em vários instantes. A penalização de incrementos suaviza a atuação. Limites de u, de variação de u e de saídas podem ser explicitados conforme a formulação. Uma restrição relaxável deve ter penalização e justificativa.</p>
-          <div class="equacao"><code>min J = ∥Y−R∥²_Q + ∥ΔU∥²_S, com restrições lineares de operação</code><button type="button" class="botao neutro compacto" data-copiar hidden>Copiar equação</button><span class="visualmente-oculto" role="status"></span></div>
+        <section id="fundamento"><h2>Fundamento</h2><p>A lei convencional dos slides combina erro de saída até p com movimentos de entrada até m. A primeira variação usa o último comando aplicado. O problema quadrático inclui limites de amplitude, incrementos e, na extensão, de saída prevista. Uma formulação em duas camadas pode calcular um alvo atingível antes de planejar ações para regular desvios.</p>
+          <div class="equacao"><code>Jₖ = ∑ⱼ₌₁ᵖ ‖y(k+j|k)−y_sp‖²_Q + ∑ⱼ₌₀ᵐ⁻¹ ‖Δu(k+j|k)‖²_R</code><button type="button" class="botao neutro compacto" data-copiar hidden>Copiar equação</button><span class="visualmente-oculto" role="status"></span></div>
         </section>
+        <section id="slides" class="base-slides"><h2>Base nos slides</h2><p>Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 34–35, 39 e 41–45 (páginas 79–87, 98–101 e 107–120 do PDF).</p><div class="bloco-slide"><h3>Função de custo da aula</h3><p>A formulação usa p previsões e m movimentos livres. Q pesa desvios das saídas e R pesa incrementos de entrada. A primeira diferença é entre o comando proposto e o último comando aplicado. Depois do horizonte de controle, na formulação convencional, adota-se Δu=0 e mantém-se a última ação prevista.</p><code>J = Σⱼ₌₁ᵖ ‖y(k+j|k)−y_sp‖²_Q + Σⱼ₌₀ᵐ⁻¹ ‖Δu(k+j|k)‖²_R</code></div><div class="bloco-slide"><h3>De previsões ao problema quadrático</h3><p>Com preditor linear e pesos fixos, a expansão do custo produz uma forma quadrática no vetor de decisão. Limites absolutos e incrementais são inequações da otimização. Os limites de saída da lâmina 39 entram usando o modelo previsto. Dependendo do conjunto ativo, o primeiro comando muda de regime mesmo com preditor linear.</p></div><div class="bloco-slide"><h3>Uma camada ou duas</h3><p>A forma incremental pode resolver um problema por amostra. A formulação de duas camadas calcula primeiro um estado estacionário atingível (CEE) e depois um plano que regula desvios desse alvo. Ao reproduzir o notebook, explicite qual variante, que restrições e quais hipóteses de viabilidade estão sendo testadas.</p></div></section>
         <section id="procedimento"><h2>Roteiro de estudo</h2><ol><li>Declare pesos e limites</li><li>Resolva o problema e aplique a primeira ação</li><li>Inspecione quais limites impediram o rastreamento</li></ol><p class="pratica">Na Toolbox, abra Controle preditivo MPC. Compare a trajetória com os comandos limitados e observe a resposta à carga.</p></section>
         <section id="aplicacao"><h2>Aplicação e diagnóstico</h2>
           <p>Em um ensaio com faixa de atuação limitada, plote valor solicitado, valor aplicado e erro. A restrição de amplitude vale para toda a sequência prevista. Com limite de incremento, verifique também a diferença entre a primeira ação e o comando anterior.</p>
@@ -49,7 +51,7 @@
           <details><summary>Ver resolução</summary><p>Que a solução respeita 70% e como isso afeta as previsões futuras. Apenas recortar o comando depois de otimizar pode mudar o plano ótimo.</p></details>
         </section>
         <section id="fontes"><h2>Materiais e fontes</h2>
-          <p>Base do roteiro: Márcio André Fernandes Martins, <cite>Controle Avançado e Multivariável (ENGF96)</cite>, Parte IV e ementa. Texto de estudo e exercício elaborados para o CntrlBench.</p>
+          <p>Consulte os materiais de aula, as referências e as implementações do CntrlBench.</p>
           <ul class="recursos"><li><a href="https://underactuated.mit.edu/trajopt.html">Tedrake · Trajectory Optimization</a></li><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/tree/main/toolbox-controle/mpc">Código e instruções do estudo MPC</a></li><li><a href="https://sites.engineering.ucsb.edu/~jbraw/mpc/">Livro de MPC de Rawlings, Mayne e Diehl</a></li><li><a href="../downloads/Estudos-ENGF96.ipynb">Baixar o notebook integrado da ENGF96</a></li></ul>
         </section>
       </article>
@@ -60,6 +62,7 @@
   </main>
   <footer><div class="largura rodape">
     <a href="https://www.ufba.br/"><img src="../marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
+    <a href="../guia-zip.html">Guia do ZIP</a>
     <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">GitHub</a>
     <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
   </div></footer>

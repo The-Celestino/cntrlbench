@@ -10,7 +10,8 @@
   <link rel="stylesheet" href="inicio.css?v=planta1">
   <link rel="stylesheet" href="home.css?v=bancada1">
   <link rel="stylesheet" href="ciclo.css?v=maker1">
-  <link rel="stylesheet" href="./maker.css?v=maker1">
+  <link rel="stylesheet" href="./maker.css?v=maker2">
+  <link rel="stylesheet" href="./revisao.css?v=guia1">
 </head>
 <body class="pagina-inicio">
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
@@ -77,10 +78,9 @@
             <section class="fluxo-painel" id="fluxo-converter" aria-label="Converter">
               <div><h3>Traga seus modelos para Python</h3><p>Importe arquivos MATLAB ou um ZIP. Leve o código gerado, as dependências e um relatório que explica o que foi convertido e o que exige revisão.</p>
                 <a href="ferramentas.html#demo-converter">Comparar MATLAB e Python</a></div>
-              <div class="fluxo-codigo" aria-label="Trecho de um modelo de primeira ordem">
-                <div><span>MATLAB</span><pre><code>planta = tf([2], [4 1]);</code></pre></div>
-                <div><span>Python</span><pre><code>planta = _matlab.tf(numerador,
-                     denominador)</code></pre></div>
+              <div class="fluxo-codigo" aria-label="Alocação de polos com a função place">
+                <div><span>MATLAB</span><pre><code>K = place(A,B,J);</code></pre></div>
+                <div><span>Python</span><pre><code>K = control.place(A, B, J)</code></pre></div>
               </div>
             </section>
             <section class="fluxo-painel" id="fluxo-simular" aria-label="Simular">
@@ -105,25 +105,25 @@
       <span id="caso" aria-hidden="true"></span>
       <div class="largura largura-inicio chamada-maker">
         <div class="chamada-maker-texto">
-          <h2 id="titulo-maker">Da ideia à malha de controle</h2>
-          <p>Use o Maker para montar diagramas de blocos no navegador. Adicione componentes, conecte os sinais e baixe uma imagem para o relatório ou um arquivo editável para continuar depois.</p>
-          <div class="maker-acoes-inicio"><a class="botao" href="maker.html">Abrir o Maker de diagramas</a><a href="downloads/exemplos/malha-fechada.json" download>Baixar malha de exemplo (JSON)</a></div>
+          <h2 id="titulo-maker">Desenhe a arquitetura do seu controle</h2>
+          <p>Do somador à planta, documente como cada sinal percorre a malha. Use o Maker para editar equações e exportar a figura para o relatório.</p>
+          <div class="maker-acoes-inicio"><a class="botao" href="maker.html">Abrir o Maker de diagramas</a><a href="downloads/exemplos/malha-fechada.json" download>Baixar exemplo editável</a></div>
         </div>
-        <figure class="maker-previa">
-          <figcaption>Malha de realimentação</figcaption>
+        <figure class="maker-previa maker-ilustracao">
           <div class="maker-diagrama" role="img" aria-label="Uma referência entra no somador, que envia o erro ao controlador. O controlador atua na planta e a saída volta ao somador pelo sensor.">
-            <div class="maker-trajeto"><span>Referência</span><i aria-hidden="true">→</i><span>Somador</span><i aria-hidden="true">→</i><span>Controle</span><i aria-hidden="true">→</i><span>Planta</span></div>
-            <div class="maker-retorno"><i aria-hidden="true">↑</i><span>Sensor</span></div>
+            <div class="maker-trajeto"><span><var>r</var></span><i aria-hidden="true">→</i><span class="maker-soma">Σ</span><i aria-hidden="true">→</i><span><var>C(s)</var></span><i aria-hidden="true">→</i><span><var>G(s)</var></span></div>
+            <div class="maker-retorno"><i aria-hidden="true">↑</i><span><var>H(s)</var></span></div>
           </div>
+          <figcaption>Exemplo de malha com realimentação negativa.</figcaption>
         </figure>
       </div>
     </section>
     <section class="faixa-recursos" aria-labelledby="titulo-recursos">
       <div class="largura largura-inicio recursos-layout">
         <div>
-          <h2 id="titulo-recursos">Use o CntrlBench no seu próximo projeto</h2>
-          <p>A toolbox roda no seu computador. Instale com Python 3.11 ou 3.12 e use a interface no navegador.</p>
-          <a href="downloads/Toolbox-Controle-Avancado.zip" download="CntrlBench-Windows.zip" class="botao">Baixar para Windows</a>
+          <h2 id="titulo-recursos">Instale o CntrlBench</h2>
+          <p>Use o conversor, os ensaios e o Maker no seu computador com Python 3.11 ou 3.12.</p>
+          <div class="guia-download-acoes"><a href="downloads/Toolbox-Controle-Avancado.zip" download="CntrlBench-Windows.zip" class="botao">Baixar para Windows</a><a href="guia-zip.html">Ler o guia do ZIP</a></div>
           <details class="instalacao-inicio">
             <summary>Como instalar</summary>
             <ol id="instalacao"><li>Instale o Python 3.11 ou 3.12 e extraia o ZIP do CntrlBench.</li>
@@ -141,6 +141,7 @@
   </main>
   <footer><div class="largura rodape">
     <a href="https://www.ufba.br/"><img src="./marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
+    <a href="./guia-zip.html">Guia do ZIP</a>
     <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">GitHub</a>
     <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
   </div></footer>

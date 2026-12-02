@@ -8,6 +8,7 @@
   <link rel="icon" type="image/png" href="../marca/cntrlbench-aba.png">
   <link rel="stylesheet" href="../estilo.css?v=maker1">
   <link rel="stylesheet" href="../internas.css?v=nivel1">
+  <link rel="stylesheet" href="../revisao.css?v=guia1">
 </head>
 <body class="pagina-interna">
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
@@ -33,13 +34,14 @@
     <div class="miolo-interno largura largura-interna">
     <div class="roteiro">
       <aside class="indice-fixo"><nav aria-label="Nesta página"><h2>Nesta página</h2>
-        <a href="#fundamento">Fundamento</a><a href="#procedimento">Roteiro de estudo</a>
+        <a href="#fundamento">Fundamento</a><a href="#slides">Base nos slides</a><a href="#procedimento">Roteiro de estudo</a>
         <a href="#aplicacao">Aplicação e diagnóstico</a><a href="#exercicio">Exercício resolvido</a><a href="#fontes">Materiais e fontes</a>
       </nav></aside>
       <article>
-        <section id="fundamento"><h2>Fundamento</h2><p>O tempo morto atrasa a observação da resposta e acrescenta fase negativa que cresce com a frequência. O preditor de Smith usa um modelo sem atraso na realimentação interna e corrige a estimativa com o erro entre a planta e o modelo atrasado. Erro de modelo e atraso variável reduzem a compensação.</p>
-          <div class="equacao"><code>G(s) = G₀(s)e^(−θs), fase do atraso = −ωθ rad</code><button type="button" class="botao neutro compacto" data-copiar hidden>Copiar equação</button><span class="visualmente-oculto" role="status"></span></div>
+        <section id="fundamento"><h2>Fundamento</h2><p>O tempo morto θ representa a espera até o início da resposta. A dinâmica de G₀ define a evolução posterior. O preditor de Smith compõe a saída do modelo sem atraso com o resíduo entre medida e previsão atrasada. Isso permite sintonizar a malha nominal a partir de G₀. O transporte continua limitando a resposta física e a compensação depende da fidelidade do modelo.</p>
+          <div class="equacao"><code>G(s)=G₀(s)e^(−θs), y_pred=ŷ₀+(y−ŷ_θ), fase do atraso=−ωθ rad</code><button type="button" class="botao neutro compacto" data-copiar hidden>Copiar equação</button><span class="visualmente-oculto" role="status"></span></div>
         </section>
+        <section id="slides" class="base-slides"><h2>Base nos slides</h2><p>Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 52–56 do PDF. O esquema de Smith aparece nas páginas 55–56.</p><div class="bloco-slide"><h3>De onde vem o atraso</h3><p>A aula usa transporte de fluidos e amostragem ou análise como origens de tempo morto. No modelo, a saída permanece sem resposta a uma mudança de entrada durante θ. A dinâmica inercial define a evolução que acontece após esse intervalo.</p><code>Gₚ(s) = G₀(s)e^(−θs)</code></div><div class="bloco-slide"><h3>O sinal que fecha a realimentação</h3><p>O preditor calcula uma saída nominal adiantada no modelo sem atraso e acrescenta a diferença entre a saída real e a saída do modelo com atraso. Com modelo exato e sem carga, a diferença se anula. O controlador pode então ser projetado sobre a dinâmica sem atraso que vê no laço interno. A saída física continua sujeita a θ.</p><code>y_pred = ŷ_sem atraso + (y_medido−ŷ_atrasado)</code></div><div class="bloco-slide"><h3>Teste o desajuste do modelo</h3><p>Simule primeiro com o atraso nominal. Depois modifique apenas o atraso da planta e acompanhe a diferença entre medida e previsão atrasada. Compare o efeito em degraus de referência e em perturbações. Um bom ajuste nominal pode degradar quando o transporte varia com a vazão.</p></div></section>
         <section id="procedimento"><h2>Roteiro de estudo</h2><ol><li>Estime ganho, constantes de tempo e atraso</li><li>Projete a malha sobre o modelo sem atraso</li><li>Varie θ para testar robustez</li></ol><p class="pratica">Na Toolbox, abra Preditor de Smith e repita o ensaio com atrasos diferentes.</p></section>
         <section id="aplicacao"><h2>Aplicação e diagnóstico</h2>
           <p>Para G(s) = e^(−4s)/(10s+1), monte um ensaio nominal com atraso igual ao do preditor. Mantenha o preditor com 4 s e repita com a planta em 3 s e 6 s. Compare o degrau de referência e uma carga aplicada após a acomodação.</p>
@@ -49,7 +51,7 @@
           <details><summary>Ver resolução</summary><p>−1 rad, aproximadamente −57,3°. A perda de margem de fase depende da frequência de cruzamento.</p></details>
         </section>
         <section id="fontes"><h2>Materiais e fontes</h2>
-          <p>Base do roteiro: Márcio André Fernandes Martins, <cite>Controle Avançado e Multivariável (ENGF96)</cite>, Parte III. Texto de estudo e exercício elaborados para o CntrlBench.</p>
+          <p>Consulte os materiais de aula, as referências e as implementações do CntrlBench.</p>
           <ul class="recursos"><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/estrategias/04_split_range/materiais_aula/ENGF96_parte_III.pdf">Slides da Parte III disponíveis no repositório</a></li><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/controle.py">Ensaios de controle em Python</a></li><li><a href="https://skoge.folk.ntnu.no/publications/2023/skogestad-advanced-regulatory-control_arc/README.html">Skogestad · Advanced control using decomposition and simple elements</a></li><li><a href="https://www.mathworks.com/help/control/ug/control-of-processes-with-long-dead-time-the-smith-predictor.html">MathWorks · Projeto com preditor de Smith</a></li><li><a href="https://www.eng.ufba.br/sites/eng.ufba.br/files/p_proj_curso_grad_controle_automacao.pdf#page=66">Componente ENGF96 no projeto pedagógico da UFBA</a></li><li><a href="../downloads/Estudos-ENGF96.ipynb">Baixar o notebook integrado da ENGF96</a></li></ul>
         </section>
       </article>
@@ -60,6 +62,7 @@
   </main>
   <footer><div class="largura rodape">
     <a href="https://www.ufba.br/"><img src="../marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
+    <a href="../guia-zip.html">Guia do ZIP</a>
     <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">GitHub</a>
     <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
   </div></footer>

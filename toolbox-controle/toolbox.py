@@ -6,8 +6,8 @@ from pathlib import Path
 import sys
 
 from conversor import converter_inicializacao
-from inventario import LIMITE_ARQUIVO, inspecionar
-from projeto import decodificar, montar_projeto, salvar_projeto
+from inventario import LIMITE_ARQUIVO, decodificar, inspecionar
+from projeto import montar_projeto, salvar_projeto
 
 
 def principal():

@@ -9,7 +9,7 @@ import re
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from conversor import assinatura, nome_python, traduzir
-from inventario import inspecionar
+from inventario import decodificar, inspecionar
 
 
 @dataclass
@@ -23,15 +23,6 @@ class Fonte:
     dependencias: set = field(default_factory=set)
 
 
-def decodificar(dados):
-    if dados.startswith((bytes.fromhex("fffe"), bytes.fromhex("feff"))):
-        return dados.decode("utf-16", errors="replace")
-    try:
-        return dados.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        return dados.decode("cp1252", errors="replace")
-
-
 def montar_projeto(nome, dados):
     fontes = {}
     repetidos = set()
@@ -41,7 +32,7 @@ def montar_projeto(nome, dados):
             repetidos.add(caminho)
             return
         texto = decodificar(conteudo)
-        base = re.sub(r"[^A-Za-z0-9_]", "_", PurePosixPath(caminho).stem)
+        base = re.sub(r"[^A-Za-z0-9_]", "_", PurePosixPath(caminho).stem)[:120]
         modulo = f"fonte_{len(fontes) + 1:03d}_{base}"
         fontes[caminho] = Fonte(caminho, texto, modulo, assinatura(texto))
 
@@ -150,7 +141,7 @@ def salvar_projeto(destino, relatorio, programas):
             codigo_total,
         )),
         "sympy": bool(re.search(r"_matlab\.(?:simbolos|jacobiana)\(", codigo_total)),
-        "matplotlib": "import matplotlib" in codigo_total,
+        "matplotlib": bool(re.search(r"_matlab\.(?:plot|subplot|plot_step)\(|import matplotlib", codigo_total)),
     }
     instrucoes = (
         "Abra relatorio.json para localizar o script gerado e os motivos dos bloqueios.\n"

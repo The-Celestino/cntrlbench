@@ -8,6 +8,7 @@
   <link rel="icon" type="image/png" href="../marca/cntrlbench-aba.png">
   <link rel="stylesheet" href="../estilo.css?v=maker1">
   <link rel="stylesheet" href="../internas.css?v=nivel1">
+  <link rel="stylesheet" href="../revisao.css?v=guia1">
 </head>
 <body class="pagina-interna">
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
@@ -33,13 +34,14 @@
     <div class="miolo-interno largura largura-interna">
     <div class="roteiro">
       <aside class="indice-fixo"><nav aria-label="Nesta página"><h2>Nesta página</h2>
-        <a href="#fundamento">Fundamento</a><a href="#procedimento">Roteiro de estudo</a>
+        <a href="#fundamento">Fundamento</a><a href="#slides">Base nos slides</a><a href="#procedimento">Roteiro de estudo</a>
         <a href="#aplicacao">Aplicação e diagnóstico</a><a href="#exercicio">Exercício resolvido</a><a href="#fontes">Materiais e fontes</a>
       </nav></aside>
       <article>
-        <section id="fundamento"><h2>Fundamento</h2><p>A realimentação de estado de um regulador estabiliza desvios no ponto de operação. Para rastrear referências em presença de certas perturbações, acrescente um estado que integra o erro. Verifique controlabilidade do sistema aumentado e disponibilidade de atuação. A saturação exige tratamento da ação integral.</p>
+        <section id="fundamento"><h2>Fundamento</h2><p>O servo acompanha uma referência, além de estabilizar desvios. Na realização com y=x₁, a aula introduz a referência pelo ganho associado ao primeiro estado. O método com integral acrescenta um estado ξ que acumula r−y e permite compensar erro persistente em condições compatíveis com o modelo e a atuação. Verifique a controlabilidade do sistema aumentado e o comportamento na saturação.</p>
           <div class="equacao"><code>ξ̇ = r−y, u = −Kₓx + Kᵢξ</code><button type="button" class="botao neutro compacto" data-copiar hidden>Copiar equação</button><span class="visualmente-oculto" role="status"></span></div>
         </section>
+        <section id="slides" class="base-slides"><h2>Base nos slides</h2><p>Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 8–12 (páginas 14–18 do PDF), com o servo LQR na lâmina 24 (página 48).</p><div class="bloco-slide"><h3>Método 1 · entrada pela primeira variável de estado</h3><p>Na realização escolhida na aula, y=x₁ e D=0. O primeiro ganho multiplica o erro de referência, enquanto os outros ganhos realimentam os demais estados. Nessa hipótese, a lei equivale a u=−Kx+k₁r. Para outra escolha de saída ou realização, confira o ganho estático e calcule a alimentação de referência correspondente.</p><code>u = k₁(r−x₁) − k₂x₂ − ⋯ − kₙxₙ</code></div><div class="bloco-slide"><h3>Método 2 · ampliação com integral</h3><p>Integre r−y como um estado adicional e projete a realimentação no sistema aumentado. Para D=0, o termo que leva x ao integrador é −C. A integral acumula erro persistente. Verifique a controlabilidade da ampliação, a viabilidade da referência e a saturação do comando.</p><code>A_a = [[A,0],[−C,0]], B_a = [B;0], ξ̇ = r−Cx</code></div><div class="bloco-slide"><h3>Ensaio em circuito RLC</h3><p>No piloto do repositório, a saída é a tensão no capacitor. Acompanhe a referência, a tensão e a atuação quando a resistência muda. Para comparar métodos, mantenha as condições iniciais e a referência. O servo ótimo da lâmina 24 também permite calcular primeiro um alvo estacionário e depois regular os desvios.</p></div></section>
         <section id="procedimento"><h2>Roteiro de estudo</h2><ol><li>Defina saída e sinal do erro</li><li>Monte o modelo aumentado e dimensione os ganhos</li><li>Simule referência, perturbação e saturação</li></ol><p class="pratica">Na Toolbox, abra Controle LQI e compare a atuação para diferentes resistências no circuito RLC.</p></section>
         <section id="aplicacao"><h2>Aplicação e diagnóstico</h2>
           <p>No circuito RLC, empilhe os estados físicos com ξ, o integral do erro de tensão. Compare um degrau de referência de 10 V em dois cenários com resistências diferentes e mantenha o ganho nominal. Observe o sinal manipulado junto da tensão.</p>
@@ -49,7 +51,7 @@
           <details><summary>Ver resolução</summary><p>Aumenta 6 V·s, se o erro se mantiver e a integração não for limitada.</p></details>
         </section>
         <section id="fontes"><h2>Materiais e fontes</h2>
-          <p>Base do roteiro: Márcio André Fernandes Martins, <cite>Controle Avançado e Multivariável (ENGF96)</cite>, Parte IV. Texto de estudo e exercício elaborados para o CntrlBench.</p>
+          <p>Consulte os materiais de aula, as referências e as implementações do CntrlBench.</p>
           <ul class="recursos"><li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/piloto/circuito_rlc_lqi.py">Circuito RLC com LQI</a></li><li><a href="https://www.cds.caltech.edu/~murray/FBS/State_Feedback.html">Åström e Murray · State Feedback</a></li><li><a href="https://www.eng.ufba.br/sites/eng.ufba.br/files/p_proj_curso_grad_controle_automacao.pdf#page=66">Componente ENGF96 no projeto pedagógico da UFBA</a></li><li><a href="../downloads/Estudos-ENGF96.ipynb">Baixar o notebook integrado da ENGF96</a></li></ul>
         </section>
       </article>
@@ -60,6 +62,7 @@
   </main>
   <footer><div class="largura rodape">
     <a href="https://www.ufba.br/"><img src="../marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
+    <a href="../guia-zip.html">Guia do ZIP</a>
     <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">GitHub</a>
     <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
   </div></footer>
