@@ -1,0 +1,64 @@
+.hero-bancada .hero-cena-ciclo { height: clamp(270px, 28vw, 365px); }
+.hero-cena-ciclo .bancada-ciclo { top: 54%; }
+.tanque-valvula { z-index: 1; width: 22px; height: 22px; border: 2px solid #c3d7e7; border-radius: 50%; background: #163d62; box-shadow: 0 2px 3px #08254494; }
+.tanque-valvula::after { position: absolute; content: ""; inset: 7px -4px auto; height: 4px; border-radius: 3px; background: #e3edf5; transform: rotate(var(--rotacao-valvula, -15deg)); transform-origin: center; }
+.valvula-entrada { left: 63px; top: 78px; }
+.valvula-saida { left: 264px; top: 154px; }
+.pausar-ciclo { position: absolute; z-index: 1; inset: auto auto .4rem 50%; transform: translateX(-50%); min-height: 36px; padding: .25rem .68rem; border: 1px solid #d7e6f1; border-radius: 4px; color: #fff; background: #082544dc; font: 700 .77rem Arial, sans-serif; cursor: pointer; }
+.pausar-ciclo:hover { background: #082544; }
+
+.hero-cena-ciclo[data-ciclo-ativo] .tanque-janela > i { animation: variacao-nivel 9s ease-in-out infinite; }
+.hero-cena-ciclo[data-ciclo-ativo] .valvula-entrada::after, .hero-cena-ciclo[data-ciclo-ativo] .tanque-indicador { animation: abrir-entrada 9s ease-in-out infinite; }
+.hero-cena-ciclo[data-ciclo-ativo] .valvula-saida::after { animation: abrir-saida 9s ease-in-out infinite; }
+.hero-cena-ciclo[data-ciclo-ativo] .tubo-tanque::after { content: ""; position: absolute; inset: -8px 0 auto; height: 4px; background: repeating-linear-gradient(90deg, #d9efffac 0 8px, transparent 8px 20px); animation: escoar-ciclo 1.1s linear infinite, pulso-entrada 9s ease-in-out infinite; }
+.hero-cena-ciclo[data-ciclo-ativo] .tubo-saida::after { inset: auto 0 -8px; animation: escoar-ciclo 1.1s linear infinite, pulso-saida 9s ease-in-out infinite; }
+.hero-cena-ciclo[data-ciclo-pausado] i, .hero-cena-ciclo[data-ciclo-pausado] i::after { animation-play-state: paused !important; }
+@keyframes variacao-nivel { 0%, 100% { height: 60%; } 18% { height: 60%; } 48% { height: 34%; } 79% { height: 65%; } }
+@keyframes abrir-entrada { 0%, 100%, 24% { transform: rotate(-25deg); } 52%, 69% { transform: rotate(52deg); } }
+@keyframes abrir-saida { 0%, 100%, 13%, 74% { transform: rotate(-19deg); } 28%, 44% { transform: rotate(59deg); } }
+@keyframes escoar-ciclo { to { background-position: 40px 0; } }
+@keyframes pulso-entrada { 0%, 100%, 20% { opacity: .35; } 48%, 77% { opacity: 1; } }
+@keyframes pulso-saida { 0%, 100%, 12%, 72% { opacity: .35; } 24%, 47% { opacity: 1; } }
+
+.nivel-iniciar { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem; margin-bottom: 1rem; }
+.nivel-iniciar .botao { min-height: 46px; border-radius: 5px; cursor: pointer; font: 700 1rem Arial, sans-serif; }
+.nivel-iniciar p { color: var(--secundario); font-size: .88rem; }
+.nivel-comparativo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr); align-items: stretch; border: 1px solid #b6cbdc; border-radius: 12px; overflow: hidden; background: #fff; }
+.nivel-duelo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: #c4d7e5; border-right: 1px solid #c4d7e5; }
+.lado-tanque { min-width: 0; text-align: center; padding: .9rem .45rem 1rem; background: #f0f6fb; }
+.lado-tanque h3 { font: 700 clamp(.87rem, 1.5vw, 1.12rem) var(--titulo); color: var(--azul); margin: 0; }
+.lado-fixa h3 { color: #805016; }
+.nivel-duelo .nivel-cena { height: clamp(132px, 12.5vw, 178px); container-type: inline-size; }
+.nivel-duelo .bancada-modelo-lab { --modelo-escala: .49; }
+.nivel-duelo .tanque-janela { top: 38px; right: 13px; height: 78px; width: 29px; border-width: 3px; }
+.lado-fixa .tanque-janela > i { background: linear-gradient(90deg, #b58145, #ebc48c 80%); }
+.nivel-duelo .bancada-modelo[data-tanque-nivel] { --altura-liquido: 50%; }
+.nivel-duelo .tanque-valvula::after { transform: rotate(var(--rotacao-ponteiro, -17deg)); }
+.nivel-duelo .valvula-saida::after { transform: rotate(-15deg); }
+.nivel-duelo [data-carga="true"] .valvula-saida::after { transform: rotate(55deg); }
+.nivel-numero { display: block; color: var(--azul); font: 700 clamp(1.43rem, 3.1vw, 2.5rem)/1.05 var(--titulo); letter-spacing: -.035em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lado-fixa .nivel-numero { color: #805016; }
+.nivel-numero + p { margin-top: .3rem; color: var(--secundario); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.nivel-demo .nivel-resultados { padding: .9rem clamp(.65rem, 2.2vw, 1.4rem); }
+.nivel-demo .nivel-graficos figure { border: 0; padding: 0; }
+.nivel-demo .nivel-graficos canvas { height: clamp(150px, 16vw, 210px); }
+.nivel-demo .nivel-legenda { margin-top: .45rem; }
+.nivel-tempo { display: flex; justify-content: space-between; gap: .5rem; margin-top: .4rem; color: var(--secundario); font-size: .82rem; }
+.nivel-tempo strong { color: var(--azul); font-variant-numeric: tabular-nums; }
+.nivel-retorno { min-height: 2.6rem; margin-top: .55rem; padding: .52rem .74rem; color: var(--azul); background: #e5f0f8; border-left: 2px solid #86abc8; font-size: .91rem; }
+.nivel-ajustes { margin-top: .8rem; padding: .58rem .8rem; border-radius: 6px; background: #fff; }
+.nivel-ajustes-conteudo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: .8rem 1.5rem; margin-top: .75rem; }
+.nivel-ajustes .nivel-comparacao { display: block; }
+
+@container (max-width: 165px) { .nivel-duelo .bancada-modelo-lab { --modelo-escala: .37; } }
+@container (max-width: 115px) { .nivel-duelo .bancada-modelo-lab { --modelo-escala: .31; } }
+@media (max-width: 760px) {
+  .hero-bancada .hero-cena-ciclo { height: 280px; }
+  .hero-cena-ciclo .bancada-ciclo { top: 47%; }
+  .nivel-comparativo, .nivel-ajustes-conteudo { grid-template-columns: minmax(0, 1fr); }
+  .nivel-duelo { border-right: 0; border-bottom: 1px solid #c4d7e5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-cena-ciclo i, .hero-cena-ciclo i::after { animation: none !important; }
+  .pausar-ciclo { display: none; }
+}

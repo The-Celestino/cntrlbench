@@ -51,3 +51,9 @@ export function simularTanque(cenario) {
     return amostra;
   });
 }
+
+export function gerarCsvTanque(amostras) {
+  const colunas = ["tempo", "referencia", "nivelPI", "nivelFixo", "aberturaPI", "aberturaFixa", "saidaPI", "saidaFixa", "limite"];
+  return ["tempo_min,referencia_m,nivel_pi_m,nivel_fixo_m,abertura_pi_fracao,abertura_fixa_fracao,saida_pi_m3_min,saida_fixa_m3_min,limite_fracao",
+    ...amostras.map(linha => colunas.map(coluna => linha[coluna].toFixed(6)).join(","))].join("\n");
+}
