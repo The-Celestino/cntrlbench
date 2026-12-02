@@ -1,4 +1,19 @@
 const cena = document.querySelector(".hero-bancada");
+const ciclo = cena.querySelector(".hero-cena-ciclo");
+if (ciclo && !document.querySelector(".nivel-demo")) {
+  const pausa = ciclo.querySelector("[data-pausar-ciclo]");
+  const reduzir = matchMedia("(prefers-reduced-motion: reduce)");
+  function aplicarPreferencia() {
+    pausa.hidden = reduzir.matches;
+    ciclo.toggleAttribute("data-ciclo-ativo", !reduzir.matches);
+  }
+  pausa.addEventListener("click", () => {
+    const pausado = ciclo.toggleAttribute("data-ciclo-pausado");
+    pausa.textContent = pausado ? "Retomar animação" : "Pausar animação";
+  });
+  reduzir.addEventListener("change", aplicarPreferencia);
+  aplicarPreferencia();
+}
 const chave = cena.querySelector(".bancada-chave");
 if (chave) {
   const leituraCena = cena.querySelector("#leitura-cena");

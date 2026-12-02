@@ -1,11 +1,5 @@
 [
   {
-    "titulo": "Simulador de nível do tanque",
-    "grupo": "Ferramentas",
-    "url": "index.html#caso",
-    "termos": "PI válvula tanque balanço"
-  },
-  {
     "titulo": "Converter MATLAB para Python",
     "grupo": "Ferramentas",
     "url": "ferramentas.html#demo-converter"
@@ -16,9 +10,10 @@
     "url": "ferramentas.html#ensaio-mpc"
   },
   {
-    "titulo": "Editor de diagramas",
+    "titulo": "Maker de diagramas de blocos",
     "grupo": "Ferramentas",
-    "url": "ferramentas.html#demo-diagramar"
+    "url": "maker.html",
+    "termos": "editor malha exportar svg png json"
   },
   {
     "titulo": "Instalar o CntrlBench",

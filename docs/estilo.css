@@ -281,3 +281,8 @@ details[open] p { animation: aparecer 180ms ease both; }
   .abertura { padding-block: 2.15rem; }
   .previa-ensaio .legenda { font-size: .77rem; gap: .2rem .53rem; }
 }
+
+@media (max-width: 430px) {
+  :is(.pagina-inicio, .pagina-interna) .menu-maker.menu .largura { gap: .05rem; }
+  :is(.pagina-inicio, .pagina-interna) .menu-maker.menu :is(a, .menu-busca) { padding-inline: .18rem; font-size: .755rem; }
+}

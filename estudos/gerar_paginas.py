@@ -4,6 +4,7 @@ import csv
 import json
 from html import escape
 from pathlib import Path
+from shutil import copyfile
 
 RAIZ = Path(__file__).resolve().parents[1]
 DOCS = RAIZ / "docs"
@@ -93,9 +94,10 @@ def pagina(titulo, prefixo, conteudo, atual, scripts=""):
     inicio = atual == "inicio"
     estilo_inicio = ('  <link rel="stylesheet" href="inicio.css?v=planta1">\n'
                      '  <link rel="stylesheet" href="home.css?v=bancada1">\n'
-                     '  <link rel="stylesheet" href="tanque.css?v=nivel1">\n'
-                     '  <link rel="stylesheet" href="tanque-demo.css?v=demo1">\n') if inicio else (
+                     '  <link rel="stylesheet" href="ciclo.css?v=maker1">\n') if inicio else (
                          f'  <link rel="stylesheet" href="{prefixo}internas.css?v=nivel1">\n')
+    estilo_maker = (f'  <link rel="stylesheet" href="{prefixo}maker.css?v=maker1">\n'
+                    if inicio or atual == "maker" else "")
     classe_pagina = "pagina-inicio" if inicio else "pagina-interna"
     return f"""<!doctype html>
 <html lang="pt-BR">
@@ -105,8 +107,8 @@ def pagina(titulo, prefixo, conteudo, atual, scripts=""):
   <meta name="theme-color" content="#0b3667">
   <title>{escape(titulo)} · CntrlBench</title>
   <link rel="icon" type="image/png" href="{prefixo}marca/cntrlbench-aba.png">
-  <link rel="stylesheet" href="{prefixo}estilo.css?v=inicio3">
-{estilo_inicio}</head>
+  <link rel="stylesheet" href="{prefixo}estilo.css?v=maker1">
+{estilo_inicio}{estilo_maker}</head>
 <body class="{classe_pagina}">
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
   <header>
@@ -114,8 +116,9 @@ def pagina(titulo, prefixo, conteudo, atual, scripts=""):
       <a class="marca-produto" href="{prefixo}index.html"{situacao if inicio else ""}><img class="marca-sinal" src="{prefixo}marca/cntrlbench.png" width="44" height="44" alt=""><span>CntrlBench</span></a>
       <a class="vinculo-poli" href="{ESCOLA}"><img class="poli" src="{prefixo}marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
     </div>
-    <nav class="menu" aria-label="Navegação principal"><div class="largura">
+    <nav class="menu menu-maker" aria-label="Navegação principal"><div class="largura">
       <a href="{prefixo}ferramentas.html"{situacao if atual == "ferramentas" else ""}>Ferramentas</a>
+      <a href="{prefixo}maker.html"{situacao if atual == "maker" else ""}>Maker</a>
       <a href="{prefixo}assuntos/"{situacao if atual == "assuntos" else ""}>Biblioteca</a>
       <a href="{prefixo}index.html#materiais">Materiais</a>
       <button type="button" class="menu-busca" data-buscar hidden>Buscar <kbd>Ctrl K</kbd></button>
@@ -321,7 +324,7 @@ def vitrine():
           <div class="diagrama-retorno">Retorno pelo sensor</div>
         </div>
         <label class="controle-retorno" hidden><input id="retorno-ensaio" type="checkbox" checked> Mostrar realimentação</label>
-        <ul class="links-demo"><li><a href="downloads/exemplos/malha-fechada.json" download>Baixar malha editável em JSON</a></li></ul>
+        <ul class="links-demo"><li><a href="maker.html">Editar no Maker</a></li><li><a href="downloads/exemplos/malha-fechada.json" download>Baixar malha editável em JSON</a></li></ul>
       </section>
     </section>"""
 
@@ -347,7 +350,7 @@ def ferramentas():
     conteudo = f"""
     <header class="faixa-interna faixa-ferramentas"><div class="largura largura-interna destaque-interno">
       <div><h1>Ferramentas em ação</h1><p>Compare a conversão MATLAB–Python, examine um ensaio de MPC e baixe uma malha editável.</p>
-      <a class="botao" href="index.html#caso">Testar o simulador de nível</a></div>
+      <a class="botao" href="maker.html">Abrir o Maker</a></div>
       <figure class="foto-interna"><img src="plantas/port-arthur-mobile.webp" width="720" height="490" alt="Torres e equipamentos iluminados da refinaria de Port Arthur"><figcaption>Port Arthur · <a href="https://commons.wikimedia.org/wiki/File:Industrial-720706_640.jpg">Carol M. Highsmith / Library of Congress</a></figcaption></figure>
     </div></header>
     <div class="miolo-interno largura largura-interna">
@@ -382,12 +385,12 @@ def fluxo_inicio():
             </section>
             <section class="fluxo-painel" id="fluxo-simular" aria-label="Simular">
               <div><h3>Compare estratégias na mesma planta</h3><p>Ajuste parâmetros e veja como a resposta muda. Compare estratégias clássicas, projeto em espaço de estados e MPC, e exporte os sinais para analisar os resultados.</p>
-                <a href="#caso">Experimentar o ensaio de nível</a></div>
-              <dl class="fluxo-comparacao"><div><dt>Controle PI</dt><dd>A abertura acompanha o erro de nível.</dd></div><div><dt>Válvula fixa</dt><dd>A abertura permanece no valor inicial.</dd></div></dl>
+                <a href="ferramentas.html#demo-simular">Ver o exemplo e os dados de MPC</a></div>
+              <figure class="fluxo-curva"><img src="marca/previa-mpc.png" width="900" height="300" loading="lazy" alt="Curvas de temperatura com e sem feedforward no ensaio de MPC"><figcaption>Temperatura (°C) ao longo do tempo (min).</figcaption></figure>
             </section>
             <section class="fluxo-painel" id="fluxo-diagramar" aria-label="Diagramar">
               <div><h3>Deixe a malha pronta para compartilhar</h3><p>Monte o diagrama de blocos, nomeie os sinais e exporte uma imagem para o relatório ou um JSON editável para a próxima revisão.</p>
-                <a href="ferramentas.html#demo-diagramar">Abrir o exemplo de malha</a></div>
+                <a href="maker.html">Montar um diagrama no Maker</a></div>
               <figure class="fluxo-malha">
                 <div class="diagrama-demo" aria-label="Referência, somador, controlador e planta"><span>Referência</span><i aria-hidden="true">›</i><span>Somador</span><i aria-hidden="true">›</i><span>Controle</span><i aria-hidden="true">›</i><span>Planta</span><div class="diagrama-retorno">Medição do sensor</div></div>
                 <figcaption>O sinal medido retorna ao somador e fecha a malha.</figcaption>
@@ -399,15 +402,9 @@ def fluxo_inicio():
     </section>"""
 
 
-OPCOES_NIVEL = ('<option value="vazao">Aumentar a vazão de saída</option>'
-                '<option value="referencia">Elevar o nível desejado</option>'
-                '<option value="limite">Limitar a abertura da válvula</option>')
-
-
-def desenho_nivel(classe, modo=""):
-    alvo = f' data-tanque-demo="{modo}"' if modo else ""
+def desenho_nivel(classe):
     return f"""
-          <div class="bancada-modelo {classe}" data-tanque-nivel{alvo} aria-hidden="true">
+          <div class="bancada-modelo {classe}" data-tanque-nivel aria-hidden="true">
             <i class="base-tanque"></i><i class="tubo-tanque tubo-entrada"></i><i class="tubo-tanque tubo-saida"></i>
             <i class="tanque-valvula valvula-entrada"></i><i class="tanque-valvula valvula-saida"></i>
             <i class="tanque-suporte tanque-suporte-esquerdo"></i><i class="tanque-suporte tanque-suporte-direito"></i>
@@ -415,60 +412,40 @@ def desenho_nivel(classe, modo=""):
           </div>"""
 
 
-def bancada_nivel():
-    return f"""
-    <section class="faixa-caso faixa-nivel" id="caso" aria-labelledby="titulo-caso">
-      <div class="largura largura-inicio">
-        <header class="nivel-cabecalho">
-          <h2 id="titulo-caso">Controle de nível em ação</h2>
-          <p>Dois tanques iguais começam com 50 cm de líquido. Abra uma saída extra e veja como o nível muda com uma válvula fixa e com controle automático.</p>
-        </header>
-        <div class="nivel-demo" data-simulador-nivel hidden>
-          <div class="nivel-iniciar">
-            <button class="botao" type="button" data-reproduzir-nivel>Abrir a saída extra</button>
-            <p>O ensaio mostra 30 minutos em poucos segundos.</p>
-          </div>
-          <div class="nivel-comparativo">
-            <div class="nivel-duelo" aria-label="Comparação entre os dois tanques">
-              <div class="lado-tanque lado-fixa"><h3>Válvula fixa</h3>
-                <div class="nivel-cena">{desenho_nivel("bancada-modelo-lab", "fixa")}</div>
-                <p class="nivel-numero" data-visor-nivel="nivelFixo">50,0 cm</p><p>Abertura <span data-visor-nivel="aberturaFixa">37,6%</span></p>
-              </div>
-              <div class="lado-tanque lado-pi"><h3>Controle PI</h3>
-                <div class="nivel-cena">{desenho_nivel("bancada-modelo-lab", "pi")}</div>
-                <p class="nivel-numero" data-visor-nivel="nivelPI">50,0 cm</p><p>Abertura <span data-visor-nivel="aberturaPI">37,6%</span></p>
-              </div>
-            </div>
-            <div class="nivel-resultados">
-              <div class="nivel-graficos"><figure><figcaption>Nível ao longo do tempo <span>cm</span></figcaption><canvas data-grafico-nivel="nivel" role="img" aria-label="Nível dos tanques em centímetros ao longo do ensaio"></canvas></figure></div>
-              <div class="legenda nivel-legenda"><span><i class="legenda-ff"></i> Controle PI</span><span><i></i> Válvula fixa</span><span><i class="legenda-ref"></i> Nível desejado</span></div>
-              <p class="nivel-tempo">Tempo simulado <strong data-visor-nivel="tempo">0,0 min</strong></p>
-            </div>
-          </div>
-          <p class="nivel-retorno" id="status-nivel" role="status">Pronto. Os dois tanques estão em equilíbrio.</p>
-          <details class="nivel-ajustes">
-            <summary>Cenários, linha do tempo e dados</summary>
-            <div class="nivel-ajustes-conteudo">
-              <div class="nivel-escolhas">
-                <label for="cenario-nivel">Cenário</label><select id="cenario-nivel" aria-describedby="detalhe-cenario">{OPCOES_NIVEL}</select>
-                <p id="detalhe-cenario">A saída drena mais 55 L/min a partir do minuto 4.</p>
-                <div class="nivel-transporte"><label for="tempo-nivel">Linha do tempo <output for="tempo-nivel" data-visor-nivel="tempo" aria-live="off">0,0 min</output></label><input id="tempo-nivel" type="range" min="0" max="600" step="1" value="0"></div>
-                <div class="nivel-botoes"><button class="botao neutro" type="button" id="reiniciar-nivel">Reiniciar</button><button class="nivel-download" type="button" id="exportar-nivel">Baixar dados (CSV)</button></div>
-                <p class="nivel-comparacao">IAE em cm·min · PI <span data-visor-nivel="iaePI">0,0</span> · Fixa <span data-visor-nivel="iaeFixo">0,0</span></p>
-              </div>
-              <div class="nivel-graficos"><figure><figcaption>Abertura da válvula <span>%</span></figcaption><canvas data-grafico-nivel="abertura" role="img" aria-label="Abertura da válvula em porcentagem e limite de atuação ao longo do ensaio"></canvas></figure></div>
-            </div>
-          </details>
+def chamada_maker():
+    return """
+    <section class="faixa-maker" id="maker" aria-labelledby="titulo-maker">
+      <span id="caso" aria-hidden="true"></span>
+      <div class="largura largura-inicio chamada-maker">
+        <div class="chamada-maker-texto">
+          <h2 id="titulo-maker">Da ideia à malha de controle</h2>
+          <p>Use o Maker para montar diagramas de blocos no navegador. Adicione componentes, conecte os sinais e baixe uma imagem para o relatório ou um arquivo editável para continuar depois.</p>
+          <div class="maker-acoes-inicio"><a class="botao" href="maker.html">Abrir o Maker de diagramas</a><a href="downloads/exemplos/malha-fechada.json" download>Baixar malha de exemplo (JSON)</a></div>
         </div>
-        <noscript><p>Ative JavaScript para experimentar a simulação no navegador.</p></noscript>
-        <details class="nivel-metodo"><summary>Modelo e hipóteses do ensaio</summary>
-          <p>O balanço de volume é <code>A·dh/dt = Qentrada − Qsaída</code>. O tanque tem área de 1 m² e altura de 1 m. A entrada é proporcional à abertura, até 320 L/min. A saída por gravidade segue <code>0,17√h</code> em m³/min, com o nível em metros. Nos dois modos, o tanque parte de 50 cm em equilíbrio.</p>
-          <p>O PI usa Kp = 2,6 m⁻¹ e Ki = 0,8 (m·min)⁻¹, com integração condicional quando o atuador satura. O modelo avança por Euler com passo de 0,05 min. O IAE soma o erro absoluto a partir da mudança no minuto 4.</p>
-          <ul>{links([("APMonitor · Balanço e controle de nível em tanque", "https://apmonitor.com/apps/level/instructions.php"),
-            ("MathWorks · Integração condicional em controladores PID", "https://www.mathworks.com/help/simulink/slref/anti-windup-control-using-a-pid-controller.html")])}</ul>
-        </details>
+        <figure class="maker-previa">
+          <figcaption>Malha de realimentação</figcaption>
+          <div class="maker-diagrama" role="img" aria-label="Uma referência entra no somador, que envia o erro ao controlador. O controlador atua na planta e a saída volta ao somador pelo sensor.">
+            <div class="maker-trajeto"><span>Referência</span><i aria-hidden="true">→</i><span>Somador</span><i aria-hidden="true">→</i><span>Controle</span><i aria-hidden="true">→</i><span>Planta</span></div>
+            <div class="maker-retorno"><i aria-hidden="true">↑</i><span>Sensor</span></div>
+          </div>
+        </figure>
       </div>
     </section>"""
+
+
+def maker():
+    conteudo = """
+    <header class="faixa-interna faixa-editor"><div class="largura largura-interna">
+      <h1>Maker de diagramas</h1>
+      <p>Comece com a malha de exemplo ou com uma folha vazia. Adicione blocos, conecte os sinais e exporte o resultado.</p>
+    </div></header>
+    <section class="largura largura-interna area-maker" aria-label="Editor de diagramas">
+      <p class="maker-armazenamento">O rascunho fica salvo neste navegador. Salve um JSON para abrir o projeto em outro computador.</p>
+      <div id="editor-maker"></div>
+      <noscript><p>Ative o JavaScript para usar o editor. <a href="downloads/exemplos/malha-fechada.json" download>Baixar malha de exemplo em JSON</a>.</p></noscript>
+    </section>"""
+    return pagina("Maker de diagramas", "./", conteudo, "maker",
+                  '<script type="module" src="maker-editor.js?v=maker1"></script>')
 
 
 def inicio(itens):
@@ -483,7 +460,7 @@ def inicio(itens):
         <p class="hero-descricao">Ferramentas para Controle</p>
         <h1 id="titulo-inicio">Controle de processos<span>na prática</span></h1>
         <p class="hero-resumo">Converta projetos MATLAB para Python, teste como a planta responde e leve as curvas e a malha para o seu próximo projeto.</p>
-        <div class="hero-acoes"><a class="botao acao-bancada" href="#caso">Experimentar o simulador <span aria-hidden="true">↘</span></a>{baixar} class="botao acao-download">Baixar para Windows</a></div>
+        <div class="hero-acoes"><a class="botao acao-bancada" href="maker.html">Abrir o Maker <span aria-hidden="true">↗</span></a>{baixar} class="botao acao-download">Baixar para Windows</a></div>
       </div>
       <div class="largura largura-inicio hero-cena hero-cena-ciclo">
 {desenho_nivel("bancada-modelo-hero bancada-ciclo")}
@@ -502,7 +479,7 @@ def inicio(itens):
       </figure>
     </section>
 {fluxo_inicio()}
-{bancada_nivel()}
+{chamada_maker()}
     <section class="faixa-recursos" aria-labelledby="titulo-recursos">
       <div class="largura largura-inicio recursos-layout">
         <div>
@@ -527,8 +504,7 @@ def inicio(itens):
     </section>"""
     return pagina("Ferramentas para Controle", "./", conteudo, "inicio",
                   '<script src="inicio.js?v=nivel1" defer></script>\n'
-                  '  <script src="cena.js?v=nivel1" defer></script>\n'
-                  '  <script type="module" src="tanque-demo.mjs?v=demo1"></script>')
+                  '  <script src="cena.js?v=maker1" defer></script>')
 
 
 def main():
@@ -547,14 +523,15 @@ def main():
     pasta.mkdir(exist_ok=True)
     (DOCS/"index.html").write_text(inicio(itens), encoding="utf-8", newline="\n")
     (DOCS/"ferramentas.html").write_text(ferramentas(), encoding="utf-8", newline="\n")
+    (DOCS/"maker.html").write_text(maker(), encoding="utf-8", newline="\n")
+    copyfile(RAIZ/"toolbox-controle/site/diagramas.js", DOCS/"maker-core.js")
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
     for item in itens:
         (pasta/f'{item["slug"]}.html').write_text(roteiro(item, itens), encoding="utf-8", newline="\n")
     indice_busca = [
-        {"titulo": "Simulador de nível do tanque", "grupo": "Ferramentas", "url": "index.html#caso", "termos": "PI válvula tanque balanço"},
         {"titulo": "Converter MATLAB para Python", "grupo": "Ferramentas", "url": "ferramentas.html#demo-converter"},
         {"titulo": "Reproduzir ensaio MPC", "grupo": "Ferramentas", "url": "ferramentas.html#ensaio-mpc"},
-        {"titulo": "Editor de diagramas", "grupo": "Ferramentas", "url": "ferramentas.html#demo-diagramar"},
+        {"titulo": "Maker de diagramas de blocos", "grupo": "Ferramentas", "url": "maker.html", "termos": "editor malha exportar svg png json"},
         {"titulo": "Instalar o CntrlBench", "grupo": "Instalação", "url": "index.html#instalacao"},
     ]
     indice_busca.extend({

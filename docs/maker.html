@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3667">
+  <title>Maker de diagramas · CntrlBench</title>
+  <link rel="icon" type="image/png" href="./marca/cntrlbench-aba.png">
+  <link rel="stylesheet" href="./estilo.css?v=maker1">
+  <link rel="stylesheet" href="./internas.css?v=nivel1">
+  <link rel="stylesheet" href="./maker.css?v=maker1">
+</head>
+<body class="pagina-interna">
+  <a class="pular" href="#conteudo">Ir ao conteúdo</a>
+  <header>
+    <div class="cabecalho largura">
+      <a class="marca-produto" href="./index.html"><img class="marca-sinal" src="./marca/cntrlbench.png" width="44" height="44" alt=""><span>CntrlBench</span></a>
+      <a class="vinculo-poli" href="https://eng.ufba.br/"><img class="poli" src="./marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
+    </div>
+    <nav class="menu menu-maker" aria-label="Navegação principal"><div class="largura">
+      <a href="./ferramentas.html">Ferramentas</a>
+      <a href="./maker.html" aria-current="page">Maker</a>
+      <a href="./assuntos/">Biblioteca</a>
+      <a href="./index.html#materiais">Materiais</a>
+      <button type="button" class="menu-busca" data-buscar hidden>Buscar <kbd>Ctrl K</kbd></button>
+    </div></nav>
+  </header>
+  <main id="conteudo">
+
+    <header class="faixa-interna faixa-editor"><div class="largura largura-interna">
+      <h1>Maker de diagramas</h1>
+      <p>Comece com a malha de exemplo ou com uma folha vazia. Adicione blocos, conecte os sinais e exporte o resultado.</p>
+    </div></header>
+    <section class="largura largura-interna area-maker" aria-label="Editor de diagramas">
+      <p class="maker-armazenamento">O rascunho fica salvo neste navegador. Salve um JSON para abrir o projeto em outro computador.</p>
+      <div id="editor-maker"></div>
+      <noscript><p>Ative o JavaScript para usar o editor. <a href="downloads/exemplos/malha-fechada.json" download>Baixar malha de exemplo em JSON</a>.</p></noscript>
+    </section>
+  </main>
+  <footer><div class="largura rodape">
+    <a href="https://www.ufba.br/"><img src="./marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
+    <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">GitHub</a>
+    <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
+  </div></footer>
+  <dialog class="busca-rapida" aria-labelledby="titulo-busca" data-raiz="./">
+    <form method="dialog" class="busca-rapida-cabecalho">
+      <h2 id="titulo-busca">Buscar no CntrlBench</h2>
+      <button class="botao neutro compacto" type="submit">Fechar</button>
+    </form>
+    <label for="pesquisa-geral">Assunto ou ferramenta</label>
+    <input id="pesquisa-geral" type="search" placeholder="Ex.: MPC, cascata ou converter MATLAB" autocomplete="off">
+    <p class="busca-contagem" role="status"></p>
+    <ul class="busca-resultados"></ul>
+  </dialog>
+  <script type="module" src="./busca-rapida.js"></script>
+<script type="module" src="maker-editor.js?v=maker1"></script>
+</body>
+</html>

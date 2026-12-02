@@ -7,6 +7,8 @@ const TIPOS = {
 const CHAVE = "toolbox-controle-diagrama-v1";
 const rotulo = id => TIPOS[id] || "Bloco";
 const inteiro = (valor, maximo) => Math.max(0,Math.min(maximo,Math.round(valor)));
+const fundoBloco = "#ecf1f5";
+const contornoBloco = "#829bb1";
 
 function inicial() {
   return {
@@ -80,17 +82,31 @@ function desenho(folha, dados, selecionado) {
   for (const seta of dados.conexoes) {
     const a = locais.get(seta.de), b=locais.get(seta.para);
     const direita = a.x <= b.x;
-    const x1=a.x+(direita?BLOCO_L:0), x2=b.x+(direita?0:BLOCO_L);
-    const y1=a.y+BLOCO_A/2, y2=b.y+BLOCO_A/2;
-    const meio=(x1+x2)/2;
-    folha.append(svgElemento("path",{d:`M ${x1} ${y1} H ${meio} V ${y2} H ${x2}`,fill:"none",stroke:"#345572","stroke-width":2,"marker-end":"url(#ponta)"}));
-    if (seta.nome) folha.append(svgElemento("text",{x:meio+5,y:y1-8,fill:"#476078","font-family":"Segoe UI,Arial,sans-serif","font-size":12},seta.nome));
+    let caminho, legendaX, legendaY;
+    if (Math.abs(a.y-b.y) >= BLOCO_A+24) {
+      // Portas separadas de entrada e saída mantêm a realimentação legível.
+      const abaixo=a.y<b.y;
+      const x1=a.x+BLOCO_L*(direita ? .68 : .32), x2=b.x+BLOCO_L*(direita ? .32 : .68);
+      const y1=a.y+(abaixo?BLOCO_A:0), y2=b.y+(abaixo?0:BLOCO_A);
+      const meio=(y1+y2)/2;
+      caminho=`M ${x1} ${y1} V ${meio} H ${x2} V ${y2}`;
+      legendaX=(x1+x2)/2; legendaY=meio-7;
+    } else {
+      const x1=a.x+(direita?BLOCO_L:0), x2=b.x+(direita?0:BLOCO_L);
+      const y1=a.y+BLOCO_A/2, y2=b.y+BLOCO_A/2;
+      const meio=(x1+x2)/2;
+      caminho=`M ${x1} ${y1} H ${meio} V ${y2} H ${x2}`;
+      legendaX=meio; legendaY=Math.min(y1,y2)-7;
+    }
+    folha.append(svgElemento("path",{d:caminho,fill:"none",stroke:"#345572","stroke-width":2,"marker-end":"url(#ponta)"}));
+    if (seta.nome) folha.append(svgElemento("text",{x:legendaX,y:legendaY,"text-anchor":"middle",fill:"#476078","font-family":"Segoe UI,Arial,sans-serif","font-size":12},seta.nome));
   }
   for(const bloco of dados.blocos) {
-    const grupo=svgElemento("g",{"data-bloco":bloco.id,transform:`translate(${bloco.x} ${bloco.y})`});
+    const ativo=selecionado===bloco.id;
+    const grupo=svgElemento("g",{"data-bloco":bloco.id,"data-ativo":String(ativo),transform:`translate(${bloco.x} ${bloco.y})`});
     grupo.append(svgElemento("rect",{x:0,y:0,width:BLOCO_L,height:BLOCO_A,rx:1,
-      fill:selecionado===bloco.id?"#d8e8f6":"#ecf1f5",
-      stroke:selecionado===bloco.id?"#0b3667":"#829bb1","stroke-width":2}));
+      fill:ativo?"#d8e8f6":fundoBloco,
+      stroke:ativo?"#0b3667":contornoBloco,"stroke-width":2}));
     const texto=svgElemento("text",{x:BLOCO_L/2,y:30,"text-anchor":"middle",fill:"#26374a",
       "font-family":"Segoe UI,Arial,sans-serif","font-size":13,"font-weight":600},bloco.nome);
     const titulo=svgElemento("title",{},bloco.nome);
@@ -103,8 +119,48 @@ function desenho(folha, dados, selecionado) {
   }
 }
 
-export function montarMaker(pai) {
-  pai.innerHTML = `
+function makerNaWeb() {
+  const paleta=Object.entries(TIPOS).map(([id,nome])=>`<button type="button" data-adicionar-tipo="${id}"><span aria-hidden="true">+</span> ${nome}</button>`).join("");
+  return `<div class="maker-editor">
+    <header class="maker-barra">
+      <div><button type="button" class="botao neutro" data-acao="nova">Nova folha</button><button type="button" class="botao neutro" data-acao="exemplo">Abrir exemplo</button><button type="button" class="botao neutro" data-acao="desfazer" disabled>Desfazer</button></div>
+      <label class="maker-importar">Abrir JSON<input data-abrir type="file" accept=".json,application/json"></label>
+    </header>
+    <div class="maker-mesa">
+      <section class="maker-folha" aria-labelledby="mesa-titulo">
+        <div class="maker-mesa-cabecalho"><h2 id="mesa-titulo">Diagrama</h2><div><button type="button" class="botao neutro maker-ajustar" data-acao="ajustar">Ver folha inteira</button><button type="button" class="botao neutro" data-acao="ligar" aria-pressed="false">Ligar blocos</button></div></div>
+        <div class="maker-paleta" role="group" aria-label="Adicionar blocos">${paleta}</div>
+        <p class="maker-modo" data-instrucao>Arraste um bloco para mover. Use “Ligar blocos” e selecione a origem e o destino.</p>
+        <div class="maker-janela" role="region" aria-label="Área de desenho" tabindex="0"><svg class="folha" role="img" aria-label="Diagrama de blocos do projeto"></svg><p class="maker-vazio" data-vazio hidden>Adicione um bloco para começar.</p></div>
+        <div class="maker-exportar"><p class="status" role="status"></p><div>
+          <button class="botao neutro" data-acao="svg" type="button">Baixar SVG</button>
+          <button class="botao" data-acao="png" type="button">Baixar PNG</button>
+          <button class="botao neutro" data-acao="json" type="button">Salvar JSON editável</button>
+        </div></div>
+      </section>
+      <aside class="maker-inspetor" aria-label="Propriedades e ligações">
+        <h2>Editar bloco</h2>
+        <label class="campo">Bloco selecionado<select data-selecao></select></label>
+        <label class="campo">Nome do bloco<input data-nome maxlength="24"></label>
+        <details class="maker-posicao"><summary>Posição do bloco</summary><div class="linhas">
+          <label class="campo">Posição X<input data-x type="number" min="0" max="670" step="1"></label>
+          <label class="campo">Posição Y<input data-y type="number" min="0" max="350" step="1"></label>
+        </div></details>
+        <button class="botao neutro" data-acao="remover" type="button">Remover bloco</button>
+        <hr>
+        <h2>Conexões</h2>
+        <label class="campo">Conectar ao bloco<select data-destino></select></label>
+        <label class="campo">Nome do sinal<input data-sinal maxlength="16" placeholder="Opcional"></label>
+        <button class="botao neutro" data-acao="conectar" type="button">Criar conexão</button>
+        <label class="campo maker-arestas">Conexões existentes<select data-arestas></select></label>
+        <button class="botao neutro" data-acao="desconectar" type="button">Remover conexão</button>
+      </aside>
+    </div>
+  </div>`;
+}
+
+export function montarMaker(pai, { web = false } = {}) {
+  pai.innerHTML = web ? makerNaWeb() : `
     <div class="edicao">
       <div class="painel">
         <h2>Folha do diagrama</h2>
@@ -145,13 +201,19 @@ export function montarMaker(pai) {
   const selecao=buscar("selecao"), destino=buscar("destino"), arestas=buscar("arestas");
   const nome=buscar("nome"), x=buscar("x"), y=buscar("y");
   const sinal=buscar("sinal");
+  const chave=web ? "cntrlbench-maker-web-v1" : CHAVE;
+  const historico=[];
   let dados;
-  try { dados=validar(JSON.parse(localStorage.getItem(CHAVE))); } catch { dados=inicial(); }
+  try { dados=validar(JSON.parse(localStorage.getItem(chave))); } catch { dados=inicial(); }
   let selecionado=dados.blocos[0]?.id;
   let arraste=null;
+  let ligando=false;
+  let origem="";
+  let armazenamento=true;
 
   function anunciar(texto, erro=false) {
-    status.textContent=texto;
+    const aviso=armazenamento ? "" : "O navegador não salvou o rascunho. Salve um JSON para guardar o projeto.";
+    status.textContent=[texto,aviso].filter(Boolean).join(" ");
     status.classList.toggle("erro",erro);
   }
 
@@ -160,10 +222,10 @@ export function montarMaker(pai) {
     select.replaceChildren(...itens.map(([id,texto])=>new Option(texto,id)));
     if(itens.some(([id])=>id===anterior)) select.value=anterior;
   }
-  listar(buscar("tipo"),Object.entries(TIPOS));
+  if (!web) listar(buscar("tipo"),Object.entries(TIPOS));
   function persistir() {
-    try { localStorage.setItem(CHAVE, JSON.stringify(dados)); }
-    catch { anunciar("Salve o projeto em JSON para manter uma cópia."); }
+    try { localStorage.setItem(chave, JSON.stringify(dados)); armazenamento=true; }
+    catch { armazenamento=false; anunciar(""); }
   }
   function atualizar() {
     desenho(folha,dados,selecionado);
@@ -175,22 +237,36 @@ export function montarMaker(pai) {
     const bloco=dados.blocos.find(b=>b.id===selecionado);
     [nome,x,y].forEach(campo=>campo.disabled=!bloco);
     nome.value=bloco?.nome ?? ""; x.value=bloco?.x ?? ""; y.value=bloco?.y ?? "";
+    if (web) {
+      buscar("vazio").hidden=dados.blocos.length>0;
+      const bloquear={remover:!bloco, conectar:!bloco||!destino.value, desconectar:!dados.conexoes.length,
+        ligar:dados.blocos.length<2, desfazer:!historico.length,
+        png:!dados.blocos.length, svg:!dados.blocos.length};
+      for(const [id,valor] of Object.entries(bloquear)) botao(id).disabled=valor;
+    }
   }
-  function acao(id,agir) { pai.querySelector(`[data-acao="${id}"]`).addEventListener("click",agir); }
+  const botao=id=>pai.querySelector(`[data-acao="${id}"]`);
+  function acao(id,agir) { botao(id).addEventListener("click",agir); }
+  function lembrar() {
+    if (!web) return;
+    historico.push(JSON.stringify(dados));
+    if (historico.length>30) historico.shift();
+  }
 
   selecao.addEventListener("change",()=>{selecionado=selecao.value; atualizar();});
   [nome,x,y].forEach(campo=>campo.addEventListener("change",()=>{
     const bloco=dados.blocos.find(b=>b.id===selecionado);
     if(!bloco) return;
+    lembrar();
     bloco.nome=nome.value.trim() || rotulo(bloco.tipo);
-    if(x.value!=="") bloco.x=inteiro(x.valueAsNumber,LARGURA-BLOCO_L);
-    if(y.value!=="") bloco.y=inteiro(y.valueAsNumber,ALTURA-BLOCO_A);
+    if(Number.isFinite(x.valueAsNumber)) bloco.x=inteiro(x.valueAsNumber,LARGURA-BLOCO_L);
+    if(Number.isFinite(y.valueAsNumber)) bloco.y=inteiro(y.valueAsNumber,ALTURA-BLOCO_A);
     persistir(); atualizar();
   }));
-  acao("adicionar",()=>{
+  function adicionar(tipo) {
     if(dados.blocos.length>=40) return anunciar("O limite da folha é de 40 blocos.",true);
+    lembrar();
     const numero = Array.from({length:41},(_,i)=>i+1).find(i=>!dados.blocos.some(b=>b.id===`b${i}`));
-    const tipo=buscar("tipo").value;
     selecionado=`b${numero}`;
     const lugares = Array.from({length:20}, (_, i) => ({
       x:25 + (i % 4) * 180,
@@ -201,50 +277,107 @@ export function montarMaker(pai) {
     )) ?? lugares[(numero-1) % lugares.length];
     dados.blocos.push({id:selecionado,tipo,nome:rotulo(tipo),...lugar});
     persistir(); atualizar(); anunciar("Bloco adicionado.");
-  });
+  }
+  if (web) {
+    for (const item of pai.querySelectorAll("[data-adicionar-tipo]")) {
+      item.addEventListener("click",()=>{modoLigacao(false); adicionar(item.dataset.adicionarTipo);});
+    }
+  } else acao("adicionar",()=>adicionar(buscar("tipo").value));
   acao("remover",()=>{
     if(!selecionado) return;
+    lembrar();
+    modoLigacao(false);
     dados.blocos=dados.blocos.filter(b=>b.id!==selecionado);
     dados.conexoes=dados.conexoes.filter(a=>a.de!==selecionado && a.para!==selecionado);
     selecionado=dados.blocos[0]?.id;
     persistir(); atualizar(); anunciar("Bloco removido com suas conexões.");
   });
-  acao("conectar",()=>{
-    if(!selecionado || !destino.value) return anunciar("Adicione pelo menos dois blocos.",true);
+  function conectar(de,para) {
+    if(!de || !para) return anunciar("Adicione pelo menos dois blocos.",true);
+    if(de===para) return anunciar("Escolha um bloco diferente como destino.",true);
     if(dados.conexoes.length>=120) return anunciar("O limite da folha é de 120 conexões.",true);
-    if(dados.conexoes.some(a=>a.de===selecionado && a.para===destino.value)) return anunciar("Essa conexão já existe.",true);
-    dados.conexoes.push({de:selecionado,para:destino.value,nome:sinal.value.trim()});
+    if(dados.conexoes.some(a=>a.de===de && a.para===para)) return anunciar("Essa conexão já existe.",true);
+    lembrar();
+    dados.conexoes.push({de,para,nome:sinal.value.trim()});
+    if(web) sinal.value="";
     persistir(); atualizar(); anunciar("Conexão criada.");
-  });
+  }
+  acao("conectar",()=>conectar(selecionado,destino.value));
   acao("desconectar",()=>{
     if(arestas.value==="") return;
+    lembrar();
     dados.conexoes.splice(Number(arestas.value),1);
     persistir(); atualizar(); anunciar("Conexão removida.");
   });
+
+  function modoLigacao(ativo) {
+    if (!web) return;
+    ligando=ativo;
+    origem="";
+    folha.dataset.modo=ativo ? "ligar" : "mover";
+    botao("ligar").setAttribute("aria-pressed",String(ativo));
+    buscar("instrucao").textContent=ativo ? "Selecione o bloco de origem." : "Arraste um bloco para mover. Use “Ligar blocos” e selecione a origem e o destino.";
+  }
+  if (web) {
+    acao("ligar",()=>modoLigacao(!ligando));
+    acao("ajustar",()=>{
+      const janela=folha.parentElement;
+      const ajustada=janela.toggleAttribute("data-ajuste");
+      if(ajustada) janela.scrollLeft=0;
+      botao("ajustar").textContent=ajustada ? "Ampliar folha" : "Ver folha inteira";
+    });
+    pai.addEventListener("keydown",evento=>{if(evento.key==="Escape"&&ligando) modoLigacao(false);});
+    function abrir(projeto, mensagem) {
+      lembrar(); modoLigacao(false); dados=projeto; selecionado=dados.blocos[0]?.id;
+      persistir(); atualizar(); anunciar(mensagem);
+    }
+    acao("nova",()=>abrir({blocos:[],conexoes:[]},"Folha vazia. Use Desfazer para voltar."));
+    acao("exemplo",()=>abrir(inicial(),"Malha de exemplo aberta."));
+    acao("desfazer",()=>{
+      if(!historico.length) return;
+      modoLigacao(false); dados=JSON.parse(historico.pop()); selecionado=dados.blocos[0]?.id;
+      persistir(); atualizar(); anunciar("Última alteração desfeita.");
+    });
+  }
 
   function posicao(evento) {
     return new DOMPoint(evento.clientX,evento.clientY).matrixTransform(folha.getScreenCTM().inverse());
   }
   folha.addEventListener("pointerdown",evento=>{
+    if(evento.button!==0 || arraste) return;
     const id=evento.target.closest("[data-bloco]")?.dataset.bloco;
     const bloco=dados.blocos.find(b=>b.id===id);
     if(!bloco) return;
+    if(ligando) {
+      if(!origem) {
+        origem=id; selecionado=id; atualizar();
+        buscar("instrucao").textContent=`Origem: ${bloco.nome}. Selecione o bloco de destino.`;
+      } else if(origem!==id) {
+        const de=origem; modoLigacao(false); conectar(de,id);
+      }
+      return;
+    }
     const ponto=posicao(evento);
-    arraste={bloco,dx:ponto.x-bloco.x,dy:ponto.y-bloco.y};
+    arraste={bloco,dx:ponto.x-bloco.x,dy:ponto.y-bloco.y,moveu:false,id:evento.pointerId};
     selecionado=id;
     folha.setPointerCapture(evento.pointerId);
     atualizar();
   });
   folha.addEventListener("pointermove",evento=>{
-    if(!arraste) return;
+    if(!arraste || arraste.id!==evento.pointerId) return;
     const ponto=posicao(evento);
-    arraste.bloco.x=inteiro(ponto.x-arraste.dx,LARGURA-BLOCO_L);
-    arraste.bloco.y=inteiro(ponto.y-arraste.dy,ALTURA-BLOCO_A);
+    const novoX=inteiro(ponto.x-arraste.dx,LARGURA-BLOCO_L), novoY=inteiro(ponto.y-arraste.dy,ALTURA-BLOCO_A);
+    if(arraste.bloco.x===novoX&&arraste.bloco.y===novoY) return;
+    if(!arraste.moveu) { lembrar(); arraste.moveu=true; }
+    arraste.bloco.x=novoX;
+    arraste.bloco.y=novoY;
     atualizar();
   });
-  function finalizar() {
-    if(!arraste) return;
-    arraste=null; persistir();
+  function finalizar(evento) {
+    if(!arraste || arraste.id!==evento.pointerId) return;
+    const moveu=arraste.moveu;
+    arraste=null;
+    if(moveu) persistir();
   }
   folha.addEventListener("pointerup",finalizar);
   folha.addEventListener("pointercancel",finalizar);
@@ -253,6 +386,9 @@ export function montarMaker(pai) {
   function imagemSVG() {
     const copia=folha.cloneNode(true);
     copia.removeAttribute("class");
+    copia.removeAttribute("data-modo");
+    const selecao=copia.querySelector('[data-ativo="true"] rect');
+    if(selecao){selecao.setAttribute("fill",fundoBloco); selecao.setAttribute("stroke",contornoBloco);}
     copia.setAttribute("width",LARGURA); copia.setAttribute("height",ALTURA);
     return new Blob([new XMLSerializer().serializeToString(copia)],{type:"image/svg+xml"});
   }
@@ -276,7 +412,8 @@ export function montarMaker(pai) {
     if(!arquivo) return;
     try {
       if(arquivo.size>100000) throw new Error("O arquivo JSON excede 100 kB.");
-      dados=validar(JSON.parse(await arquivo.text()));
+      const projeto=validar(JSON.parse(await arquivo.text()));
+      lembrar(); modoLigacao(false); dados=projeto;
       selecionado=dados.blocos[0]?.id;
       persistir(); atualizar(); anunciar("Projeto carregado.");
     } catch(erro){ anunciar(erro.message,true); }
