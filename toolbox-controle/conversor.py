@@ -36,10 +36,16 @@ FUNCOES = {
     "tfdata": ("_matlab.tfdata", {1, 2}), "ssdata": ("_matlab.ssdata", {1}),
     "eig": ("_matlab.eig", {1}), "inv": ("np.linalg.inv", {1}),
     "sum": ("_matlab.soma", {1, 2}), "fix": ("np.trunc", {1}),
+    # System Identification Toolbox (modelos de processo), em _identificacao.py
+    "iddata": ("_ident.iddata", {3}), "idproc": ("_ident.idproc", {1}),
+    "pem": ("_ident.pem", {2}), "idsim": ("_ident.idsim", {2}),
+    "compare": ("_ident.compare", {2, 3, 4}), "getpvec": ("_ident.getpvec", {1}),
 }
 RESERVADOS = {"np", "scipy", "control", "plt", "print", "locals"}
 MULTIPLAS_SAIDAS = {"lqr": 3, "dlqr": 3, "step": 3, "ode45": 2, "fsolve": 4,
-                   "tfdata": 2, "ssdata": 4}
+                   "tfdata": 2, "ssdata": 4, "compare": 2}
+IDENTIFICACAO = {"iddata", "idproc", "pem", "idsim"}
+CADEIA = re.compile(fr"({IDENTIFICADOR})\s*=\s*(iddata|idproc|pem|idsim)\s*\((.*)\)", re.S)
 GRAFICOS = {"figure", "subplot", "plot", "xlabel", "ylabel", "legend", "title", "grid"}
 
 
@@ -239,10 +245,6 @@ class LeitorExpressao:
             sem_adaptador = {
                 "mpc": "Objeto do MATLAB Model Predictive Control Toolbox. Horizontes, pesos e restrições exigem um adaptador de modelo.",
                 "setmpcsignals": "Classificação de sinais de MPC depende do adaptador de modelo.",
-                "iddata": "Modelo de ensaios da System Identification Toolbox precisa de um adaptador de dados.",
-                "idproc": "Objeto da System Identification Toolbox precisa de um estimador Python explícito.",
-                "pem": "Estimador por erro de predição exige mapeamento do critério e da estrutura de modelo.",
-                "idsim": "Simulação com modelo identificado depende de um equivalente Python validado.",
             }
             if nome in sem_adaptador:
                 raise ValueError(sem_adaptador[nome])
@@ -310,6 +312,77 @@ class LeitorExpressao:
             if self.perto == "]":
                 self.tirar("]")
                 return Expressao(f"_matlab.bloco([{', '.join(linhas)}])", "matriz")
+
+
+def dividir_argumentos(texto):
+    """Separa os argumentos de uma chamada no nível de topo. None se os parênteses não fecham."""
+    partes, nivel, atual, aspas = [], 0, "", False
+    for caractere in texto:
+        if caractere == "'" and (aspas or not atual.rstrip()[-1:].isalnum()):
+            aspas = not aspas
+        elif not aspas and caractere in "([{":
+            nivel += 1
+        elif not aspas and caractere in ")]}":
+            nivel -= 1
+            if nivel < 0:
+                return None
+        if caractere == "," and nivel == 0 and not aspas:
+            partes.append(atual.strip())
+            atual = ""
+        else:
+            atual += caractere
+    if nivel != 0 or aspas:
+        return None
+    partes.append(atual.strip())
+    return partes
+
+
+def cadeia_identificacao(lista, inicio, auxiliares):
+    """Reconhece iddata → idproc → pem (→ idsim) em instruções seguidas.
+
+    Devolve (próximo índice, passos) ou None. Cada passo é (linha, destino, função, argumentos).
+    """
+    passos, j = [], inicio
+    while j < len(lista):
+        numero, trecho, _ = lista[j]
+        if not trecho:
+            j += 1
+            continue
+        achado = CADEIA.fullmatch(trecho.strip())
+        argumentos = dividir_argumentos(achado.group(3)) if achado else None
+        if not achado or argumentos is None:
+            break
+        passos.append((numero, achado.group(1), achado.group(2), argumentos))
+        j += 1
+    while passos and not lista[j - 1][1]:
+        j -= 1
+    funcoes = [passo[2] for passo in passos]
+    if (funcoes.count("idproc") != 1 or funcoes.count("pem") != 1 or not 1 <= funcoes.count("iddata") <= 2
+            or funcoes.count("idsim") > 1):
+        return None
+    destinos = [passo[1] for passo in passos]
+    if len(set(destinos)) != len(destinos) or any(d in auxiliares for d in destinos):
+        return None
+    por_funcao = {}
+    for passo in passos:
+        por_funcao.setdefault(passo[2], []).append(passo)
+    estrutura, pem = por_funcao["idproc"][0], por_funcao["pem"][0]
+    if len(estrutura[3]) != 1 or len(pem[3]) != 2 or pem[3][1] != estrutura[1]:
+        return None
+    dados = {passo[1]: passo for passo in por_funcao["iddata"]}
+    if pem[3][0] not in dados or any(len(passo[3]) != 3 for passo in dados.values()):
+        return None
+    simulacao = por_funcao.get("idsim", [None])[0]
+    if simulacao and (len(simulacao[3]) != 2 or simulacao[3][1] != pem[1]):
+        return None
+    # Os argumentos não podem depender de outros destinos da cadeia (tudo vira uma chamada só).
+    permitidos = {pem[3][0], pem[3][1], pem[1]}
+    for passo in passos:
+        for argumento in passo[3]:
+            usados = set(re.findall(IDENTIFICADOR, re.sub(STRING, "", argumento)))
+            if usados & (set(destinos) - permitidos):
+                return None
+    return j, passos
 
 
 def combinar(operador, esquerda, direita):
@@ -435,8 +508,12 @@ def explicar_instrucao(trecho):
     return "Instrução fora da cobertura de atribuições e funções numéricas simples."
 
 
-def traduzir(texto, auxiliares=None):
-    """Retorna código, diagnósticos e nomes de funções do projeto referenciadas."""
+def traduzir(texto, auxiliares=None, externas=None):
+    """Retorna código, diagnósticos e nomes de funções do projeto referenciadas.
+
+    externas: nomes que chegam prontos ao workspace (por exemplo, blocos To Workspace
+    de um diagrama Simulink simulado antes do script).
+    """
     if len(texto) > 1024 * 1024:
         limite = Pendencia(0, "", "Código-fonte acima do limite de conversão de 1 MiB.")
         return None, [asdict(limite)], set()
@@ -445,7 +522,8 @@ def traduzir(texto, auxiliares=None):
     linhas = []
     pendencias = []
     dependencias = set()
-    variaveis = {}
+    externas = set(externas or ())
+    variaveis = dict.fromkeys(externas, "incerto")
     blocos = []
     largura = ""
     terminou = False
@@ -469,6 +547,42 @@ def traduzir(texto, auxiliares=None):
         dependencias.update(leitor.dependencias)
         return python, valor.tipo
 
+    def identificacao_unica(passos):
+        """B3: a cadeia iddata → idproc → pem → idsim vira uma chamada a _ident.identificar."""
+        por_funcao = {}
+        for passo in passos:
+            por_funcao.setdefault(passo[2], []).append(passo)
+        estrutura, pem = por_funcao["idproc"][0], por_funcao["pem"][0]
+        simulacao = por_funcao.get("idsim", [None])[0]
+
+        def codigo(argumento):
+            return expressao_python(argumento)[0]
+
+        def tupla(passo):
+            return "(" + ", ".join(codigo(a) for a in passo[3]) + ")"
+
+        estimacao = next(p for p in por_funcao["iddata"] if p[1] == pem[3][0])
+        validacao = next((p for p in por_funcao["iddata"] if p is not estimacao), None)
+        argumentos = [f"estimacao={tupla(estimacao)}", f"estrutura={codigo(estrutura[3][0])}"]
+        if validacao:
+            argumentos.append(f"validacao={tupla(validacao)}")
+        if simulacao:
+            argumentos.append(f"entrada_simulacao={codigo(simulacao[3][0])}")
+        primeira, ultima = passos[0][0], passos[-1][0]
+        saida = [f"# Identificação numa chamada só (iddata, idproc, pem"
+                 f"{', idsim' if simulacao else ''}): linhas {primeira} a {ultima} do MATLAB",
+                 "_identificacao = _ident.identificar(" + ", ".join(argumentos) + ")"]
+        atributos = [(estimacao[1], "estimacao"), (estrutura[1], "estrutura"), (pem[1], "modelo")]
+        if validacao:
+            atributos.append((validacao[1], "validacao"))
+        if simulacao:
+            atributos.append((simulacao[1], "simulacao"))
+        for destino, atributo in atributos:
+            saida.append(f"{nome_python(destino)} = _identificacao.{atributo}")
+            variaveis[destino] = "incerto"
+        saida.append("print(_identificacao)")
+        return saida
+
     def alterar_tipos_apos_bloco():
         for nome in variaveis:
             if nome != "_simbolos":
@@ -481,11 +595,23 @@ def traduzir(texto, auxiliares=None):
             return nomes[0]
         return f"_matlab.retorno({nomes!r}, locals(), _saidas)"
 
-    for numero, trecho, comentarios in instrucoes(texto):
+    lista = list(instrucoes(texto))
+    posicao = 0
+    while posicao < len(lista):
+        numero, trecho, comentarios = lista[posicao]
+        posicao += 1
         linhas.extend(largura + "# " + comentario for comentario in comentarios)
         if not trecho:
             continue
         try:
+            cadeia = None if blocos or terminou else cadeia_identificacao(lista, posicao - 1, auxiliares)
+            if cadeia:
+                fim, passos = cadeia
+                for _, _, comentarios_extra in lista[posicao:fim]:
+                    linhas.extend(largura + "# " + comentario for comentario in comentarios_extra)
+                posicao = fim
+                linhas.extend(largura + linha for linha in identificacao_unica(passos))
+                continue
             if terminou:
                 raise ValueError("Há código após o término da função principal.")
             if trecho.startswith("function ") and funcao and not largura:
@@ -514,7 +640,7 @@ def traduzir(texto, auxiliares=None):
                     raise ValueError("Fechamento end sem bloco aberto.")
                 continue
             if trecho in {"clear all", "clear", "clc", "close all", "hold on", "hold off"}:
-                if trecho.startswith("clear") and variaveis:
+                if trecho.startswith("clear") and set(variaveis) - externas:
                     raise ValueError("Comando de limpeza após atribuições.")
                 if trecho == "hold off":
                     raise ValueError("hold off exige regras de substituição de eixos ainda não implementadas.")
@@ -577,8 +703,10 @@ def traduzir(texto, auxiliares=None):
                 destinos = re.split(r"[,\s]+", alvo[1:-1].strip()) if alvo.startswith("[") else [alvo]
                 if any(nome in auxiliares for nome in destinos):
                     raise ValueError("O destino também identifica uma função do projeto.")
+                if destinos == ["~"]:
+                    raise ValueError("O destino ~ só vale entre várias saídas.")
                 python, tipo = expressao_python(expressao, len(destinos))
-                destino = ", ".join(nome_python(nome) for nome in destinos)
+                destino = ", ".join("_" if nome == "~" else nome_python(nome) for nome in destinos)
                 if indices is not None:
                     if len(destinos) != 1 or re.search(r"\bend\b", indices):
                         raise ValueError("Escrita com índice end ou múltiplos destinos ainda fora da cobertura.")
@@ -591,11 +719,12 @@ def traduzir(texto, auxiliares=None):
                     python = f"_matlab.escrever(locals().get({destino!r}), {python}, {argumentos})"
                     tipo = "matriz"
                 for nome in destinos:
-                    variaveis[nome] = tipo if len(destinos) == 1 else "incerto"
+                    if nome != "~":
+                        variaveis[nome] = tipo if len(destinos) == 1 else "incerto"
                 linhas.append(f"{largura}{destino} = {python}")
                 continue
             comando = re.match(fr"^({IDENTIFICADOR})\s*\(", trecho)
-            if comando and (comando[1] in GRAFICOS or comando[1] in {"disp", "step"}):
+            if comando and (comando[1] in GRAFICOS or comando[1] in {"disp", "step", "compare"}):
                 nome = comando[1]
                 leitor = LeitorExpressao(trecho[comando.end() - 1:], variaveis, auxiliares)
                 argumentos = leitor.argumentos()
@@ -604,6 +733,16 @@ def traduzir(texto, auxiliares=None):
                 valores = ", ".join(arg.codigo for arg in argumentos)
                 if nome == "disp":
                     linhas.append(f"{largura}print({valores})")
+                elif nome == "compare":
+                    if len(argumentos) < 2:
+                        raise ValueError("compare precisa dos dados e de pelo menos um modelo.")
+                    nomes = [a.codigo for a in argumentos[1:] if re.fullmatch(IDENTIFICADOR, a.codigo)]
+                    extra = f", nomes={nomes!r}" if len(nomes) == len(argumentos) - 1 else ""
+                    linhas.append(f"{largura}_ident.compare({valores}{extra})")
+                    tem_graficos = True
+                elif nome == "legend":
+                    linhas.append(f"{largura}_matlab.legenda({valores})")
+                    tem_graficos = True
                 else:
                     metodo = {"plot": "plot", "subplot": "subplot", "step": "plot_step"}.get(nome)
                     funcao_grafico = f"_matlab.{metodo}" if metodo else f"plt.{nome}"
@@ -638,6 +777,7 @@ def traduzir(texto, auxiliares=None):
     modulos = {item.id for item in ast.walk(arvore) if isinstance(item, ast.Name)}
     imports = [linha for nome, linha in (
         ("np", "import numpy as np"), ("_matlab", "import _operacoes_matlab as _matlab"),
+        ("_ident", "import _identificacao as _ident"),
         ("scipy", "import scipy.linalg"), ("control", "import control"),
         ("plt", "import matplotlib.pyplot as plt"),
     ) if nome in modulos]

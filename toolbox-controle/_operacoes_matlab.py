@@ -382,6 +382,31 @@ def plot(*argumentos):
     return plt.plot(*dados)
 
 
+def legenda(*rotulos):
+    """legend('a', 'b', ...) do MATLAB; pares como 'Location','best' viram opções."""
+    import matplotlib.pyplot as plt
+
+    opcoes = {"location": "loc", "fontsize": "fontsize"}
+    nomes, extras, i = [], {}, 0
+    while i < len(rotulos):
+        rotulo = rotulos[i]
+        if isinstance(rotulo, str) and rotulo.lower() in opcoes and i + 1 < len(rotulos):
+            valor = rotulos[i + 1]
+            extras[opcoes[rotulo.lower()]] = valor.lower() if isinstance(valor, str) else valor
+            i += 2
+            continue
+        if isinstance(rotulo, (list, tuple)):
+            nomes.extend(rotulo)
+        else:
+            nomes.append(rotulo)
+        i += 1
+    if extras.get("loc") in {"northeast", "northwest", "southeast", "southwest", "north", "south", "east", "west"}:
+        extras["loc"] = {"northeast": "upper right", "northwest": "upper left", "southeast": "lower right",
+                         "southwest": "lower left", "north": "upper center", "south": "lower center",
+                         "east": "center right", "west": "center left"}[extras["loc"]]
+    return plt.legend(nomes, **extras)
+
+
 def quadprog(h, f, a, b, aeq, beq):
     # A forma coberta é quadrática convexa com igualdades. Resolve as condições KKT.
     h, aeq = np.asarray(h), np.atleast_2d(aeq)

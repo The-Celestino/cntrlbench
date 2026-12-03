@@ -4,6 +4,34 @@ pushd "%~dp0"
 if errorlevel 1 goto erro_pasta
 if not exist "requirements.txt" goto erro_arquivos
 if not exist "servidor.py" goto erro_arquivos
+
+rem Sem argumentos: abre o launcher sem console e esta janela fecha em seguida.
+rem Modo classico (console + navegador): Abrir-Toolbox.cmd /classico
+rem Com argumentos do servidor, como --porta 8766, tambem usa o modo classico.
+set "ARGS=%*"
+if "%~1"=="" goto launcher
+call set "ARGS=%%ARGS:/classico=%%"
+goto classico
+
+:launcher
+if not exist "Abrir-Toolbox.pyw" goto classico
+where pyw >nul 2>&1
+if errorlevel 1 goto tentar_pythonw
+start "" pyw -3 "%~dp0Abrir-Toolbox.pyw"
+popd
+exit /b 0
+
+:tentar_pythonw
+where pythonw >nul 2>&1
+if errorlevel 1 goto sem_pythonw
+start "" pythonw "%~dp0Abrir-Toolbox.pyw"
+popd
+exit /b 0
+
+:sem_pythonw
+echo Nao encontrei o pythonw. Abrindo a Toolbox no modo classico, no navegador...
+
+:classico
 if exist ".venv\Scripts\python.exe" goto preparar
 
 where py >nul 2>&1
@@ -36,7 +64,7 @@ if errorlevel 1 goto erro_dependencias
 if errorlevel 1 goto erro_dependencias
 
 :executar
-".venv\Scripts\python.exe" servidor.py %*
+".venv\Scripts\python.exe" servidor.py %ARGS%
 if errorlevel 1 goto erro_servidor
 popd
 exit /b 0

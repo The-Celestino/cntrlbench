@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CntrlBench</title>
+  <link rel="stylesheet" href="launcher.css">
+  <script src="launcher.js" defer></script>
+</head>
+<body>
+  <header class="barra-titulo pywebview-drag-region">
+    <img class="barra-emblema" src="marca/cntrlbench-claro.png" width="22" height="22" alt="">
+    <span class="barra-nome">CntrlBench</span>
+    <span class="barra-sub">Ferramentas para Controle</span>
+    <div class="barra-botoes">
+      <button class="botao-janela" id="minimizar" type="button" aria-label="Minimizar">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5h8"/></svg>
+      </button>
+      <button class="botao-janela fechar" id="fechar" type="button" aria-label="Fechar">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="corpo">
+    <nav class="trilho" aria-label="Seções do launcher">
+      <button class="aba" data-vista="inicio" aria-current="page" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c3.2 0 3.4-10 7-10s3.2 7 5.6 7c1.6 0 2.4-1.6 5.4-1.6"/></svg>
+        <span>Início</span>
+      </button>
+      <button class="aba" data-vista="console" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="1.5"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15h4.5"/></svg>
+        <span>Console</span>
+        <i class="aba-alerta" id="alerta-console" hidden></i>
+      </button>
+      <button class="aba" data-vista="materiais" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h4v14h-4zM9.5 5h4v14h-4zM15.5 6.1l3.5-.9 2.9 13.4-3.5.9z"/></svg>
+        <span>Materiais</span>
+      </button>
+      <button class="aba" data-vista="ajustes" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+        <span>Ajustes</span>
+      </button>
+    </nav>
+
+    <main class="conteudo">
+      <!-- INÍCIO -->
+      <section class="vista" id="vista-inicio" aria-labelledby="titulo-inicio">
+        <div class="palco">
+          <img class="palco-foto" src="fotos/izmit.webp" alt="">
+          <div class="palco-texto">
+            <h1 id="titulo-inicio">Bancada de controle</h1>
+            <p>Converta projetos MATLAB para Python, simule estratégias de controle e monte diagramas de blocos. Tudo roda no seu computador.</p>
+            <div class="palco-acoes">
+              <button class="botao-principal" id="iniciar" type="button">Iniciar Toolbox</button>
+              <button class="botao-secundario" id="navegador" type="button">Abrir no navegador</button>
+            </div>
+            <div class="malha" role="status" aria-live="polite">
+              <svg class="malha-traco" id="malha" viewBox="0 0 168 40" aria-hidden="true">
+                <path class="malha-referencia" d="M0 11H168"/>
+                <path class="malha-base" d="M0 33H168"/>
+                <path class="malha-resposta" id="malha-resposta" d=""/>
+              </svg>
+              <div>
+                <strong id="estado-titulo">Servidor parado</strong>
+                <span id="estado-detalhe">A Toolbox abre depois que o servidor local responder.</span>
+              </div>
+            </div>
+          </div>
+          <a class="palco-credito" href="https://commons.wikimedia.org/wiki/File:Refinery.jpg" data-externo>Refinaria na baía de İzmit, isakarakus / Wikimedia Commons</a>
+        </div>
+
+        <div class="atalhos-ferramentas">
+          <h2>Ir direto para uma ferramenta</h2>
+          <div class="grupos" id="grupos"></div>
+        </div>
+
+        <div class="aviso-atalho" id="aviso-atalho" hidden>
+          <p>Quer abrir a Toolbox pela Área de Trabalho e pelo Menu Iniciar, como um aplicativo?</p>
+          <div>
+            <button class="botao-principal pequeno" id="aviso-criar" type="button">Criar atalhos</button>
+            <button class="botao-texto" id="aviso-dispensar" type="button">Agora não</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONSOLE -->
+      <section class="vista" id="vista-console" aria-labelledby="titulo-console" hidden>
+        <div class="cabecalho-vista">
+          <div>
+            <h2 id="titulo-console">Console do servidor</h2>
+            <p>Mensagens do <code>servidor.py</code>, as mesmas que apareciam na janela do CMD.</p>
+          </div>
+          <div class="controles">
+            <label class="alternar"><input type="checkbox" id="mostrar-http"> Mostrar requisições</label>
+            <button class="botao-secundario pequeno" id="copiar" type="button">Copiar</button>
+            <button class="botao-secundario pequeno" id="limpar" type="button">Limpar</button>
+            <button class="botao-secundario pequeno" id="reiniciar" type="button">Reiniciar servidor</button>
+            <button class="botao-secundario pequeno perigo" id="parar" type="button">Parar servidor</button>
+          </div>
+        </div>
+        <div class="console" id="console" tabindex="0" aria-label="Saída do servidor">
+          <p class="console-vazio" id="console-vazio">Nada por aqui ainda. Inicie a Toolbox para ver a saída do servidor.</p>
+        </div>
+      </section>
+
+      <!-- MATERIAIS -->
+      <section class="vista" id="vista-materiais" aria-labelledby="titulo-materiais" hidden>
+        <div class="cabecalho-vista">
+          <div>
+            <h2 id="titulo-materiais">Materiais da disciplina</h2>
+            <p>Os links abrem no seu navegador. O site reúne os roteiros, o Maker online e o guia de instalação.</p>
+          </div>
+        </div>
+        <div class="materiais">
+          <ul class="lista-materiais">
+            <li><a href="https://the-celestino.github.io/ENGF96-toolbox-controle-avancado/" data-externo><strong>Site do CntrlBench</strong><span>Página principal, com a visão geral da Toolbox e os downloads.</span></a></li>
+            <li><a href="https://the-celestino.github.io/ENGF96-toolbox-controle-avancado/assuntos/" data-externo><strong>Biblioteca de assuntos</strong><span>Roteiros da ENGF96: cascata, feedforward, LQR, MPC e outros temas.</span></a></li>
+            <li><a href="https://the-celestino.github.io/ENGF96-toolbox-controle-avancado/maker.html" data-externo><strong>Maker online</strong><span>Editor de diagramas de blocos direto no navegador.</span></a></li>
+            <li><a href="https://the-celestino.github.io/ENGF96-toolbox-controle-avancado/guia-zip.html" data-externo><strong>Guia do ZIP</strong><span>Instalação no Windows e o que vem no pacote.</span></a></li>
+          </ul>
+          <ul class="lista-materiais">
+            <li><a href="https://colab.research.google.com/github/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/Estudos-ENGF96.ipynb" data-externo><strong>Notebook no Colab</strong><span>Estudos-ENGF96 com modelos, cenários e verificações.</span></a></li>
+            <li><button type="button" id="notebook-local"><strong>Notebook nesta pasta</strong><span>Mostra o arquivo Estudos-ENGF96.ipynb no Explorador de Arquivos.</span></button></li>
+            <li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado" data-externo><strong>Repositório no GitHub</strong><span>Código da Toolbox, estratégias e materiais comuns.</span></a></li>
+            <li><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/LEIA-ME.md" data-externo><strong>Manual (LEIA-ME)</strong><span>Percurso recomendado, cobertura do conversor e uso pelo terminal.</span></a></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- AJUSTES -->
+      <section class="vista" id="vista-ajustes" aria-labelledby="titulo-ajustes" hidden>
+        <div class="cabecalho-vista">
+          <div>
+            <h2 id="titulo-ajustes">Ajustes</h2>
+            <p>As escolhas ficam salvas para as próximas vezes.</p>
+          </div>
+        </div>
+        <div class="ajustes">
+          <fieldset class="ajuste">
+            <legend>Onde abrir a Toolbox</legend>
+            <label><input type="radio" name="abrir_em" value="janela"> Numa janela do aplicativo</label>
+            <label><input type="radio" name="abrir_em" value="navegador"> No navegador padrão</label>
+          </fieldset>
+          <div class="ajuste">
+            <label><input type="checkbox" id="minimizar_launcher"> Minimizar o launcher quando a Toolbox abrir</label>
+            <label><input type="checkbox" id="abrir_ao_iniciar"> Abrir a Toolbox assim que o launcher iniciar</label>
+          </div>
+          <div class="ajuste">
+            <label class="campo-porta" for="porta">Porta do servidor local
+              <input type="number" id="porta" min="1024" max="65535" step="1" inputmode="numeric">
+            </label>
+            <p class="nota">O Maker guarda o seu projeto por endereço. Se trocar a porta, o Maker abre vazio nela; use Salvar projeto no Maker antes e depois Abrir outro projeto na porta nova.</p>
+          </div>
+          <div class="ajuste">
+            <div class="linha-botoes">
+              <button class="botao-secundario pequeno" id="criar-atalhos" type="button">Criar atalhos na Área de Trabalho e no Menu Iniciar</button>
+            </div>
+            <div class="linha-botoes">
+              <button class="botao-secundario pequeno" id="pasta-toolbox" type="button">Abrir pasta da Toolbox</button>
+              <button class="botao-secundario pequeno" id="pasta-dados" type="button">Abrir pasta de registros</button>
+            </div>
+            <p class="nota" id="nota-ajustes" role="status" aria-live="polite"></p>
+          </div>
+          <div class="sobre">
+            <div class="sobre-logos">
+              <img src="marca/politecnica.png" width="268" height="46" alt="Escola Politécnica">
+              <img src="marca/ufba.png" width="120" height="45" alt="UFBA">
+            </div>
+            <p id="sobre-versoes">Launcher</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="rodape">
+    <span class="lampada" id="lampada" aria-hidden="true"></span>
+    <span id="rodape-estado">Servidor parado</span>
+    <span class="rodape-direita" id="rodape-launcher"></span>
+    <span id="rodape-python"></span>
+  </footer>
+
+  <div class="sobreposicao" id="confirmar-fechar" hidden>
+    <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dialogo-titulo">
+      <h2 id="dialogo-titulo">Fechar a Toolbox também?</h2>
+      <p>A janela da Toolbox está aberta. Fechar o launcher fecha a Toolbox e encerra o servidor local. Projetos do Maker continuam salvos.</p>
+      <div class="linha-botoes">
+        <button class="botao-principal pequeno" id="fechar-tudo" type="button">Fechar tudo</button>
+        <button class="botao-texto" id="fechar-cancelar" type="button">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
