@@ -38,8 +38,8 @@
         <section id="instalar"><h2>Instalar e abrir</h2>
           <ol><li>Instale Python <strong>3.11 ou 3.12</strong>. O Windows precisa conseguir localizar uma dessas versões pelo executável <code>py</code> ou <code>python</code>.</li>
           <li>Extraia <strong>todo</strong> o ZIP para uma pasta gravável. Abra a pasta <code>toolbox-controle</code> e execute <code>Abrir-Toolbox.cmd</code>.</li>
-          <li>Na preparação inicial, o lançador cria <code>.venv</code> e baixa as dependências. Depois, acesse a aba aberta no navegador ou entre em <a href="http://127.0.0.1:8765/">127.0.0.1:8765</a>.</li>
-          <li>Mantenha o terminal aberto durante o uso. Pressione <kbd>Ctrl</kbd> + <kbd>C</kbd> no terminal para encerrar.</li></ol>
+          <li>O iniciador abre uma janela própria e prepara <code>.venv</code> e as dependências na primeira execução.</li>
+          <li>Para usar o navegador, execute <code>Abrir-Toolbox.cmd /classico</code> e acesse o endereço exibido no console. Nesse modo, pressione <kbd>Ctrl</kbd> + <kbd>C</kbd> no console para encerrar.</li></ol>
         </section>
         <section id="converter"><h2>Fazer a primeira conversão</h2>
           <ol><li>Abra <strong>Inventariar projeto</strong> e selecione uma fonte MATLAB ou um arquivo compactado. Confira os tipos detectados e as mensagens de leitura.</li>
@@ -51,7 +51,7 @@
         <section id="cobertura"><h2>Entradas e saídas</h2>
           <dl class="guia-formatos">
             <div><dt>MATLAB <code>.m</code></dt><dd>As construções reconhecidas geram fontes Python. Dependências e operações fora da cobertura aparecem no relatório de conversão.</dd></div>
-            <div><dt>Simulink <code>.slx</code> e <code>.mdl</code></dt><dd>O inventário lê a estrutura disponível e classifica os blocos. A tradução automática trabalha nas fontes <code>.m</code> do pacote.</dd></div>
+            <div><dt>Simulink <code>.slx</code> e <code>.mdl</code></dt><dd>O inventário lê e classifica os blocos. Diagramas com estrutura reconhecida podem gerar um ensaio Python. Veja a <a href="https://github.com/The-Celestino/cntrlbench/blob/main/toolbox-controle/ensaios/identificacao/LEIA-ME.md">conversão do tanque para identificação</a>.</dd></div>
             <div><dt>Live Script <code>.mlx</code>, dados <code>.mat</code> e arquivos auxiliares</dt><dd>Aparecem no inventário para ajudar a identificar dados e dependências do projeto.</dd></div>
             <div><dt>ZIP e RAR</dt><dd>O inventário procura componentes em arquivos aninhados, dentro dos limites de leitura. Para RAR, instale WinRAR/UnRAR ou outro leitor compatível com a ferramenta.</dd></div>
             <div><dt>Ensaios e diagramas</dt><dd>As ferramentas de controle exportam os dados das simulações disponíveis. Use o <a href="maker.html">Maker</a> para criar imagens PNG/SVG e reabrir diagramas em JSON.</dd></div>
@@ -59,15 +59,15 @@
           <p>O inventário aplica limites de 32 MiB por arquivo, 128 MiB de leitura acumulada, 2.500 itens e três níveis de aninhamento.</p>
         </section>
         <section id="problemas"><h2>Resolver problemas</h2>
-          <dl class="guia-formatos"><div><dt>A aba não abriu</dt><dd>Confira se o terminal continua em execução e abra o endereço mostrado nele. Se a porta padrão estiver ocupada, rode <code>Abrir-Toolbox.cmd --porta 8766</code> na pasta da aplicação.</dd></div>
+          <dl class="guia-formatos"><div><dt>A interface não abriu</dt><dd>Tente <code>Abrir-Toolbox.cmd /classico</code> e abra o endereço exibido no console. Se a porta padrão estiver ocupada, rode <code>Abrir-Toolbox.cmd --porta 8766</code> na pasta da aplicação.</dd></div>
           <div><dt>Erro ao preparar o ambiente</dt><dd>Confira a versão do Python, a conexão e a permissão de escrita. Se o lançador informar que o ambiente é incompatível, renomeie a pasta <code>.venv</code> e execute o inicializador novamente.</dd></div>
           <div><dt>Arquivo bloqueado</dt><dd>Veja o caminho, a linha e o motivo no relatório. Quando o relatório indicar função auxiliar ausente, envie também a dependência no mesmo pacote. Se o arquivo exceder um limite, divida o conjunto em lotes menores.</dd></div></dl>
         </section>
         <section id="conferencia"><h2>O que foi testado</h2>
           <p>Em Windows com Python 3.11, conferimos a instalação limpa em uma pasta com espaços e acento, a abertura em outra porta e os 13 ensaios padrão. Para o conversor, verificamos ZIP aninhado, fonte MATLAB em UTF-16, inventário SLX/MDL/MLX, diagnóstico de operação especializada e uma resposta ao degrau comparada com a solução analítica.</p>
-          <p>No ZIP fornecido com os materiais da ENGF96, foram inventariados 120 registros, incluindo 27 modelos Simulink e 36 fontes MATLAB. Dessas fontes, 32 geraram Python com sintaxe validada. As outras quatro tiveram o bloqueio registrado no relatório.</p>
+          <p>Na auditoria inicial dos materiais da ENGF96, foram inventariados 120 registros, incluindo 27 modelos Simulink e 36 fontes MATLAB. Dessas fontes, 32 geraram Python com sintaxe validada. As outras quatro receberam diagnóstico no relatório. A ampliação posterior da cobertura para identificação está documentada no estudo do tanque.</p>
           <p>Para testar o seu projeto, comece por uma fonte conhecida e depois envie um pacote com as dependências. Confira se cada caminho aparece no inventário e se o relatório explica as diferenças de cobertura. A equivalência é medida comparando as saídas com a referência executada no MATLAB ou no Simulink.</p>
-          <p><a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/LEIA-ME.md">Consultar o manual e o histórico de cobertura</a></p>
+          <p><a href="https://github.com/The-Celestino/cntrlbench/blob/main/toolbox-controle/LEIA-ME.md">Consultar o manual e o histórico de cobertura</a></p>
         </section>
       </article>
     </div>
@@ -75,7 +75,7 @@
   <footer><div class="largura rodape">
     <a href="https://www.ufba.br/"><img src="./marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
     <a href="./guia-zip.html">Guia do ZIP</a>
-    <a href="https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado">GitHub</a>
+    <a href="https://github.com/The-Celestino/cntrlbench">GitHub</a>
     <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
   </div></footer>
   <dialog class="busca-rapida" aria-labelledby="titulo-busca" data-raiz="./">

@@ -255,7 +255,7 @@
     "itens": [
       [
         "Piloto de alocação · Hipóteses de comparação e código",
-        "https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/piloto/polos/LEIA-ME.md"
+        "https://github.com/The-Celestino/cntrlbench/blob/main/toolbox-controle/piloto/polos/LEIA-ME.md"
       ]
     ]
   },
@@ -280,7 +280,7 @@
     "itens": [
       [
         "CntrlBench · Servo integral no circuito RLC",
-        "https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/piloto/circuito_rlc_lqi.py"
+        "https://github.com/The-Celestino/cntrlbench/blob/main/toolbox-controle/piloto/circuito_rlc_lqi.py"
       ]
     ]
   },
@@ -346,7 +346,7 @@
     "itens": [
       [
         "CntrlBench · Implementação do LQR discreto do tanque",
-        "https://github.com/The-Celestino/ENGF96-toolbox-controle-avancado/blob/main/toolbox-controle/mpc/lqr_disciplina.py"
+        "https://github.com/The-Celestino/cntrlbench/blob/main/toolbox-controle/mpc/lqr_disciplina.py"
       ]
     ]
   },

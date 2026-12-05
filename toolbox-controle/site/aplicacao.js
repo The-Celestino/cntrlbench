@@ -364,7 +364,7 @@ function guia() {
     ["Controle moderno","Declare o modelo, a origem dos estados e o parâmetro de sintonia. Compare a ação de controle junto à resposta, especialmente quando houver limites.",[
       ["Alocação de polos","#polos"],["Observador","#observador"],["LQR discreto","#lqr"],["LQI","#lqi"],["MPC no tanque aquecido","#mpc"]]],
     ["Reprodutibilidade","Registre equações, unidades, parâmetros e condições iniciais. Exporte o CSV e o JSON do ensaio. Nos casos traduzidos, cite o arquivo original e associe as tolerâncias a sinais de referência que possam ser conferidos.",[
-      ["Roteiros da ENGF96","https://the-celestino.github.io/ENGF96-toolbox-controle-avancado/assuntos/"],["Guia de instalação e cobertura","/guia.txt"],["Maker de diagramas","#maker"]]],
+      ["Roteiros da ENGF96","https://the-celestino.github.io/cntrlbench/assuntos/"],["Guia de instalação e cobertura","/guia.txt"],["Maker de diagramas","#maker"]]],
   ];
   for(const [titulo,texto,links] of secoes){
     const painel=elemento("section","","painel");

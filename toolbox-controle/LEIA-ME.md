@@ -5,8 +5,8 @@ Aplicativo local com interface no navegador. Use **Converter MATLAB** para proce
 ## Abrir no Windows
 
 1. Extraia o ZIP de distribuição para uma pasta gravável. Entre na subpasta `toolbox-controle`.
-2. Com Python 3.11 ou 3.12 disponível, abra `Abrir-Toolbox.cmd`. Na primeira execução, deixe a internet disponível para baixar as dependências. A partir da instalação, o inicializador reaproveita o ambiente virtual `.venv` na pasta extraída.
-3. Use a aba que abre em `http://127.0.0.1:8765/`. Mantenha o terminal aberto enquanto usa a Toolbox. Para encerrar, pressione Ctrl+C no terminal. Se a porta estiver ocupada, abra o Prompt de Comando na pasta e execute `Abrir-Toolbox.cmd --porta 8766`.
+2. Com Python 3.11 ou 3.12 disponível, abra `Abrir-Toolbox.cmd`. O iniciador abre a interface em uma janela própria. Na primeira execução, ele precisa de internet para baixar as dependências e preparar o ambiente virtual `.venv`.
+3. Para abrir no navegador, execute `Abrir-Toolbox.cmd /classico` e use o endereço exibido no console. Para escolher outra porta, execute `Abrir-Toolbox.cmd --porta 8766`. No modo clássico, pressione Ctrl+C no console para encerrar.
 4. Para ler RARs, use um leitor compatível. A Toolbox procura o UnRAR do WinRAR na instalação padrão do Windows ou um leitor disponível no PATH. O inventário explica a limitação quando o leitor não estiver disponível.
 
 Em outro sistema operacional, ou para escolher uma porta diferente:
@@ -38,13 +38,13 @@ Depois de instaladas as dependências, o motor e os gráficos funcionam no compu
 
 **Implementações e modelos.** Os ensaios de cascata, feedforward, Smith, identificação, faixa dividida e seletivo são didáticos. O ensaio de alocação de polos usa as matrizes de aula. Também há conversões manuais dos três exercícios de polos em `piloto/polos`, do RLC com LQI em `piloto` e do tanque LQR discreto em `mpc`. O MPC usa os balanços e o cenário do tanque aquecido da disciplina, com controlador próprio, solver genérico do SciPy e hipóteses descritas no guia do módulo. A modelagem parametrizada do tanque cônico é um ponto de partida de simulação. Um gêmeo digital exige medições, calibração e acompanhamento da planta.
 
-**Equivalência.** Os ensaios com referências em Python conferem forma, resposta ou cálculo por caminhos independentes. Para afirmar equivalência com uma execução original, use traços exportados do MATLAB ou Simulink com as mesmas entradas e condições, em uma tolerância acordada. Os diagramas Simulink são inspecionados e mapeados por tipo de bloco. A geração de um executável Python correspondente a um diagrama completo permanece pendente.
+**Equivalência.** Os ensaios com referências em Python conferem forma, resposta ou cálculo por caminhos independentes. Para afirmar equivalência com uma execução original, use traços exportados do MATLAB ou Simulink com as mesmas entradas e condições, em uma tolerância acordada. O conversor também pode gerar um ensaio Python para diagramas Simulink com estrutura reconhecida. O [caso de identificação de sistemas](ensaios/identificacao/LEIA-ME.md) detalha essa cobertura e como compará-la com o MATLAB.
 
 **Limites de entrada.** A interface aceita até 32 MiB por envio. Cada entrada extraída também tem limite de 32 MiB, com orçamento acumulado de leitura de 128 MiB, até três níveis de compactados internos e até 2.500 entradas por contêiner, sujeito ao orçamento do inventário. Arquivos protegidos por senha ou ilegíveis ficam acompanhados de um diagnóstico. O inventário reconhece `.mlx`, `.mat`, MEX, código `.p` e outros auxiliares. O tradutor gera Python para o subconjunto MATLAB suportado em fontes `.m`.
 
 ## Cobertura no acervo fornecido
 
-A varredura abriu o ZIP principal, outros 11 ZIPs e seis RARs. Ao todo foram 120 registros, com 36 fontes MATLAB e 27 diagramas Simulink. O conversor gerou 32 módulos Python compiláveis. Na conferência local, 14 scripts executaram, 17 módulos de função foram importados e sete dessas funções também passaram em verificações de valores. O script `sim_simb.m` gerou código, mas falhou ao pedir coeficientes SISO com `tfdata(..., 'v')` para uma planta MIMO.
+Na auditoria inicial, antes da ampliação do conversor de identificação, a varredura abriu o ZIP principal, outros 11 ZIPs e seis RARs. Ao todo foram 120 registros, com 36 fontes MATLAB e 27 diagramas Simulink. O conversor gerou 32 módulos Python compiláveis. Na conferência local, 14 scripts executaram, 17 módulos de função foram importados e sete dessas funções também passaram em verificações de valores. O script `sim_simb.m` gerou código, mas falhou ao pedir coeficientes SISO com `tfdata(..., 'v')` para uma planta MIMO.
 
 Quatro fontes receberam diagnóstico de bloqueio. São o script de identificação dependente de sinais do Simulink e da System Identification Toolbox, duas cópias da inicialização PROTEC que exigem carga de workspace e structs e um script de configuração que depende de recursos da MPC Toolbox. O guia e o relatório registram essas condições para orientar os próximos portes.
 

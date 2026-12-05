@@ -1,16 +1,39 @@
-# CntrlBench — Ferramentas para Controle
+# CntrlBench
 
-[Site e downloads](https://the-celestino.github.io/ENGF96-toolbox-controle-avancado/) · [Assuntos da ENGF96](https://the-celestino.github.io/ENGF96-toolbox-controle-avancado/assuntos/) · [Guia do CntrlBench](toolbox-controle/LEIA-ME.md) · [Notebook de estudos](toolbox-controle/Estudos-ENGF96.ipynb)
+Ferramentas para Controle
 
-O CntrlBench roda localmente e abre no navegador. Ela inventaria projetos MATLAB e Simulink, traduz fontes MATLAB dentro da cobertura documentada, simula estratégias de controle e exporta dados e diagramas.
+[Baixar para Windows](https://the-celestino.github.io/cntrlbench/downloads/Toolbox-Controle-Avancado.zip) · [Guia de instalação](https://the-celestino.github.io/cntrlbench/guia-zip.html) · [Maker](https://the-celestino.github.io/cntrlbench/maker.html) · [Biblioteca](https://the-celestino.github.io/cntrlbench/assuntos/)
 
-Para usar no Windows, baixe o ZIP pelo site, extraia a pasta e execute `Abrir-Toolbox.cmd` com Python 3.11 ou 3.12 instalado. Para desenvolver, o aplicativo fica em `toolbox-controle/` e o site de distribuição fica em `docs/`.
+O CntrlBench converte projetos MATLAB para Python dentro da cobertura documentada, simula estratégias de controle e exporta dados e diagramas. O aplicativo roda localmente. O site reúne os downloads, o editor de diagramas e a biblioteca de controle.
 
-Os roteiros por assunto ficam em `estudos/roteiros.txt` e `estudos/aplicacoes.txt`. Depois de uma revisão, execute `python estudos/gerar_paginas.py` para atualizar o índice e as páginas de estudo.
+## Instalação no Windows
+
+1. Instale o Python 3.11 ou 3.12 e extraia o ZIP completo.
+2. Abra `toolbox-controle/Abrir-Toolbox.cmd`. O iniciador prepara o ambiente na primeira execução.
+3. Para usar o navegador com console, execute `Abrir-Toolbox.cmd /classico`.
+
+O [manual do aplicativo](toolbox-controle/LEIA-ME.md) detalha os formatos de entrada, o relatório de conversão e os ensaios incluídos. O [estudo de identificação](toolbox-controle/ensaios/identificacao/LEIA-ME.md) documenta a tradução de um diagrama Simulink e a comparação com o MATLAB.
+
+## Organização do repositório
+
+| Pasta | Conteúdo |
+| --- | --- |
+| [`toolbox-controle/`](toolbox-controle/) | Aplicativo local, conversor, simulações, Maker e testes |
+| [`docs/`](docs/) | GitHub Pages, biblioteca e downloads públicos |
+| [`estudos/`](estudos/) | Fontes e geradores das páginas e do ZIP |
+| [`estrategias/`](estrategias/) | Notebooks e ensaios de controle clássico |
+| [`materiais_comuns/`](materiais_comuns/) | Dados e materiais de identificação |
+
+Para atualizar a distribuição, rode estes comandos da raiz depois de preparar as fontes:
+
+```text
+python estudos/gerar_paginas.py
+python estudos/empacotar_toolbox.py
+```
+
+O GitHub Pages publica a pasta `docs/` da branch `main`.
 
 ## Notebooks de controle clássico
-
-Notebooks de controle clássico em Python.
 
 | Estratégia | Teoria | Código |
 |---|---|---|
