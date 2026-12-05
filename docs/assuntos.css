@@ -279,3 +279,30 @@
 @media (max-width: 390px) {
   .assunto-visual svg .rotulo-menor { font-size: 18px; }
 }
+
+/* Laboratório da página de controle inferencial */
+.inf-lab {border-top:4px solid #19736b;padding-top:1rem;scroll-margin-top:5rem}
+.inf-lab .inf-eye {color:#185951;text-transform:uppercase;letter-spacing:.08em;font-weight:700;font-size:.8rem}
+.inf-lab h3 {margin-top:2rem}
+.inf-fields {display:flex;flex-wrap:wrap;gap:1rem;align-items:end;margin:1rem 0}
+.inf-fields label {display:grid;gap:.3rem;font-weight:600}
+.inf-fields label:has(input[type=checkbox]) {display:block}
+.inf-fields input[type=number] {width:9rem;max-width:100%;padding:.4rem;border:1px solid #77889b;border-radius:.3rem;font:inherit;color:#123954;background:white}
+.inf-lab button {margin:.3rem .4rem .3rem 0;padding:.6rem .9rem;background:#10395c;color:#fff;border:0;border-radius:.3rem;cursor:pointer}
+.inf-result,.inf-lab #inf-score,.inf-lab #inf-perf {padding:.8rem;border-left:3px solid #16716a;background:#edf6f5}
+.inf-scroll {overflow-x:auto}
+.inf-lab figure {margin:1rem 0;padding:.7rem;border:1px solid #c5d3d9;border-radius:.4rem}
+.inf-lab figure svg {width:100%;height:auto;display:block;min-width:290px}
+.inf-lab figcaption {color:#15344a;font-weight:600}
+.inf-key {display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-size:.86rem}
+.inf-key span {display:inline-flex;align-items:center;gap:.3rem}
+.inf-key i {width:1.6rem;border-top:3px solid}
+.inf-lab table {width:100%;border-collapse:collapse}
+.inf-lab th,.inf-lab td {padding:.4rem;text-align:left;border-bottom:1px solid #d5dfe6}
+.inf-lab :focus-visible {outline:3px solid #965918;outline-offset:2px}
+.assunto-chamada .inf-atalhos {grid-area:atalho;align-self:start;justify-self:start;display:flex;flex-flow:row wrap;gap:.35rem 1.25rem;max-width:100%;padding:0;background:transparent}
+[data-assunto="inferencial"] .inf-atalhos .assunto-caso-link {margin:0;position:static;white-space:normal}
+.inf-equacao {font-family:Cambria,"Times New Roman",serif;font-size:1.15rem;line-height:1.65}
+.inf-fracao {display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.12}
+.inf-fracao > span:first-child {border-bottom:1px solid currentColor;padding:0 .2em .08em}
+.inf-fracao > span:last-child {padding:.08em .2em 0}

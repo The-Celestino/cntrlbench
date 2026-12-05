@@ -257,12 +257,38 @@ def tabela_caso(dados, titulo):
             f'<tbody>{"".join(linhas)}</tbody></table></div>')
 
 
-def estudo_de_caso(dados):
+# Representação HTML estática das seis contas do ensaio inferencial.
+# A chave é a fonte exata: nenhuma substituição genérica de comandos LaTeX.
+CONTAS_INFERENCIAIS = {
+    r"\hat y^{-}=20+2(10)=40\,^\circ\mathrm{C}":
+        ("Temperatura prevista: 40 graus Celsius", "ŷ<sup>−</sup> = 20 + 2(10) = 40 °C"),
+    r"\nu=42-40=2\,^\circ\mathrm{C}":
+        ("Inovação: 2 graus Celsius", "ν = 42 − 40 = 2 °C"),
+    r"S=2^2(4)+9=25\,^\circ\mathrm{C}^2":
+        ("Variância da inovação: 25 graus Celsius ao quadrado", "S = 2<sup>2</sup>(4) + 9 = 25 °C<sup>2</sup>"),
+    r"K=\frac{4(2)}{25}=0{,}32\,\mathrm{pp}/^\circ\mathrm{C}":
+        ("Ganho: quatro vezes dois dividido por vinte e cinco, igual a 0,32 ponto percentual por grau Celsius",
+         'K = <span class="inf-fracao"><span>4(2)</span><span>25</span></span> = 0,32 pp/°C'),
+    r"\hat x^+=10+0{,}32(2)=10{,}64\%":
+        ("Concentração corrigida: 10,64 por cento", "x̂<sup>+</sup> = 10 + 0,32(2) = 10,64%"),
+    r"P^+=(1-0{,}32\cdot2)4=1{,}44\,\mathrm{pp}^2":
+        ("Variância corrigida: 1,44 ponto percentual ao quadrado",
+         "P<sup>+</sup> = (1 − 0,32 · 2)4 = 1,44 pp<sup>2</sup>"),
+}
+
+
+def formula_inferencial(conta):
+    rotulo, corpo = CONTAS_INFERENCIAIS[conta]
+    return (f'<div class="formula-assunto inf-equacao" role="math" aria-label="{escape(rotulo)}">'
+            f'<span aria-hidden="true">{corpo}</span></div>')
+
+
+def estudo_de_caso(dados, formatar=formula):
     caso = dados["caso"]
     passos = []
     for passo in caso["passos"]:
         explicacao = f'<p>{escape(passo["texto"])}</p>' if passo.get("texto") else ""
-        contas = "".join(formula(conta) for conta in passo.get("contas", []))
+        contas = "".join(formatar(conta) for conta in passo.get("contas", []))
         passos.append(f'<div><h3>{escape(passo["titulo"])}</h3>{explicacao}{contas}</div>')
     entrada = tabela_caso(caso["parametros"], "Parâmetros do ensaio") if caso.get("parametros") else ""
     saida = tabela_caso(caso["comparacao"], "Resultados") if caso.get("comparacao") else ""
@@ -276,6 +302,46 @@ def estudo_de_caso(dados):
             f'<p>{escape(caso["dados"])}</p>{entrada}'
             f'<div class="assunto-calculos">{"".join(passos)}</div>{saida}'
             f'<p class="assunto-resultado">{escape(caso["resultado"])}</p>{nota}</section>')
+
+
+LABORATORIO_INFERENCIAL = """<section id="laboratorio-inferencial" class="inf-lab">
+  <p class="inf-eye">Simulação com dados fictícios</p>
+  <h2>Laboratório de controle inferencial</h2>
+  <p>A concentração não é medida a todo instante. Neste exemplo, a temperatura ajuda a estimá-la enquanto o resultado do laboratório não chega.</p>
+  <noscript>Ative o JavaScript para executar o laboratório. O estudo de caso está disponível abaixo.</noscript>
+  <h3>1 · Quanto confiar no termômetro?</h3>
+  <p>Mantenha a temperatura em <strong>42 °C</strong> e aumente a incerteza do termômetro. Observe como a estimativa se aproxima da previsão inicial de <strong>10,00%</strong>.</p>
+  <div class="inf-fields">
+    <label>Temperatura medida (°C)<input id="inf-temp" type="number" min="20" max="60" step="0.1" value="42"></label>
+    <label>Incerteza do termômetro (variância em °C²)<input id="inf-var" type="number" min="0.1" max="100" step="0.1" value="9"></label>
+  </div>
+  <p class="inf-result" id="inf-single" role="status"></p>
+  <h3>2 · E quando o laudo chega depois?</h3>
+  <p>Escolha o atraso do laudo e clique em <strong>Simular cenário</strong>. No gráfico de 120 min, o processo muda no minuto 30 e o desvio do termômetro começa no minuto 60. Os pontos marcam as coletas, feitas a cada 10 min.</p>
+  <div class="inf-fields">
+    <label>Atraso do laudo (min)<input id="inf-delay" type="number" min="0" max="40" step="1" value="8"></label>
+    <label>Desvio do termômetro (°C)<input id="inf-drift" type="number" min="-6" max="6" step="0.1" value="2"></label>
+    <label><input id="inf-adjust" type="checkbox" checked> Usar laudos alternados para corrigir a estimativa</label>
+  </div>
+  <button type="button" id="inf-run">Simular cenário</button>
+  <button type="button" id="inf-reset">Restaurar exemplo</button>
+  <p id="inf-state" role="status"></p>
+  <div id="inf-results">
+    <div id="inf-open"></div><p id="inf-score"></p>
+    <details><summary>Conferir coleta, liberação e validação</summary>
+      <p>Compare o laudo com a estimativa do momento da <strong>coleta</strong>, não com a da liberação. Laudos pendentes não contam. Nos resultados abaixo, um erro médio positivo indica que a estimativa ficou acima do laboratório, em média. O RMSE mede o tamanho dos erros sem que os positivos anulem os negativos. Ambos são expressos em pontos percentuais (pp).</p>
+      <div class="inf-scroll"><table><caption>Laudos da simulação em malha aberta</caption><thead><tr><th>Coleta (min)</th><th>Liberação (min)</th><th>Uso</th><th>Laudo (%)</th><th>Estimativa na coleta (%)</th></tr></thead><tbody id="inf-samples"></tbody></table></div>
+    </details>
+    <h3>3 · O que muda quando a estimativa controla a planta?</h3>
+    <p>O objetivo é manter a concentração em 10%. O mesmo controlador tenta fazer isso de duas maneiras: usando o último laudo disponível ou a estimativa atual. Compare quanto a concentração se afasta de 10% em cada curva. O controlador não recebe diretamente o valor verdadeiro da simulação.</p>
+    <div id="inf-loop"></div><div id="inf-action"></div><p id="inf-perf"></p>
+    <details><summary>Hipóteses e unidades do modelo</summary>
+      <p>O cálculo avança de minuto em minuto. A mudança no processo é de 1,8 ponto percentual e não é informada ao estimador. Os dois modos recebem a mesma mudança e o mesmo padrão de ruído do termômetro. Os campos da etapa 1 não alteram este cenário.</p>
+      <p>Neste exemplo, o laboratório mede sem erro. Antes do primeiro laudo, o controle por laudo parte de 10%. As amostras se alternam: uma pode corrigir a estimativa; a seguinte serve para conferir o erro. Isso testa o cálculo no exemplo, não comprova desempenho em uma fábrica.</p>
+    </details>
+  </div>
+</section>
+"""
 
 
 def roteiro(item, itens):
@@ -313,7 +379,7 @@ def roteiro(item, itens):
           </div>
         </section>"""),
         ("projeto", "Projeto", aprofundamento(dados)),
-        ("caso", "Estudo de caso", estudo_de_caso(dados)),
+        ("caso", "Estudo de caso", estudo_de_caso(dados, formula_inferencial if slug == "inferencial" else formula)),
         ("aplicacao", "Verificação", f"""
         <section id="aplicacao"><h2>Verificação em ensaio</h2>
           <p>{escape(dados["checagem"])}</p>
@@ -328,6 +394,17 @@ def roteiro(item, itens):
         ("fontes", "Referências",
          f'<section id="fontes"><h2>Referências e arquivos</h2><ul class="recursos">{links(materiais(item))}</ul></section>'),
     ]
+    chamada = '<a class="assunto-caso-link" href="#caso">Estudo de caso</a>'
+    leitor = '<script type="module" src="../leitura.js?v=referencia1"></script>'
+    versao_css = "figuras1"
+    if slug == "inferencial":
+        lab = LABORATORIO_INFERENCIAL
+        secoes.insert(0, ("laboratorio-inferencial", "Laboratório interativo", lab))
+        chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle inferencial">'
+                   + chamada + '<a class="assunto-caso-link" href="#laboratorio-inferencial">'
+                   'Abrir laboratório</a></nav>')
+        leitor = '<script defer src="../leitura.js?v=inferencial1"></script>'
+        versao_css = "inferencial1"
     atalhos = "".join(f'<a href="#{ancora}">{escape(rotulo)}</a>' for ancora, rotulo, _ in secoes)
     secoes_html = "".join(html for _, _, html in secoes)
     conteudo = f"""
@@ -338,7 +415,7 @@ def roteiro(item, itens):
         <div class="assunto-composicao">
           <div class="assunto-chamada">
             <h1>{nome}</h1><p>{escape(item["resumo"])}</p>
-            <a class="assunto-caso-link" href="#caso">Estudo de caso</a>
+            {chamada}
           </div>
           {figura}
         </div>
@@ -354,8 +431,8 @@ def roteiro(item, itens):
     </div>
     </div>"""
     return pagina(item["titulo"], "../", conteudo, "assuntos",
-                  '<script type="module" src="../leitura.js?v=referencia1"></script>',
-                  '  <link rel="stylesheet" href="../assuntos.css?v=figuras1">\n')
+                  leitor,
+                  f'  <link rel="stylesheet" href="../assuntos.css?v={versao_css}">\n')
 
 
 def lista_modulos(itens):
