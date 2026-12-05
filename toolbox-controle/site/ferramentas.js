@@ -1,6 +1,6 @@
 export const grupos = [
-  ["Entrada de projeto", ["conversor", "inventario"]],
-  ["Controle de processos", ["cascata", "feedforward", "smith", "faixa_dividida", "seletivo", "identificacao", "tanque_conico"]],
+  ["Arquivos do projeto", ["conversor", "inventario"]],
+  ["Controle de processos", ["cascata", "limite_cruzado", "faixa_dividida", "feedforward", "smith", "seletivo", "identificacao", "tanque_conico"]],
   ["Controle moderno", ["polos", "observador", "lqr", "lqi", "mpc", "robustez"]],
   ["Diagramas", ["maker"]],
 ];
@@ -11,17 +11,22 @@ const numero = (id, nome, inicial, minimo, maximo, passo = "any") =>
 export const ferramentas = {
   conversor: {nome:"Converter MATLAB", detalhe:"Gere código Python e veja até onde seu projeto pôde ser convertido.", tipo:"arquivo"},
   inventario: {nome:"Inventariar projeto", detalhe:"Localize scripts, modelos Simulink e dependências em arquivos compactados.", tipo:"arquivo"},
-  cascata: {nome:"Controle em cascata", detalhe:"Compare malhas simples e internas sob a mesma perturbação.", campos:[
-    numero("referencia","Referência",1,.1,10), numero("perturbacao","Amplitude da perturbação",.5,-5,5)]},
+  cascata: {nome:"Controle em cascata", detalhe:"Veja o que muda ao medir e corrigir a vazão de aquecimento antes que a temperatura do tanque varie.", campos:[
+    numero("referencia","Referência de temperatura (u.t.)",1,.1,10),
+    numero("perturbacao","Perturbação no atuador (u.c.)",.5,-5,5),
+    numero("tau_atuador","Constante de tempo do atuador (s)",2,.5,8)]},
+  limite_cruzado: {nome:"Controle de limite", detalhe:"Ensaio de limite cruzado para coordenar as vazões de ar e combustível durante mudanças de carga.", campos:[
+    numero("degrau","Aumento da demanda (%)",30,5,60),
+    numero("tau_ar","Constante de tempo da malha de ar (s)",5,.5,12)]},
   feedforward: {nome:"Controle feedforward", detalhe:"Compare a antecipação de uma carga medida com a realimentação.", campos:[
     numero("referencia","Referência",1,.1,10), numero("perturbacao","Amplitude da perturbação",.5,-5,5)]},
   smith: {nome:"Preditor de Smith", detalhe:"Explore o efeito do tempo morto no seguimento da referência.", campos:[
     numero("referencia","Referência",1,.1,10), numero("atraso","Tempo morto (s)",5,0,12)]},
-  faixa_dividida: {nome:"Controle de faixa dividida", detalhe:"Veja como duas válvulas dividem a atuação em torno da faixa neutra.", campos:[
-    numero("referencia","Referência",1,.1,3)]},
+  faixa_dividida: {nome:"Controle de faixa dividida", detalhe:"Use um único PI para alternar entre aquecimento e resfriamento ao redor de um ponto de operação.", campos:[
+    numero("referencia","Referência positiva (u.t.)",1,.1,3)]},
   seletivo: {nome:"Controle seletivo", detalhe:"Compare o rastreamento com a atuação seletiva que protege um limite.", campos:[
     numero("limite","Limite de proteção",.8,.2,2)]},
-  identificacao: {nome:"Identificação de sistemas", detalhe:"Ajuste a dinâmica de primeira ordem a um ensaio e inspecione o ajuste.", campos:[
+  identificacao: {nome:"Identificação de sistemas", detalhe:"Estime um modelo de primeira ordem a partir dos dados e confira a qualidade do ajuste.", campos:[
     numero("ruido","Amplitude do ruído",.03,0,.3)]},
   tanque_conico: {nome:"Modelar tanque cônico", detalhe:"Parametrize uma planta e compare a simulação não linear com a linearização.", campos:[
     numero("altura","Altura do tanque (m)",4,.2,20), numero("raio","Raio superior (m)",1.4,.1,10),

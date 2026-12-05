@@ -102,7 +102,7 @@
       "fonte": "Recorte original alocacao-polos-matlab.m",
       "caminho_repo": "docs/downloads/exemplos/alocacao-polos-matlab.m"
     },
-    "checagem": "A validação calcula os autovalores de A−BK e verifica o pico de |u| na simulação com saturação, para cada condição inicial exigida pelo projeto."
+    "checagem": "O notebook recalcula os polos e compara o projeto nominal com um mais rápido. Com limite de comando em ±1,25, o ganho mais rápido satura por 0,82 s no modelo nominal e por 0,88 s com menor amortecimento e menor ganho do atuador. Confira o tempo de acomodação junto com a duração da saturação."
   },
   "servomecanismo": {
     "titulo": "Viabilidade do rastreamento e ação integral",
@@ -200,7 +200,7 @@
       "fonte": "Implementação do servo LQI em circuito RLC",
       "caminho_repo": "toolbox-controle/piloto/circuito_rlc_lqi.py"
     },
-    "checagem": "O ensaio inclui um retorno à faixa viável após um trecho de saturação. A recuperação é avaliada pela tensão medida, pelo comando efetivamente aplicado e pelo estado integral."
+    "checagem": "No ensaio RLC do notebook, a integração condicional reduz a duração da saturação após o retorno a 5 V em ambos os valores de resistência. Com 2 Ω, o IAE cai de 40,10 para 39,16 V·s. Com 3 Ω, sobe de 40,66 para 40,98 V·s. Os dois indicadores descrevem aspectos diferentes da recuperação."
   },
   "observadores": {
     "titulo": "Reconstrução de estados e sensibilidade à medição",
@@ -354,7 +354,7 @@
       },
       "resultado": "A capacidade inicial de A limita a economia. Após a expansão para 60 kg/h, a especificação mínima de teor passa a limitar o uso da alimentação de menor custo."
     },
-    "checagem": "A conferência inclui os resíduos dos balanços e a folga de cada limite. Ao usar o ponto calculado como referência, variações da matéria-prima e atrasos das válvulas podem exigir margem de concentração."
+    "checagem": "O notebook considera os quatro extremos de composição das duas correntes. O menor teor da solução nominal cai a 21,60%, abaixo da especificação de 22%. A solução que respeita a faixa em todos os cenários eleva o custo de R$ 38,00/h para R$ 38,57/h."
   },
   "lqr": {
     "titulo": "Escala dos pesos e compromisso entre estado e comando",

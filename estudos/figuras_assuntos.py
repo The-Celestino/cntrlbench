@@ -138,19 +138,12 @@ def resposta_atraso():
 
 
 def faixa():
-    grafico_faixa = grafico(
-        [("curva", [(0, 0), (60, 100), (100, 100)]), ("sinal", [(0, 0), (60, 0), (100, 100)])],
-        xmax=100, ymax=105, xnome="Comando do controlador (%)", ynome="Abertura (%)",
-        xticks=[(0, "0"), (20, "20"), (40, "40"), (60, "60"), (80, "80"), (100, "100")],
+    # A coordenada horizontal começa em 4 mA, não em zero.
+    return grafico(
+        [("curva", [(0, 100), (8, 0), (16, 0)]), ("sinal", [(0, 0), (8, 0), (16, 100)])],
+        xmax=16, ymax=105, xnome="Sinal do controlador (mA)", ynome="Abertura da válvula (%)",
+        xticks=[(0, "4"), (4, "8"), (8, "12"), (12, "16"), (16, "20")],
         yticks=[(0, "0"), (50, "50"), (100, "100")])
-    return grafico_faixa.replace("</svg>", '<path d="M395.6 33V205" class="marcador-interativo" '
-                                  'data-posicao-faixa/></svg>') + (
-        '<div class="assunto-interacao" data-ajuste-faixa hidden>'
-        '<label for="comando-faixa">Comando total</label>'
-        '<input id="comando-faixa" type="range" min="0" max="100" value="80">'
-        '<output for="comando-faixa">80%</output>'
-        '<p>Água quente <strong data-agua>100%</strong> · Potência elétrica <strong data-eletrica>50%</strong></p>'
-        '</div>')
 
 
 def limite():
@@ -245,19 +238,12 @@ def lqr():
 
 def lei():
     pontos = [i / 100 for i in range(71)]
-    grafico_lei = grafico(
-        [("curva", [(u, (u - 1)**2 + (1.8*u - 1)**2 + .5*(u - .2)**2) for u in pontos])],
+    return grafico(
+        [("curva", [(u, (u - 1)**2 + (1.8*u - 1)**2 + .5*(u - .2)**2) for u in pontos]),
+         ("sinal", [(.4, 0), (.4, 2.1)])],
         xmax=.7, ymax=2.1, xnome="Comando u (normalizado)", ynome="Custo J",
         xticks=[(0, "0"), (.2, "0,2"), (.4, "0,4"), (.6, "0,6"), (.7, "0,7")],
         yticks=[(0, "0"), (1, "1"), (2, "2")], fundo=[(0, .4)])
-    return grafico_lei.replace("</svg>", '<path d="M299.14 33V205" class="marcador-interativo" '
-                                 'data-posicao-lei/></svg>').replace('class="janela"', 'class="janela" data-faixa-lei') + (
-        '<div class="assunto-interacao" data-ajuste-lei hidden>'
-        '<label for="limite-lei">Limite superior de comando</label>'
-        '<input id="limite-lei" type="range" min="0.2" max="0.7" step="0.01" value="0.4">'
-        '<output for="limite-lei">0,40</output>'
-        '<p>Ótimo viável <strong data-otimo>0,400</strong> · Custo <strong data-custo>0,4584</strong></p>'
-        '</div>')
 
 
 def sintonia():
@@ -289,12 +275,9 @@ def matriz(colunas, linhas):
 
 
 def razao():
-    return ('<div class="balanco-assunto"><div><span>Corrente A</span><strong data-lider>240</strong><small>kg/h</small></div>'
+    return ('<div class="balanco-assunto"><div><span>Corrente A</span><strong>240</strong><small>kg/h</small></div>'
             '<div class="balanco-fator"><span>× ⅓</span><b aria-hidden="true">→</b></div>'
-            '<div><span>Referência de B</span><strong data-seguidora>80</strong><small>kg/h</small></div></div>'
-            '<div class="assunto-interacao" data-ajuste-razao hidden><label for="vazao-razao">Vazão medida de A</label>'
-            '<input id="vazao-razao" type="range" min="120" max="300" step="3" value="240">'
-            '<output for="vazao-razao">240 kg/h · B acompanha com 80 kg/h</output></div>')
+            '<div><span>Referência de B</span><strong>80</strong><small>kg/h</small></div></div>')
 
 
 FIGURAS = {
@@ -306,15 +289,15 @@ FIGURAS = {
               "Para 240 kg/h em A, o controlador de B recebe 80 kg/h. Essa proporção produz 17,5% de soluto nas condições do estudo abaixo.", razao),
     "limite-cruzado": ("operacao", "Sequência de ar e combustível",
                        "Na subida de carga, o ar sobe primeiro. Na descida, o combustível cai primeiro. O exemplo supõe proteção por excesso de ar.", limite),
-    "faixa-dividida": ("plot-faixa", "Sequência dos dois aquecedores",
-                       "A água (linha contínua) chega à abertura máxima em 60% do comando. Acima desse ponto, ela permanece aberta e a contribuição elétrica (tracejada) aumenta.", faixa),
+    "faixa-dividida": ("plot-faixa", "Válvulas de resfriamento e aquecimento do reator",
+                       "De 4 a 12 mA, a válvula de água fria fecha (linha contínua). De 12 a 20 mA, a válvula de vapor abre (linha tracejada). Figura redesenhada a partir do esquema dos slides da Parte III.", faixa),
     "seletivo": ("decisao", "Seleção da maior temperatura",
                  "Na primeira amostra do estudo, o seletor alto recebe 159, 164 e 172 °C e envia 172 °C ao regulador.", seletor),
-    "override": ("instrumento", "Troca de autoridade sobre a válvula",
+    "override": ("instrumento", "Qual controlador comanda a válvula",
                  "Linha escura: comando aplicado. Em cada instante, ele é o menor valor entre a solicitação normal (pontilhada) e a de proteção (tracejada).", override),
     "tempo-morto": ("plot-atraso", "O que o atraso faz ao degrau",
                     "Na malha do estudo, a resposta interna (tracejada) tem constante de 5 s. A saída física (contínua) aparece 12 s depois e atinge 63,2% aos 17 s.", resposta_atraso),
-    "inferencial": ("instrumento", "Medições rápidas e análise esparsa",
+    "inferencial": ("instrumento", "Medições do processo e análises de laboratório",
                     "Temperatura, pressão e vazão alimentam o estimador. A análise de laboratório ajuda a validar e corrigir o viés.", inferencia),
     "adaptativo": ("calibracao", "Ganhos em diferentes níveis",
                    "Exemplo de ganho escalonado entre 1,80 e 0,80. Os ganhos locais são interpolados na zona sombreada. A linha tracejada indica um ganho fixo.", adaptacao),

@@ -28,7 +28,7 @@
   <main id="conteudo">
 
     <header class="faixa-interna faixa-ferramentas"><div class="largura largura-interna destaque-interno">
-      <div><h1>Ferramentas em ação</h1><p>Veja um código real de alocação de polos em MATLAB e Python. Explore também o ensaio de controle preditivo.</p>
+      <div><h1>Ferramentas em ação</h1><p>Compare o código de alocação de polos em MATLAB e Python e veja os resultados do ensaio de controle preditivo.</p>
       <a class="botao" href="guia-zip.html">Abrir o guia do ZIP</a></div>
       <figure class="foto-interna"><img src="plantas/port-arthur-mobile.webp" width="720" height="490" alt="Torres e equipamentos iluminados da refinaria de Port Arthur"><figcaption>Port Arthur · <a href="https://commons.wikimedia.org/wiki/File:Industrial-720706_640.jpg">Carol M. Highsmith / Library of Congress</a></figcaption></figure>
     </div></header>
@@ -37,7 +37,7 @@
     <section class="vitrine" id="ferramentas" aria-label="Demonstrações das ferramentas">
       <div class="vitrine-tabs" hidden>
         <button type="button" data-demo="converter">Converter</button>
-        <button type="button" data-demo="simular">Simular</button>
+        <button type="button" data-demo="simular">Exemplo de MPC</button>
       </div>
       <section class="vitrine-painel" id="demo-converter">
 
@@ -86,26 +86,20 @@ print(f&quot;Polos: {polos.round(6)}&quot;)</code></pre></figure>
         <header><h3>MPC com e sem feedforward</h3><p>Mesma planta e mesmos limites de atuação, sob uma mudança na temperatura de alimentação.</p></header>
         <dl class="metricas-demo">
           <div><dt>IAE sem feedforward</dt><dd>66,05 <small>°C·min</small></dd></div>
-          <div><dt>IAE com feedforward</dt><dd>4,84 <small>°C·min</small></dd></div>
+          <div><dt>IAE com feedforward</dt><dd>4,85 <small>°C·min</small></dd></div>
         </dl>
         <p>Erro térmico absoluto integrado após a perturbação, neste ensaio Python.</p>
         <ul class="links-demo">
           <li><a href="downloads/exemplos/tanque-mpc.csv" download>Baixar os sinais em CSV</a></li>
+          <li><a href="downloads/notebooks/mpc-visao-geral.ipynb" download>Baixar o notebook do ensaio</a></li>
           <li><a href="assuntos/mpc-visao-geral.html">Ler o estudo completo</a></li>
         </ul>
 
       <figure class="ensaio" id="ensaio-mpc">
         <div class="ensaio-cabecalho"><strong>MPC no tanque aquecido</strong><span>Temperatura (°C)</span></div>
-        <canvas id="resposta" role="img" aria-label="Comparação entre MPC com e sem feedforward no tanque aquecido" hidden></canvas>
-        <noscript><img class="ensaio-fallback" src="marca/previa-mpc.png" width="900" height="300" alt="A temperatura com feedforward permanece perto da referência após a perturbação, enquanto a temperatura sem feedforward sobe."></noscript>
-        <div class="legenda" aria-hidden="true"><span><i></i> Sem feedforward</span><span><i class="legenda-ff"></i> Com feedforward</span><span><i class="legenda-ref"></i> Referência</span></div>
-        <div class="ensaio-controles" hidden>
-          <label for="tempo-ensaio">Tempo <output id="leitura-tempo" for="tempo-ensaio" aria-live="off">80,5 min</output></label>
-          <input id="tempo-ensaio" type="range" min="0" max="140" value="25" step="1">
-          <button id="reproduzir-ensaio" class="botao neutro compacto" type="button">Reproduzir</button>
-          <div class="ensaio-leitura"><span>Sem feedforward <strong id="leitura-sem"></strong></span><span>Com feedforward <strong id="leitura-com"></strong></span></div>
-        </div>
-        <figcaption>Aos 80 min, a alimentação aquece 8 °C. <a href="assuntos/mpc-visao-geral.html">Ler o roteiro de MPC</a>.</figcaption>
+        <img class="ensaio-fallback" src="marca/previa-mpc.png" width="900" height="300" loading="lazy" alt="A temperatura com feedforward permanece perto da referência após a perturbação, enquanto a temperatura sem feedforward sobe.">
+        <div class="legenda"><span><i></i> Sem feedforward</span><span><i class="legenda-ff"></i> Com feedforward</span><span><i class="legenda-ref"></i> Referência</span></div>
+        <figcaption>A temperatura da alimentação sobe 8 °C aos 80 min.</figcaption>
       </figure>
       </section>
     </section>
@@ -129,6 +123,5 @@ print(f&quot;Polos: {polos.round(6)}&quot;)</code></pre></figure>
   </dialog>
   <script type="module" src="./busca-rapida.js"></script>
 <script src="demonstracao.js?v=guia1" defer></script>
-  <script src="resposta.js?v=nivel1" defer></script>
 </body>
 </html>

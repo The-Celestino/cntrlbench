@@ -339,7 +339,7 @@
       "caminho_repo": "estrategias/03_razao_limites_cruzados/README.md",
       "fonte": "Arquitetura e ensaio de limites cruzados no repositório"
     },
-    "checagem": "Registre as referências e as medições para os dois sentidos do degrau. Atrasos, saturação, ruído e erros de escala podem produzir desvios transitórios na razão medida."
+    "checagem": "Registre referências e vazões medidas na subida e na descida da demanda. No notebook, as malhas ideais com seletores zeram o déficit integrado de ar para o cenário nominal. O estudo também injeta erro na medição de ar e compara a inclusão de uma margem nas referências."
   },
   "faixa-dividida": {
     "titulo": "Divisão por capacidade de atuação",
@@ -769,7 +769,7 @@
       ],
       "resultado": "A leitura isolada equivaleria a 11,00%. A estimativa de 10,64% combina a medição com a previsão e suas incertezas."
     },
-    "checagem": "A validação usa períodos separados dos dados de calibração. Compare o viés de concentração e a distribuição das inovações em mais de um regime. A relação térmica do exercício é local e ilustrativa."
+    "checagem": "Em dados de processo, reserve períodos fora da calibração e compare o viés em mais de um regime. No circuito RC do notebook, um desvio de 60 mV no voltímetro muda em média 3,99 mV a tensão reconstruída após a falha, com o mesmo modelo e os mesmos pesos do filtro."
   },
   "adaptativo": {
     "titulo": "Mudança de dinâmica e escalonamento",
@@ -871,7 +871,7 @@
         ]
       }
     },
-    "checagem": "Na ferramenta de modelagem, compare as respostas não linear e linear para degraus pequenos e maiores dentro da capacidade do tanque. Para avaliar um escalonamento, registre também a ação enquanto o nível atravessa a faixa de transição."
+    "checagem": "O notebook compara o PI fixo e o escalonado em três níveis. Em um teste separado, a alimentação é limitada a 1,98 m³/min. O balanço estacionário prevê teto de 6,126 m, e o ensaio confirma que a meta de 6,6 m excede a capacidade disponível."
   },
   "multivariavel": {
     "titulo": "Emparelhamento e interação residual",
@@ -936,6 +936,6 @@
       ],
       "resultado": "Os pares cruzados são candidatos à arquitetura inicial. A compensação parcial cancela a interação de u₁ sobre y₁ no regime do modelo."
     },
-    "checagem": "Calcule a matriz em mais de um ponto e compare a excursão de y₁ após mudança da referência de y₂. Inclua os limites de atuação e avalie o efeito da compensação no outro comando."
+    "checagem": "No tanque do notebook, a compensação nominal cancela o desvio térmico causado pelo degrau de vazão. Uma perda de 10% no ganho do segundo atuador deixa um pico residual de 0,054 °C nesse ensaio. Em outro ponto de operação, recalcule a matriz e confira os dois comandos."
   }
 }

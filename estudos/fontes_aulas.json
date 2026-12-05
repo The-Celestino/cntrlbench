@@ -236,7 +236,7 @@
     ]
   },
   "alocacao-polos": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 3 e 5–7 (páginas 3–4 e 6–13 do PDF).",
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, slides 3 e 5–7 (páginas 3–4 e 6–13 do PDF).",
     "blocos": [
       {
         "titulo": "Regulador em torno do ponto de operação",
@@ -245,7 +245,7 @@
       },
       {
         "titulo": "Três métodos apresentados",
-        "texto": "A lâmina 7 mostra transformação à forma canônica controlável, substituição direta de coeficientes e fórmula de Ackermann. Em pequena dimensão, igualar os coeficientes explicita a escolha das raízes. Use uma rotina numérica e recalcule eig(A−BK) para evitar confiar somente no ganho retornado."
+        "texto": "O slide 7 mostra transformação à forma canônica controlável, substituição direta de coeficientes e fórmula de Ackermann. Em pequena dimensão, igualar os coeficientes explicita a escolha das raízes. Use uma rotina numérica e recalcule eig(A−BK) para evitar confiar somente no ganho retornado."
       },
       {
         "titulo": "Conferência com o piloto Python",
@@ -260,7 +260,7 @@
     ]
   },
   "servomecanismo": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 8–12 (páginas 14–18 do PDF), com o servo LQR na lâmina 24 (página 48).",
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, slides 8–12 (páginas 14–18 do PDF), com o servo LQR no slide 24 (página 48).",
     "blocos": [
       {
         "titulo": "Método 1 · entrada pela primeira variável de estado",
@@ -274,7 +274,7 @@
       },
       {
         "titulo": "Ensaio em circuito RLC",
-        "texto": "No piloto do repositório, a saída é a tensão no capacitor. Acompanhe a referência, a tensão e a atuação quando a resistência muda. Para comparar métodos, mantenha as condições iniciais e a referência. O servo ótimo da lâmina 24 também permite calcular primeiro um alvo estacionário e depois regular os desvios."
+        "texto": "No piloto do repositório, a saída é a tensão no capacitor. Acompanhe a referência, a tensão e a atuação quando a resistência muda. Para comparar métodos, mantenha as condições iniciais e a referência. O servo ótimo do slide 24 também permite calcular primeiro um alvo estacionário e depois regular os desvios."
       }
     ],
     "itens": [
@@ -285,7 +285,7 @@
     ]
   },
   "observadores": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 13–14 (páginas 19–28 do PDF). Princípio da inovação também na Parte III, página 67.",
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, slides 13–14 (páginas 19–28 do PDF). Princípio da inovação também na Parte III, página 67.",
     "blocos": [
       {
         "titulo": "Estimador e inovação",
@@ -303,7 +303,7 @@
     ]
   },
   "otimizacao": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Tema transversal. Parte II, páginas 4–10 e 23–24 do PDF. Parte IV, lâminas 17, 24, 34–35 e 44–45.",
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Tema transversal. Parte II, páginas 4–10 e 23–24 do PDF. Parte IV, slides 17, 24, 34–35 e 44–45.",
     "blocos": [
       {
         "titulo": "Decisão, objetivo e região viável",
@@ -327,7 +327,7 @@
     ]
   },
   "lqr": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 16–24 (páginas 30–48 do PDF). Riccati contínua na lâmina 22 e discreta na lâmina 23.",
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, slides 16–24 (páginas 30–48 do PDF). Riccati contínua no slide 22 e discreta no slide 23.",
     "blocos": [
       {
         "titulo": "O custo substitui a escolha explícita dos polos",
@@ -351,7 +351,7 @@
     ]
   },
   "mpc-visao-geral": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 27–31, 37–38 e 46–48 (páginas 58–73, 91–97 e 121–129 do PDF).",
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, slides 27–31, 37–38 e 46–48 (páginas 58–73, 91–97 e 121–129 do PDF).",
     "blocos": [
       {
         "titulo": "Passado medido e futuro previsto",
@@ -369,11 +369,11 @@
     ]
   },
   "mpc-predicoes": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 31–34 (páginas 64–81 do PDF), com exemplo 2×2 na lâmina 33.",
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, slides 31–34 (páginas 64–81 do PDF), com exemplo 2×2 no slide 33.",
     "blocos": [
       {
         "titulo": "Da função de transferência ao modelo discreto",
-        "texto": "A aula apresenta função de transferência, resposta ao impulso e espaço de estados como representações possíveis. O exemplo 2×2 da lâmina 33 escreve G(s), discretiza com retenção de ordem zero a cada minuto e obtém A, B, C e D de uma realização. Preserve o período e os canais ao trocar a representação."
+        "texto": "A aula apresenta função de transferência, resposta ao impulso e espaço de estados como representações possíveis. O exemplo 2×2 do slide 33 escreve G(s), discretiza com retenção de ordem zero a cada minuto e obtém A, B, C e D de uma realização. Preserve o período e os canais ao trocar a representação."
       },
       {
         "titulo": "Empilhamento para o caso D=0",
@@ -387,7 +387,7 @@
     ]
   },
   "mpc-lei": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 34–35, 39 e 41–45 (páginas 79–87, 98–101 e 107–120 do PDF).",
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, slides 34–35, 39 e 41–45 (páginas 79–87, 98–101 e 107–120 do PDF).",
     "blocos": [
       {
         "titulo": "Função de custo da aula",
@@ -396,7 +396,7 @@
       },
       {
         "titulo": "De previsões ao problema quadrático",
-        "texto": "Com preditor linear e pesos fixos, a expansão do custo produz uma forma quadrática no vetor de decisão. Limites absolutos e incrementais são inequações da otimização. Os limites de saída da lâmina 39 entram usando o modelo previsto. Dependendo do conjunto ativo, o primeiro comando muda de regime mesmo com preditor linear."
+        "texto": "Com preditor linear e pesos fixos, a expansão do custo produz uma forma quadrática no vetor de decisão. Limites absolutos e incrementais são inequações da otimização. Os limites de saída do slide 39 entram usando o modelo previsto. Dependendo do conjunto ativo, o primeiro comando muda de regime mesmo com preditor linear."
       },
       {
         "titulo": "Uma camada ou duas",
@@ -405,7 +405,7 @@
     ]
   },
   "mpc-sintonia": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 36–40 e 48 (páginas 88–106 e 126–129 do PDF).",
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, slides 36–40 e 48 (páginas 88–106 e 126–129 do PDF).",
     "blocos": [
       {
         "titulo": "Amostragem e dois horizontes",
@@ -418,16 +418,16 @@
       },
       {
         "titulo": "Verifique o preditor sob desajuste",
-        "texto": "A lâmina 40 muda ganhos e constantes de tempo da planta mantendo o projeto nominal para discutir estimação e erro persistente. Faça varreduras com o modelo nominal e com parâmetros alterados. Observe IAE, picos, tempo em saturação e tempo de resolução de cada problema."
+        "texto": "O slide 40 muda ganhos e constantes de tempo da planta mantendo o projeto nominal para discutir estimação e erro persistente. Faça varreduras com o modelo nominal e com parâmetros alterados. Observe IAE, picos, tempo em saturação e tempo de resolução de cada problema."
       }
     ]
   },
   "mpc-economico": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, lâminas 44–45 e 49–51 (páginas 117–120 e 130–138 do PDF). Hierarquia também na Parte II, páginas 23–24.",
+    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, slides 44–45 e 49–51 (páginas 117–120 e 130–138 do PDF). Hierarquia também na Parte II, páginas 23–24.",
     "blocos": [
       {
         "titulo": "Hierarquia, faixas e metas",
-        "texto": "A hierarquia industrial separa decisões de produção e regulação. A lâmina 49 nota que o número de saídas e atuadores pode diferir e que a especificação de qualidade frequentemente é uma faixa. Um cálculo estacionário pode propor alvos realizáveis e o MPC dinâmico conduz a planta conforme a resposta e as restrições."
+        "texto": "A hierarquia industrial separa decisões de produção e regulação. O slide 49 nota que o número de saídas e atuadores pode diferir e que a especificação de qualidade frequentemente é uma faixa. Um cálculo estacionário pode propor alvos realizáveis e o MPC dinâmico conduz a planta conforme a resposta e as restrições."
       },
       {
         "titulo": "Controle por faixa com target econômico",

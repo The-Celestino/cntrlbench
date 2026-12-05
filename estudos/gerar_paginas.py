@@ -224,8 +224,8 @@ def base_nos_slides(item):
         equacao = f'<code>{escape(bloco["equacao"])}</code>' if bloco.get("equacao") else ""
         partes.append(f'<div class="bloco-slide"><h3>{escape(bloco["titulo"])}</h3>'
                       f'<p>{escape(bloco["texto"])}</p>{equacao}</div>')
-    return (f'<section id="slides" class="base-slides"><h2>Correspondência com os slides</h2>'
-            f'<p>{escape(item["slide"])}</p><details><summary>Consultar os tópicos das lâminas</summary>'
+    return (f'<section id="slides" class="base-slides"><h2>Slides de aula</h2>'
+            f'<p>{escape(item["slide"])}</p><details><summary>Ver resumo dos slides</summary>'
             f'{"".join(partes)}</details></section>')
 
 
@@ -317,10 +317,10 @@ def roteiro(item, itens):
         ("aplicacao", "Verificação", f"""
         <section id="aplicacao"><h2>Verificação em ensaio</h2>
           <p>{escape(dados["checagem"])}</p>
-          <details id="procedimento"><summary>Consultar o ensaio complementar</summary>
+          <details id="procedimento"><summary>Ver ensaio complementar</summary>
             <p>{escape(item["aplicacao"])}</p><ol>{passos}</ol><p>{escape(item["criterio"])}</p>{pratica}
           </details>
-          <details id="exercicio"><summary>Consultar o exercício resolvido</summary>
+          <details id="exercicio"><summary>Ver exercício resolvido</summary>
             <p>{escape(item["exercicio"])}</p><p>{escape(item["resolucao"])}</p>
           </details>
         </section>"""),
@@ -353,11 +353,9 @@ def roteiro(item, itens):
       <section class="relacionados"><h2>Mais deste módulo</h2><ul class="recursos">{links(irmaos)}</ul></section>
     </div>
     </div>"""
-    interacao = ('\n  <script src="../assuntos-interacao.js?v=1" defer></script>'
-                 if slug in {"razao", "faixa-dividida", "mpc-lei"} else "")
     return pagina(item["titulo"], "../", conteudo, "assuntos",
-                  '<script type="module" src="../leitura.js?v=referencia1"></script>' + interacao,
-                  '  <link rel="stylesheet" href="../assuntos.css?v=referencia1">\n')
+                  '<script type="module" src="../leitura.js?v=referencia1"></script>',
+                  '  <link rel="stylesheet" href="../assuntos.css?v=figuras1">\n')
 
 
 def lista_modulos(itens):
@@ -468,7 +466,7 @@ def vitrine():
     <section class="vitrine" id="ferramentas" aria-label="Demonstrações das ferramentas">
       <div class="vitrine-tabs" hidden>
         <button type="button" data-demo="converter">Converter</button>
-        <button type="button" data-demo="simular">Simular</button>
+        <button type="button" data-demo="simular">Exemplo de MPC</button>
       </div>
       <section class="vitrine-painel" id="demo-converter">
 {exemplo_alocacao()}
@@ -477,39 +475,33 @@ def vitrine():
         <header><h3>MPC com e sem feedforward</h3><p>Mesma planta e mesmos limites de atuação, sob uma mudança na temperatura de alimentação.</p></header>
         <dl class="metricas-demo">
           <div><dt>IAE sem feedforward</dt><dd>66,05 <small>°C·min</small></dd></div>
-          <div><dt>IAE com feedforward</dt><dd>4,84 <small>°C·min</small></dd></div>
+          <div><dt>IAE com feedforward</dt><dd>4,85 <small>°C·min</small></dd></div>
         </dl>
         <p>Erro térmico absoluto integrado após a perturbação, neste ensaio Python.</p>
         <ul class="links-demo">
           <li><a href="downloads/exemplos/tanque-mpc.csv" download>Baixar os sinais em CSV</a></li>
+          <li><a href="downloads/notebooks/mpc-visao-geral.ipynb" download>Baixar o notebook do ensaio</a></li>
           <li><a href="assuntos/mpc-visao-geral.html">Ler o estudo completo</a></li>
         </ul>
-{grafico_interativo()}
+{figura_mpc()}
       </section>
     </section>"""
 
 
-def grafico_interativo():
+def figura_mpc():
     return """
       <figure class="ensaio" id="ensaio-mpc">
         <div class="ensaio-cabecalho"><strong>MPC no tanque aquecido</strong><span>Temperatura (°C)</span></div>
-        <canvas id="resposta" role="img" aria-label="Comparação entre MPC com e sem feedforward no tanque aquecido" hidden></canvas>
-        <noscript><img class="ensaio-fallback" src="marca/previa-mpc.png" width="900" height="300" alt="A temperatura com feedforward permanece perto da referência após a perturbação, enquanto a temperatura sem feedforward sobe."></noscript>
-        <div class="legenda" aria-hidden="true"><span><i></i> Sem feedforward</span><span><i class="legenda-ff"></i> Com feedforward</span><span><i class="legenda-ref"></i> Referência</span></div>
-        <div class="ensaio-controles" hidden>
-          <label for="tempo-ensaio">Tempo <output id="leitura-tempo" for="tempo-ensaio" aria-live="off">80,5 min</output></label>
-          <input id="tempo-ensaio" type="range" min="0" max="140" value="25" step="1">
-          <button id="reproduzir-ensaio" class="botao neutro compacto" type="button">Reproduzir</button>
-          <div class="ensaio-leitura"><span>Sem feedforward <strong id="leitura-sem"></strong></span><span>Com feedforward <strong id="leitura-com"></strong></span></div>
-        </div>
-        <figcaption>Aos 80 min, a alimentação aquece 8 °C. <a href="assuntos/mpc-visao-geral.html">Ler o roteiro de MPC</a>.</figcaption>
+        <img class="ensaio-fallback" src="marca/previa-mpc.png" width="900" height="300" loading="lazy" alt="A temperatura com feedforward permanece perto da referência após a perturbação, enquanto a temperatura sem feedforward sobe.">
+        <div class="legenda"><span><i></i> Sem feedforward</span><span><i class="legenda-ff"></i> Com feedforward</span><span><i class="legenda-ref"></i> Referência</span></div>
+        <figcaption>A temperatura da alimentação sobe 8 °C aos 80 min.</figcaption>
       </figure>"""
 
 
 def ferramentas():
     conteudo = f"""
     <header class="faixa-interna faixa-ferramentas"><div class="largura largura-interna destaque-interno">
-      <div><h1>Ferramentas em ação</h1><p>Veja um código real de alocação de polos em MATLAB e Python. Explore também o ensaio de controle preditivo.</p>
+      <div><h1>Ferramentas em ação</h1><p>Compare o código de alocação de polos em MATLAB e Python e veja os resultados do ensaio de controle preditivo.</p>
       <a class="botao" href="guia-zip.html">Abrir o guia do ZIP</a></div>
       <figure class="foto-interna"><img src="plantas/port-arthur-mobile.webp" width="720" height="490" alt="Torres e equipamentos iluminados da refinaria de Port Arthur"><figcaption>Port Arthur · <a href="https://commons.wikimedia.org/wiki/File:Industrial-720706_640.jpg">Carol M. Highsmith / Library of Congress</a></figcaption></figure>
     </div></header>
@@ -517,8 +509,7 @@ def ferramentas():
 {vitrine()}
     </div>"""
     return pagina("Ferramentas em ação", "./", conteudo, "ferramentas",
-                  '<script src="demonstracao.js?v=guia1" defer></script>\n'
-                  '  <script src="resposta.js?v=nivel1" defer></script>')
+                  '<script src="demonstracao.js?v=guia1" defer></script>')
 
 
 def fluxo_inicio():
@@ -543,7 +534,7 @@ def fluxo_inicio():
               </div>
             </section>
             <section class="fluxo-painel" id="fluxo-simular" aria-label="Simular">
-              <div><h3>Compare estratégias na mesma planta</h3><p>Ajuste parâmetros e veja como a resposta muda. Compare estratégias clássicas, projeto em espaço de estados e MPC, e exporte os sinais para analisar os resultados.</p>
+              <div><h3>Compare estratégias na mesma planta</h3><p>Na toolbox local, ajuste os parâmetros, compare as respostas e baixe os dados. O exemplo ao lado mostra o efeito da antecipação no MPC.</p>
                 <a href="ferramentas.html#demo-simular">Ver o exemplo e os dados de MPC</a></div>
               <figure class="fluxo-curva"><img src="marca/previa-mpc.png" width="900" height="300" loading="lazy" alt="Curvas de temperatura com e sem feedforward no ensaio de MPC"><figcaption>Temperatura (°C) ao longo do tempo (min).</figcaption></figure>
             </section>
@@ -626,10 +617,10 @@ def guia_zip():
         </section>
         <section id="converter"><h2>Fazer a primeira conversão</h2>
           <ol><li>Abra <strong>Inventariar projeto</strong> e selecione uma fonte MATLAB ou um arquivo compactado. Confira os tipos detectados e as mensagens de leitura.</li>
-          <li>Em <strong>Converter MATLAB</strong>, selecione a entrada e baixe o projeto gerado. Extraia o resultado antes de abrir os arquivos Python.</li>
+          <li>Em <strong>Converter MATLAB</strong>, escolha o arquivo que deseja converter e baixe o projeto em Python. Extraia o ZIP antes de abrir os arquivos.</li>
           <li>Leia <code>relatorio.json</code> para encontrar o arquivo de origem, o módulo Python, as dependências e as pendências por linha. O <code>requirements.txt</code> do resultado informa as bibliotecas usadas.</li>
-          <li>Compare as saídas com os traços do original usando as mesmas entradas, condições iniciais e tolerâncias. O estado <strong>Gerado</strong> indica que o Python passou pela tradução e pela validação de sintaxe.</li></ol>
-          <p>Para conhecer o fluxo com um arquivo curto, <a href="downloads/exemplos/alocacao-polos-matlab.m" download>baixe o exemplo MATLAB de alocação de polos</a> e compare com a <a href="ferramentas.html#demo-converter">tradução de referência em Python</a>.</p>
+          <li>Compare os resultados em Python com os do MATLAB ou Simulink, usando as mesmas entradas, condições iniciais e tolerâncias. O estado <strong>Gerado</strong> indica que o conversor produziu código Python e verificou sua sintaxe.</li></ol>
+          <p>Para testar com um arquivo curto, <a href="downloads/exemplos/alocacao-polos-matlab.m" download>baixe o exemplo MATLAB de alocação de polos</a> e compare com a <a href="ferramentas.html#demo-converter">versão em Python</a>.</p>
         </section>
         <section id="cobertura"><h2>Entradas e saídas</h2>
           <dl class="guia-formatos">
@@ -649,7 +640,7 @@ def guia_zip():
         <section id="conferencia"><h2>O que foi testado</h2>
           <p>Em Windows com Python 3.11, conferimos a instalação limpa em uma pasta com espaços e acento, a abertura em outra porta e os 13 ensaios padrão. Para o conversor, verificamos ZIP aninhado, fonte MATLAB em UTF-16, inventário SLX/MDL/MLX, diagnóstico de operação especializada e uma resposta ao degrau comparada com a solução analítica.</p>
           <p>Na auditoria inicial dos materiais da ENGF96, foram inventariados 120 registros, incluindo 27 modelos Simulink e 36 fontes MATLAB. Dessas fontes, 32 geraram Python com sintaxe validada. As outras quatro receberam diagnóstico no relatório. A ampliação posterior da cobertura para identificação está documentada no estudo do tanque.</p>
-          <p>Para testar o seu projeto, comece por uma fonte conhecida e depois envie um pacote com as dependências. Confira se cada caminho aparece no inventário e se o relatório explica as diferenças de cobertura. A equivalência é medida comparando as saídas com a referência executada no MATLAB ou no Simulink.</p>
+          <p>Para testar seu projeto, comece com um arquivo conhecido e depois inclua as dependências. Confira se todos aparecem no inventário e veja no relatório quais puderam ser convertidos. Para verificar a equivalência, execute o original no MATLAB ou Simulink e compare os resultados.</p>
           <p><a href="{BLOB}toolbox-controle/LEIA-ME.md">Consultar o manual e o histórico de cobertura</a></p>
         </section>
       </article>
@@ -762,7 +753,7 @@ def main():
         (pasta/f'{item["slug"]}.html').write_text(roteiro(item, itens), encoding="utf-8", newline="\n")
     indice_busca = [
         {"titulo": "Converter MATLAB para Python", "grupo": "Ferramentas", "url": "ferramentas.html#demo-converter"},
-        {"titulo": "Reproduzir ensaio MPC", "grupo": "Ferramentas", "url": "ferramentas.html#ensaio-mpc"},
+        {"titulo": "Resultados do ensaio MPC", "grupo": "Ferramentas", "url": "ferramentas.html#ensaio-mpc"},
         {"titulo": "Maker de diagramas de blocos", "grupo": "Ferramentas", "url": "maker.html", "termos": "editor malha exportar svg png json"},
         {"titulo": "Instalar o CntrlBench", "grupo": "Instalação", "url": "index.html#instalacao"},
         {"titulo": "Guia do ZIP do CntrlBench", "grupo": "Instalação", "url": "guia-zip.html", "termos": "manual abrir extrair conversor diagnóstico cobertura"},

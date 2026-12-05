@@ -30,6 +30,7 @@ PAGINAS = {
     "/diagramas.js": ("site/diagramas.js", "text/javascript; charset=utf-8"),
     "/maker-matematica.js": ("site/maker-matematica.js", "text/javascript; charset=utf-8"),
     "/ferramentas.js": ("site/ferramentas.js", "text/javascript; charset=utf-8"),
+    "/estudos-controle.js": ("site/estudos-controle.js", "text/javascript; charset=utf-8"),
     "/exemplos/rlc.html": ("piloto/relatorio_rlc.html", "text/html; charset=utf-8"),
     "/guia.txt": ("LEIA-ME.md", "text/plain; charset=utf-8"),
 }

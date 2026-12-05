@@ -26,6 +26,23 @@ Depois de instaladas as dependências, o motor e os gráficos funcionam no compu
 4. Em **Controle LQI**, abra o painel adicional de varredura do circuito RLC. Explore tensão, ação de controle e erro para três resistências com o mesmo ganho.
 5. No **Maker**, selecione e mova blocos, edite nomes, conecte sinais e exporte SVG, PNG ou o JSON editável.
 
+### Ensaios de controle de processos
+
+No menu **Controle de processos**, abra **Controle em cascata**, **Controle de limite** ou **Controle de faixa dividida**. Ajuste os parâmetros e clique em **Simular**. Use **Reproduzir** ou a barra de tempo para percorrer as curvas. O CSV contém os pontos calculados. O JSON também guarda os parâmetros e as métricas.
+
+- **Cascata** compara dois arranjos para o mesmo tanque. Mude a perturbação ou a constante de tempo do atuador.
+- **Controle de limite** demonstra o limite cruzado das vazões de ar e de combustível. O ensaio **Controle seletivo** mostra separadamente a proteção com um atuador compartilhado (override).
+- **Faixa dividida** mostra a passagem entre aquecimento e resfriamento e o efeito de uma referência que excede a capacidade do atuador.
+
+### Padrão das páginas de ensaio
+
+1. Apresente o problema industrial, a variável controlada e quando usar a estratégia.
+2. Mostre o caminho dos sinais, as realimentações e o ponto de entrada da perturbação.
+3. Declare o modelo, as hipóteses, as unidades, as condições iniciais e o passo de cálculo. Inclua as equações e um trecho comentado do código que executa o ensaio.
+4. Registre um caso de referência com parâmetros e resultados reproduzíveis. Nos exemplos convertidos, identifique a fonte MATLAB e as bibliotecas Python equivalentes.
+5. Ofereça parâmetros efetivos, curvas com unidades e exportação de dados. Indique quais curvas comparar e o que os indicadores medem.
+6. Registre as limitações e os testes. Informe separadamente se o Python compilou, se executou e se reproduziu as saídas MATLAB para as mesmas entradas e tolerâncias. Quando não houver execução MATLAB de referência, indique quais verificações em Python foram possíveis.
+
 ## O que está neste pacote
 
 | Área | Ferramentas e casos |

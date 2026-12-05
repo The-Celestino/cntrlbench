@@ -43,10 +43,10 @@
         </section>
         <section id="converter"><h2>Fazer a primeira conversão</h2>
           <ol><li>Abra <strong>Inventariar projeto</strong> e selecione uma fonte MATLAB ou um arquivo compactado. Confira os tipos detectados e as mensagens de leitura.</li>
-          <li>Em <strong>Converter MATLAB</strong>, selecione a entrada e baixe o projeto gerado. Extraia o resultado antes de abrir os arquivos Python.</li>
+          <li>Em <strong>Converter MATLAB</strong>, escolha o arquivo que deseja converter e baixe o projeto em Python. Extraia o ZIP antes de abrir os arquivos.</li>
           <li>Leia <code>relatorio.json</code> para encontrar o arquivo de origem, o módulo Python, as dependências e as pendências por linha. O <code>requirements.txt</code> do resultado informa as bibliotecas usadas.</li>
-          <li>Compare as saídas com os traços do original usando as mesmas entradas, condições iniciais e tolerâncias. O estado <strong>Gerado</strong> indica que o Python passou pela tradução e pela validação de sintaxe.</li></ol>
-          <p>Para conhecer o fluxo com um arquivo curto, <a href="downloads/exemplos/alocacao-polos-matlab.m" download>baixe o exemplo MATLAB de alocação de polos</a> e compare com a <a href="ferramentas.html#demo-converter">tradução de referência em Python</a>.</p>
+          <li>Compare os resultados em Python com os do MATLAB ou Simulink, usando as mesmas entradas, condições iniciais e tolerâncias. O estado <strong>Gerado</strong> indica que o conversor produziu código Python e verificou sua sintaxe.</li></ol>
+          <p>Para testar com um arquivo curto, <a href="downloads/exemplos/alocacao-polos-matlab.m" download>baixe o exemplo MATLAB de alocação de polos</a> e compare com a <a href="ferramentas.html#demo-converter">versão em Python</a>.</p>
         </section>
         <section id="cobertura"><h2>Entradas e saídas</h2>
           <dl class="guia-formatos">
@@ -66,7 +66,7 @@
         <section id="conferencia"><h2>O que foi testado</h2>
           <p>Em Windows com Python 3.11, conferimos a instalação limpa em uma pasta com espaços e acento, a abertura em outra porta e os 13 ensaios padrão. Para o conversor, verificamos ZIP aninhado, fonte MATLAB em UTF-16, inventário SLX/MDL/MLX, diagnóstico de operação especializada e uma resposta ao degrau comparada com a solução analítica.</p>
           <p>Na auditoria inicial dos materiais da ENGF96, foram inventariados 120 registros, incluindo 27 modelos Simulink e 36 fontes MATLAB. Dessas fontes, 32 geraram Python com sintaxe validada. As outras quatro receberam diagnóstico no relatório. A ampliação posterior da cobertura para identificação está documentada no estudo do tanque.</p>
-          <p>Para testar o seu projeto, comece por uma fonte conhecida e depois envie um pacote com as dependências. Confira se cada caminho aparece no inventário e se o relatório explica as diferenças de cobertura. A equivalência é medida comparando as saídas com a referência executada no MATLAB ou no Simulink.</p>
+          <p>Para testar seu projeto, comece com um arquivo conhecido e depois inclua as dependências. Confira se todos aparecem no inventário e veja no relatório quais puderam ser convertidos. Para verificar a equivalência, execute o original no MATLAB ou Simulink e compare os resultados.</p>
           <p><a href="https://github.com/The-Celestino/cntrlbench/blob/main/toolbox-controle/LEIA-ME.md">Consultar o manual e o histórico de cobertura</a></p>
         </section>
       </article>

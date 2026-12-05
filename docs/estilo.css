@@ -119,12 +119,6 @@ footer { margin-top: 1.5rem; border-top: 1px solid var(--borda); background: var
 .botao:hover { box-shadow: 0 4px 0 #b9cada; transform: translateY(-2px); }
 .botao:active { box-shadow: none; transform: translateY(1px); }
 .botao.compacto { padding: .23rem .58rem; min-height: 33px; font-size: .83rem; }
-.ensaio canvas { cursor: crosshair; }
-.ensaio-controles { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .25rem .65rem; align-items: center; margin-top: .65rem; border-top: 1px solid var(--borda); padding-top: .6rem; }
-.ensaio-controles label { grid-column: 1 / -1; font-size: .85rem; font-weight: 700; display: flex; justify-content: space-between; }
-.ensaio-controles input { margin: .21rem 0; width: 100%; accent-color: var(--azul); cursor: ew-resize; }
-.ensaio-leitura { display: flex; gap: .35rem 1.2rem; flex-wrap: wrap; grid-column: 1 / -1; font-size: .83rem; }
-.ensaio-leitura strong { font-family: Consolas, monospace; margin-left: .21rem; font-variant-numeric: tabular-nums; }
 .modulo li a { transition: color 130ms ease; }
 .modulos-nav.com-filtro {
   position: relative;

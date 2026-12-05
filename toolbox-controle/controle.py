@@ -43,12 +43,12 @@ def _integral_erro(referencia, sinal, tempo, inicio=0):
     return _integral(np.abs(referencia - sinal[selecao]), tempo[selecao])
 
 
-def _processo_tanque(referencia, carga, comparar_cascata):
+def _processo_tanque(referencia, carga, comparar_cascata, tau_atuador=2):
     """Tanque didático com estágio interno e atualização de primeira ordem."""
     tempo = np.linspace(0, 90, 901)
     passo = tempo[1] - tempo[0]
     atraso_termico = 1 - np.exp(-passo / 8)
-    atraso_atuador = 1 - np.exp(-passo / 2)
+    atraso_atuador = 1 - np.exp(-passo / tau_atuador)
     perturbacao = np.where(tempo >= 30, carga, 0.0)
     dados = []
     for compensar in (False, True):
@@ -84,7 +84,8 @@ def _processo_tanque(referencia, carga, comparar_cascata):
 def _tanque(parametros, comparar_cascata):
     referencia = _valor(parametros, "referencia", 1, 0.1, 10)
     carga = _valor(parametros, "perturbacao", 0.5, -5, 5)
-    tempo, perturbacao, dados = _processo_tanque(referencia, carga, comparar_cascata)
+    tau = _valor(parametros, "tau_atuador", 2, 0.5, 8) if comparar_cascata else 2
+    tempo, perturbacao, dados = _processo_tanque(referencia, carga, comparar_cascata, tau)
     (saida_base, atuacao_base), (saida, atuacao) = dados
     estrategia = "Cascata" if comparar_cascata else "Feedforward + PI"
     titulo = "Controle em cascata" if comparar_cascata else "Compensação feedforward"
@@ -349,7 +350,44 @@ def _faixa_dividida(parametros):
          ("Válvula de aquecimento", calor, "fração"), ("Válvula de resfriamento", frio, "fração")],
         [("IAE", _integral(np.abs(alvo - y), tempo), "u.t.·s"),
          ("Tempo com atuador saturado", _integral((np.maximum(calor, frio) >= 1).astype(float), tempo), "s")],
-        "A parcela positiva abre o aquecimento e a negativa abre o resfriamento. O integrador é condicionado para limitar windup durante saturação.",
+        "A parcela positiva abre o aquecimento e a negativa abre o resfriamento. Na saturação, a integral só é atualizada se o erro ajudar o comando a voltar à faixa útil.",
+    )
+
+
+def _limite_cruzado(parametros):
+    """Compara duas malhas de vazão com e sem seletores, em unidades normalizadas."""
+    degrau = _valor(parametros, "degrau", 30, 5, 60)
+    tau_ar = _valor(parametros, "tau_ar", 5, 0.5, 12)
+    tempo = np.linspace(0, 95, 951)
+    demanda = np.select([tempo < 15, tempo < 50], [1.0, 1 + degrau / 100], default=0.75)
+    alfa_ar, alfa_combustivel = -np.expm1(-0.1 / np.array([tau_ar, 1.2]))
+
+    def calcular(limitar):
+        ar = np.ones_like(tempo)
+        combustivel = np.ones_like(tempo)
+        for k, alvo in enumerate(demanda[:-1]):
+            # Ar representado como vazão disponível dividida pela razão mínima.
+            # Ao subir a carga, aguarde a medição de ar antes de liberar combustível.
+            referencia_ar = max(alvo, combustivel[k]) if limitar else alvo
+            referencia_combustivel = min(alvo, ar[k]) if limitar else alvo
+            ar[k + 1] = ar[k] + alfa_ar * (referencia_ar - ar[k])
+            combustivel[k + 1] = combustivel[k] + alfa_combustivel * (referencia_combustivel - combustivel[k])
+        return ar - combustivel, combustivel
+
+    margem_livre, combustivel_livre = calcular(False)
+    margem_limitada, combustivel_limitado = calcular(True)
+    return _resultado(
+        "Limite cruzado de ar e combustível",
+        "A demanda aumenta aos 15 s e cai aos 50 s. A margem negativa indica insuficiência de ar no modelo.",
+        tempo,
+        [("Margem sem limite", margem_livre, "vazão normalizada"),
+         ("Margem com limite", margem_limitada, "vazão normalizada"),
+         ("Demanda", demanda, "vazão normalizada"),
+         ("Combustível sem limite", combustivel_livre, "vazão normalizada"),
+         ("Combustível com limite", combustivel_limitado, "vazão normalizada")],
+        [("Déficit integrado sem limite", _integral(np.maximum(-margem_livre, 0), tempo), "vazão norm.·s"),
+         ("Déficit integrado com limite", _integral(np.maximum(-margem_limitada, 0), tempo), "vazão norm.·s")],
+        "A margem é expressa na mesma base do combustível. Leia a margem junto com o atraso no atendimento da demanda.",
     )
 
 
@@ -391,6 +429,7 @@ _FERRAMENTAS = {
     "identificacao": _identificacao,
     "robustez": _robustez,
     "faixa_dividida": _faixa_dividida,
+    "limite_cruzado": _limite_cruzado,
     "seletivo": _seletivo,
 }
 

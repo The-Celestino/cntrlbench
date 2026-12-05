@@ -14,28 +14,6 @@ if (ciclo && !document.querySelector(".nivel-demo")) {
   reduzir.addEventListener("change", aplicarPreferencia);
   aplicarPreferencia();
 }
-const chave = cena.querySelector(".bancada-chave");
-if (chave) {
-  const leituraCena = cena.querySelector("#leitura-cena");
-  const cursorEnsaio = document.querySelector("#tempo-ensaio");
-  const leituraEnsaio = document.querySelector("#leitura-com");
-
-  function atualizarCena() {
-    const perturbacao = String(cursorEnsaio.valueAsNumber > 20);
-    chave.setAttribute("aria-checked", perturbacao);
-    cena.dataset.perturbacao = perturbacao;
-    leituraCena.textContent = leituraEnsaio.textContent;
-  }
-
-  chave.addEventListener("click", () => {
-    cursorEnsaio.value = chave.getAttribute("aria-checked") === "true" ? 0 : 25;
-    cursorEnsaio.dispatchEvent(new Event("input"));
-  });
-  cursorEnsaio.addEventListener("amostra-ensaio", atualizarCena);
-  atualizarCena();
-  chave.closest(".bancada-dado").hidden = false;
-}
-
 const movimento = matchMedia("(pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)");
 cena.addEventListener("pointermove", evento => {
   if (!movimento.matches || evento.pointerType !== "mouse") return;

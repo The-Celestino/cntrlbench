@@ -22,7 +22,7 @@ function maisProximo(tempo, alvo) {
   return inicio && Math.abs(tempo[inicio-1]-alvo) < Math.abs(tempo[inicio]-alvo) ? inicio-1 : inicio;
 }
 
-export function montarGraficos(pai, dados) {
+export function montarGraficos(pai, dados, reproduzir = false) {
   const grupos = new Map();
   for (const curva of dados.series) {
     const unidade = curva.unidade || "Valores";
@@ -30,6 +30,66 @@ export function montarGraficos(pai, dados) {
     grupos.get(unidade).push(curva);
   }
   const observadores = [];
+  const atualizarGraficos = [];
+  const ultimo = dados.tempo.length - 1;
+  let amostra = ultimo;
+  let quadroAnimacao = 0;
+  if (reproduzir) {
+    const controles = document.createElement("div");
+    controles.className = "reproducao";
+    const botao = document.createElement("button");
+    botao.className = "botao neutro";
+    botao.type = "button";
+    botao.textContent = "Reproduzir";
+    const cursor = document.createElement("input");
+    cursor.type = "range";
+    cursor.min = 0;
+    cursor.max = ultimo;
+    cursor.value = ultimo;
+    cursor.setAttribute("aria-label", "Tempo do ensaio");
+    const leitura = document.createElement("span");
+    const reduzir = matchMedia("(prefers-reduced-motion: reduce)");
+    botao.hidden = reduzir.matches;
+
+    function mostrar(indice) {
+      amostra = indice;
+      cursor.value = indice;
+      leitura.textContent = formatar(dados.tempo[indice], 1) + " s";
+      cursor.setAttribute("aria-valuetext", leitura.textContent);
+      atualizarGraficos.forEach(pintar => pintar());
+    }
+
+    function parar() {
+      cancelAnimationFrame(quadroAnimacao);
+      quadroAnimacao = 0;
+      botao.textContent = "Reproduzir";
+    }
+
+    cursor.addEventListener("input", () => {
+      parar();
+      mostrar(cursor.valueAsNumber);
+    });
+    botao.addEventListener("click", () => {
+      if (quadroAnimacao) {
+        parar();
+        return;
+      }
+      const inicio = performance.now();
+      const de = amostra === ultimo ? 0 : amostra;
+      botao.textContent = "Pausar";
+      mostrar(de);
+      function avancar(agora) {
+        const indice = Math.min(ultimo, de + Math.floor((agora - inicio) * ultimo / 6000));
+        mostrar(indice);
+        if (indice < ultimo) quadroAnimacao = requestAnimationFrame(avancar);
+        else parar();
+      }
+      quadroAnimacao = requestAnimationFrame(avancar);
+    });
+    mostrar(ultimo);
+    controles.append(botao, cursor, leitura);
+    pai.append(controles);
+  }
   for (const [unidade, curvas] of grupos) {
     const quadro = document.createElement("section");
     quadro.className = "grafico";
@@ -43,7 +103,7 @@ export function montarGraficos(pai, dados) {
     canvas.tabIndex = 0;
     const leitura = document.createElement("div");
     leitura.className = "leitura";
-    leitura.textContent = "Passe sobre o gráfico ou use as setas para ler os valores.";
+    leitura.textContent = "Passe o cursor sobre o gráfico ou use as setas para ler os valores.";
     quadro.append(titulo,legenda,canvas,leitura);
     pai.append(quadro);
 
@@ -107,19 +167,21 @@ export function montarGraficos(pai, dados) {
         if (!visiveis[i]) return;
         c.beginPath(); c.strokeStyle=CORES[i%CORES.length]; c.lineWidth=2;
         let pen=false;
-        curva.valores.forEach((v,j) => {
-          if (!Number.isFinite(v)) { pen=false; return; }
+        for (let j = 0; j <= amostra; j++) {
+          const v = curva.valores[j];
+          if (!Number.isFinite(v)) { pen=false; continue; }
           if (pen) c.lineTo(x(tempo[j]),y(v)); else c.moveTo(x(tempo[j]),y(v));
           pen=true;
-        });
+        }
         c.stroke();
       });
       if (indice !== null) {
-        const pos=x(tempo[indice]);
+        const ponto = Math.min(amostra, indice);
+        const pos=x(tempo[ponto]);
         c.beginPath(); c.moveTo(pos,margens.t); c.lineTo(pos,margens.t+altura);
         c.strokeStyle="#0b3667"; c.lineWidth=1; c.stroke();
-        leitura.textContent = [`${eixo}: ${formatar(tempo[indice])}`, ...curvas
-          .filter((_,i)=>visiveis[i]).map(curva => `${curva.nome}: ${formatar(curva.valores[indice])}`)].join(" | ");
+        leitura.textContent = [`${eixo}: ${formatar(tempo[ponto])}`, ...curvas
+          .filter((_,i)=>visiveis[i]).map(curva => `${curva.nome}: ${formatar(curva.valores[ponto])}`)].join(" | ");
       }
     }
     canvas.addEventListener("pointermove", evento => {
@@ -137,9 +199,13 @@ export function montarGraficos(pai, dados) {
     const observador = new ResizeObserver(pintar);
     observador.observe(canvas);
     observadores.push(observador);
+    atualizarGraficos.push(pintar);
     pintar();
   }
-  return () => observadores.forEach(observador=>observador.disconnect());
+  return () => {
+    cancelAnimationFrame(quadroAnimacao);
+    observadores.forEach(observador=>observador.disconnect());
+  };
 }
 
 export function formatarMedida(valor) {

@@ -1,6 +1,7 @@
 import {ferramentas,grupos} from "./ferramentas.js";
 import {montarGraficos,formatarMedida} from "./grafico.js";
 import {montarMaker} from "./diagramas.js";
+import {estudosControle,montarEstudo} from "./estudos-controle.js";
 
 const area = document.querySelector("#conteudo");
 const lateral = document.querySelector("#navegacao");
@@ -274,7 +275,7 @@ function projeto(id) {
   return ()=>controle.abort();
 }
 
-function simulacao(id,dados) {
+function simulacao(id,dados,reproduzir=false) {
   const painel=elemento("section","","painel");
   const form=elemento("form");
   const campos=elemento("div","","linhas");
@@ -344,7 +345,7 @@ function simulacao(id,dados) {
       saida.append(acoesSaida);
       const graficos=elemento("div");
       saida.append(graficos,elemento("p",resposta.explicacao,"subtitulo"));
-      fecharGraficos=montarGraficos(graficos,resposta);
+      fecharGraficos=montarGraficos(graficos,resposta,reproduzir);
       status(mensagem,"Simulação concluída.");
     } catch(erro) {
       if(erro.name!=="AbortError") status(mensagem,erro.message,true);
@@ -360,7 +361,7 @@ function guia() {
   const corpo=elemento("div","","guia");
   const secoes=[
     ["Controle de processos","Comece comparando uma perturbação em cascata e feedforward. Depois avalie o que muda quando o processo tem tempo morto ou dois atuadores.",[
-      ["Cascata","#cascata"],["Feedforward","#feedforward"],["Preditor de Smith","#smith"],["Faixa dividida","#faixa_dividida"],["Controle seletivo","#seletivo"]]],
+      ["Cascata","#cascata"],["Controle de limite","#limite_cruzado"],["Feedforward","#feedforward"],["Preditor de Smith","#smith"],["Faixa dividida","#faixa_dividida"],["Controle seletivo","#seletivo"]]],
     ["Controle moderno","Declare o modelo, a origem dos estados e o parâmetro de sintonia. Compare a ação de controle junto à resposta, especialmente quando houver limites.",[
       ["Alocação de polos","#polos"],["Observador","#observador"],["LQR discreto","#lqr"],["LQI","#lqi"],["MPC no tanque aquecido","#mpc"]]],
     ["Reprodutibilidade","Registre equações, unidades, parâmetros e condições iniciais. Exporte o CSV e o JSON do ensaio. Nos casos traduzidos, cite o arquivo original e associe as tolerâncias a sinais de referência que possam ser conferidos.",[
@@ -405,7 +406,11 @@ function navegar() {
       area.append(oficina);
       montarMaker(oficina);
     }
-    else desmontar=simulacao(rota,dados);
+    else if(Object.hasOwn(estudosControle,rota)) {
+      desmontar=montarEstudo(area,estudosControle[rota],{
+        elemento,link,simular:()=>simulacao(rota,dados,true),
+      });
+    } else desmontar=simulacao(rota,dados);
   }
   document.title=rota==="inicio" ? "CntrlBench — Ferramentas para Controle"
     : `${ferramentas[rota]?.nome || "Guia da disciplina"} | CntrlBench`;
