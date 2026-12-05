@@ -1,0 +1,19 @@
+# Arquivos de origem dos notebooks
+
+O acervo fornecido contém 36 fontes `.m`, com 32 conteúdos distintos, além de modelos Simulink e estados iniciais em `.mat`. A tabela mostra como as famílias de arquivos se relacionam aos cadernos. Os casos marcados como adaptações usam os parâmetros, balanços ou estruturas indicados no próprio notebook.
+
+| Arquivos ou família | Caderno | Cobertura |
+| --- | --- | --- |
+| `al_polos_regulador.m`, `al_polos_estimador.m`, `al_polo_servo.m` | [Alocação](https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-alocacao-polos), [observadores](https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-observadores) e [servomecanismo](https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-servomecanismo) | Ganhos, polos, estimativa de estados e rastreamento. |
+| `tanque_cascata.mdl`, `tanque_feedforward.mdl` | [Cascata](https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-cascata) e [feedforward](https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-feedforward) | Cadernos clássicos preservados. Eles tratam das mesmas estratégias com casos próprios. |
+| `RLC.m`, `circuito_RLC_servo.m`, códigos de pêndulo com LQI de uma e duas camadas | [Servomecanismo](https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-servomecanismo) | Balanços do RLC, ação integral e rastreamento com alvo viável no pêndulo. |
+| `estimacao.m`, `sim_simb.m`, `sim_tanque_teste.mdl`, `tanque.m` de identificação | [Identificação](https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-identificacao-sistemas) | Balanço e ponto de operação do tanque. Ajuste P1/P1D com dados simulados e validação separada. |
+| `inicializacao_RC.m`, `FK_circuitoRC.slx` | [Controle inferencial](https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-inferencial) | Circuito RC e filtro de Kalman com medição ruidosa. |
+| `planta_PROTEC_fornalha_LC.mdl`, `FORNALHA_sedo.m`, inicialização e estados da PROTEC | [Limite cruzado](https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-limite-cruzado), [tanque de carga](https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-planta-protec) | Seletores da fornalha e recorte do tanque de carga. A planta integrada fica fora da simulação dos notebooks. |
+| `pendulo_LQR.m`, `pendulo_invertido_LQR.m`, `tanque_aquecido_LQR.m` | [LQR](https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-lqr) | Riccati contínua e discreta, efeitos dos pesos e trajetórias. |
+| `tank_mixer.m`, `tanque.slx` de restrições | [Override](https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-override) | Seleção de comandos com prioridade para o limite de nível. |
+| `Preditor_Smith.mdl` | [Tempo morto](https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-tempo-morto) | Modelo nominal com atraso e ensaio com erro de predição. |
+| `estados_estacionario.m`, `matrizes_jacob.m`, `tanque_ss.m`, `tanque.m` e modelos do tanque aquecido | [Controle multivariável](https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-multivariavel), [MPC](https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-mpc-visao-geral) e [predições](https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-mpc-predicoes) | Equilíbrio, linearização, interação, predição e efeito da carga medida. |
+| `inicializa.m`, `tanque_conico.m`, `conico.slx` | [Controle adaptativo](https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-adaptativo) | Linearização local e escalonamento de ganho. |
+
+Os modelos de otimização do misturador e os ensaios de restrições, sintonia e tarifas do MPC usam exemplos parametrizados identificados nos cadernos. O estudo da PROTEC inclui o tanque de carga e a lógica de limite cruzado. A simulação integrada da caldeira, CSTR, coluna de destilação, trocador, tanque de efluente e seus acoplamentos permanece no material de origem.

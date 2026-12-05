@@ -27,6 +27,12 @@
     "termos": "manual abrir extrair conversor diagnóstico cobertura"
   },
   {
+    "titulo": "Notebooks de controle",
+    "grupo": "Biblioteca",
+    "url": "notebooks.html",
+    "termos": "jupyter colab matlab python simulação baixar"
+  },
+  {
     "titulo": "Controle em cascata",
     "grupo": "Estratégias clássicas",
     "url": "assuntos/cascata.html",

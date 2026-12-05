@@ -35,6 +35,8 @@ O GitHub Pages publica a pasta `docs/` da branch `main`.
 
 ## Notebooks de controle clássico
 
+O [catálogo de notebooks](https://the-celestino.github.io/cntrlbench/notebooks.html) reúne um caderno por assunto e dois estudos complementares. Cada arquivo pode ser baixado ou aberto no Colab. A coleção completa também está disponível [em ZIP](https://the-celestino.github.io/cntrlbench/downloads/CntrlBench-Notebooks.zip).
+
 | Estratégia | Teoria | Código |
 |---|---|---|
 | 01 — Cascata | [README](estrategias/01_controle_cascata/README.md) | [Colab](https://colab.research.google.com/drive/1NXIlPniygCnQuvOYHTX7nrvKJKcmN1B3) |

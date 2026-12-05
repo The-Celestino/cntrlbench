@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="../marca/cntrlbench-aba.png">
   <link rel="stylesheet" href="../estilo.css?v=maker1">
   <link rel="stylesheet" href="../internas.css?v=nivel1">
-  <link rel="stylesheet" href="../revisao.css?v=guia1">
+  <link rel="stylesheet" href="../revisao.css?v=notebooks1">
   <link rel="stylesheet" href="../assuntos.css?v=referencia1">
 </head>
 <body class="pagina-interna">
@@ -44,7 +44,7 @@
     <div class="assunto-miolo largura largura-interna">
       <div class="assunto-leitura">
         <aside class="indice-fixo assunto-indice"><nav aria-label="Nesta página"><h2>Nesta página</h2><a href="#fundamento">Modelo</a><a href="#projeto">Projeto</a><a href="#caso">Estudo de caso</a><a href="#aplicacao">Verificação</a><a href="#slides">Slides</a><a href="#fontes">Referências</a></nav></aside>
-        <article>
+        <article><aside class="notebook-do-assunto" aria-label="Notebook do assunto"><div class="notebook-acoes"><a href="../downloads/notebooks/servomecanismo.ipynb" download>Baixar notebook</a><a href="https://colab.research.google.com/github/The-Celestino/cntrlbench/blob/main/docs/downloads/notebooks/servomecanismo.ipynb">Abrir no Colab</a></div></aside>
         <section id="fundamento"><h2>Realimentação com erro integral</h2><p>O controlador incorpora um estado ξ que acumula a diferença entre referência e saída. Em equilíbrio, ξ constante implica y = r. Essa condição depende de estabilidade da malha e de um comando estacionário que respeite os limites do atuador.</p>
           <div class="assunto-modelo">
             <div class="formula-assunto" data-tex="\dot\xi=r-y,\qquad u=-K_x x+K_i\xi" role="math" aria-label="ξ̇ = r−y, u = −Kₓx + Kᵢξ"><code aria-hidden="true">ξ̇ = r−y, u = −Kₓx + Kᵢξ</code></div>

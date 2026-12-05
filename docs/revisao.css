@@ -46,6 +46,13 @@
 .bloco-slide { padding: .58rem 0 .7rem; border-bottom: 1px solid #d9e6f0; }
 .bloco-slide h3 { margin: 0 0 .2rem; }
 .bloco-slide code { display: inline-block; margin-top: .3rem; padding: .22rem .45rem; color: #0b3667; background: #e9f2f8; }
+.notebook-acoes { display: flex; flex-wrap: wrap; gap: .2rem 1rem; align-items: baseline; font-size: .9rem; }
+.notebook-acoes a:first-child { font-weight: 700; }
+.notebook-do-assunto { margin-bottom: 1.35rem; padding: .55rem .8rem; background: #edf5fb; border-left: 2px solid #30658d; }
+.catalogo-notebooks .notebook-acoes { margin-top: .32rem; }
+.catalogo-notebooks .notebook-acoes a { font-weight: 400; }
+.catalogo-notebooks li { scroll-margin-top: 1rem; }
+.catalogo-notebooks .modulos-nav { margin: .6rem 0 1.2rem; }
 @media (max-width: 760px) {
   .pagina-inicio .recursos-links { padding-left: 0; border-left: 0; border-top: 1px solid #bccfdf; padding-top: 1.05rem; }
   .guia-zip { grid-template-columns: minmax(0,1fr); }

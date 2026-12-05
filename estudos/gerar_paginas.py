@@ -3,8 +3,10 @@
 import csv
 import json
 from html import escape
+from io import BytesIO
 from pathlib import Path
 from shutil import copyfile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from figuras_assuntos import FIGURAS, figura_assunto
 
@@ -13,6 +15,9 @@ DOCS = RAIZ / "docs"
 REPO = "https://github.com/The-Celestino/cntrlbench"
 TREE = REPO + "/tree/main/"
 BLOB = REPO + "/blob/main/"
+COLAB = "https://colab.research.google.com/github/The-Celestino/cntrlbench/blob/main/"
+PASTA_NOTEBOOKS = "downloads/notebooks"
+ZIP_NOTEBOOKS = "downloads/CntrlBench-Notebooks.zip"
 ESCOLA = "https://eng.ufba.br/"
 UFBA = "https://www.ufba.br/"
 PROGRAMA = ("Componente ENGF96 no projeto pedagógico da UFBA",
@@ -59,6 +64,11 @@ CLASSICOS = {
     "seletivo": "05_controle_seletivo",
     "override": "05_controle_seletivo",
 }
+NOTEBOOKS_EXISTENTES = ("cascata", "feedforward", "razao", "faixa-dividida", "seletivo")
+NOTEBOOKS_COMPLEMENTARES = {
+    "identificacao-sistemas": ("Identificação de sistemas", "Estime um modelo P1 do tanque aquecido e meça o erro em dados reservados."),
+    "planta-protec": ("Tanque de carga da planta PROTEC", "Simule como o tanque filtra mudanças de temperatura e composição no reciclo."),
+}
 ENSAIOS = {
     "cascata": "Na Toolbox, abra Controle em cascata. Aplique a mesma carga à malha simples e à cascata e compare o IAE.",
     "feedforward": "Na Toolbox, abra Controle feedforward. Varie a amplitude da perturbação e compare as duas trajetórias.",
@@ -100,7 +110,7 @@ def pagina(titulo, prefixo, conteudo, atual, scripts="", estilo_extra=""):
                          f'  <link rel="stylesheet" href="{prefixo}internas.css?v=nivel1">\n')
     estilo_maker = (f'  <link rel="stylesheet" href="{prefixo}maker.css?v=maker2">\n'
                     if inicio or atual == "maker" else "")
-    refinamentos = f'  <link rel="stylesheet" href="{prefixo}revisao.css?v=guia1">\n'
+    refinamentos = f'  <link rel="stylesheet" href="{prefixo}revisao.css?v=notebooks1">\n'
     classe_pagina = "pagina-inicio" if inicio else "pagina-interna"
     return f"""<!doctype html>
 <html lang="pt-BR">
@@ -157,13 +167,37 @@ def links(itens):
     return "".join(f'<li><a href="{escape(url, quote=True)}">{escape(nome)}</a></li>' for nome, url in itens)
 
 
+def acoes_notebook(slug, prefixo):
+    arquivo = f"{PASTA_NOTEBOOKS}/{slug}.ipynb"
+    return (f'<div class="notebook-acoes"><a href="{prefixo}{arquivo}" download>Baixar notebook</a>'
+            f'<a href="{COLAB}docs/{arquivo}">Abrir no Colab</a></div>')
+
+
+def publicar_notebooks(slugs):
+    pasta = DOCS / PASTA_NOTEBOOKS
+    pasta.mkdir(parents=True, exist_ok=True)
+    for slug in NOTEBOOKS_EXISTENTES:
+        origem = RAIZ / "estrategias" / CLASSICOS[slug] / "toolbox.ipynb"
+        (pasta / f"{slug}.ipynb").write_bytes(origem.read_bytes().replace(b"\r\n", b"\n"))
+    arquivos = [pasta / f"{slug}.ipynb" for slug in sorted(slugs | NOTEBOOKS_COMPLEMENTARES.keys())]
+    faltam = [arquivo.name for arquivo in arquivos if not arquivo.is_file()]
+    if faltam:
+        raise ValueError(f"Faltam cadernos para publicar: {', '.join(faltam)}")
+    dados = BytesIO()
+    with ZipFile(dados, "w") as pacote:
+        for arquivo in arquivos:
+            pacote.writestr(ZipInfo(arquivo.name), arquivo.read_bytes(), compress_type=ZIP_DEFLATED)
+        pacote.writestr(ZipInfo("requirements.txt"), (RAIZ / "requirements.txt").read_bytes(),
+                         compress_type=ZIP_DEFLATED)
+    (DOCS / ZIP_NOTEBOOKS).write_bytes(dados.getvalue())
+
+
 def materiais(item):
     slug = item["slug"]
     resultado = list(item.get("itens", ()))
     if slug in CLASSICOS:
         pasta = f"estrategias/{CLASSICOS[slug]}"
-        resultado.extend([("Notebook do assunto", BLOB+f"{pasta}/toolbox.ipynb"),
-                          ("Guia do assunto e ensaios", TREE+pasta)])
+        resultado.append(("Guia do assunto e ensaios", TREE+pasta))
     if item["grupo"] == "2":
         resultado.append(("Slides da Parte III disponíveis no repositório",
                           BLOB+"estrategias/04_split_range/materiais_aula/ENGF96_parte_III.pdf"))
@@ -178,6 +212,8 @@ def materiais(item):
         resultado.extend([("Código e instruções do estudo MPC", TREE+"toolbox-controle/mpc"), LIVRO_MPC])
     else:
         resultado.append(PROGRAMA)
+    if slug in {"inferencial", "adaptativo", "multivariavel", "limite-cruzado"}:
+        resultado.append(("Notebooks de identificação e PROTEC", "../notebooks.html#complementos"))
     resultado.append(("Baixar o notebook integrado da ENGF96", "../downloads/Estudos-ENGF96.ipynb"))
     return list({url: (nome, url) for nome, url in resultado}.values())
 
@@ -311,7 +347,7 @@ def roteiro(item, itens):
     <div class="assunto-miolo largura largura-interna">
       <div class="assunto-leitura">
         <aside class="indice-fixo assunto-indice"><nav aria-label="Nesta página"><h2>Nesta página</h2>{atalhos}</nav></aside>
-        <article>{secoes_html}</article>
+        <article><aside class="notebook-do-assunto" aria-label="Notebook do assunto">{acoes_notebook(slug, "../")}</aside>{secoes_html}</article>
       </div>
       <nav class="sequencia" aria-label="Sequência de estudo">{navegacao}</nav>
       <section class="relacionados"><h2>Mais deste módulo</h2><ul class="recursos">{links(irmaos)}</ul></section>
@@ -342,7 +378,8 @@ def lista_modulos(itens):
 def indice(itens):
     conteudo = f"""
     <header class="faixa-interna faixa-biblioteca"><div class="largura largura-interna destaque-interno">
-      <div><h1>Biblioteca de controle</h1><p>{len(itens)} assuntos com aplicações, exercícios resolvidos e referências para aprofundar.</p></div>
+      <div><h1>Biblioteca de controle</h1><p>{len(itens)} assuntos com aplicações, exercícios resolvidos e referências para aprofundar.</p>
+        <a class="botao" href="../notebooks.html">Ver notebooks de controle</a></div>
       <figure class="foto-interna"><img src="../plantas/destilacao-montreal-mobile.webp" width="610" height="405" alt="Torres de destilação de uma refinaria em Montreal"><figcaption>Montreal · <a href="https://commons.wikimedia.org/wiki/File:Shell_Montreal_East_Refinery.jpg">Fredoues / Wikimedia Commons</a></figcaption></figure>
     </div></header>
     <div class="miolo-interno largura largura-interna">
@@ -362,6 +399,45 @@ def indice(itens):
     """
     return pagina("Assuntos da ENGF96", "../", conteudo, "assuntos",
                   '<script src="../buscar.js?v=cntrlbench" defer></script>')
+
+
+def catalogo_notebooks(itens):
+    def linha(slug, titulo, resumo, assunto=None):
+        nome = escape(titulo)
+        cabecalho = f'<a href="{assunto}">{nome}</a>' if assunto else f'<strong>{nome}</strong>'
+        return (f'<li id="notebook-{slug}">{cabecalho}<p>{escape(resumo)}</p>'
+                f'{acoes_notebook(slug, "./")}</li>')
+
+    secoes = []
+    for grupo, (nome, descricao, _) in MODULOS.items():
+        linhas = "".join(
+            linha(item["slug"], item["titulo"], item["resumo"], f'assuntos/{item["slug"]}.html')
+            for item in itens if item["grupo"] == grupo
+        )
+        secoes.append(f'<section class="modulo" id="modulo-{grupo}"><div>'
+                      f'<h2>{escape(nome)}</h2><p>{escape(descricao)}</p></div><ul>{linhas}</ul></section>')
+    extras = "".join(linha(slug, titulo, resumo)
+                     for slug, (titulo, resumo) in NOTEBOOKS_COMPLEMENTARES.items())
+    navegacao = "".join(f'<a href="#modulo-{i}">{escape(dados[0])}</a>' for i, dados in MODULOS.items())
+    conteudo = f"""
+    <header class="faixa-interna faixa-guia"><div class="largura largura-interna">
+      <nav class="trilha" aria-label="Localização"><a href="assuntos/">Biblioteca</a></nav>
+      <h1>Notebooks de controle</h1>
+      <p>Um caderno para cada um dos {len(itens)} assuntos da biblioteca, com dois estudos de planta adicionais.</p>
+      <div class="guia-download-acoes"><a class="botao" href="{ZIP_NOTEBOOKS}" download>Baixar coleção em ZIP</a>
+        <a href="{TREE}docs/{PASTA_NOTEBOOKS}">Ver arquivos no GitHub</a></div>
+    </div></header>
+    <div class="miolo-interno largura largura-interna catalogo-notebooks">
+      <p>Abra no Colab ou baixe o arquivo para o Jupyter. Execute as células em ordem. O ZIP inclui <code>requirements.txt</code> para preparar o ambiente local.</p>
+      <nav class="modulos-nav" aria-label="Módulos de notebooks">{navegacao}<a href="#complementos">Complementos</a></nav>
+      {"".join(secoes)}
+      <section class="modulo" id="complementos">
+        <div><h2>Identificação e PROTEC</h2><p>Dois casos baseados nos modelos e dados do acervo.</p></div>
+        <ul>{extras}</ul>
+      </section>
+      <p><a href="{BLOB}estudos/origem-notebooks.md">Arquivos de origem e cobertura dos notebooks</a></p>
+    </div>"""
+    return pagina("Notebooks de controle", "./", conteudo, "assuntos")
 
 
 def exemplo_alocacao():
@@ -629,8 +705,8 @@ def inicio(itens):
         <div class="recursos-links" id="materiais">
           <h3>Biblioteca e materiais</h3>
           <p>{len(itens)} assuntos, das estratégias clássicas ao controle preditivo.</p>
-          <ul>{links([("Explorar biblioteca", "assuntos/"), ("Notebook integrado para Jupyter ou Colab", "downloads/Estudos-ENGF96.ipynb"),
-            ("Notebooks de controle clássico", TREE+"estrategias"), ("Dados e materiais de identificação", TREE+"materiais_comuns"),
+          <ul>{links([("Explorar biblioteca", "assuntos/"), ("Notebooks por assunto", "notebooks.html"),
+            ("Notebook integrado para Jupyter ou Colab", "downloads/Estudos-ENGF96.ipynb"), ("Dados e materiais de identificação", TREE+"materiais_comuns"),
             ("Manual do CntrlBench", BLOB+"toolbox-controle/LEIA-ME.md"), PROGRAMA])}</ul>
         </div>
       </div>
@@ -663,6 +739,7 @@ def main():
     slugs = {item["slug"] for item in itens}
     if set(conteudo) != slugs or set(FIGURAS) != slugs:
         raise ValueError("Cada assunto precisa de um estudo de caso e de uma figura técnica.")
+    publicar_notebooks(slugs)
     for item in itens:
         item["latex"] = [item["latex"], item["latex_cont"]] if item["latex_cont"] else [item["latex"]]
         item.update(aplicacoes[item["slug"]])
@@ -676,6 +753,7 @@ def main():
     (DOCS/"ferramentas.html").write_text(ferramentas(), encoding="utf-8", newline="\n")
     (DOCS/"maker.html").write_text(maker(), encoding="utf-8", newline="\n")
     (DOCS/"guia-zip.html").write_text(guia_zip(), encoding="utf-8", newline="\n")
+    (DOCS/"notebooks.html").write_text(catalogo_notebooks(itens), encoding="utf-8", newline="\n")
     copyfile(RAIZ/"toolbox-controle/site/diagramas.js", DOCS/"maker-core.js")
     for nome in ("maker-matematica.js", "maker-matematica.LICENSE.txt"):
         copyfile(RAIZ/"toolbox-controle/site"/nome, DOCS/nome)
@@ -688,6 +766,7 @@ def main():
         {"titulo": "Maker de diagramas de blocos", "grupo": "Ferramentas", "url": "maker.html", "termos": "editor malha exportar svg png json"},
         {"titulo": "Instalar o CntrlBench", "grupo": "Instalação", "url": "index.html#instalacao"},
         {"titulo": "Guia do ZIP do CntrlBench", "grupo": "Instalação", "url": "guia-zip.html", "termos": "manual abrir extrair conversor diagnóstico cobertura"},
+        {"titulo": "Notebooks de controle", "grupo": "Biblioteca", "url": "notebooks.html", "termos": "jupyter colab matlab python simulação baixar"},
     ]
     indice_busca.extend({
         "titulo": item["titulo"], "grupo": MODULOS[item["grupo"]][0],
