@@ -682,15 +682,47 @@
     }
   },
   "inferencial": {
-    "titulo": "Informação de processo e correção estatística",
+    "titulo": "Estimativa de concentração e controle de qualidade",
     "secoes": [
       [
         "Composição inferida em um flash",
-        "Temperatura e pressão fornecem informação sobre as composições das fases quando a relação de equilíbrio é conhecida. Alterações da composição de alimentação, erros de medição e operação fora da região bifásica podem alterar a inferência. Amostras de composição fora da calibração permitem verificar o estimador."
+        "A temperatura e a pressão ajudam a estimar a composição das fases quando se conhece a relação de equilíbrio. Mudanças na alimentação ou erros de medição podem prejudicar a estimativa. Por isso, é importante comparar o resultado com amostras de composição que não foram usadas no ajuste do modelo."
       ],
       [
-        "Inovação e confiança",
-        "A inovação é a diferença entre a medida e a saída prevista. No filtro escalar, maior variância de medição reduz o peso da medida. Uma inovação sistematicamente deslocada indica possível viés ou erro de modelo. Em um EKF, a correção depende das derivadas locais da relação não linear entre estado e medida."
+        "Inovação e confiança na medição",
+        "A inovação é a diferença entre a medida e a previsão do filtro. Quanto maior a variância do ruído de medição, menor é o peso dado à medida. Se a inovação permanece deslocada, pode haver um erro de calibração ou de modelo. Para relações não lineares, pode-se utilizar o filtro de Kalman estendido (EKF)."
+      ],
+      [
+        "Controle de concentração",
+        "Em uma unidade de mistura ou separação, a concentração nem sempre é medida continuamente. Neste ensaio, a temperatura ajuda a estimar a concentração enquanto o resultado do laboratório não chega. A meta é manter a concentração em 10%. As coletas ocorrem a cada 10 min e o modelo avança de minuto em minuto. Os dados são simulados."
+      ],
+      [
+        "Modelo do processo",
+        "A concentração c segue um modelo de primeira ordem, τ dc/dt = 10 + u + d − c. O comando u e a perturbação d são expressos em pontos percentuais (pp). Com entrada constante durante 1 min, obtém-se cₖ₊₁ = cₖ + aₚ(10 + uₖ + dₖ − cₖ). O valor nominal de aₚ é 0,15, equivalente a τ ≈ 6,15 min. A carga aumenta 1,8 pp aos 30 min sem que o estimador receba essa informação."
+      ],
+      [
+        "Relação entre temperatura e concentração",
+        "O modelo do sensor é Tₖ = 40 + 2g(cₖ − 10) + bₖ + εₖ. O parâmetro g representa a sensibilidade relativa, b é o desvio de calibração e ε é o ruído. O estimador usa a relação nominal T = 20 + 2c. O desvio de calibração começa aos 60 min. Os valores Q = 0,12 pp² e R = 0,25 °C² são escolhidos para a sintonia do filtro. Essa relação é fictícia e não vale para qualquer processo."
+      ],
+      [
+        "Previsão e correção pelo filtro de Kalman",
+        "A previsão da concentração é ĉ⁻ₖ₊₁ = 10 + 0,85(ĉ⁺ₖ − 10) + 0,15uₖ. A variância prevista é P⁻ₖ₊₁ = 0,85²P⁺ₖ + Q. Ao receber a temperatura, o filtro calcula a inovação ν = T − (20 + 2ĉ⁻), sua variância S = 4P⁻ + R e o ganho K = 2P⁻/S. A concentração corrigida é ĉ⁺ = ĉ⁻ + Kν. A atualização P⁺ = (1 − 2K)²P⁻ + K²R mantém a variância não negativa."
+      ],
+      [
+        "Correção pelo laboratório",
+        "O laudo só pode ser usado depois de liberado. Para corrigir a estimativa, compara-se o resultado do laboratório com a estimativa registrada no momento da coleta. O ajuste é δ ← δ + α(laudoⱼ − ĉ⁺ⱼ − δ), com α = 0,5 no exemplo. A concentração estimada passa a ser ĉ⁺ + δ. Uma parte dos laudos é reservada para verificar o erro sem participar do ajuste. A variância P não inclui a incerteza dessa correção adicional."
+      ],
+      [
+        "Comparação das estratégias",
+        "As três estratégias usam o mesmo controlador integral, uₖ = sat[uₖ₋₁ + Kᵢ(10 − yₖ)], com Kᵢ = 0,065 por passo e limites de ±4 pp. A diferença está na realimentação, que pode vir do último laudo, da temperatura convertida pela relação (T − 20)/2 ou da estimativa do Kalman corrigida pelos laudos. O comando limitado é usado no passo seguinte para evitar o acúmulo da integral além do limite. A concentração real simulada serve apenas para avaliar os resultados."
+      ],
+      [
+        "Avaliação dos resultados",
+        "O IAE mede o erro absoluto acumulado em 120 min. O ISE dá maior peso aos erros grandes e o ITAE aos erros que persistem. O RMSE, o pico de desvio, a movimentação do comando e o tempo em saturação completam a comparação. O erro da estimativa é verificado com os laudos reservados, sempre usando o instante da coleta."
+      ],
+      [
+        "Limitações da inferência",
+        "A vantagem do sensor virtual depende da calibração, do atraso do laboratório e da dinâmica do processo. Os ensaios variam esses parâmetros sem mudar a sintonia inicial. Em uma aplicação real, seria necessário ajustar o modelo com dados de diferentes condições de operação e verificar a qualidade das medições. O exemplo utiliza um filtro linear, sem implementar o EKF."
       ]
     ],
     "caso": {
@@ -748,13 +780,13 @@
       ],
       "resultado": "A leitura isolada equivaleria a 11,00%. A estimativa de 10,64% combina a medição com a previsão e suas incertezas."
     },
-    "checagem": "No RC, um desvio de 60 mV no sensor deslocou em média 3,99 mV a tensão reconstruída após a falha. No estudo de concentração, seis laudos simulados foram reservados no cenário nominal. O RMSE em malha aberta caiu de 0,581 para 0,256 pp. O caso de concentração reproduz o laboratório JavaScript em Python.",
+    "checagem": "No ensaio de concentração, seis laudos simulados reservados deram RMSE de 0,581 pp sem ajuste e 0,256 pp com ajuste de viés. O controle inferencial apresentou menor IAE que o controle por laudo em 18 das 30 condições avaliadas. Os resultados não garantem o mesmo desempenho fora das condições testadas.",
     "ensaio_publico": {
       "titulo": "A vantagem da estimativa depende do atraso e do viés",
-      "descricao": "Na validação em malha aberta, os laudos reservados são comparados com as estimativas arquivadas no instante da coleta. Na malha fechada por laboratório, o controlador usa todos os laudos liberados.",
+      "descricao": "Os gráficos comparam o controle por laudo, pela temperatura direta e pela estimativa do filtro de Kalman. A vantagem da inferência muda conforme o atraso do laboratório e o desvio do termômetro.",
       "imagem": "inferencial-cenarios.png",
-      "alt": "Dois gráficos de concentração comparam controle por laudo e por estimativa. A ordenação se inverte quando o laudo é imediato e o viés é alto.",
-      "legenda": "Modelo didático contribuído por rafaelott no PR #1. Gráfico produzido no notebook do CntrlBench com dados fictícios.",
+      "alt": "Curvas de concentração para as três estratégias em duas condições de atraso e desvio do termômetro.",
+      "legenda": "Figura 2. Comparação das três estratégias no notebook do CntrlBench, com dados simulados. Modelo didático contribuído por rafaelott no PR #1.",
       "formato": "largura"
     }
   },

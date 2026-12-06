@@ -103,7 +103,7 @@ OUTROS_MATERIAIS = {
                   BLOB+"estrategias/05_controle_seletivo/imagens/processo.png")],
     "otimizacao": [("Convex Optimization, de Boyd e Vandenberghe", "https://web.stanford.edu/~boyd/cvxbook/")],
     "tempo-morto": [("Ensaios de controle em Python", BLOB+"toolbox-controle/controle.py")],
-    "inferencial": [("Ensaio de observação em Python", BLOB+"toolbox-controle/controle.py")],
+    "inferencial": [("Núcleo do ensaio de concentração em Python", BLOB+"toolbox-controle/controle.py"), ("Welch e Bishop · An Introduction to the Kalman Filter", "https://homepages.inf.ed.ac.uk/rbf/CVonline/LOCAL_COPIES/WELCH/kalman.html")],
     "adaptativo": [("Simulação e linearização do tanque cônico", BLOB+"toolbox-controle/modelagem.py")],
     "multivariavel": [("Modelo multivariável do tanque aquecido", BLOB+"toolbox-controle/mpc/tanque_disciplina.py")],
     "alocacao-polos": [("Guia dos exercícios de alocação", BLOB+"toolbox-controle/piloto/polos/LEIA-ME.md")],
@@ -396,21 +396,24 @@ def combinar_razao_e_limite(itens):
 
 
 RESULTADOS_INFERENCIAIS = """<section id="laboratorio-inferencial">
-  <h2>Efeito do atraso e do viés do termômetro</h2>
-  <p>Num processo simulado, o controlador busca manter a concentração em 10%. O IAE mede o desvio absoluto acumulado ao longo de 120 min. A temperatura alimenta o estimador entre as coletas de laboratório.</p>
-  <div class="tabela-caso" data-regiao-tabela aria-label="Comparação do erro acumulado">
-    <table><caption>IAE da concentração em dois cenários (pp·min)</caption>
-      <thead><tr><th scope="col">Condição</th><th scope="col">Controle por laudo</th><th scope="col">Controle pela estimativa</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Laudo em 8 min e viés de +2 °C</th><td>72,19</td><td>50,72</td></tr>
-        <tr><th scope="row">Laudo imediato e viés de +6 °C</th><td>39,03</td><td>79,66</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p>Com laudo imediato e viés alto, usar a estimativa aumenta o desvio acumulado. O exemplo usa laudos simulados sem erro. Abra Controle inferencial na <a href="../guia-zip.html">toolbox local</a> para variar as condições.</p>
-</section>
-"""
-
+  <h2>Efeito do atraso e do desvio do termômetro</h2>
+  <p>O IAE mede o desvio absoluto acumulado ao longo de 120 min. As três estratégias usam a mesma carga, ganho e limites. Resultados calculados no notebook, sem dados industriais.</p>
+  <div class="tabela-caso" data-regiao-tabela><table><caption>Tabela 1. IAE da concentração (pp·min)</caption>
+  <thead><tr><th>Condição</th><th>Laudo</th><th>Temperatura direta</th><th>Inferencial</th></tr></thead>
+  <tbody><tr><th>Atraso de 8 min e viés de +2 °C</th><td>72,19</td><td>70,66</td><td>50,72</td></tr>
+  <tr><th>Laudo imediato e viés de +6 °C</th><td>39,03</td><td>129,17</td><td>79,66</td></tr></tbody></table></div>
+  <p>Com atraso de 8 min e desvio de 2 °C, o IAE do controle inferencial é 29,74% menor que o do controle por laudo. Quando o laudo chega sem atraso e o desvio aumenta para 6 °C, o controle por laudo apresenta menor erro acumulado.</p>
+  <div class="tabela-caso" data-regiao-tabela><table><caption>Tabela 2. Outros indicadores nominais</caption><thead><tr><th>Indicador</th><th>Laudo</th><th>Temperatura direta</th><th>Inferencial</th></tr></thead><tbody>
+  <tr><th>ISE (pp²·min)</th><td>81,17</td><td>64,86</td><td>37,77</td></tr>
+  <tr><th>ITAE (pp·min²)</th><td>4.662,90</td><td>5.465,95</td><td>3.346,07</td></tr>
+  <tr><th>RMSE (pp)</th><td>0,822</td><td>0,735</td><td>0,561</td></tr>
+  <tr><th>Pico de desvio (pp)</th><td>1,704</td><td>1,217</td><td>1,266</td></tr>
+  <tr><th>Variação total do comando (pp)</th><td>4,393</td><td>3,329</td><td>3,026</td></tr>
+  <tr><th>Saturação (min)</th><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+  <p>Em 18 das 30 combinações de atraso e desvio testadas, o controle inferencial apresenta menor IAE que o controle por laudo. Com o comando limitado a ±1 pp, o controlador inferencial permanece saturado por 72 min. O notebook também permite testar ruído, erro do laboratório, mudanças na dinâmica e na sensibilidade do sensor, sintonia do filtro e correção de viés.</p>
+  <p>O notebook mostra os gráficos de inovação e covariância do filtro, além da comparação das estimativas com os laudos reservados para validação.</p>
+  <p>Abra Controle inferencial na <a href="../guia-zip.html">toolbox local</a> para variar parâmetros, comparar as estratégias e exportar séries e laudos em CSV. <a href="../downloads/notebooks/inferencial.ipynb" download>Baixar notebook completo</a>.</p>
+</section>"""
 
 LABORATORIO_ANTECIPACAO = """<section id="laboratorio-antecipacao">
   <h2>O ensaio do compressor</h2>

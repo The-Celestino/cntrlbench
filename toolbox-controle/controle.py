@@ -1,5 +1,7 @@
 """Ensaios numéricos didáticos de controle. Unidades e parâmetros aparecem nas saídas."""
 
+from math import sin, sqrt, isfinite
+
 import numpy as np
 from scipy.linalg import solve_continuous_are
 from scipy.signal import lsim, place_poles
@@ -446,3 +448,97 @@ def simular(ferramenta: str, parametros: dict) -> dict:
     if not np.isfinite(metricas).all() or not np.isfinite(series).all():
         raise ValueError("O ensaio resultou em valores não finitos.")
     return resultado
+
+
+# Controle inferencial de concentração (Caso 09).
+# As funções do ensaio também estão no notebook autocontido.
+_INF_N, _INF_SP, _INF_SAMPLE = 121, 10., 10
+_INF_DEFAULT = dict(delay=8, drift=2., adjust=True, noise_scale=1., lab_noise=0.,
+               slope_scale=1., plant_rate=.15, disturbance=1.8, q=.12, r=.25,
+               alpha=.5, ki=.065, limit=4.)
+
+
+def inferencial_corrigir(t, r, prior=10., p=4.):
+    """Correção escalar: concentração em pp, temperatura em °C."""
+    if not all(isfinite(v) for v in (t, r, prior, p)) or r <= 0 or p < 0:
+        raise ValueError('Temperatura ou covariâncias inválidas')
+    s = 4*p+r
+    k = 2*p/s
+    nu = t-20-2*prior
+    return dict(prior=prior, raw=(t-20)/2, k=k, weight=2*k, x=prior+k*nu,
+                p=(1-2*k)**2*p+k*k*r, innovation=nu, s=s)
+
+
+def inferencial_simular(mode, **options):
+    cfg = {**_INF_DEFAULT, **options}
+    if set(cfg) != set(_INF_DEFAULT) or mode not in ('aberta','laboratorio','inferencial','temperatura'):
+        raise ValueError('Modo ou parâmetro desconhecido')
+    ranges = dict(delay=(0,40), drift=(-6,6), noise_scale=(0,5), lab_noise=(0,1),
+                  slope_scale=(.7,1.3), plant_rate=(.08,.25), disturbance=(0,4),
+                  q=(.001,2), r=(.01,10), alpha=(0,1), ki=(.005,.15), limit=(.5,4))
+    if any(not isfinite(cfg[k]) or not lo <= cfg[k] <= hi for k,(lo,hi) in ranges.items()) or int(cfg['delay']) != cfg['delay']:
+        raise ValueError('Parâmetros fora das faixas didáticas')
+    delay, drift, adjust = cfg['delay'], cfg['drift'], cfg['adjust']
+    data, labs, queue = [], [], {}
+    real = prior = last_lab = _INF_SP
+    p, u, offset = 4., 0., 0.
+    for t in range(_INF_N):
+        noise = cfg['noise_scale']*(.35*sin(1.7*t)+.18*sin(.63*t))
+        # Erro de sensibilidade em torno do ponto nominal (10%, 40 °C).
+        temp = 40+2*cfg['slope_scale']*(real-_INF_SP)+noise+(drift if t>=60 else 0)
+        current = inferencial_corrigir(temp, cfg['r'], prior, p)
+        before = current['x']+offset
+        if t % _INF_SAMPLE == 0:
+            lab = real+cfg['lab_noise']*sin(.73*t+.4)
+            s = dict(t=t, release=t+delay, lab=lab, pred=before, raw=current['x'],
+                     direct=current['raw'], role='correção' if t%20==0 else 'validação')
+            labs.append(s); queue[s['release']]=s
+        s = queue.get(t)
+        if s is not None:
+            last_lab=s['lab']
+            if adjust and s['role']=='correção':
+                offset += cfg['alpha']*(s['lab']-s['raw']-offset)
+        x=current['x']+offset
+        y=last_lab if mode=='laboratorio' else current['raw'] if mode=='temperatura' else x
+        if mode!='aberta':
+            # Integrador incremental limitado: estado integral = comando limitado.
+            u=max(-cfg['limit'],min(cfg['limit'],u+cfg['ki']*(_INF_SP-y)))
+        data.append(dict(t=t,real=real,raw=current['x'],x=x,u=u,offset=offset,
+                         lastLab=last_lab,sp=_INF_SP,direct=current['raw'],temperature=temp,
+                         innovation=current['innovation'],s=current['s'],p=current['p'],k=current['k']))
+        d=cfg['disturbance'] if t>=30 else 0.
+        real+=cfg['plant_rate']*(_INF_SP+u+d-real)
+        prior=_INF_SP+.85*(current['x']-_INF_SP)+.15*u
+        p=.85**2*current['p']+cfg['q']
+    return dict(data=data,labs=labs)
+
+
+def inferencial_metricas(sim, key='pred'):
+    """Somente laudos reservados e liberados; estimativas arquivadas na coleta."""
+    held=[s for s in sim['labs'] if s['role']=='validação' and s['release']<_INF_N]
+    err=[s[key]-s['lab'] for s in held]
+    n=len(err)
+    return dict(n=n,bias=sum(err)/n if n else None,mae=sum(map(abs,err))/n if n else None,
+                rmse=sqrt(sum(e*e for e in err)/n) if n else None)
+
+
+def inferencial_desempenho(sim, limit=4.):
+    data=sim['data']; window=data[:-1]; e=[r['real']-_INF_SP for r in window]
+    return dict(iae=sum(map(abs,e)),ise=sum(v*v for v in e),
+                itae=sum(r['t']*abs(v) for r,v in zip(window,e)),
+                peak=max(map(abs,e)),rmse=sqrt(sum(v*v for v in e)/len(e)),
+                tv=sum(abs(b['u']-a['u']) for a,b in zip(data[:-2],data[1:-1]))+abs(data[0]['u']),
+                saturation=sum(abs(r['u'])>=limit-1e-9 for r in window),
+                final_error=data[-1]['real']-_INF_SP)
+
+
+def inferencial_varredura(**options):
+    """30 condições; ganho do regulador e sintonia do filtro permanecem fixos."""
+    rows=[]
+    for delay in (0,8,16,24,32,40):
+        for drift in (-6,-3,0,3,6):
+            cfg={**options,'delay':delay,'drift':drift}
+            lab=inferencial_desempenho(inferencial_simular('laboratorio',**cfg),cfg.get('limit',4))['iae']
+            inf=inferencial_desempenho(inferencial_simular('inferencial',**cfg),cfg.get('limit',4))['iae']
+            rows.append(dict(delay=delay,drift=drift,lab=lab,inf=inf,delta=lab-inf))
+    return rows
