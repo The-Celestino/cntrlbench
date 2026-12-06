@@ -306,12 +306,14 @@ def dlqr(*args, saidas=1):
     return _saidas((k, p, autovalores.reshape(-1, 1)), saidas)
 
 
-def step(sistema, tempo, saidas=1):
+def step(sistema, tempo=None, saidas=1):
     import control
 
     if sistema.ninputs != 1:
         raise ValueError("Resposta ao degrau MATLAB mapeada apenas para uma entrada.")
-    if np.size(tempo) == 1:
+    if tempo is None:
+        timeline = None
+    elif np.size(tempo) == 1:
         final = float(_escalar(tempo))
         dt = sistema.dt
         if dt:
@@ -326,7 +328,7 @@ def step(sistema, tempo, saidas=1):
     return _saidas((y, resposta.time.reshape(-1, 1), x), saidas)
 
 
-def plot_step(sistema, tempo):
+def plot_step(sistema, tempo=None):
     y, t = step(sistema, tempo, saidas=2)
     return plot(t, y)
 

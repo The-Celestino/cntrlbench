@@ -46,16 +46,6 @@ button { cursor: pointer; }
 .marca img { display:block; width: min(209px, 49vw); height:auto; }
 .marca-nome { padding-left: .75rem; border-left: 1px solid var(--regua); font: 600 .91rem var(--titulos); }
 .sessao { margin-left: auto; color: var(--suave); font: .81rem/1.3 var(--mono); }
-.menu { display: none !important; }
-
-.navegacao { position: fixed; inset: var(--topo) auto 0 0; width: var(--nav); background: var(--lateral); border-right: 1px solid var(--regua); overflow: auto; padding: 1.05rem .9rem 1.4rem; scrollbar-color: #819eb6 var(--lateral); }
-.navegacao .grupo { margin: .9rem .55rem .27rem; color: var(--suave); font-size: .75rem; letter-spacing: .025em; font-weight: 650; }
-.navegacao a { display: block; color: var(--tinta); text-decoration: none; padding: .36rem .55rem; font-size: .9rem; line-height: 1.3; }
-.navegacao a:hover { background: #dce8f2; }
-.navegacao a[aria-current="page"] { color: var(--azul-escuro); background: #d8e8f6; box-shadow: inset 2px 0 var(--azul); font-weight: 650; }
-.navegacao .guia-lateral { margin-top: .85rem; border-top: 1px solid var(--regua); padding-top: .73rem; }
-
-main { margin-left: var(--nav); max-width: 1480px; padding: clamp(1.4rem, 3.9vw, 3.8rem); min-height: calc(100vh - var(--topo)); }
 main:focus { outline: none; }
 .abertura { display: grid; grid-template-columns: minmax(0, 1fr) minmax(205px, .62fr); gap: clamp(1.2rem, 5vw, 4.1rem); align-items: end; margin-bottom: clamp(2rem, 5vw, 3.65rem); }
 .abertura h1 { max-width: 15ch; font: 700 clamp(2.25rem, 4.2vw, 3.6rem)/1.08 var(--titulos); letter-spacing: -.025em; margin-bottom: .9rem; }
@@ -184,11 +174,7 @@ summary { cursor: pointer; color: var(--azul-escuro); }
 @media (max-width: 720px) {
   :root { --topo: 57px; }
   .cabecalho { padding-inline: .9rem; }
-  .menu { display: inline-flex !important; margin-left: auto; min-height: 36px; }
   .sessao { display: none; }
-  .navegacao { display: none; width: min(270px, 89vw); box-shadow: 4px 5px 12px #182e4838; z-index: 4; }
-  .navegacao.aberta { display: block; }
-  main { margin: 0; }
 }
 @media (max-width: 470px) {
   .marca-nome { display: none; }

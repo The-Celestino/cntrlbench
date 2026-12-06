@@ -13,127 +13,232 @@ const EXEMPLO = [
   "",
 ].join("\n");
 
-let rascunho = null;
+let sessao = null;
+let ultimaConversao = null;
 
-export function montarEditor(pai, {projeto, elemento, botao, status, baixar, enviar}) {
+function preferirArquivo(nomes, relatorio, preferido) {
+  if (nomes.includes(preferido)) return preferido;
+  for (const tipo of ["script", "diagrama Simulink", "função"]) {
+    const item = relatorio.find(fonte => fonte.tipo === tipo && nomes.includes(fonte.python));
+    if (item) return item.python;
+  }
+  for (const nome of ["__main__.py", "main.py"]) {
+    const caminho = nomes.find(fonte => fonte.split("/").at(-1) === nome);
+    if (caminho) return caminho;
+  }
+  return nomes.find(caminho => !caminho.split("/").at(-1).startsWith("_")) || nomes[0];
+}
+
+export function montarEditor(pai, {projeto, preferido, elemento, botao, status, baixar, enviar}) {
   const controle = new AbortController();
-  const salvo = rascunho?.projeto === projeto ? rascunho : null;
-  let arquivos = salvo?.arquivos || {"exemplo.py": EXEMPLO};
-  let atual = salvo?.atual || "exemplo.py";
-  let outros = salvo?.outros || 0;
-  let carregou = Boolean(salvo) || !projeto?.pacote || !projeto.gerados;
+  let aberto = sessao;
   let ocupado = false;
   const editor = elemento("section", "", "editor-python");
   editor.setAttribute("aria-label", "Bancada Python");
 
   const barra = elemento("div", "", "editor-barra");
+  const info = elemento("div", "", "editor-projeto");
+  const projetoNome = elemento("h2", "Projeto Python");
+  const origem = elemento("p", "Abra um arquivo para começar.");
+  info.append(projetoNome, origem);
+  const acoes = elemento("div", "", "editor-acoes");
   const abrir = elemento("label", "Abrir .py ou ZIP", "botao neutro editor-abrir");
   const arquivo = elemento("input");
   arquivo.type = "file";
   arquivo.accept = ".py,.zip";
   abrir.append(arquivo);
+  const exportar = botao("Baixar arquivo");
+  const executar = botao("Executar arquivo", "botao");
+  executar.title = "Executar arquivo (Ctrl+Enter)";
+  executar.setAttribute("aria-keyshortcuts", "Control+Enter Meta+Enter");
+  acoes.append(abrir, exportar, executar);
+  barra.append(info, acoes);
+
+  const opcoes = elemento("div", "", "editor-opcoes");
   const seletor = elemento("select");
   const lista = elemento("label", "Arquivo em edição", "campo editor-seletor");
   lista.append(seletor);
-  const exportar = botao("Baixar arquivo");
-  barra.append(lista, abrir, exportar);
+  const termo = elemento("label", "", "editor-termo");
+  const aceite = elemento("input");
+  aceite.type = "checkbox";
+  termo.append(aceite, document.createTextNode("Confio no código e autorizo a execução neste computador."));
+  aceite.title = "O Python roda com as permissões do seu usuário.";
+  opcoes.append(lista, termo);
+  const mensagem = elemento("p", "", "status editor-mensagem");
+  mensagem.setAttribute("role", "status");
 
   const grade = elemento("div", "", "editor-grade");
   const bloco = elemento("div", "", "editor-codigo");
-  const nome = elemento("h2");
-  const cabecalhoCodigo = elemento("header", "", "editor-cabecalho");
+  const nome = elemento("h2", "Código Python");
   const contagem = elemento("span", "", "editor-contagem");
+  const cabecalhoCodigo = elemento("header", "", "editor-cabecalho");
   cabecalhoCodigo.append(nome, contagem);
+  const fonte = elemento("div", "", "editor-fonte");
   const texto = elemento("textarea");
   texto.setAttribute("aria-label", "Código Python");
   texto.spellcheck = false;
   texto.autocapitalize = "off";
   texto.autocomplete = "off";
-  texto.wrap = "off";
-  bloco.append(cabecalhoCodigo, texto);
+  texto.wrap = "soft";
+  fonte.append(texto);
+  bloco.append(cabecalhoCodigo, fonte);
 
   const consolePython = elemento("section", "", "editor-console");
-  consolePython.append(elemento("h2", "Console"));
+  consolePython.setAttribute("aria-label", "Console Python");
+  const cabecalhoConsole = elemento("header", "", "editor-console-topo");
+  const rotuloConsole = elemento("h2", "Console");
+  const estadoConsole = elemento("span", "", "editor-estado");
+  estadoConsole.setAttribute("role", "status");
+  cabecalhoConsole.append(rotuloConsole, estadoConsole);
   const resultado = elemento("div", "", "editor-saida");
-  const informacao = elemento("p", "A saída de print, os erros e as figuras do Matplotlib aparecem aqui.");
-  resultado.append(informacao);
-  consolePython.append(resultado);
+  consolePython.append(cabecalhoConsole, resultado);
   grade.append(bloco, consolePython);
-
-  const rodape = elemento("div", "", "editor-rodape");
-  const termo = elemento("label", "", "editor-termo");
-  const aceite = elemento("input");
-  aceite.type = "checkbox";
-  termo.append(aceite, document.createTextNode("Confio neste código. Ele roda com acesso aos arquivos do meu usuário."));
-  const executar = botao("Executar arquivo", "botao");
-  executar.setAttribute("aria-keyshortcuts", "Control+Enter");
-  const mensagem = elemento("p", "", "status");
-  mensagem.setAttribute("role", "status");
-  rodape.append(termo, executar);
-  editor.append(barra, grade, rodape, mensagem);
+  editor.append(barra, opcoes, mensagem, grade);
   pai.append(editor);
 
   function habilitar() {
-    executar.disabled = ocupado || !aceite.checked;
-    seletor.disabled = ocupado;
+    executar.disabled = ocupado || !aberto || !aceite.checked;
+    seletor.disabled = ocupado || !aberto;
     arquivo.disabled = ocupado;
-    exportar.disabled = ocupado;
-    texto.readOnly = ocupado;
+    exportar.disabled = ocupado || !aberto;
+    texto.readOnly = ocupado || !aberto;
+    aceite.disabled = ocupado || !aberto;
   }
 
-  function refletirEdicao() {
-    arquivos[atual] = texto.value;
-    const linhas = texto.value.split("\n").length;
+  function mostrarSaida() {
+    resultado.replaceChildren();
+    const ultima = aberto?.resultados.get(aberto.atual);
+    if (!ultima) {
+      estadoConsole.textContent = "Aguardando";
+      resultado.append(elemento("p", "A saída, os erros e os gráficos deste arquivo aparecem aqui.", "editor-vazio"));
+      return;
+    }
+    const {dados, revisao} = ultima;
+    estadoConsole.textContent = dados.expirou ? "Tempo esgotado" : dados.truncada ? "Saída limitada"
+      : dados.codigo_saida === 0 ? "Concluído" : "Erro de execução";
+    estadoConsole.classList.toggle("erro", dados.codigo_saida !== 0 || dados.expirou || dados.truncada);
+    if (revisao !== aberto.revisao) {
+      resultado.append(elemento("p", "O projeto mudou desde esta execução.", "editor-anterior"));
+    }
+    if (dados.expirou) resultado.append(elemento("p", "A execução atingiu o limite de tempo."));
+    else if (dados.truncada) resultado.append(elemento("p", "A execução atingiu o limite de saída do console."));
+    if (dados.local) {
+      const onde = dados.local;
+      const ir = botao("Abrir " + onde.arquivo + " na linha " + onde.linha);
+      ir.classList.add("editor-local");
+      ir.addEventListener("click", () => mostrarLinha(onde.arquivo, onde.linha));
+      resultado.append(ir);
+    }
+    for (const [rotulo, conteudo] of [["Saída", dados.stdout], ["Mensagens do Python", dados.stderr]]) {
+      if (conteudo) resultado.append(elemento("h3", rotulo), elemento("pre", conteudo));
+    }
+    for (const [indice, conteudo] of dados.figuras.entries()) {
+      const figura = elemento("img");
+      figura.src = "data:image/png;base64," + conteudo;
+      figura.alt = "Gráfico " + (indice + 1) + " produzido pelo arquivo";
+      resultado.append(figura);
+    }
+    if (!resultado.childElementCount) {
+      const modulo = aberto.relatorio.find(item => item.python === aberto.atual)?.tipo === "função";
+      resultado.append(elemento("p", dados.codigo_saida !== 0 ? "O Python retornou o código " + dados.codigo_saida + "."
+        : modulo ? "A função foi carregada. Chame-a com argumentos em um script para verificar o resultado."
+          : "O arquivo terminou sem produzir saída. Use print() para conferir um valor.", "editor-vazio"));
+    }
+  }
+
+  function atualizarFonte() {
+    const codigo = texto.value;
+    fonte.dataset.conteudo = codigo;
+    const linhas = codigo.split("\n").length;
     contagem.textContent = linhas === 1 ? "1 linha" : linhas + " linhas";
   }
 
-  function abrirCodigo() {
-    nome.textContent = atual;
-    texto.value = arquivos[atual];
-    refletirEdicao();
+  function editarFonte() {
+    if (aberto.arquivos[aberto.atual] !== texto.value) {
+      const resultadoEraAtual = aberto.resultados.get(aberto.atual)?.revisao === aberto.revisao;
+      aberto.arquivos[aberto.atual] = texto.value;
+      aberto.revisao++;
+      if (resultadoEraAtual) mostrarSaida();
+    }
+    atualizarFonte();
   }
 
-  function carregarArquivos(dados, preferido) {
-    arquivos = Object.assign(Object.create(null), dados.arquivos);
-    outros = dados.outros || 0;
-    const nomes = Object.keys(arquivos);
-    atual = nomes.includes(preferido) ? preferido : nomes.find(caminho => !caminho.startsWith("_")) || nomes[0];
+  function mostrarArquivo() {
+    const item = aberto.relatorio.find(entrada => entrada.python === aberto.atual);
+    nome.textContent = aberto.atual;
+    texto.value = aberto.arquivos[aberto.atual];
+    if (item) nome.title = item.origem;
+    else nome.removeAttribute("title");
+    seletor.value = aberto.atual;
+    atualizarFonte();
+    estadoConsole.classList.remove("erro");
+    mostrarSaida();
+  }
+
+  function mostrarLinha(caminho, numero) {
+    if (ocupado || !Object.hasOwn(aberto.arquivos, caminho)) return;
+    aberto.atual = caminho;
+    mostrarArquivo();
+    const linhas = texto.value.split("\n");
+    const anteriores = linhas.slice(0, numero - 1).join("\n");
+    const inicio = numero > 1 ? anteriores.length + 1 : 0;
+    const trecho = linhas[numero - 1] || "";
+    texto.focus({preventScroll:true});
+    texto.setSelectionRange(inicio, inicio + trecho.length);
+    const marcador = elemento("span", "", "editor-marcador");
+    marcador.setAttribute("aria-hidden", "true");
+    marcador.append(document.createTextNode(texto.value.slice(0, inicio)));
+    const alvo = elemento("span", trecho || " ");
+    marcador.append(alvo);
+    fonte.append(marcador);
+    const posicao = alvo.getBoundingClientRect().top + window.scrollY - window.innerHeight * .38;
+    marcador.remove();
+    window.scrollTo({top:Math.max(0,posicao)});
+  }
+
+  function preencherProjeto() {
+    const nomes = Object.keys(aberto.arquivos);
+    projetoNome.textContent = aberto.nome;
+    origem.textContent = nomes.length === 1 ? "1 arquivo Python" : nomes.length + " arquivos Python";
     seletor.replaceChildren(...nomes.map(caminho => {
       const opcao = elemento("option", caminho);
       opcao.value = caminho;
       return opcao;
     }));
-    seletor.value = atual;
-    aceite.checked = false;
-    resultado.replaceChildren(informacao);
-    abrirCodigo();
-    const total = nomes.length === 1 ? "1 fonte Python aberta." : nomes.length + " fontes Python abertas.";
-    status(mensagem, total + (dados.outros
-      ? " Arquivos que não são Python ficam no ZIP original. Use o projeto extraído no seu computador se o código depender deles."
-      : ""));
+    mostrarArquivo();
+    status(mensagem, aberto.outros
+      ? "Arquivos de dados ficam no ZIP original. Para usá-los, execute o projeto numa pasta extraída." : "");
   }
 
-  async function importar(conteudo, rotulo, preferido) {
+  async function importar(conteudo, rotulo, convertido = null) {
     ocupado = true;
     habilitar();
-    status(mensagem, "Abrindo as fontes Python…");
+    status(mensagem, "Abrindo " + rotulo + "…");
     try {
       const dados = await enviar("/api/editor/abrir", {
-        method: "POST",
-        body: conteudo,
-        signal: controle.signal,
+        method: "POST", body: conteudo, signal: controle.signal,
         headers: {
           "Content-Type": "application/octet-stream",
           "X-Nome-Arquivo": encodeURIComponent(rotulo),
           "X-CntrlBench-Editor": "1",
         },
       });
-      if (editor.isConnected) {
-        carregarArquivos(dados, preferido);
-        carregou = true;
-      }
+      if (!editor.isConnected) return;
+      const arquivos = Object.assign(Object.create(null), dados.arquivos);
+      const relatorio = convertido?.conversao || [];
+      aberto = {
+        vinculo: convertido, nome: convertido ? "Projeto convertido" : rotulo,
+        arquivos, outros: dados.outros, relatorio, resultados: new Map(), revisao: 0,
+        atual: preferirArquivo(Object.keys(arquivos), relatorio, convertido ? preferido : null),
+      };
+      sessao = aberto;
+      if (convertido) ultimaConversao = convertido;
+      aceite.checked = false;
+      preencherProjeto();
     } catch (erro) {
-      if (erro.name !== "AbortError") status(mensagem, erro.message, true);
+      if (erro.name !== "AbortError") {
+        status(mensagem, "Falha ao abrir " + rotulo + ". " + erro.message, true);
+      }
     } finally {
       ocupado = false;
       habilitar();
@@ -141,50 +246,33 @@ export function montarEditor(pai, {projeto, elemento, botao, status, baixar, env
   }
 
   async function rodar() {
-    if (ocupado || !aceite.checked) return;
+    if (ocupado || !aceite.checked || !aberto) return;
+    const atual = aberto.atual;
     ocupado = true;
     habilitar();
-    resultado.replaceChildren(elemento("p", "Aguardando o processo receber e executar a fonte…"));
-    status(mensagem, "Executando " + atual + "…");
+    estadoConsole.classList.remove("erro");
+    estadoConsole.textContent = "Executando";
+    resultado.replaceChildren(elemento("p", "Executando " + atual + "…"));
     try {
       const dados = await enviar("/api/editor/executar", {
         method: "POST",
-        body: JSON.stringify({principal: atual, arquivos, confirmado: aceite.checked}),
+        body: JSON.stringify({principal: atual, arquivos: aberto.arquivos, confirmado: true}),
         signal: controle.signal,
         headers: {"Content-Type": "application/json", "X-CntrlBench-Editor": "1"},
       });
       if (!editor.isConnected) return;
-      resultado.replaceChildren();
-      for (const [rotulo, conteudo] of [["Saída", dados.stdout], ["Mensagens do Python", dados.stderr]]) {
-        if (conteudo) resultado.append(elemento("h3", rotulo), elemento("pre", conteudo));
-      }
-      for (const [indice, conteudo] of dados.figuras.entries()) {
-        const figura = elemento("img");
-        figura.src = "data:image/png;base64," + conteudo;
-        figura.alt = "Gráfico " + (indice + 1) + " produzido pelo script";
-        resultado.append(figura);
-      }
-      if (!resultado.childElementCount && dados.codigo_saida === 0) {
-        resultado.append(elemento("p", "O arquivo terminou sem saída. Use print() para conferir um valor ou chame a função que deseja testar."));
-      }
-      const aviso = dados.expirou ? "Execução interrompida após 15 segundos."
-        : dados.truncada ? "Execução atingiu o limite de saída do console."
-        : dados.codigo_saida === 0 ? "Execução concluída."
-        : "O Python encerrou com código " + dados.codigo_saida + ". Consulte o console.";
-      status(mensagem, aviso, dados.codigo_saida !== 0 || dados.expirou || dados.truncada);
+      aberto.resultados.set(atual, {dados, revisao: aberto.revisao});
+      mostrarSaida();
     } catch (erro) {
       if (erro.name !== "AbortError") {
-        resultado.replaceChildren(informacao);
-        status(mensagem, erro.message, true);
+        estadoConsole.textContent = "Falha no editor";
+        estadoConsole.classList.add("erro");
+        resultado.replaceChildren(elemento("p", erro.message));
       }
     } finally {
       ocupado = false;
       habilitar();
     }
-  }
-
-  function guardarArquivo() {
-    baixar(atual.split("/").pop(), new Blob([texto.value], {type: "text/x-python;charset=utf-8"}));
   }
 
   arquivo.addEventListener("change", () => {
@@ -193,30 +281,45 @@ export function montarEditor(pai, {projeto, elemento, botao, status, baixar, env
     arquivo.value = "";
   });
   seletor.addEventListener("change", () => {
-    atual = seletor.value;
-    abrirCodigo();
-    resultado.replaceChildren(informacao);
-    status(mensagem, "");
+    aberto.atual = seletor.value;
+    mostrarArquivo();
   });
-  texto.addEventListener("input", refletirEdicao);
+  texto.addEventListener("input", editarFonte);
   aceite.addEventListener("change", habilitar);
-  exportar.addEventListener("click", guardarArquivo);
+  exportar.addEventListener("click", () =>
+    baixar(aberto.atual.split("/").at(-1), new Blob([texto.value], {type: "text/x-python;charset=utf-8"})));
   executar.addEventListener("click", rodar);
   texto.addEventListener("keydown", evento => {
     if ((evento.ctrlKey || evento.metaKey) && evento.key === "Enter") {
       evento.preventDefault();
       rodar();
+    } else if (!texto.readOnly && evento.key === "Enter" && !evento.isComposing
+      && !evento.ctrlKey && !evento.metaKey && !evento.shiftKey && !evento.altKey) {
+      const trecho = texto.value.slice(0, texto.selectionStart).split("\n").at(-1);
+      const recuo = trecho.match(/^[ \t]*/)[0] + (trecho.trimEnd().endsWith(":") ? "    " : "");
+      if (recuo) {
+        evento.preventDefault();
+        texto.setRangeText("\n" + recuo, texto.selectionStart, texto.selectionEnd, "end");
+        editarFonte();
+      }
     }
   });
-  carregarArquivos({arquivos, outros}, atual);
-  habilitar();
-  if (!carregou) {
-    const bytes = Uint8Array.from(atob(projeto.pacote), c => c.charCodeAt(0));
-    const principal = projeto.conversao.find(item => item.tipo === "script" && item.python)?.python;
-    importar(bytes, "projeto-python.zip", principal);
+
+  const abrirConversao = projeto?.pacote && projeto.gerados && aberto?.vinculo !== projeto
+    && (!aberto || projeto !== ultimaConversao || preferido);
+  if (abrirConversao) {
+    if (aberto) preencherProjeto();
+    else mostrarSaida();
+    importar(Uint8Array.from(atob(projeto.pacote), c => c.charCodeAt(0)), "projeto-python.zip", projeto);
+  } else {
+    if (!aberto) {
+      aberto = {vinculo: null, nome: "Exemplo da toolbox", arquivos: {"exemplo.py": EXEMPLO},
+        outros: 0, relatorio: [], resultados: new Map(), revisao: 0, atual: "exemplo.py"};
+      sessao = aberto;
+    }
+    if (aberto.vinculo === projeto && Object.hasOwn(aberto.arquivos, preferido)) aberto.atual = preferido;
+    preencherProjeto();
+    habilitar();
   }
-  return () => {
-    if (carregou) rascunho = {projeto, arquivos, atual, outros};
-    controle.abort();
-  };
+  return () => controle.abort();
 }

@@ -23,8 +23,11 @@ TEMPO_MAXIMO = 15
 EXECUTOR = """
 import runpy
 import sys
+import warnings
 from pathlib import Path
 
+warnings.filterwarnings("ignore", message=r"FigureCanvasAgg is non-interactive, and thus cannot be shown",
+                        category=UserWarning)
 alvo = Path(sys.argv[1])
 artefatos = Path(sys.argv[2])
 raiz = Path.cwd()
@@ -138,6 +141,18 @@ def _ler_saida(arquivo):
         return fluxo.read(LIMITE_SAIDA).decode("utf-8", errors="replace")
 
 
+def _localizar_erro(mensagens, projeto, arquivos):
+    quadros = re.findall(r'^\s+File "([^"\n]+)", line (\d+)', mensagens, re.MULTILINE)
+    for nome, linha in reversed(quadros):
+        try:
+            relativo = Path(nome).relative_to(projeto).as_posix()
+        except ValueError:
+            continue
+        if relativo in arquivos:
+            return {"arquivo": relativo, "linha": int(linha)}
+    return None
+
+
 def executar(dados):
     if not isinstance(dados, dict) or dados.get("confirmado") is not True:
         raise ValueError("Confirme que confia no código antes de executar.")
@@ -185,10 +200,12 @@ def executar(dados):
             caminho = artefatos / f"figura-{indice}.png"
             if caminho.is_file() and caminho.stat().st_size <= 768 * 1024:
                 figuras.append(b64encode(caminho.read_bytes()).decode("ascii"))
+        mensagens = _ler_saida(erros)
         return {
             "codigo_saida": codigo,
             "stdout": _ler_saida(saida),
-            "stderr": _ler_saida(erros).replace(str(projeto), "[projeto]"),
+            "stderr": mensagens.replace(str(projeto), "[projeto]"),
+            "local": _localizar_erro(mensagens, projeto, arquivos) if codigo != 0 else None,
             "expirou": expirou,
             "truncada": truncada,
             "figuras": figuras,

@@ -9,6 +9,7 @@
   <link rel="icon" type="image/png" href="/marca/cntrlbench-aba.png">
   <link rel="stylesheet" href="/estilo.css">
   <link rel="stylesheet" href="/bancada.css">
+  <link rel="stylesheet" href="/conversor.css">
   <link rel="stylesheet" href="/editor-python.css">
   <script type="module" src="/aplicacao.js"></script>
 </head>
@@ -22,11 +23,12 @@
     </a>
     <span class="sessao">Execução local</span>
   </header>
-  <aside id="navegacao" class="navegacao" aria-label="Ferramentas">
-    <nav id="atalhos" aria-label="Ferramentas"></nav>
-  </aside>
-  <button class="fechar-navegacao" type="button" aria-label="Fechar navegação" hidden></button>
-  <main id="conteudo" tabindex="-1"></main>
+  <div class="painel-aplicacao">
+    <aside id="navegacao" class="navegacao">
+      <nav id="atalhos" aria-label="Ferramentas"></nav>
+    </aside>
+    <main id="conteudo" tabindex="-1"></main>
+  </div>
   <noscript>Ative JavaScript para usar as ferramentas no navegador.</noscript>
 </body>
 </html>

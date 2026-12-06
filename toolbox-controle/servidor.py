@@ -35,6 +35,7 @@ PAGINAS = {
     "/visuais.js": ("site/visuais.js", "text/javascript; charset=utf-8"),
     "/inferencial.js": ("site/inferencial.js", "text/javascript; charset=utf-8"),
     "/bancada.css": ("site/bancada.css", "text/css; charset=utf-8"),
+    "/conversor.css": ("site/conversor.css", "text/css; charset=utf-8"),
     "/editor-python.js": ("site/editor-python.js", "text/javascript; charset=utf-8"),
     "/editor-python.css": ("site/editor-python.css", "text/css; charset=utf-8"),
     "/exemplos/rlc.html": ("piloto/relatorio_rlc.html", "text/html; charset=utf-8"),

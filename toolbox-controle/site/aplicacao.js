@@ -10,9 +10,10 @@ const area = document.querySelector("#conteudo");
 const lateral = document.querySelector("#navegacao");
 const menu = document.querySelector("#mostrar-menu");
 const atalhos = document.querySelector("#atalhos");
-const sobreposicao = document.querySelector(".fechar-navegacao");
 const telaEstreita = matchMedia("(max-width:720px)");
 let ultimoProjeto = null;
+let arquivoParaEditor = null;
+let posicaoAntesDoMenu = 0;
 let desmontar = () => {};
 
 function elemento(tag, texto, classe) {
@@ -182,37 +183,6 @@ function estado(texto) {
   return elemento("span",texto,`estado${classe}`);
 }
 
-function detalhes(item) {
-  const partes=elemento("div");
-  if(item.python) partes.append(elemento("code",item.python));
-  if(item.dependencias?.length) {
-    const grupo=elemento("details");
-    grupo.append(elemento("summary",`${item.dependencias.length} dependência(s)`));
-    const lista=elemento("ul");
-    for(const caminho of item.dependencias) lista.append(elemento("li",caminho));
-    grupo.append(lista); partes.append(grupo);
-  }
-  if(item.pendencias?.length) {
-    const grupo=elemento("details");
-    grupo.append(elemento("summary",`${item.pendencias.length} ocorrência(s)`));
-    const lista=elemento("ul");
-    for(const pendencia of item.pendencias) {
-      const linha=pendencia.linha ? `Linha ${pendencia.linha}: ` : "";
-      lista.append(elemento("li",linha+pendencia.motivo));
-    }
-    grupo.append(lista); partes.append(grupo);
-  }
-  if(item.avisos?.length) {
-    const grupo=elemento("details");
-    grupo.append(elemento("summary",`${item.avisos.length} aviso(s) de compatibilidade`));
-    const lista=elemento("ul");
-    for(const aviso of item.avisos) lista.append(elemento("li",aviso));
-    grupo.append(lista);
-    partes.append(grupo);
-  }
-  return partes;
-}
-
 function diagnosticoInventario(item) {
   const no=elemento("div",item.motivo);
   if(!item.detalhes) return no;
@@ -231,21 +201,286 @@ function diagnosticoInventario(item) {
   return no;
 }
 
+let conversaoRecente = null;
+
+function montarConversor() {
+  const codigoExemplo = "% Resposta ao degrau de uma planta de primeira ordem\nnum = [2];\nden = [3, 1];\nplanta = tf(num, den);\nstep(planta);";
+  const exemplo = new File([codigoExemplo + "\n"], "resposta_degrau.m", {type: "text/plain"});
+  const limite = 32 * 1024 * 1024;
+  const limitePrevia = 16 * 1024;
+  const controle = new AbortController();
+  const bancada = elemento("div", "", "conversor-bancada");
+  const titulo = elemento("header", "", "conversor-titulo");
+  titulo.append(elemento("h1", "Converter MATLAB para Python"),
+    elemento("p", "Importe o projeto, confira o código gerado e resolva as pendências por arquivo."));
+
+  const painel = elemento("section", "", "conversor-entrada");
+  const destino = elemento("div", "", "conversor-destino");
+  const formulario = elemento("form");
+  const campo = elemento("div", "", "conversor-soltar");
+  const escolher = botao("Selecionar arquivo", "botao neutro");
+  const arquivo = elemento("input");
+  arquivo.type = "file";
+  arquivo.accept = ".m,.zip,.rar,.slx,.mdl,.mlx";
+  arquivo.hidden = true;
+  arquivo.setAttribute("aria-label", "Arquivo MATLAB ou pacote do projeto");
+  const nome = elemento("strong", "Arraste o arquivo aqui", "conversor-arquivo");
+  const descricao = elemento("span", "MATLAB, Simulink, ZIP ou RAR · até 32 MiB");
+  campo.append(icone("inventario"), nome, descricao, escolher, arquivo);
+
+  const executar = botao("Converter arquivo", "botao");
+  executar.type = "submit";
+  executar.disabled = true;
+  const mensagem = elemento("p", "", "status");
+  mensagem.setAttribute("role", "status");
+  formulario.append(campo, executar, mensagem);
+  painel.append(elemento("h2", "Projeto de origem"), formulario);
+  bancada.append(painel, destino);
+  area.append(titulo, bancada);
+
+  let selecionado = null;
+  let ocupado = false;
+
+  function painelCodigo(rotulo, trecho, cortado = false) {
+    const bloco = elemento("figure", "", "conversor-codigo");
+    const linhas = trecho.split("\n");
+    const visiveis = linhas.slice(0, 24);
+    bloco.append(elemento("figcaption", rotulo),
+      elemento("pre", visiveis.map((linha, i) => String(i + 1).padStart(2) + "  " + linha).join("\n")));
+    if (cortado || linhas.length > visiveis.length) {
+      bloco.append(elemento("p", "Prévia do início do arquivo. Consulte o código completo no editor ou no ZIP."));
+    }
+    return bloco;
+  }
+
+  function mostrarExemplo() {
+    const faixa = elemento("div", "", "conversor-detector");
+    const cabecalho = elemento("div", "", "conversor-resultado-cabecalho");
+    const texto = elemento("div");
+    texto.append(elemento("h2", "Experimente com uma malha"),
+      elemento("p", "Veja como o conversor traduz uma função de transferência e sua resposta ao degrau."));
+    const testar = botao("Converter exemplo", "botao neutro");
+    testar.addEventListener("click", () => {
+      if (selecionar(exemplo)) processar(exemplo);
+    });
+    cabecalho.append(texto, testar);
+    faixa.append(cabecalho, painelCodigo(exemplo.name, codigoExemplo));
+    destino.replaceChildren(faixa);
+  }
+
+  function selecionar(item) {
+    if (ocupado || !item) return false;
+    if (!item.size || item.size > limite) {
+      selecionado = null;
+      executar.disabled = true;
+      nome.textContent = "Selecione outro arquivo";
+      descricao.textContent = "MATLAB, Simulink, ZIP ou RAR · até 32 MiB";
+      status(mensagem, !item.size ? "O arquivo está vazio." : "O arquivo passa de 32 MiB.", true);
+      return false;
+    }
+    selecionado = item;
+    nome.textContent = item.name;
+    descricao.textContent = `${new Intl.NumberFormat("pt-BR", {maximumFractionDigits: 1}).format(item.size / 1024)} KiB • pronto para converter`;
+    escolher.textContent = "Trocar arquivo";
+    executar.disabled = false;
+    status(mensagem, "");
+    return true;
+  }
+
+  function faixaResultado(sessao) {
+    const {dados, item, pacote, origem} = sessao;
+    const detalhe = elemento("div", "", "conversor-detector");
+    const cabecalho = elemento("header", "", "conversor-resultado-cabecalho");
+    const rotulo = elemento("div");
+    const h2 = elemento("h2", "Resultado da conversão");
+    h2.tabIndex = -1;
+    rotulo.append(h2, elemento("p", item.name));
+    const opcoes = elemento("div", "", "conversor-acoes");
+    const exportar = botao(dados.gerados ? "Baixar projeto ZIP" : "Baixar relatório");
+    exportar.addEventListener("click", () => baixar(dados.gerados ? "projeto-python.zip" : "relatorio-conversao.zip", pacote));
+    opcoes.append(exportar);
+    cabecalho.append(rotulo, opcoes);
+    detalhe.append(cabecalho);
+
+    const registros = dados.conversao;
+    const gerados = registros.filter(item => item.python);
+    const avisos = gerados.filter(item => item.avisos?.length || item.pendencias?.length);
+    const bloqueados = registros.length - gerados.length;
+    const resumo = elemento("dl", "", "conversor-resumo");
+    for (const [rotulo, valor] of [["Gerados", gerados.length], ["Com avisos", avisos.length], ["Bloqueados", bloqueados]]) {
+      const medida = elemento("div");
+      medida.append(elemento("dt", rotulo), elemento("dd", String(valor)));
+      resumo.append(medida);
+    }
+    detalhe.append(resumo);
+
+    if (registros.length) {
+      const controleArquivo = elemento("label", "Arquivo para revisar", "campo conversor-seletor");
+      const seletor = elemento("select");
+      registros.forEach((item, i) => seletor.add(new Option(item.origem + (item.python ? "" : " (bloqueado)"), String(i))));
+      controleArquivo.append(seletor);
+      const auditoria = elemento("div", "", "conversor-auditoria");
+      const editor = link("Abrir no Editor Python", "#editor", "botao");
+      opcoes.prepend(editor);
+      let abertura = 0;
+
+      async function mostrarArquivo() {
+        const ficha = registros[Number(seletor.value)];
+        const atual = ++abertura;
+        sessao.atual = Number(seletor.value);
+        const nomePy = ficha.python;
+        editor.hidden = !nomePy;
+        editor.onclick = () => { arquivoParaEditor = nomePy; };
+        const barra = elemento("div", "", "conversor-arquivo-linha");
+        barra.append(elemento("span", ficha.tipo), estado(ficha.estado));
+        auditoria.replaceChildren(barra);
+        if (ficha.avisos?.length || ficha.pendencias?.length || ficha.dependencias?.length) {
+          const diagnostico = elemento("details", "", "conversor-diagnostico");
+          const ocorrencias = elemento("ul");
+          for (const pendencia of ficha.pendencias || []) {
+            const linha = pendencia.linha ? `Linha ${pendencia.linha}. ` : "";
+            ocorrencias.append(elemento("li", linha + pendencia.motivo));
+          }
+          for (const aviso of ficha.avisos || []) ocorrencias.append(elemento("li", aviso));
+          for (const dependencia of ficha.dependencias || []) {
+            const ocorrencia = elemento("li", "Dependência encontrada ");
+            ocorrencia.append(elemento("code", dependencia));
+            ocorrencias.append(ocorrencia);
+          }
+          diagnostico.append(elemento("summary", "Diagnóstico e dependências"), ocorrencias);
+          diagnostico.open = !nomePy || Boolean(ficha.avisos?.length || ficha.pendencias?.length);
+          auditoria.append(diagnostico);
+        }
+        if (!nomePy) return;
+        const indicar = elemento("p", "Carregando a prévia do Python…", "subtitulo conversor-nota");
+        indicar.setAttribute("role", "status");
+        auditoria.append(indicar);
+
+        if (!sessao.previa) {
+          sessao.previa = enviar("/api/editor/abrir", {
+            method: "POST", body: pacote, signal: controle.signal,
+            headers: {"Content-Type": "application/octet-stream", "X-Nome-Arquivo": "projeto-python.zip", "X-CntrlBench-Editor": "1"},
+          }).then(({arquivos}) => arquivos).catch(erro => {
+            if (erro.name === "AbortError") sessao.previa = null;
+            return null;
+          });
+        }
+        const arquivos = await sessao.previa;
+        if (!bancada.isConnected || atual !== abertura || !auditoria.isConnected) return;
+        if (arquivos && Object.hasOwn(arquivos, nomePy)) {
+          const mostrarOrigem = origem && ficha.origem === item.name;
+          const codigos = elemento("div", "", "conversor-par-codigo");
+          if (mostrarOrigem) codigos.append(painelCodigo(`${ficha.origem} • MATLAB`, origem, item.size > limitePrevia));
+          codigos.append(painelCodigo(`${nomePy} • Python`, arquivos[nomePy]));
+          indicar.replaceWith(codigos);
+        } else indicar.textContent = "A prévia não está disponível para este projeto. O ZIP contém os arquivos gerados.";
+        auditoria.append(elemento("p", "A tradução foi verificada quanto à sintaxe. Compare os resultados com o MATLAB para confirmar a equivalência.", "subtitulo conversor-nota"));
+      }
+
+      const principal = gerados.find(item => item.tipo === "script") || gerados[0] || registros[0];
+      seletor.value = String(sessao.atual ?? registros.indexOf(principal));
+      seletor.addEventListener("change", mostrarArquivo);
+      detalhe.append(controleArquivo, auditoria);
+      destino.replaceChildren(detalhe);
+      mostrarArquivo();
+    } else {
+      detalhe.append(elemento("p", "Nenhuma fonte disponível para tradução. Consulte o inventário para verificar os arquivos reconhecidos.", "conversor-nota"));
+      destino.replaceChildren(detalhe);
+    }
+
+    const inventario = elemento("details", "", "conversor-inventario");
+    inventario.append(elemento("summary", `Inventário dos arquivos (${dados.inventario.length})`));
+    inventario.addEventListener("toggle", () => {
+      if (!inventario.open || inventario.childNodes.length > 1) return;
+      inventario.append(dados.inventario.length ? listarDados(dados.inventario, [
+        ["Arquivo", item => item.caminho], ["Tipo", item => item.tipo],
+        ["Estado", item => estado(item.estado)], ["Motivo", diagnosticoInventario],
+      ]) : elemento("p", "Nenhum arquivo no pacote."));
+    });
+    destino.append(inventario);
+    return h2;
+  }
+
+  async function processar(item) {
+    if (!item || ocupado) return;
+    ocupado = true;
+    executar.disabled = escolher.disabled = true;
+    status(mensagem, "Analisando o projeto e gerando o Python…");
+    destino.replaceChildren(elemento("p", "Processando " + item.name + "…", "conversor-processo"));
+    try {
+      const leituraOrigem = item.name.toLowerCase().endsWith(".m") ? item.slice(0, limitePrevia).text().catch(() => null) : null;
+      const dados = await enviar("/api/conversor", {
+        method: "POST", body: item, signal: controle.signal,
+        headers: {"Content-Type": "application/octet-stream", "X-Nome-Arquivo": encodeURIComponent(item.name)},
+      });
+      const origem = await leituraOrigem;
+      if (!bancada.isConnected) return;
+      const bytes = Uint8Array.from(atob(dados.pacote), c => c.charCodeAt(0));
+      const pacote = new Blob([bytes], {type: "application/zip"});
+      ultimoProjeto = dados.gerados ? dados : null;
+      conversaoRecente = {dados, item, pacote, origem};
+      const h2 = faixaResultado(conversaoRecente);
+      status(mensagem, `Conversão concluída. ${dados.gerados} ${dados.gerados === 1 ? "arquivo gerado" : "arquivos gerados"}.`);
+      h2.focus();
+    } catch (erro) {
+      if (erro.name !== "AbortError") {
+        status(mensagem, erro.message, true);
+        if (conversaoRecente) faixaResultado(conversaoRecente);
+        else mostrarExemplo();
+      }
+    } finally {
+      ocupado = false;
+      executar.disabled = !selecionado;
+      escolher.disabled = false;
+    }
+  }
+
+  escolher.addEventListener("click", () => arquivo.click());
+  arquivo.addEventListener("change", () => {
+    selecionar(arquivo.files[0]);
+    arquivo.value = "";
+  });
+  campo.addEventListener("dragover", evento => {
+    if (!evento.dataTransfer.types.includes("Files")) return;
+    evento.preventDefault();
+    campo.classList.toggle("recebendo", !ocupado);
+  });
+  campo.addEventListener("dragleave", evento => {
+    if (!campo.contains(evento.relatedTarget)) campo.classList.remove("recebendo");
+  });
+  campo.addEventListener("drop", evento => {
+    evento.preventDefault();
+    campo.classList.remove("recebendo");
+    if (ocupado) return;
+    if (evento.dataTransfer.files.length === 1) selecionar(evento.dataTransfer.files[0]);
+    else status(mensagem, "Reúna os arquivos do projeto em um único ZIP.", true);
+  });
+  formulario.addEventListener("submit", evento => {
+    evento.preventDefault();
+    processar(selecionado);
+  });
+
+  if (conversaoRecente) {
+    selecionar(conversaoRecente.item);
+    faixaResultado(conversaoRecente);
+  } else mostrarExemplo();
+  return () => controle.abort();
+}
+
 function projeto(id) {
-  const converter=id==="conversor";
+  if (id === "conversor") return montarConversor();
   const painel=elemento("section","","painel arquivo-painel");
   const form=elemento("form");
   const campo=elemento("label","","campo arquivo-campo");
-  campo.append(icone(converter?"conversor":"inventario"),elemento("strong", "Arquivo do projeto"));
+  campo.append(icone("inventario"),elemento("strong", "Arquivo do projeto"));
   const arquivo=elemento("input");
   arquivo.type="file"; arquivo.required=true;
-  if(converter) arquivo.accept=".m,.zip,.rar,.slx,.mdl,.mlx";
   campo.append(arquivo,elemento("small","Arquivos MATLAB, modelos Simulink ou pacotes ZIP/RAR de até 32 MiB."));
   const nomeArquivo=elemento("span","","arquivo-escolhido");
   nomeArquivo.setAttribute("role","status");
   campo.append(nomeArquivo);
   const acoes=elemento("div","","acoes");
-  const executar=botao(converter?"Converter":"Inventariar","botao");
+  const executar=botao("Inventariar","botao");
   executar.type="submit";
   acoes.append(executar);
   const mensagem=elemento("p","","status");
@@ -256,13 +491,9 @@ function projeto(id) {
   const entrada=elemento("div","","projeto-entrada");
   entrada.append(painel);
   const guia=elemento("aside","","projeto-guia");
-  guia.append(elemento("h2",converter ? "Do MATLAB ao teste" : "O que o inventário mostra"));
-  const passos=elemento(converter ? "ol" : "ul");
-  for(const passo of converter ? [
-    "Envie o código ou o pacote completo para localizar as dependências.",
-    "Confira as traduções e as pendências que exigem ajustes.",
-    "Abra o código no Editor Python ou baixe o projeto para usar no seu ambiente.",
-  ] : [
+  guia.append(elemento("h2","O que o inventário mostra"));
+  const passos=elemento("ul");
+  for(const passo of [
     "Arquivos encontrados, inclusive dentro de pacotes aninhados.",
     "Modelos Simulink, scripts MATLAB e dependências identificadas.",
     "Motivo de cada item ignorado ou bloqueado.",
@@ -307,30 +538,6 @@ function projeto(id) {
         headers:{"Content-Type":"application/octet-stream","X-Nome-Arquivo":encodeURIComponent(item.name)},
       });
       if(!painel.isConnected) return;
-      if(converter) {
-        ultimoProjeto=dados.gerados>0 ? dados : null;
-        const secao=elemento("section","","painel projeto-convertido");
-        const exportar=botao("Baixar projeto ZIP");
-        exportar.addEventListener("click",()=>{
-          const bytes=Uint8Array.from(atob(dados.pacote),c=>c.charCodeAt(0));
-          baixar("projeto-python.zip",new Blob([bytes],{type:"application/zip"}));
-        });
-        const cabecalho=elemento("header","","saida-cabecalho");
-        const opcoes=elemento("div","","acoes");
-        if(dados.gerados>0) opcoes.append(link("Abrir no Editor Python","#editor","botao"));
-        opcoes.append(exportar);
-        const resumo=elemento("div");
-        resumo.append(elemento("h2","Resultado da conversão"),elemento("p",
-          dados.gerados>0 ? "Confira o estado de cada arquivo antes de testar o código gerado. O ZIP inclui o código e o relatório." :
-            "O relatório indica por que o código não pôde ser gerado."));
-        cabecalho.append(resumo,opcoes);
-        secao.append(cabecalho);
-        if(dados.conversao.length) secao.append(listarDados(dados.conversao,[
-          ["Fonte MATLAB",item=>item.origem],["Estado",item=>estado(item.estado)],["Diagnóstico",detalhes],
-        ]));
-        else secao.append(elemento("p","O arquivo não contém fontes MATLAB disponíveis para tradução."));
-        saida.append(secao);
-      }
       const secao=elemento("section","","painel");
       const inventario=dados.inventario;
       secao.append(elemento("h2","Inventário"));
@@ -340,9 +547,7 @@ function projeto(id) {
       ]));
       else secao.append(elemento("p","Nenhum arquivo no pacote."));
       saida.append(secao);
-      status(mensagem,converter
-        ? `${dados.gerados} módulo(s) Python gerado(s).`
-        : `${inventario.length} registro(s) no inventário.`);
+      status(mensagem,`${inventario.length} registro(s) no inventário.`);
     } catch(erro) {
       if(erro.name!=="AbortError") status(mensagem,erro.message,true);
     } finally {
@@ -457,9 +662,23 @@ function guia() {
   area.append(corpo);
 }
 
-function fecharMenu() {
+function fecharMenu(restaurar = false) {
+  const estavaAberta = lateral.classList.contains("aberta");
   lateral.classList.remove("aberta");
   atualizarMenu();
+  if(restaurar && estavaAberta) window.scrollTo(0,posicaoAntesDoMenu);
+}
+
+function ajustarAncoragem() {
+  const alturaTopo = menu.closest("header").offsetHeight;
+  const cabe = atalhos.offsetHeight + alturaTopo < window.innerHeight;
+  lateral.toggleAttribute("data-ancorada",!telaEstreita.matches && cabe);
+}
+
+function ajustarGrupos() {
+  const todos = !telaEstreita.matches && document.body.classList.contains("lateral-recolhida");
+  const ativo = atalhos.querySelector('a[aria-current="page"]')?.closest("details") || atalhos.querySelector("details");
+  for(const grupo of atalhos.querySelectorAll("details")) grupo.open = todos || grupo === ativo;
 }
 
 function atualizarMenu() {
@@ -468,7 +687,6 @@ function atualizarMenu() {
   menu.setAttribute("aria-expanded",String(aberto));
   menu.setAttribute("aria-label",nome);
   menu.title=nome;
-  sobreposicao.hidden = !telaEstreita.matches || !aberto;
 }
 
 function navegar() {
@@ -479,23 +697,23 @@ function navegar() {
   area.replaceChildren();
   area.dataset.pagina=rota;
   fecharMenu();
-  document.querySelectorAll("aside a").forEach(a=>{
-    if(a.hash===`#${rota}`) {
-      a.setAttribute("aria-current","page");
-      const grupo = a.closest("details");
-      if(grupo) grupo.open=true;
-    }
+  atalhos.querySelectorAll("a").forEach(a=>{
+    if(a.hash===`#${rota}`) a.setAttribute("aria-current","page");
     else a.removeAttribute("aria-current");
   });
+  ajustarGrupos();
   if(rota==="inicio") inicio();
   else if(rota==="guia") guia();
   else {
     const dados=ferramentas[rota];
-    topo(dados.nome,dados.detalhe,rota);
+    if(rota!=="conversor") topo(dados.nome,dados.detalhe,rota);
     if(dados.tipo==="arquivo") desmontar=projeto(rota);
-    else if(dados.tipo==="editor") desmontar=montarEditor(area,{
-      projeto:ultimoProjeto,elemento,link,botao,status,baixar,enviar,
-    });
+    else if(dados.tipo==="editor") {
+      desmontar=montarEditor(area,{
+        projeto:ultimoProjeto,preferido:arquivoParaEditor,elemento,link,botao,status,baixar,enviar,
+      });
+      arquivoParaEditor=null;
+    }
     else if(dados.tipo==="inferencial") montarInferencial(area);
     else if(dados.tipo==="maker") {
       const oficina=elemento("section");
@@ -524,18 +742,28 @@ function atalho(id,nome) {
 atalhos.append(atalho("inicio","Visão geral"));
 for(const [nome,itens] of grupos){
   const grupo=elemento("details","","nav-grupo");
-  grupo.open=true;
-  grupo.append(elemento("summary",nome));
+  const titulo=elemento("summary",nome);
+  titulo.addEventListener("click",()=>{
+    if(grupo.open) return;
+    for(const outro of atalhos.querySelectorAll("details[open]")) outro.open=false;
+  });
+  grupo.append(titulo);
   for(const id of itens) grupo.append(atalho(id,ferramentas[id].nome));
   atalhos.append(grupo);
 }
 atalhos.append(atalho("guia","Guia de uso"));
 menu.append(icone("menu"));
 menu.addEventListener("click",()=>{
-  if(telaEstreita.matches) lateral.classList.toggle("aberta");
-  else {
+  if(telaEstreita.matches) {
+    if(lateral.classList.contains("aberta")) fecharMenu(true);
+    else {
+      posicaoAntesDoMenu=window.scrollY;
+      lateral.classList.add("aberta");
+      window.scrollTo(0,0);
+    }
+  } else {
     const recolhida=document.body.classList.toggle("lateral-recolhida");
-    if(recolhida) atalhos.querySelectorAll("details").forEach(grupo=>{grupo.open=true;});
+    ajustarGrupos();
     try { localStorage.setItem("cntrlbench-nav-recolhida",String(recolhida)); } catch {}
   }
   atualizarMenu();
@@ -543,14 +771,24 @@ menu.addEventListener("click",()=>{
 try {
   document.body.classList.toggle("lateral-recolhida",localStorage.getItem("cntrlbench-nav-recolhida")==="true");
 } catch {}
-telaEstreita.addEventListener("change",fecharMenu);
-sobreposicao.addEventListener("click",()=>{fecharMenu(); menu.focus();});
+telaEstreita.addEventListener("change",()=>{
+  fecharMenu();
+  ajustarGrupos();
+  ajustarAncoragem();
+});
+new ResizeObserver(ajustarAncoragem).observe(atalhos);
+window.addEventListener("resize",ajustarAncoragem);
 lateral.addEventListener("click", evento => {
-  if (evento.target.closest("a")) fecharMenu();
+  const ancora = evento.target.closest("a");
+  if (ancora && lateral.classList.contains("aberta")) {
+    const mesmaRota = ancora.getAttribute("aria-current")==="page";
+    fecharMenu(mesmaRota);
+    if(mesmaRota) menu.focus();
+  }
 });
 document.addEventListener("keydown", evento => {
   if (evento.key === "Escape" && lateral.classList.contains("aberta")) {
-    fecharMenu();
+    fecharMenu(true);
     menu.focus();
   }
 });
