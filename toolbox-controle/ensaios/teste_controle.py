@@ -1,10 +1,15 @@
 """Verificações matemáticas das ferramentas didáticas."""
 import json
+from pathlib import Path
+import shutil
+import subprocess
 import unittest
 
 import numpy as np
 
-from controle import simular
+from controle import (simular, inferencial_corrigir as correct, inferencial_simular as run,
+                      inferencial_metricas as metrics, inferencial_desempenho as performance,
+                      inferencial_varredura as sweep)
 from piloto.circuito_rlc_lqi import modelo_rlc, projetar_lqi, simular as simular_piloto
 
 
@@ -103,6 +108,69 @@ class EnsaiosControle(unittest.TestCase):
             simular("cascata", {"referencia": float("nan")})
         with self.assertRaisesRegex(ValueError, "máxima"):
             simular("robustez", {"resistencia_minima": 5, "resistencia_maxima": 3})
+
+
+class TesteInferencial(unittest.TestCase):
+    def test_correcao_escalar(self):
+        r=correct(42,9)
+        for k,v in {'x':10.64,'p':1.44,'k':.32,'s':25,'innovation':2}.items():
+            self.assertAlmostEqual(r[k],v)
+        self.assertLess(correct(42,100)['k'],r['k'])
+
+    def test_regressao_publicada(self):
+        for delay,drift,expected in [(8,2,(72.19027,50.72418)),(0,6,(39.03203,79.65998))]:
+            for mode,v in zip(('laboratorio','inferencial'),expected):
+                self.assertAlmostEqual(performance(run(mode,delay=delay,drift=drift))['iae'],v,places=5)
+        sim=run('aberta')
+        self.assertEqual(metrics(sim)['n'],6)
+        self.assertAlmostEqual(metrics(sim,'raw')['rmse'],.58054,places=5)
+        self.assertAlmostEqual(metrics(sim)['rmse'],.25576,places=5)
+
+    def test_causalidade_e_separacao(self):
+        sim=run('aberta',delay=8)
+        self.assertTrue(all(r['offset']==0 for r in sim['data'][:8]))
+        for s in sim['labs']:
+            self.assertEqual(s['release'],s['t']+8)
+            if s['role']=='validação' and s['release']<121:
+                self.assertEqual(sim['data'][s['release']]['offset'],sim['data'][s['release']-1]['offset'])
+        off=run('aberta',adjust=False)
+        self.assertTrue(all(r['offset']==0 for r in off['data']))
+        self.assertEqual(metrics(off,'raw'),metrics(off,'pred'))
+        # O comando de laudo não muda antes da liberação da primeira amostra afetada pela carga.
+        lab=run('laboratorio',delay=8)
+        self.assertTrue(all(r['u']==0 for r in lab['data'][:48]))
+
+    def test_limites_e_robustez(self):
+        sim=run('inferencial',limit=1)
+        self.assertTrue(all(abs(r['u'])<=1 and r['p']>=0 for r in sim['data']))
+        self.assertEqual(performance(sim,1)['saturation'],72)
+        grid=sweep()
+        self.assertEqual(len(grid),30)
+        self.assertEqual(sum(r['delta']>0 for r in grid),18)
+        self.assertTrue(any(r['delta']<0 for r in grid))
+        for kwargs in ({'delay':1.5},{'r':0},{'slope_scale':2},{'ki':0}):
+            with self.assertRaises(ValueError):run('inferencial',**kwargs)
+
+    @unittest.skipUnless(shutil.which('node'),'Node.js necessário para paridade JS')
+    def test_paridade_python_js(self):
+        # Compara todas as trajetórias, laudos e indicadores, não apenas IAE.
+        cases=[{},dict(delay=0,drift=6),dict(delay=40,drift=-6,noise_scale=3,lab_noise=.5,slope_scale=.7,plant_rate=.08,limit=1,q=.01,r=4,alpha=.8,ki=.1),dict(adjust=False)]
+        modes=['aberta','laboratorio','inferencial','temperatura']
+        js=Path(__file__).resolve().parents[1]/'site/inferencial.js'
+        src=f"import {{run,performance,metrics,sweep}} from {json.dumps(js.as_uri())}; const cases={json.dumps(cases)}, modes={json.dumps(modes)};console.log(JSON.stringify(cases.map(c=>modes.map(m=>{{const s=run(m,c);return [s,performance(s,c.limit),metrics(s)];}}))));"
+        got=json.loads(subprocess.check_output(['node','--input-type=module','-e',src],text=True))
+        def compare(a,b):
+            if isinstance(a,dict):
+                self.assertEqual(set(a),set(b))
+                for k in a:compare(a[k],b[k])
+            elif isinstance(a,list):
+                self.assertEqual(len(a),len(b))
+                for x,y in zip(a,b):compare(x,y)
+            elif isinstance(a,(float,int)):self.assertAlmostEqual(a,b,places=8)
+            else:self.assertEqual(a,b)
+        for c,res in zip(cases,got):
+            for m,v in zip(modes,res):
+                s=run(m,**c);compare([s,performance(s,c.get('limit',4)),metrics(s)],v)
 
 
 if __name__ == "__main__":
