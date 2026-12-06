@@ -64,15 +64,16 @@ def parametros_impressos(saida):
 
 
 def ensaio_python(destino: Path):
-    """Importa o ensaio gerado (simula o diagrama) e devolve o módulo."""
+    """Simula o diagrama pelo arquivo único gerado e devolve os sinais como atributos (tout, L_med...)."""
+    from types import SimpleNamespace
+
     sys.path.insert(0, str(destino))
     try:
         import importlib
-        import warnings
 
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", RuntimeWarning)
-            return importlib.import_module("ensaio_sim_tanque_teste")
+        sys.modules.pop("identificacao_sistemas", None)
+        projeto = importlib.import_module("identificacao_sistemas")
+        return SimpleNamespace(**projeto.simular_sim_tanque_teste())
     finally:
         sys.path.remove(str(destino))
 

@@ -32,7 +32,7 @@ def rodar(codigo):
 
 class TesteEditorLocal(unittest.TestCase):
     def test_conversao_do_degrau_com_tempo_automatico_abre_e_executa(self):
-        matlab = b"planta = tf([2], [3, 1]);\n[y, t] = step(planta);\nstep(planta);\ndisp(y(end));"
+        matlab = b"planta = tf([2], [3, 1]);\n[y, t] = step(planta);\nstep(planta);\nn = length(y);\ndisp(y(n));"
         relatorio, programas = montar_projeto("degrau.m", matlab)
         self.assertEqual(len(programas), 1, relatorio)
         with TemporaryDirectory() as temporario:
@@ -53,7 +53,8 @@ class TesteEditorLocal(unittest.TestCase):
             "LEIA-ME.txt": "Instruções.",
             "dados.csv": "x\n1",
         }))
-        self.assertEqual(inicial["outros"], 1)
+        self.assertEqual(inicial["outros"], 0)
+        self.assertEqual(set(inicial["dados"]), {"dados.csv"})
         arquivos = inicial["arquivos"]
         arquivos["modelo/apoio.py"] = "ganho = 42"
         resposta = editor_local.executar({"arquivos": arquivos, "principal": "modelo/principal.py", "confirmado": True})
@@ -127,6 +128,38 @@ class TesteAPIEditor(unittest.TestCase):
             cab = {"Content-Type": "application/json", "Origin": url, "X-CntrlBench-Editor": "1"}
             with urlopen(Request(endpoint, corpo, cab), timeout=5) as resposta:
                 self.assertEqual(json.load(resposta)["stdout"].strip(), "123")
+
+    def test_arquivos_de_dados_vao_junto_na_execucao(self):
+        inicial = editor_local.abrir("projeto.zip", zip_com({
+            "leitura.py": "from pathlib import Path\nprint(Path(__file__).with_name('planta.mdl').read_text())",
+            "planta.mdl": "Model { Name \"planta\" }",
+            "relatorio.json": json.dumps({"conversao": [{"origem": "x.zip!/leitura.m", "python": "leitura.py",
+                                                         "estado": "Gerado", "avisos": ["Confira o canal."],
+                                                         "pendencias": [{"linha": 3, "motivo": "Sem equivalente."}]}]}),
+        }))
+        nota = inicial["notas"]["leitura.py"]
+        self.assertEqual(nota["avisos"], ["leitura.m: Confira o canal."])
+        self.assertEqual(nota["pendencias"], ["leitura.m, linha 3: Sem equivalente."])
+        self.assertNotIn("relatorio.json", inicial["dados"])
+        resposta = editor_local.executar({"arquivos": inicial["arquivos"], "dados": inicial["dados"],
+                                          "principal": "leitura.py", "confirmado": True})
+        self.assertEqual(resposta["stdout"].strip(), 'Model { Name "planta" }')
+
+    def test_dados_com_nome_de_fonte_ou_corrompidos_sao_recusados(self):
+        for dados in ({"ensaio.py": "eA=="}, {"planta.mdl": "nao-e-base64!"}, {"../planta.mdl": "eA=="}):
+            with self.subTest(dados=dados), self.assertRaises(ValueError):
+                editor_local.executar({"arquivos": {"ensaio.py": "print(1)"}, "dados": dados,
+                                       "principal": "ensaio.py", "confirmado": True})
+
+    def test_traceback_mostra_so_o_codigo_do_projeto(self):
+        resposta = editor_local.executar({
+            "arquivos": {"principal.py": "import _apoio\n_apoio.falhar()", "_apoio.py": "def falhar():\n    raise ValueError('canal')"},
+            "principal": "principal.py", "confirmado": True})
+        self.assertEqual(resposta["codigo_saida"], 1)
+        self.assertIn('principal.py", line 2', resposta["stderr"])
+        self.assertIn("ValueError: canal", resposta["stderr"])
+        for camada in ("runpy", "<string>", "_apoio.py"):
+            self.assertNotIn(camada, resposta["stderr"])
 
 
 if __name__ == "__main__":

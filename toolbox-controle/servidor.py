@@ -34,6 +34,9 @@ PAGINAS = {
     "/estudos-controle.js": ("site/estudos-controle.js", "text/javascript; charset=utf-8"),
     "/visuais.js": ("site/visuais.js", "text/javascript; charset=utf-8"),
     "/inferencial.js": ("site/inferencial.js", "text/javascript; charset=utf-8"),
+    "/antecipacao.js": ("site/antecipacao.js", "text/javascript; charset=utf-8"),
+    "/antecipacao-dados.js": ("site/antecipacao-dados.js", "text/javascript; charset=utf-8"),
+    "/antecipacao.css": ("site/antecipacao.css", "text/css; charset=utf-8"),
     "/bancada.css": ("site/bancada.css", "text/css; charset=utf-8"),
     "/conversor.css": ("site/conversor.css", "text/css; charset=utf-8"),
     "/editor-python.js": ("site/editor-python.js", "text/javascript; charset=utf-8"),
@@ -169,7 +172,7 @@ class Interface(BaseHTTPRequestHandler):
                         saida = Path(pasta) / "projeto-python.zip"
                         salvar_projeto(saida, resultado, programas)
                         resultado["pacote"] = b64encode(saida.read_bytes()).decode("ascii")
-                    resultado["gerados"] = len(programas)
+                    resultado["gerados"] = sum(1 for nome in programas if nome.endswith(".py"))
             self.json(200, resultado)
         except ModuleNotFoundError as erro:
             pacote = (erro.name or "").split(".")[0]

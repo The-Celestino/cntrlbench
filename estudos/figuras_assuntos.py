@@ -1,7 +1,7 @@
 """Figuras técnicas originais para as páginas da biblioteca."""
 
 from html import escape
-from math import exp, sqrt
+from math import exp, pi, sqrt
 
 
 def svg(conteudo, altura=260):
@@ -65,14 +65,16 @@ def antecipacao():
 
 def inferencia():
     return diagrama(
-        caixa(21, 34, 123, "Sensores", "T, P, vazão")
-        + caixa(197, 93, 124, "Estimador", "f(T, P, vazão)", "bloco-forte")
-        + caixa(373, 93, 124, "Regulador", "usa qualidade ŷ")
-        + caixa(21, 156, 123, "Laboratório", "medida esparsa")
-        + seta("M144 61H171V120H194") + seta("M321 120H370")
-        + seta("M144 183H171V145H194", "sinal")
-        + texto(265, 182, "validação e correção de viés", "rotulo-menor")
-        + texto(344, 103, "ŷ"), 231)
+        caixa(18, 32, 136, "Termômetro", "leitura a cada min")
+        + caixa(191, 32, 138, "Estimativa", "concentração ĉ", "bloco-forte")
+        + caixa(367, 32, 135, "Regulador", "usa ĉ atual")
+        + seta("M154 59H188") + seta("M329 59H364")
+        + caixa(18, 150, 136, "Coleta", "aos 10 min")
+        + caixa(191, 150, 138, "Laudo", "liberado aos 18 min")
+        + caixa(367, 150, 135, "Comparação", "ĉ aos 10 min")
+        + seta("M154 177H188", "sinal") + seta("M329 177H364", "sinal")
+        + seta("M260 86V113H435V147")
+        + texto(345, 107, "estimativa arquivada", "rotulo-menor"), 225)
 
 
 def observador():
@@ -180,12 +182,13 @@ def override():
 
 
 def adaptacao():
+    niveis = [passo / 20 for passo in range(60, 181)]
+    constantes = [(h, 2 * sqrt(h) * pi * (h / 6)**2 / .8) for h in niveis]
     return grafico(
-        [("curva", [(0, 1.8), (25, 1.8), (75, .8), (100, .8)]),
-         ("referencia", [(0, 1.34), (100, 1.34)])],
-        xmax=100, ymax=2, xnome="Nível na faixa de operação (%)", ynome="Ganho proporcional",
-        xticks=[(0, "0"), (25, "25"), (50, "50"), (75, "75"), (100, "100")],
-        yticks=[(0, "0"), (1, "1"), (2, "2")], fundo=[(25, 75)])
+        [("curva", constantes)],
+        xmax=9, ymax=60, xnome="Nível (m)", ynome="Constante de tempo (min)",
+        xticks=[(0, "0"), (3, "3"), (6, "6"), (9, "9")],
+        yticks=[(0, "0"), (20, "20"), (40, "40"), (60, "60")], fundo=[(3, 9)])
 
 
 def polos():
@@ -297,13 +300,13 @@ FIGURAS = {
                  "Linha escura: comando aplicado. Em cada instante, ele é o menor valor entre a solicitação normal (pontilhada) e a de proteção (tracejada).", override),
     "tempo-morto": ("plot-atraso", "O que o atraso faz ao degrau",
                     "Na malha do estudo, a resposta interna (tracejada) tem constante de 5 s. A saída física (contínua) aparece 12 s depois e atinge 63,2% aos 17 s.", resposta_atraso),
-    "inferencial": ("instrumento", "Medições do processo e análises de laboratório",
-                    "Temperatura, pressão e vazão alimentam o estimador. A análise de laboratório ajuda a validar e corrigir o viés.", inferencia),
-    "adaptativo": ("calibracao", "Ganhos em diferentes níveis",
-                   "Exemplo de ganho escalonado entre 1,80 e 0,80. Os ganhos locais são interpolados na zona sombreada. A linha tracejada indica um ganho fixo.", adaptacao),
-    "multivariavel": ("matriz", "Matriz de ganhos relativos de um processo 2 × 2",
-                      "Da matriz de ganhos do estudo abaixo, os termos fora da diagonal da RGA são positivos e próximos de 1. Eles indicam testar o pareamento cruzado.",
-                      lambda: matriz(["Atuador 1", "Atuador 2"], [("Saída 1", ["−0,2", "1,2"]), ("Saída 2", ["1,2", "−0,2"])])),
+    "inferencial": ("instrumento", "O horário da coleta importa",
+                    "No exemplo com atraso de 8 min, o laudo liberado aos 18 min é comparado com a estimativa dos 10 min. Esquema do CntrlBench para o modelo do PR #1.", inferencia),
+    "adaptativo": ("calibracao", "O mesmo tanque reage em escalas diferentes",
+                   "No cone do notebook, a constante de tempo cresce de 3,40 min a 3 m para 53,01 min a 9 m. A região azul delimita a faixa usada para o escalonamento.", adaptacao),
+    "multivariavel": ("matriz", "Ganhos de regime do tanque aquecido",
+                      "A alimentação aumenta o nível e reduz a temperatura. O vapor não altera o nível neste modelo. Cada célula tem unidade de saída por unidade da entrada da coluna.",
+                      lambda: matriz(["Alimentação", "Vapor"], [("Nível", ["0,408", "0"]), ("Temperatura", ["−0,540", "0,540"])])),
     "alocacao-polos": ("complexo", "Posições no plano complexo",
                        "Exemplo esquemático no domínio contínuo. Cruzes: polos desejados em −5 e −3 ± 2j. Círculos: posições iniciais de dois modos, em −0,5 e −1.", polos),
     "servomecanismo": ("plot-servo", "Erro permanente e ação integral",

@@ -56,6 +56,7 @@ export function montarEditor(pai, {projeto, preferido, elemento, botao, status, 
 
   const opcoes = elemento("div", "", "editor-opcoes");
   const seletor = elemento("select");
+  seletor.setAttribute("aria-label", "Arquivo em edição");
   const lista = elemento("label", "Arquivo em edição", "campo editor-seletor");
   lista.append(seletor);
   const termo = elemento("label", "", "editor-termo");
@@ -90,8 +91,10 @@ export function montarEditor(pai, {projeto, preferido, elemento, botao, status, 
   const estadoConsole = elemento("span", "", "editor-estado");
   estadoConsole.setAttribute("role", "status");
   cabecalhoConsole.append(rotuloConsole, estadoConsole);
+  const notasConversao = elemento("details", "", "editor-notas");
+  notasConversao.hidden = true;
   const resultado = elemento("div", "", "editor-saida");
-  consolePython.append(cabecalhoConsole, resultado);
+  consolePython.append(cabecalhoConsole, notasConversao, resultado);
   grade.append(bloco, consolePython);
   editor.append(barra, opcoes, mensagem, grade);
   pai.append(editor);
@@ -163,6 +166,44 @@ export function montarEditor(pai, {projeto, preferido, elemento, botao, status, 
     atualizarFonte();
   }
 
+  function mostrarNotas() {
+    const nota = aberto.notas?.[aberto.atual];
+    const total = nota ? nota.acoes.length + nota.pendencias.length + nota.avisos.length : 0;
+    notasConversao.hidden = !total;
+    if (!total) return;
+    const pedidos = nota.acoes.length + nota.pendencias.length;
+    const resumo = elemento("summary", pedidos
+      ? `Notas da conversão · ${pedidos} ${pedidos === 1 ? "ponto para conferir" : "pontos para conferir"}`
+      : "Notas da conversão");
+    const conteudo = [resumo, elemento("p", "Origem: " + nota.origens.join(" · "), "editor-notas-origem")];
+    if (pedidos) {
+      const lista = elemento("ol", "", "editor-acoes-revisao");
+      for (const acao of nota.acoes) {
+        const item = elemento("li");
+        const cabecalho = elemento("div", "", "editor-acao-cabecalho");
+        cabecalho.append(elemento("strong", `Linha ${acao.linha}`));
+        const ir = botao("Ir para a linha", "botao neutro compacto");
+        ir.addEventListener("click", () => mostrarLinha(aberto.atual, acao.linha));
+        cabecalho.append(ir);
+        item.append(cabecalho, elemento("p", acao.descricao));
+        if (acao.codigo) item.append(elemento("pre", acao.codigo));
+        lista.append(item);
+      }
+      for (const pendencia of nota.pendencias) lista.append(elemento("li", pendencia, "pendencia"));
+      conteudo.push(lista);
+    }
+    if (nota.avisos.length) {
+      const extras = elemento("details", "", "editor-informacoes");
+      extras.append(elemento("summary", `Outras informações (${nota.avisos.length})`));
+      const lista = elemento("ul");
+      for (const aviso of nota.avisos) lista.append(elemento("li", aviso));
+      extras.append(lista);
+      conteudo.push(extras);
+    }
+    notasConversao.replaceChildren(...conteudo);
+    notasConversao.open = pedidos > 0;
+  }
+
   function mostrarArquivo() {
     const item = aberto.relatorio.find(entrada => entrada.python === aberto.atual);
     nome.textContent = aberto.atual;
@@ -172,6 +213,7 @@ export function montarEditor(pai, {projeto, preferido, elemento, botao, status, 
     seletor.value = aberto.atual;
     atualizarFonte();
     estadoConsole.classList.remove("erro");
+    mostrarNotas();
     mostrarSaida();
   }
 
@@ -200,14 +242,25 @@ export function montarEditor(pai, {projeto, preferido, elemento, botao, status, 
     const nomes = Object.keys(aberto.arquivos);
     projetoNome.textContent = aberto.nome;
     origem.textContent = nomes.length === 1 ? "1 arquivo Python" : nomes.length + " arquivos Python";
-    seletor.replaceChildren(...nomes.map(caminho => {
+    const opcaoPara = caminho => {
       const opcao = elemento("option", caminho);
       opcao.value = caminho;
       return opcao;
-    }));
+    };
+    const apoio = nomes.filter(caminho => caminho.split("/").at(-1).startsWith("_"));
+    seletor.replaceChildren(...nomes.filter(caminho => !apoio.includes(caminho)).map(opcaoPara));
+    if (apoio.length) {
+      const grupo = elemento("optgroup");
+      grupo.label = "Bibliotecas de apoio";
+      grupo.append(...apoio.map(opcaoPara));
+      seletor.append(grupo);
+    }
     mostrarArquivo();
-    status(mensagem, aberto.outros
-      ? "Arquivos de dados ficam no ZIP original. Para usá-los, execute o projeto numa pasta extraída." : "");
+    const inclui = Object.keys(aberto.dados || {}).length;
+    const avisos = [];
+    if (inclui) avisos.push(inclui === 1 ? "1 arquivo de dados disponível na execução." : inclui + " arquivos de dados disponíveis na execução.");
+    if (aberto.outros) avisos.push(aberto.outros + " arquivo(s) de dados ficaram no ZIP original por tamanho ou nome.");
+    status(mensagem, avisos.join(" "));
   }
 
   async function importar(conteudo, rotulo, convertido = null) {
@@ -228,7 +281,7 @@ export function montarEditor(pai, {projeto, preferido, elemento, botao, status, 
       const relatorio = convertido?.conversao || [];
       aberto = {
         vinculo: convertido, nome: convertido ? "Projeto convertido" : rotulo,
-        arquivos, outros: dados.outros, relatorio, resultados: new Map(), revisao: 0,
+        arquivos, outros: dados.outros, dados: dados.dados || {}, notas: dados.notas || {}, relatorio, resultados: new Map(), revisao: 0,
         atual: preferirArquivo(Object.keys(arquivos), relatorio, convertido ? preferido : null),
       };
       sessao = aberto;
@@ -256,7 +309,7 @@ export function montarEditor(pai, {projeto, preferido, elemento, botao, status, 
     try {
       const dados = await enviar("/api/editor/executar", {
         method: "POST",
-        body: JSON.stringify({principal: atual, arquivos: aberto.arquivos, confirmado: true}),
+        body: JSON.stringify({principal: atual, arquivos: aberto.arquivos, dados: aberto.dados, confirmado: true}),
         signal: controle.signal,
         headers: {"Content-Type": "application/json", "X-CntrlBench-Editor": "1"},
       });

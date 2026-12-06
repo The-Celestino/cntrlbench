@@ -333,17 +333,123 @@ def plot_step(sistema, tempo=None):
     return plot(t, y)
 
 
-def tfdata(sistema, formato=None, saidas=1):
+def tfdata(sistema, formato=None, saidas=1, canal=None, dicas=None, nomes=None):
+    """[num, den] = tfdata(sys) e tfdata(sys, 'v').
+
+    Com 'v', o MATLAB documenta o formato vetor só para modelos SISO. Num sistema com
+    várias entradas ou saídas, o canal vem de ``canal=(saída, entrada)`` (contagem do
+    MATLAB, a partir de 1) ou das ``dicas`` de ganho e constante de tempo que o conversor
+    encontrou nos comentários do arquivo. Sem uma escolha única, a execução para e mostra
+    a linha pronta para cada canal. ``nomes`` = (saídas, entradas) só melhora as mensagens.
+    """
     import control
 
     tf_sys = control.tf(sistema)
     if formato == "v":
         if not tf_sys.issiso():
-            raise ValueError("tfdata(..., 'v') requer sistema SISO.")
+            tf_sys = _canal_siso(tf_sys, canal, dicas, nomes)
         return _saidas((tf_sys.num[0][0], tf_sys.den[0][0]), saidas)
     if formato is not None:
         raise ValueError("Formato de tfdata ainda não coberto.")
     return _saidas((_CoeficientesTF(tf_sys.num), _CoeficientesTF(tf_sys.den)), saidas)
+
+
+_TOLERANCIA_DICAS = 0.05
+
+
+def _caracteristicas_canal(canal):
+    """Ganho estático e constante de tempo dominante de um canal SISO."""
+    import control
+
+    reduzido = control.minreal(canal, verbose=False)
+    numerador = np.ravel(reduzido.num[0][0])
+    if not np.any(np.abs(numerador) > 1e-12):
+        return 0.0, None
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ganho = float(np.real(control.dcgain(reduzido)))
+    polos = np.atleast_1d(reduzido.poles())
+    if any(polo.real >= -1e-12 for polo in polos):
+        return ganho, None
+    return ganho, max((-1 / polo.real for polo in polos), default=0.0)
+
+
+def _formatar(valor):
+    return "—" if valor is None or not np.isfinite(valor) else f"{valor:.4g}"
+
+
+def _chamada_atual():
+    """Arquivo, linha e texto da instrução que chamou tfdata (para mostrar a troca exata)."""
+    import linecache
+    import os
+    import sys
+
+    quadro = sys._getframe(3)
+    texto = linecache.getline(quadro.f_code.co_filename, quadro.f_lineno).rstrip()
+    return os.path.basename(quadro.f_code.co_filename), quadro.f_lineno, texto
+
+
+def _linha_com_canal(texto, saida, entrada, rotulo):
+    """Reescreve a chamada tfdata(sys, 'v', ...) para usar sys[saída, entrada] explicitamente."""
+    import re
+
+    recuo = texto[:len(texto) - len(texto.lstrip())]
+    achado = re.match(r"\s*(.*?)=\s*_matlab\.tfdata\(\s*([^,]+?)\s*,\s*'v'(.*)$", texto)
+    if not achado:
+        return f"{recuo}... = _matlab.tfdata(sistema[{saida}, {entrada}], 'v', ...)  # {rotulo}"
+    destino, sistema, resto = achado.groups()
+    saidas = re.search(r"saidas=(\d+)", resto)
+    extra = f", saidas={saidas.group(1)}" if saidas else ""
+    return f"{recuo}{destino.strip()} = _matlab.tfdata({sistema}[{saida}, {entrada}], 'v'{extra})  # {rotulo}"
+
+
+def _canal_siso(tf_sys, canal, dicas, nomes):
+    import sys
+
+    ny, nu = tf_sys.noutputs, tf_sys.ninputs
+    nomes_saida, nomes_entrada = (list(nomes[0]), list(nomes[1])) if nomes else ([], [])
+    if len(nomes_saida) != ny or len(nomes_entrada) != nu:
+        nomes_saida = [f"saída {y + 1}" for y in range(ny)]
+        nomes_entrada = [f"entrada {u + 1}" for u in range(nu)]
+    rotulo = lambda y, u: f"{nomes_saida[y]} ← {nomes_entrada[u]}"  # noqa: E731
+    if canal is not None:
+        saida, entrada = (inteiro(valor, 1) for valor in canal)
+        if saida > ny or entrada > nu:
+            raise ValueError(f"canal=({saida}, {entrada}) não existe: o sistema tem {ny} saída(s) e {nu} entrada(s).")
+        return tf_sys[saida - 1, entrada - 1]
+
+    arquivo, linha, texto = _chamada_atual()
+    canais = {(y, u): _caracteristicas_canal(tf_sys[y, u]) for y in range(ny) for u in range(nu)}
+    cabecalho = (f"Linha {linha} de {arquivo}: tfdata(..., 'v') recebeu um sistema com {ny} saída(s) "
+                 f"({', '.join(nomes_saida)}) e {nu} entrada(s) ({', '.join(nomes_entrada)}). "
+                 "No MATLAB, o formato 'v' é documentado só para um canal SISO.")
+    dicas = {chave: float(valor) for chave, valor in (dicas or {}).items() if valor}
+    texto_dicas = ", ".join(f"{'K' if chave == 'ganho' else 'τ'} = {valor:g}" for chave, valor in dicas.items())
+
+    def bate(caracteristicas):
+        ganho, tau = caracteristicas
+        for chave, alvo in dicas.items():
+            valor = ganho if chave == "ganho" else tau
+            if valor is None or not np.isfinite(valor) or abs(valor - alvo) > _TOLERANCIA_DICAS * abs(alvo):
+                return False
+        return True
+
+    candidatos = [chave for chave, caracteristicas in canais.items() if bate(caracteristicas)] if dicas else []
+    if len(candidatos) == 1:
+        y, u = candidatos[0]
+        ganho, tau = canais[(y, u)]
+        print(f"{cabecalho}\nOs comentários do arquivo ({texto_dicas}) correspondem a um único canal, "
+              f"{rotulo(y, u)} (K = {_formatar(ganho)}, τ = {_formatar(tau)}), e ele foi usado.\n"
+              f"Para deixar a escolha explícita no código, troque a linha {linha} por:\n"
+              f"{_linha_com_canal(texto, y, u, rotulo(y, u)).strip()}", file=sys.stderr)
+        return tf_sys[y, u]
+    motivo = ("" if not dicas else
+              f" Os comentários do arquivo ({texto_dicas}) batem com {len(candidatos)} canais, então não dá para "
+              "escolher sozinho." if candidatos else
+              f" Nenhum canal bate com os comentários do arquivo ({texto_dicas}).")
+    opcoes = "\n".join(
+        f"  {_linha_com_canal(texto, y, u, rotulo(y, u)).strip()}: K = {_formatar(k)}, τ = {_formatar(tau)}"
+        for (y, u), (k, tau) in canais.items())
+    raise ValueError(f"{cabecalho}{motivo}\nTroque a linha {linha} por uma destas, conforme o canal desejado:\n{opcoes}")
 
 
 class _CoeficientesTF:

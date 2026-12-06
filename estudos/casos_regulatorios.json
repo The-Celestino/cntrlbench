@@ -540,10 +540,10 @@
     "secoes": [
       [
         "Sentido de atuação",
-        "No módulo estudado, aumentar o comando da bomba eleva o nível e a vazão de retorno. O PI de vazão solicita redução de comando diante de uma referência menor. Se o PI de nível exigir um comando superior para preservar o mínimo, o seletor MAX passa a aplicar esse valor. Em uma configuração com outro sentido físico, o tipo de seletor deve ser reavaliado."
+        "O limite de nível baixo pede menor vazão de retirada. No exemplo distinto de bomba do módulo Controle seletivo, aumentar a rotação eleva o nível. Em coordenadas de comando da bomba, a proteção pede a maior solicitação. Escolha a função do seletor depois de definir o sinal do atuador."
       ],
       [
-        "Rastreamento dos controladores",
+        "Acompanhamento do comando aplicado",
         "A realimentação do comando efetivamente aplicado, após seleção e saturação, mantém o estado integral do controlador em espera próximo da ação disponível. Isso favorece uma retomada contínua da malha nominal quando a restrição deixa de atuar."
       ],
       [
@@ -552,83 +552,56 @@
       ]
     ],
     "caso": {
-      "titulo": "Compatibilidade entre a referência de vazão e o nível mínimo",
-      "dados": "No modelo linear em desvio do notebook, uma unidade de comando acrescenta 0,0252 L/min à vazão de retorno e 0,1693 cm ao nível.",
-      "parametros": {
-        "colunas": [
-          "Grandeza",
-          "Valor"
-        ],
-        "linhas": [
-          [
-            "Vazão inicial",
-            "2,45 L/min"
-          ],
-          [
-            "Referência de vazão",
-            "1,80 L/min"
-          ],
-          [
-            "Nível inicial",
-            "8,6 cm"
-          ],
-          [
-            "Nível mínimo",
-            "7,2 cm"
-          ]
-        ]
-      },
+      "titulo": "Proteger o misturador quando a retirada supera a alimentação",
+      "dados": "A seção do tanque é 12,19 m², e o nível inicial é 2,00 m. A retirada pedida sobe para 1,70 m³/min enquanto a alimentação cai de 1,50 para 1,20 m³/min. O piso vale 1,85 m.",
       "passos": [
         {
-          "titulo": "Ação solicitada pela vazão",
-          "texto": "A solução de regime para a referência nominal deixa o nível abaixo de 7,2 cm.",
+          "titulo": "Calcular o balanço de nível",
+          "texto": "Para o tanque cilíndrico, o volume é Ah e a derivada do volume é A vezes a taxa de variação do nível. O arquivo MATLAB de partida usava Ah também para o nível. Aqui Ah aparece na dinâmica da concentração.",
           "contas": [
-            "\\Delta u_q=\\frac{1{,}80-2{,}45}{0{,}0252}\\approx-25{,}79",
-            "h=8{,}6+0{,}1693\\,\\Delta u_q\\approx4{,}23\\,\\mathrm{cm}"
+            "A\\dot h=q_e-q_s,\\quad Ah\\,\\dot C=q_1C_1-q_eC"
           ]
         },
         {
-          "titulo": "Ação compatível com o nível",
-          "texto": "O menor comando que preserva o nível em regime corresponde a −8,27 unidades de desvio.",
+          "titulo": "Selecionar em coordenadas de vazão",
+          "texto": "No piso, a proteção limita a retirada à afluência. Se o controlador atuar sobre outro sinal, reavalie o sentido da válvula antes de escolher mínimo ou máximo.",
           "contas": [
-            "\\Delta u_h=\\frac{7{,}2-8{,}6}{0{,}1693}\\approx-8{,}27"
-          ]
-        },
-        {
-          "titulo": "Vazão resultante",
-          "texto": "No limite de nível, a vazão fica aproximadamente 0,44 L/min acima da referência.",
-          "contas": [
-            "q=2{,}45+0{,}0252\\,\\Delta u_h\\approx2{,}24\\,\\mathrm{L/min}"
+            "q_{\\mathrm{lim}}=\\max(0,q_e+K(h-h_{\\min})),\\quad q_s=\\min(q_{\\mathrm{pedido}},q_{\\mathrm{lim}})"
           ]
         }
       ],
       "comparacao": {
         "colunas": [
-          "Prioridade",
-          "Ação em desvio",
-          "Vazão em regime",
-          "Nível em regime"
+          "Caso Python",
+          "Nível mínimo",
+          "Volume não entregue"
         ],
         "linhas": [
           [
-            "Vazão",
-            "−25,79",
-            "1,80 L/min",
-            "4,23 cm"
+            "Retirada direta",
+            "0,934 m",
+            "0 m³"
           ],
           [
-            "Nível",
-            "−8,27",
-            "2,24 L/min",
-            "7,20 cm"
+            "Com proteção nominal",
+            "1,850 m",
+            "11,17 m³"
           ]
         ]
       },
-      "resultado": "O ponto de 1,80 L/min é incompatível com o limite de 7,2 cm no modelo estacionário. O seletor aplica a maior solicitação e preserva a prioridade do nível.",
-      "caminho_repo": "estrategias/05_controle_seletivo/README.md",
-      "fonte": "Modelo do módulo e ensaio de override no repositório"
+      "resultado": "Com viés de +0,08 m no sensor e ganho real de válvula 12% maior, a proteção nominal deixa o nível cair a 1,690 m. Levar os dois desvios à lei de proteção recupera o piso no ensaio.",
+      "caminho_repo": "estrategias/05_controle_seletivo/materiais_aula/arquivos_originais/Override/tank_mixer.m",
+      "fonte": "Balanços de partida em tank_mixer.m"
     },
-    "checagem": "O cálculo usa ganhos estacionários. No ensaio dinâmico, o nível tem constante de 54,813 s e a vazão tem atraso de 4,024 s. A verificação deve incluir o menor nível transitório."
+    "checagem": "O ensaio Python usa uma seção cilíndrica, amostragem de 0,1 min e uma válvula ideal no caso principal. A recuperação do piso sob desajuste vale para os limites de erro testados. As trajetórias ainda não foram comparadas ao Simulink.",
+    "ensaio_publico": {
+      "titulo": "O que ocorre quando o limite deixa de atuar",
+      "descricao": "Com a válvula limitada por 25 min, o PI de vazão continua recebendo erro positivo. O acompanhamento usa a diferença entre comando aplicado e pedido para impedir que a integral se afaste da ação disponível. Ao liberar a válvula, o pico cai de 1,500 para 1,099 m³/min no teste.",
+      "imagem": "restricoes-retomada.png",
+      "alt": "Vazão real e pedido do PI com e sem acompanhamento antes e depois da liberação do teto.",
+      "legenda": "Ensaio Python do CntrlBench. A vazão pedida vale 1,10 m³/min. A curva inferior mostra o pedido bruto, antes do seletor.",
+      "formato": "largura"
+    }
   },
   "tempo-morto": {
     "titulo": "Modelo nominal e erro de previsão",
@@ -648,7 +621,7 @@
     ],
     "caso": {
       "titulo": "Resposta nominal com 12 segundos de atraso",
-      "dados": "A planta tem ganho nominal unitário, constante de tempo de 20 s e atraso puro de 12 s. O exemplo assume estados iniciais em equilíbrio, ausência de limites de atuação e degrau unitário de referência.",
+      "dados": "Este cálculo contínuo complementar usa ganho unitário, constante de 20 s e atraso de 12 s. Ele ilustra o deslocamento da resposta. Os parâmetros do ensaio numérico do notebook são apresentados na verificação.",
       "passos": [
         {
           "titulo": "Modelo sem atraso e PI",
@@ -673,8 +646,6 @@
         }
       ],
       "resultado": "A saída física nominal alcança 63,2% do degrau aos 17 s. A previsão sem atraso alcança o mesmo valor aos 5 s.",
-      "caminho_repo": "toolbox-controle/controle.py",
-      "fonte": "Implementação do ensaio de Smith no repositório",
       "parametros": {
         "colunas": [
           "Parâmetro",
@@ -700,7 +671,15 @@
         ]
       }
     },
-    "checagem": "No ensaio do CntrlBench, mantenha fixo o modelo e varie o atraso real. Compare as curvas nominais e com desajuste e verifique o sobressinal."
+    "checagem": "No notebook, a planta nominal tem τ = 5 s e θ = 10 s. O IAE de seguimento é 41,11 u.n.·s no PI direto e 18,33 u.n.·s com Smith. Um teste fora da faixa usada para escolher a sintonia, com atraso de 16 s e alterações em ganho e constante de tempo, chega a 43,3% de sobressinal. Os valores são de simulação Python.",
+    "ensaio_publico": {
+      "titulo": "Um modelo exato ainda tem atraso na rejeição da carga",
+      "descricao": "O estudo soma 0,20 diretamente à medição aos 80 s. No caso exato, o resíduo entre a medição e a previsão atrasada é igual à carga. A compensação começa pelo controlador. Seu efeito físico chega à saída depois do tempo de transporte.",
+      "imagem": "smith-carga.png",
+      "alt": "Saídas do preditor de Smith após uma carga de 0,2, para atraso real de 10 ou 16 segundos.",
+      "legenda": "Ensaio Python do CntrlBench. No intervalo após a carga, o IAE é 3,653 u.n.·s com atraso de 10 s e 4,357 u.n.·s com 16 s.",
+      "formato": "largura"
+    }
   },
   "inferencial": {
     "titulo": "Informação de processo e correção estatística",
@@ -769,7 +748,15 @@
       ],
       "resultado": "A leitura isolada equivaleria a 11,00%. A estimativa de 10,64% combina a medição com a previsão e suas incertezas."
     },
-    "checagem": "Em dados de processo, reserve períodos fora da calibração e compare o viés em mais de um regime. No circuito RC do notebook, um desvio de 60 mV no voltímetro muda em média 3,99 mV a tensão reconstruída após a falha, com o mesmo modelo e os mesmos pesos do filtro."
+    "checagem": "No RC, um desvio de 60 mV no sensor deslocou em média 3,99 mV a tensão reconstruída após a falha. No estudo de concentração, seis laudos simulados foram reservados no cenário nominal. O RMSE em malha aberta caiu de 0,581 para 0,256 pp. O caso de concentração reproduz o laboratório JavaScript em Python.",
+    "ensaio_publico": {
+      "titulo": "A vantagem da estimativa depende do atraso e do viés",
+      "descricao": "Na validação em malha aberta, os laudos reservados são comparados com as estimativas arquivadas no instante da coleta. Na malha fechada por laboratório, o controlador usa todos os laudos liberados.",
+      "imagem": "inferencial-cenarios.png",
+      "alt": "Dois gráficos de concentração comparam controle por laudo e por estimativa. A ordenação se inverte quando o laudo é imediato e o viés é alto.",
+      "legenda": "Modelo didático contribuído por rafaelott no PR #1. Gráfico produzido no notebook do CntrlBench com dados fictícios.",
+      "formato": "largura"
+    }
   },
   "adaptativo": {
     "titulo": "Mudança de dinâmica e escalonamento",
@@ -788,90 +775,66 @@
       ]
     ],
     "caso": {
-      "titulo": "Duas linearizações de um tanque cônico",
-      "dados": "O tanque tem altura de 4 m, raio de 1 m e descarga proporcional à raiz do nível, com k = 0,04 m⁵ᐟ²/s. A afluência inicial iguala a descarga. O degrau posterior acrescenta 0,002 m³/s.",
+      "titulo": "Uma sintonia por nível de operação",
+      "dados": "O estudo usa um cone de altura de 12 m e raio superior de 2 m. Os modelos locais são avaliados com a mesma meta de resposta, λ = 12 min, e a descarga tem coeficiente efetivo 0,8 m⁵ᐟ²/min.",
       "passos": [
         {
-          "titulo": "Área e inclinação inicial",
-          "texto": "A velocidade inicial do nível é o desbalanço dividido pela área do líquido.",
+          "titulo": "Linearizar o balanço no equilíbrio",
+          "texto": "Cada ponto requer uma vazão de equilíbrio. A área muda com o quadrado do nível. A constante de tempo resulta da área multiplicada pelo ganho estacionário.",
           "contas": [
-            "A(h)=\\pi(h/4)^2",
-            "\\dot h(0^+)=\\frac{0{,}002}{A(h_0)}"
+            "A(h)=\\pi(Rh/H)^2,\\quad q_e=k\\sqrt h",
+            "K=\\frac{2\\sqrt h}{k},\\quad \\tau=A(h)K"
           ]
         },
         {
-          "titulo": "Constante de tempo local",
-          "texto": "O coeficiente de restauração é a derivada da descarga em relação ao nível, dividida pela área.",
+          "titulo": "Calcular os ganhos do PI",
+          "texto": "Interpole os ganhos pelo nível medido. Guarde a contribuição integral em unidades de vazão para evitar reescalar o estado integral toda vez que os ganhos mudarem.",
           "contas": [
-            "\\tau(h_0)=\\frac{2\\sqrt{h_0}A(h_0)}{k}"
-          ]
-        },
-        {
-          "titulo": "Estimativa de equilíbrio",
-          "texto": "A linearização fornece a primeira ordem da variação de equilíbrio. O balanço exato inclui ainda o termo quadrático em Δq.",
-          "contas": [
-            "h_{\\infty}=\\left(\\sqrt{h_0}+\\frac{\\Delta q}{k}\\right)^2",
-            "h_{\\mathrm{lin}}=h_0+\\frac{2\\sqrt{h_0}\\,\\Delta q}{k}"
+            "K_c=\\frac{\\tau}{K\\lambda},\\quad K_i=\\frac{K_c}{\\tau}"
           ]
         }
       ],
       "comparacao": {
         "colunas": [
           "Nível inicial",
-          "Área",
-          "Velocidade inicial",
-          "Constante de tempo",
-          "Equilíbrio exato",
-          "Estimativa linear"
+          "Constante de tempo local",
+          "IAE do PI fixo",
+          "IAE do PI escalonado"
         ],
         "linhas": [
           [
-            "1 m",
-            "0,1963 m²",
-            "0,0102 m/s",
-            "9,82 s",
-            "1,1025 m",
-            "1,1000 m"
+            "3 m",
+            "3,40 min",
+            "4,94 m·min",
+            "3,57 m·min"
           ],
           [
-            "2 m",
-            "0,7854 m²",
-            "0,00255 m/s",
-            "55,54 s",
-            "2,1439 m",
-            "2,1414 m"
+            "6 m",
+            "19,24 min",
+            "3,61 m·min",
+            "3,59 m·min"
+          ],
+          [
+            "9 m",
+            "53,01 min",
+            "7,10 m·min",
+            "3,68 m·min"
           ]
         ]
       },
-      "resultado": "A constante de tempo a 2 m é aproximadamente 5,7 vezes a constante a 1 m. A diferença de dinâmica sustenta a avaliação de sintonias por ponto de operação.",
-      "caminho_repo": "toolbox-controle/modelagem.py",
-      "fonte": "Modelo de balanço e linearização no repositório",
-      "parametros": {
-        "colunas": [
-          "Parâmetro",
-          "Valor"
-        ],
-        "linhas": [
-          [
-            "Altura",
-            "4 m"
-          ],
-          [
-            "Raio na borda superior",
-            "1 m"
-          ],
-          [
-            "Coeficiente de descarga k",
-            "0,04 m⁵ᐟ²/s"
-          ],
-          [
-            "Degrau de afluência",
-            "0,002 m³/s"
-          ]
-        ]
-      }
+      "resultado": "Os ganhos interpolados foram calculados antes do ensaio. As respostas conferem a sintonia nos níveis testados. Estimação em operação exige um algoritmo e sinais informativos.",
+      "caminho_repo": "docs/downloads/notebooks/adaptativo.ipynb",
+      "fonte": "Caderno com balanço e PI escalonado"
     },
-    "checagem": "O notebook compara o PI fixo e o escalonado em três níveis. Em um teste separado, a alimentação é limitada a 1,98 m³/min. O balanço estacionário prevê teto de 6,126 m, e o ensaio confirma que a meta de 6,6 m excede a capacidade disponível."
+    "checagem": "Com alimentação limitada a 1,98 m³/min, o teto estacionário é 6,126 m. O modelo confirma que a meta de 6,6 m excede a capacidade. O acervo forneceu o balanço e o Simulink do tanque. A comparação de trajetórias com o Simulink está pendente.",
+    "ensaio_publico": {
+      "titulo": "A medição pode atingir a meta antes do nível real",
+      "descricao": "Aumente em 0,20 m o nível informado ao PI e à tabela de ganhos. Com vazão suficiente, o sinal indicado estabiliza em 6,60 m. O nível físico estabiliza em 6,40 m porque a integral corrige o erro medido.",
+      "imagem": "adaptativo-sensor.png",
+      "alt": "Nível real nominal chega a 6,60 metros e, com viés positivo, a 6,40 metros.",
+      "legenda": "Ensaio Python do CntrlBench. Mesma referência, mesmo tanque e mesma tabela de ganhos para os dois casos.",
+      "formato": "lado"
+    }
   },
   "multivariavel": {
     "titulo": "Emparelhamento e interação residual",
@@ -890,52 +853,56 @@
       ]
     ],
     "caso": {
-      "titulo": "Seleção de pares e compensação em um processo 2 × 2",
-      "dados": "Os ganhos do processo estão em unidades normalizadas de desvio. Cada linha corresponde a uma saída e cada coluna, a uma entrada.",
-      "parametros": {
-        "colunas": [
-          "Saída",
-          "Ganho de u₁",
-          "Ganho de u₂"
-        ],
-        "linhas": [
-          [
-            "y₁",
-            "2",
-            "3"
-          ],
-          [
-            "y₂",
-            "4",
-            "1"
-          ]
-        ]
-      },
+      "titulo": "Desacoplar nível e temperatura no tanque aquecido",
+      "dados": "As saídas são nível em m e temperatura em °C. As atuações são vazão de alimentação em m³/min e vapor em kg/min. No equilíbrio, T = 45,40 °C para alimentação a 40 °C. Um degrau de 1 m³/min na alimentação reduz a temperatura quando o vapor fica fixo.",
       "passos": [
         {
-          "titulo": "Matriz de ganhos relativos",
-          "texto": "Os pares cruzados têm ganho relativo positivo. Os pares diretos têm ganho relativo negativo.",
+          "titulo": "Obter os ganhos no ponto de operação",
+          "texto": "No modelo linear, a entrada de vapor não altera o nível. O termo fora da diagonal na segunda linha mostra a redução de temperatura causada pela alimentação fria.",
           "contas": [
-            "\\det G=2(1)-3(4)=-10",
-            "\\Lambda=G\\circ(G^{-1})^{\\mathsf T}=\\begin{bmatrix}-0{,}2&1{,}2\\\\1{,}2&-0{,}2\\end{bmatrix}"
+            "G(0)=-A^{-1}B_m=\\begin{bmatrix}0{,}40816&0\\\\-0{,}53995&0{,}53995\\end{bmatrix}"
           ]
         },
         {
-          "titulo": "Emparelhamento inicial",
-          "texto": "A saída y₁ é associada a u₂, e a saída y₂, a u₁.",
-          "contas": []
-        },
-        {
-          "titulo": "Redução da influência de u₁ sobre y₁",
-          "texto": "Uma correção simultânea em u₂ anula em regime o efeito do movimento de u₁ na primeira saída. O ganho visto pela segunda saída passa a 10/3.",
+          "titulo": "Interpretar o pareamento e coordenar a atuação",
+          "texto": "A RGA é a identidade porque o ganho de regime é triangular. A alimentação ainda afeta a temperatura. No ponto nominal, adicionar 1 kg/min de vapor para cada 1 m³/min extra de alimentação cancela o desvio térmico no modelo.",
           "contas": [
-            "\\Delta u_2=-\\frac{2}{3}\\,\\Delta u_1",
-            "\\Delta y_1=0,\\quad \\Delta y_2=\\frac{10}{3}\\,\\Delta u_1"
+            "\\Lambda=G(0)\\circ G(0)^{-\\mathsf{T}},\\quad \\frac{\\Delta F_v}{\\Delta q_i}=\\frac{\\rho c_p(T_e-T_i)}{\\lambda}"
           ]
         }
       ],
-      "resultado": "Os pares cruzados são candidatos à arquitetura inicial. A compensação parcial cancela a interação de u₁ sobre y₁ no regime do modelo."
+      "comparacao": {
+        "colunas": [
+          "Ensaio",
+          "Pico térmico"
+        ],
+        "linhas": [
+          [
+            "Degrau sem coordenação",
+            "0,540 °C"
+          ],
+          [
+            "Coordenação nominal",
+            "≈ 0 °C"
+          ],
+          [
+            "Perda de 15% no ganho térmico do vapor",
+            "0,081 °C"
+          ]
+        ]
+      },
+      "resultado": "A RGA orienta a escolha dos pares. A coordenação dos atuadores exige verificar os ganhos e a dinâmica dos caminhos cruzados no ponto de operação.",
+      "caminho_repo": "docs/downloads/notebooks/multivariavel.ipynb",
+      "fonte": "Caderno com Jacobianas, RGA e validação não linear"
     },
-    "checagem": "No tanque do notebook, a compensação nominal cancela o desvio térmico causado pelo degrau de vazão. Uma perda de 10% no ganho do segundo atuador deixa um pico residual de 0,054 °C nesse ensaio. Em outro ponto de operação, recalcule a matriz e confira os dois comandos."
+    "checagem": "Compare as Jacobianas analíticas e as calculadas por diferenças centrais. Para avaliar o desacoplador, use a planta não linear e teste alterações em ganho, ponto de operação ou capacidade. Os ensaios publicados usam o coeficiente térmico efetivo do acervo e foram conferidos em Python.",
+    "ensaio_publico": {
+      "titulo": "O novo ponto pede menos vapor por unidade de alimentação",
+      "descricao": "A 45 °C de alimentação, a vazão de vapor de equilíbrio cai. Mantendo a proporção do regime nominal, a temperatura desvia 0,455 °C após o degrau. Recalculando o ganho de compensação para 0,074 kg/m³, o desvio cai a aproximadamente zero neste balanço ideal.",
+      "imagem": "multivariavel-regimes.png",
+      "alt": "A compensação nominal produz pico de 0,455 grau, e a razão recalculada deixa a saída perto de zero.",
+      "legenda": "Ensaio não linear do CntrlBench. A correção pressupõe atuação simultânea pela alimentação e pelo vapor.",
+      "formato": "lado"
+    }
   }
 }

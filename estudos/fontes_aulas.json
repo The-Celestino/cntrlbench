@@ -152,6 +152,12 @@
         "titulo": "Acompanhamento do comando efetivo",
         "texto": "Observe simultaneamente o pedido nominal, o pedido protetor e a saída do seletor. Fazer a integral do controlador inativo acompanhar a ação efetivamente aplicada reduz o salto quando ele reassume a malha. O override implementa prioridade regulatória dentro do modelo de operação."
       }
+    ],
+    "itens": [
+      [
+        "Wade · Advanced Regulatory Control, capítulo de controle seletivo",
+        "https://skoge.folk.ntnu.no/puublications_others/books/Wade-2004_Advanced_regulatory_control___syst%28z-lib.org%29.pdf#page=106"
+      ]
     ]
   },
   "tempo-morto": {
@@ -171,6 +177,12 @@
         "titulo": "Teste o desajuste do modelo",
         "texto": "Simule primeiro com o atraso nominal. Depois modifique apenas o atraso da planta e acompanhe a diferença entre medida e previsão atrasada. Compare o efeito em degraus de referência e em perturbações. Um bom ajuste nominal pode degradar quando o transporte varia com a vazão."
       }
+    ],
+    "itens": [
+      [
+        "Normey-Rico et al. · Compensadores de tempo morto e preditor de Smith",
+        "https://www.frontiersin.org/journals/control-engineering/articles/10.3389/fcteg.2022.953768/full"
+      ]
     ]
   },
   "inferencial": {

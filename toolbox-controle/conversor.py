@@ -30,7 +30,7 @@ FUNCOES = {
     "c2d": ("_matlab.c2d", {2}), "place": ("_matlab.place", {3}),
     "acker": ("_matlab.acker", {3}), "num2str": ("_matlab.num2str", {1}),
     "lqr": ("_matlab.lqr", {3, 4}), "dlqr": ("_matlab.dlqr", {4}),
-    "step": ("_matlab.step", {2}), "quadprog": ("_matlab.quadprog", {6}),
+    "step": ("_matlab.step", {1, 2}), "quadprog": ("_matlab.quadprog", {6}),
     "ode45": ("_matlab.ode45", {3}), "fsolve": ("_matlab.fsolve", {2}),
     "jacobian": ("_matlab.jacobiana", {2}), "double": ("_matlab.double", {1}),
     "tfdata": ("_matlab.tfdata", {1, 2}), "ssdata": ("_matlab.ssdata", {1}),
@@ -767,7 +767,7 @@ def traduzir(texto, auxiliares=None, externas=None):
         return None, [asdict(item) for item in pendencias], dependencias
 
     if tem_graficos and not funcao:
-        linhas.extend(["", "if __name__ == '__main__':", "    plt.show()"])
+        linhas.extend(["", "if __name__ == '__main__' and plt.get_backend().lower() != 'agg':", "    plt.show()"])
     corpo = "\n".join(linhas)
     try:
         arvore = ast.parse(corpo)

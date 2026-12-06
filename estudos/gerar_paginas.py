@@ -1,5 +1,6 @@
 """Gera o índice e os roteiros HTML da ENGF96 para o GitHub Pages."""
 
+from base64 import b64decode
 import csv
 import json
 from html import escape
@@ -73,7 +74,7 @@ NOTEBOOKS_COMPLEMENTARES = {
 }
 ENSAIOS = {
     "cascata": "Na Toolbox, abra Controle em cascata. Aplique a mesma carga à malha simples e à cascata e compare o IAE.",
-    "feedforward": "Na Toolbox, abra Controle feedforward. Varie a amplitude da perturbação e compare as duas trajetórias.",
+    "feedforward": "Na Toolbox, abra Controle feedforward. Varie a queda, o atraso da medida, o efeito real, o compensador e λ e compare os três arranjos.",
     "faixa-dividida": "Na Toolbox, abra Controle de faixa dividida e observe quando cada válvula é acionada.",
     "seletivo": "Para praticar a seleção antes do controlador, compare as três medições do exercício. O ensaio local Controle seletivo aplica seleção entre comandos e é discutido em Override.",
     "override": "Na Toolbox, abra Controle seletivo. Altere o limite de proteção e compare o rastreamento.",
@@ -402,6 +403,41 @@ RESULTADOS_INFERENCIAIS = """<section id="laboratorio-inferencial">
 """
 
 
+LABORATORIO_ANTECIPACAO = """<section id="laboratorio-antecipacao">
+  <h2>O ensaio do compressor</h2>
+  <p>A alimentação de gás cai em 10 u.t. e se recupera em 35 u.t. O laboratório compara PI, antecipação e a combinação das duas estratégias. Para avaliar o compensador, observe o desvio de vazão e a ação da válvula na mesma janela de tempo.</p>
+  <p>O cenário inclui ruído na medição. Atraso do sensor e erro no ganho do caminho da carga afetam a utilidade da antecipação. O notebook mostra a identificação e a sintonia. O laboratório em <a href="../guia-zip.html">Controle feedforward na toolbox local</a> permite variar esses parâmetros.</p>
+</section>"""
+
+
+CELULAS_DAS_FIGURAS = {
+    "override": "restricoes-retomada-ensaio",
+    "tempo-morto": "smith-carga-ensaio",
+    "adaptativo": "adaptativo-medicao-ensaio",
+    "multivariavel": "multivariavel-regimes-ensaio",
+    "inferencial": "concentracao-ensaio",
+}
+
+
+def publicar_figura_de_ensaio(slug, ensaio):
+    caderno = json.loads((DOCS / PASTA_NOTEBOOKS / f"{slug}.ipynb").read_text(encoding="utf-8"))
+    celula = next(c for c in caderno["cells"] if c.get("id") == CELULAS_DAS_FIGURAS[slug])
+    png = next(o["data"]["image/png"] for o in celula.get("outputs", []) if "image/png" in o.get("data", {}))
+    pasta = DOCS / "assuntos/figuras"
+    pasta.mkdir(exist_ok=True)
+    (pasta / ensaio["imagem"]).write_bytes(b64decode("".join(png)))
+
+
+def mostrar_ensaio(ensaio):
+    imagem, alt, legenda = (escape(ensaio[chave]) for chave in ("imagem", "alt", "legenda"))
+    return f"""<section id="resultado-notebook" class="estudo-ampliado" data-formato="{escape(ensaio['formato'])}">
+        <div><h2>{escape(ensaio['titulo'])}</h2><p>{escape(ensaio['descricao'])}</p></div>
+        <figure><img src="figuras/{imagem}" alt="{alt}" loading="lazy">
+          <figcaption>{legenda} <a href="figuras/{imagem}">Ampliar gráfico</a></figcaption>
+        </figure>
+    </section>"""
+
+
 def roteiro(item, itens):
     slug, nome, grupo = item["slug"], escape(item["titulo"]), item["grupo"]
     modulo = MODULOS[grupo][0]
@@ -457,12 +493,18 @@ def roteiro(item, itens):
     versao_css = "figuras1"
     if limite := item.get("limite"):
         secoes[4:4] = sessoes_limite_cruzado(limite)
+    if ensaio_notebook := dados.get("ensaio_publico"):
+        secoes.insert(3, ("resultado-notebook", "Resultados do notebook", mostrar_ensaio(ensaio_notebook)))
+        versao_css = "ensaios2"
     if slug == "inferencial":
         secoes.insert(2, ("laboratorio-inferencial", "Atraso e viés", RESULTADOS_INFERENCIAIS))
         chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle inferencial">'
                    + chamada + '<a class="assunto-caso-link" href="#laboratorio-inferencial">'
                    'Ver resultados</a></nav>')
-        versao_css = "inferencial2"
+    if slug == "feedforward":
+        secoes.insert(2, ("laboratorio-antecipacao", "Ensaio do compressor", LABORATORIO_ANTECIPACAO))
+        chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle por antecipação">' + chamada
+                   + '<a class="assunto-caso-link" href="#laboratorio-antecipacao">Ver ensaio</a></nav>')
     atalhos = "".join(f'<a href="#{ancora}">{escape(rotulo)}</a>' for ancora, rotulo, _ in secoes)
     secoes_html = "".join(html for _, _, html in secoes)
     conteudo = f"""
@@ -488,9 +530,8 @@ def roteiro(item, itens):
       <section class="relacionados"><h2>Mais deste módulo</h2><ul class="recursos">{links(irmaos)}</ul></section>
     </div>
     </div>"""
-    return pagina(item["titulo"], "../", conteudo, "assuntos",
-                  leitor,
-                  f'  <link rel="stylesheet" href="../assuntos.css?v={versao_css}">\n')
+    estilo = f'  <link rel="stylesheet" href="../assuntos.css?v={versao_css}">\n'
+    return pagina(item["titulo"], "../", conteudo, "assuntos", leitor, estilo)
 
 
 def lista_modulos(itens):
@@ -884,10 +925,13 @@ def main():
     (DOCS/"guia-zip.html").write_text(guia_zip(), encoding="utf-8", newline="\n")
     (DOCS/"notebooks.html").write_text(catalogo_notebooks(itens), encoding="utf-8", newline="\n")
     copyfile(RAIZ/"toolbox-controle/site/diagramas.js", DOCS/"maker-core.js")
-    for nome in ("maker-matematica.js", "maker-matematica.LICENSE.txt"):
+    for nome in ("maker-matematica.js", "maker-matematica.LICENSE.txt",
+                 "antecipacao.js", "antecipacao-dados.js", "antecipacao.css"):
         copyfile(RAIZ/"toolbox-controle/site"/nome, DOCS/nome)
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
     for item in itens:
+        if ensaio := item["conteudo"].get("ensaio_publico"):
+            publicar_figura_de_ensaio(item["slug"], ensaio)
         # Preserva conteúdo e navegação da página de cascata.
         vizinhanca = itens_legados if item["slug"] == "cascata" else itens
         (pasta/f'{item["slug"]}.html').write_text(roteiro(item, vizinhanca), encoding="utf-8", newline="\n")

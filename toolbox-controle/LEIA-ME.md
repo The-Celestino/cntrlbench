@@ -28,7 +28,7 @@ Depois de instaladas as dependências, o motor e os gráficos funcionam no compu
 
 ### Abrir e testar o código Python
 
-Depois de converter um projeto, escolha **Abrir no Editor Python**. Você também pode abrir um arquivo `.py` ou um ZIP com fontes Python. Selecione e edite o arquivo, confirme a execução se confiar no código e acompanhe a saída e os erros. Baixe o arquivo editado para guardá-lo. A execução usa o Python da toolbox em um processo separado e tem limite de tempo. Projetos que dependem de arquivos de dados fora das fontes Python devem ser executados a partir do ZIP extraído.
+Depois de converter um projeto, escolha **Abrir no Editor Python**. Você também pode abrir um `.py` ou um ZIP com fontes Python. Selecione e edite o arquivo, confirme a execução se confiar no código e confira a saída, os gráficos e os erros com indicação de linha. Baixe o arquivo editado para guardá-lo. A execução local leva até 40 arquivos de dados do ZIP, com limite total de 4 MiB. Para projetos com dados excedentes ou requisitos próprios, use a pasta extraída.
 
 ### Ensaios de controle de processos
 

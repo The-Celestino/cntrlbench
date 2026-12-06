@@ -5,6 +5,7 @@ import {estudosControle,montarEstudo} from "./estudos-controle.js";
 import {desenhoSinal,icone} from "./visuais.js";
 import {montarEditor} from "./editor-python.js";
 import {montarInferencial} from "./inferencial.js";
+import {montarAntecipacao} from "./antecipacao.js";
 
 const area = document.querySelector("#conteudo");
 const lateral = document.querySelector("#navegacao");
@@ -307,7 +308,7 @@ function montarConversor() {
     const avisos = gerados.filter(item => item.avisos?.length || item.pendencias?.length);
     const bloqueados = registros.length - gerados.length;
     const resumo = elemento("dl", "", "conversor-resumo");
-    for (const [rotulo, valor] of [["Gerados", gerados.length], ["Com avisos", avisos.length], ["Bloqueados", bloqueados]]) {
+    for (const [rotulo, valor] of [["Arquivos Python", dados.gerados], ["Fontes com avisos", avisos.length], ["Fontes bloqueadas", bloqueados]]) {
       const medida = elemento("div");
       medida.append(elemento("dt", rotulo), elemento("dd", String(valor)));
       resumo.append(medida);
@@ -317,6 +318,7 @@ function montarConversor() {
     if (registros.length) {
       const controleArquivo = elemento("label", "Arquivo para revisar", "campo conversor-seletor");
       const seletor = elemento("select");
+      seletor.setAttribute("aria-label", "Arquivo para revisar");
       registros.forEach((item, i) => seletor.add(new Option(item.origem + (item.python ? "" : " (bloqueado)"), String(i))));
       controleArquivo.append(seletor);
       const auditoria = elemento("div", "", "conversor-auditoria");
@@ -681,6 +683,7 @@ function ajustarGrupos() {
   for(const grupo of atalhos.querySelectorAll("details")) grupo.open = todos || grupo === ativo;
 }
 
+
 function atualizarMenu() {
   const aberto = telaEstreita.matches ? lateral.classList.contains("aberta") : !document.body.classList.contains("lateral-recolhida");
   const nome = aberto ? (telaEstreita.matches ? "Fechar navegação" : "Recolher navegação") : "Abrir navegação";
@@ -715,6 +718,9 @@ function navegar() {
       arquivoParaEditor=null;
     }
     else if(dados.tipo==="inferencial") montarInferencial(area);
+    else if(dados.tipo==="antecipacao") desmontar=montarAntecipacao(area,{
+      endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/feedforward.html",
+    });
     else if(dados.tipo==="maker") {
       const oficina=elemento("section");
       area.append(oficina);
