@@ -33,6 +33,12 @@
     "termos": "jupyter colab matlab python simulação baixar"
   },
   {
+    "titulo": "Plantas do Simulink em Python",
+    "grupo": "Biblioteca",
+    "url": "plantas.html",
+    "termos": "PROTEC reator CSTR trocador modelos diagramas mdl slx"
+  },
+  {
     "titulo": "Controle em cascata",
     "grupo": "Estratégias clássicas",
     "url": "assuntos/cascata.html",

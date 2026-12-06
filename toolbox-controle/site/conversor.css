@@ -61,3 +61,12 @@
   .conversor-entrada { border-inline-end: 0; border-block-end: 1px solid var(--regua-clara); border-radius: .65rem .65rem 0 0; }
 }
 @media (prefers-reduced-motion: reduce) { .conversor-soltar { transition: none; } }
+.conversor-operacoes,.conversor-verificacao {
+  min-width:0;margin-block:.9rem;padding:.8rem 1rem;
+  border-inline-start:3px solid #34739a;background:#edf4fa;
+}
+.conversor-operacoes summary {font-weight:700;cursor:pointer}
+.conversor-operacoes p,.conversor-verificacao p {margin:.5rem 0;max-width:70ch}
+.conversor-operacoes .campo {margin-block:.65rem;max-width:24rem}
+.conversor-operacoes pre {margin:.6rem 0 0;max-height:19rem;overflow:auto;padding:.85rem;background:#102c47;color:#fff}
+.conversor-verificacao h3 {margin:0;font-size:1.08rem}

@@ -208,13 +208,20 @@ def _modelo_xml(documentos, nome_arquivo):
     if modelo is None:
         raise ErroModelo("blockdiagram.xml sem o elemento Model.")
     padroes = {}
-    secao = modelo.find("BlockParameterDefaults")
-    if secao is not None:
+    secoes = modelo.findall("BlockParameterDefaults")
+    if padroes_xml := documentos.get("simulink/bddefaults.xml"):
+        secoes.extend(ElementTree.fromstring(padroes_xml).findall("BlockParameterDefaults"))
+    for secao in secoes:
         for bloco in secao.findall("Block"):
             padroes[bloco.get("BlockType")] = _parametros_xml(bloco)
     sistema = modelo.find("System")
-    if sistema is None and "simulink/systems/system_root.xml" in documentos:
-        sistema = ElementTree.fromstring(documentos["simulink/systems/system_root.xml"])
+    referencia = sistema.get("Ref") if sistema is not None else "system_root"
+    if referencia:
+        caminho = f"simulink/systems/{referencia}.xml"
+        if caminho in documentos:
+            sistema = ElementTree.fromstring(documentos[caminho])
+        elif sistema is not None:
+            raise ErroModelo(f"O sistema referenciado pelo diagrama não foi encontrado: {caminho}.")
     if sistema is None:
         raise ErroModelo("Não encontrei o sistema principal do SLX.")
 
@@ -276,10 +283,17 @@ def carregar(fonte, nome_arquivo=None):
         nome_arquivo = nome_arquivo or "modelo.mdl"
     if dados[:2] == b"PK":
         with ZipFile(BytesIO(dados)) as slx:
-            partes = {n: slx.read(n) for n in slx.namelist()
-                      if re.fullmatch(r"simulink/(?:blockdiagram|configSet\d*|systems/system_[^/]+)\.xml", n)}
+            membros = [m for m in slx.infolist() if re.fullmatch(
+                r"simulink/(?:blockdiagram|bddefaults|configSet\d*|systems/system_[^/]+)\.xml", m.filename
+            )]
+            if sum(m.file_size for m in membros) > 32 * 1024**2:
+                raise ErroModelo("O XML interno do SLX excede o limite de 32 MiB.")
+            partes = {m.filename: slx.read(m) for m in membros}
         return _modelo_xml(partes, nome_arquivo)
-    texto = dados.decode("utf-8", errors="replace")
+    try:
+        texto = dados.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        texto = dados.decode("cp1252", errors="replace")
     if "__MWOPC_PACKAGE_BEGIN__" in texto:
         partes = {}
         for nome, conteudo in re.findall(
@@ -818,8 +832,7 @@ class _ParaWorkspace(_Comportamento):
         self.nome = bloco.p("VariableName") or "simout"
         self.registro_periodo = self.periodo or base
         self.periodo = None  # o registro não segura o sinal; só amostra
-        maximo = bloco.p("MaxDataPoints") or "inf"
-        valor = float(_vetor(self.avaliar("MaxDataPoints"))[0]) if maximo else np.inf
+        valor = float(_vetor(self.avaliar("MaxDataPoints"))[0]) if bloco.p("MaxDataPoints") else np.inf
         self.maximo = None if not np.isfinite(valor) else int(valor)
         self.decimacao = int(_vetor(self.avaliar("Decimation"))[0]) if bloco.p("Decimation") else 1
         self.formato = (bloco.p("SaveFormat") or "Array").lower()
@@ -879,6 +892,8 @@ def _dividir_virgulas(texto):
 def verificar(modelo, funcoes=None):
     """Lista o que impede a simulação em Python (blocos sem cobertura, S-functions ausentes)."""
     problemas = []
+    if not modelo.blocos:
+        problemas.append("O sistema principal não tem blocos legíveis para simular.")
     for bloco in modelo.blocos.values():
         if bloco.tipo not in COBERTOS:
             problemas.append(f"Bloco {bloco.nome!r} do tipo {bloco.tipo} ainda não tem equivalente Python.")

@@ -195,7 +195,7 @@ def montar_projeto(nome, dados):
             brutos_simulink[caminho] = conteudo
 
     inventario = inspecionar(nome, dados, registrar, ao_ler_item=guardar_item)
-    modelos, _ = _modelos_do_projeto(brutos_simulink) if brutos_simulink else ({}, {})
+    modelos, falhas_modelos = _modelos_do_projeto(brutos_simulink) if brutos_simulink else ({}, {})
     saidas_por_pasta = defaultdict(dict)  # pasta -> {variável To Workspace: caminho do diagrama}
     for caminho, modelo in modelos.items():
         for variavel in modelo.variaveis_de_saida:
@@ -241,11 +241,11 @@ def montar_projeto(nome, dados):
         fonte.dependencias = {nomes[funcao].caminho for funcao in dependencias}
         fonte.dependencias |= set(fonte.externas.values())
 
-    # Diagramas cujas saídas alimentam algum script viram módulos de ensaio em Python.
-    usados = {caminho for fonte in fontes.values() for caminho in fonte.externas.values()}
-    for caminho in sorted(usados):
+    # Analisa inclusive diagramas independentes, sem scripts que consumam as saídas.
+    bases_modelos = set()
+    for caminho in sorted(modelos):
         fontes[caminho] = _montar_ensaio(caminho, modelos[caminho], brutos_simulink[caminho], fontes,
-                                         funcoes_da_pasta(PurePosixPath(caminho).parent))
+                                         funcoes_da_pasta(PurePosixPath(caminho).parent), bases_modelos)
 
     # Bloqueia ciclos de importação antes de propagar dependências inválidas.
     grafo = {fonte.caminho: fonte.dependencias for fonte in fontes.values()
@@ -343,6 +343,12 @@ def montar_projeto(nome, dados):
             if item["python"] and TFDATA_V.search(fonte.texto):
                 item["acoes"] = acoes_tfdata(fonte, programas[item["python"]], item["python"])
 
+    resultado.extend({
+        "origem": caminho, "tipo": "diagrama Simulink", "estado": "Bloqueado", "python": None,
+        "dependencias": [], "pendencias": [{"linha": 0, "trecho": caminho,
+                                            "motivo": "Falha na leitura do diagrama: " + motivo}],
+        "avisos": [],
+    } for caminho, motivo in sorted(falhas_modelos.items()))
     resumo = {
         "fontes_m": sum(1 for item in resultado if item["tipo"] != "diagrama Simulink"),
         "arquivos_python": sum(1 for nome in programas if nome.endswith(".py")),
@@ -353,13 +359,19 @@ def montar_projeto(nome, dados):
     return {"inventario": inventario, "conversao": resultado, "resumo": resumo}, programas
 
 
-def _montar_ensaio(caminho, modelo, bruto, fontes, funcoes):
+def _montar_ensaio(caminho, modelo, bruto, fontes, funcoes, bases_modelos):
     """Gera o módulo Python que prepara o workspace, simula o diagrama e expõe os To Workspace."""
     import _simulink
 
     pasta = PurePosixPath(caminho).parent
     arquivo = PurePosixPath(caminho).name
-    base = re.sub(r"[^A-Za-z0-9_]", "_", re.sub(r"\.(mdl|slx)(\.r\d{4}[ab])?$", "", arquivo, flags=re.I))[:100]
+    base_original = re.sub(r"[^A-Za-z0-9_]", "_", re.sub(r"\.(mdl|slx)(\.r\d{4}[ab])?$", "", arquivo, flags=re.I))[:100]
+    base = base_original or "diagrama"
+    sufixo = 2
+    while base.casefold() in bases_modelos:
+        base = f"{base_original}_{sufixo}"
+        sufixo += 1
+    bases_modelos.add(base.casefold())
     ensaio = Fonte(caminho, "", f"ensaio_{base}", None, diagrama=modelo)
     pendencias = [{"linha": 0, "trecho": arquivo, "motivo": problema}
                   for problema in _simulink.verificar(modelo)]
@@ -416,6 +428,9 @@ def _montar_ensaio(caminho, modelo, bruto, fontes, funcoes):
     solver = modelo.configuracao.get("Solver")
     ensaio.avisos.append(f"Solver do modelo: {solver or 'padrão'}. Em Python: LSODA (tolerância 1e-6) entre "
                          "os instantes de amostragem, que é onde os sinais são registrados.")
+    if not modelo.variaveis_de_saida:
+        ensaio.avisos.append("O modelo não tem saídas To Workspace. O ensaio devolve o vetor de tempo. "
+                             "Adicione blocos To Workspace às saídas que quiser comparar.")
     ensaio.pendencias = pendencias
     if pendencias:
         return ensaio
@@ -452,8 +467,8 @@ def _montar_ensaio(caminho, modelo, bruto, fontes, funcoes):
         *(f"{nome_python(v)} = _resultado[{v!r}]" for v in variaveis),
         "",
         "if __name__ == '__main__':",
-        f"    print('Diagrama {arquivo} simulado em Python: ' + str(len(tout)) + ' instantes registrados.')",
-        *(f"    print('  {v}:', {nome_python(v)}.shape if hasattr({nome_python(v)}, 'shape') else type({nome_python(v)}).__name__)"
+        f"    print({arquivo!r}, len(tout), 'instantes registrados.')",
+        *(f"    print({v!r}, {nome_python(v)}.shape if hasattr({nome_python(v)}, 'shape') else type({nome_python(v)}).__name__)"
           for v in variaveis),
         "",
     ]
@@ -628,12 +643,10 @@ def montar_arquivo_unico(nome_projeto, fontes):
     for ensaio in ensaios:
         meta = ensaio.meta
         variaveis = ", ".join(ensaio.diagrama.variaveis_de_saida)
-        linhas = ["@cache", f"def {nomes[ensaio.caminho]}():",
-                  f'    """Simula {meta["arquivo"]} em Python, como o MATLAB: callbacks e depois o diagrama.',
-                  "",
-                  f'    Devolve um dicionário com tout e as variáveis To Workspace: {variaveis}.',
-                  f'    O diagrama {meta["arquivo_modelo"]} precisa estar na mesma pasta deste arquivo.',
-                  '    """',
+        descricao = (f"Prepara o workspace e simula {meta['arquivo']}. "
+                     f"O resultado contém tout e as variáveis To Workspace: {variaveis or 'nenhuma'}. "
+                     f"Mantenha {meta['arquivo_modelo']} na mesma pasta.")
+        linhas = ["@cache", f"def {nomes[ensaio.caminho]}():", f"    {descricao!r}",
                   "    espaco = {}"]
         for chave, fonte in meta["preparo"]:
             linhas.append(f"    espaco.update({nomes[fonte.caminho]}())  # {chave}")
@@ -646,6 +659,9 @@ def montar_arquivo_unico(nome_projeto, fontes):
 
     terceiros, apoio = _ordenar_imports(imports)
     ordem = [f"{nomes[s.caminho]}()" for s in principais]
+    chamados_por_scripts = {caminho for s in scripts for caminho in s.externas.values()}
+    independentes = [e for e in ensaios if e.caminho not in chamados_por_scripts]
+    ordem += [f"{nomes[e.caminho]}()" for e in independentes]
     fontes_txt = ", ".join(PurePosixPath(f.caminho).name for f, _, _ in secoes)
     cabecalho = [f'"""{nome_projeto}: projeto MATLAB convertido para Python pela CntrlBench.', "",
                  f"Fontes: {fontes_txt}.",
@@ -659,7 +675,12 @@ def montar_arquivo_unico(nome_projeto, fontes):
         posicoes[fonte.caminho] = (nomes.get(fonte.caminho), len(texto) + 1, len(texto) + len(linhas))
         texto += linhas
     final = ["", "", "if __name__ == '__main__':"]
-    final += [f"    {chamada}" for chamada in ordem] or ["    print('Este arquivo define funções; importe-o e chame a que precisar.')"]
+    final += [f"    {nomes[s.caminho]}()" for s in principais]
+    for e in independentes:
+        final += [f"    _sinais = {nomes[e.caminho]}()",
+                  f"    print({e.meta['arquivo']!r}, len(_sinais['tout']), 'instantes registrados.')"]
+    if not ordem:
+        final.append("    print('Este arquivo define funções; importe-o e chame a que precisar.')")
     if "import matplotlib.pyplot as plt" in terceiros:
         final.extend(["    if plt.get_backend().lower() != 'agg':", "        plt.show()"])
     texto += final + [""]

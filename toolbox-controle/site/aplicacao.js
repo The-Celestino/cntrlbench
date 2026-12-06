@@ -12,6 +12,34 @@ const lateral = document.querySelector("#navegacao");
 const menu = document.querySelector("#mostrar-menu");
 const atalhos = document.querySelector("#atalhos");
 const telaEstreita = matchMedia("(max-width:720px)");
+const site = "https://the-celestino.github.io/cntrlbench/";
+const assuntos = {
+  cascata:"cascata", limite_cruzado:"razao", faixa_dividida:"faixa-dividida", feedforward:"feedforward",
+  smith:"tempo-morto", seletivo:"override", inferencial:"inferencial", tanque_conico:"adaptativo",
+  polos:"alocacao-polos", observador:"observadores", lqr:"lqr", lqi:"servomecanismo",
+  mpc:"mpc-visao-geral", robustez:"multivariavel",
+};
+const plantas = {
+  reator_protec:["reator", "O balanço de espécies calcula o consumo de A e a formação de B. O balanço de energia inclui a reação e a troca com a camisa. Varie o catalisador nos dois sentidos e compare as mudanças de concentração e de temperatura."],
+  trocador_protec:["trocador", "O modelo usa oito células por fluido e oito temperaturas da parede. As vazões percorrem o tubo e o casco em direções opostas. Compare quanto tempo cada saída leva para responder ao mesmo degrau."],
+};
+const operacoes = {
+  tf:["control.tf", "Cria uma função de transferência com coeficientes em potências decrescentes. O apoio acomoda as matrizes e vetores que o MATLAB aceita."],
+  ss:["control.ss", "Monta o sistema de espaço de estados a partir de A, B, C e D."],
+  step:["control.step_response", "Calcula a resposta ao degrau. Quando o script omite o vetor de tempo, a biblioteca escolhe a malha temporal."],
+  plot_step:["control.step_response e Matplotlib", "Calcula a resposta ao degrau e desenha as curvas quando a chamada MATLAB não captura a saída."],
+  tfdata:["control.tf", "Extrai numerador e denominador. O formato de vetor requer um canal SISO. Confira a entrada e a saída indicadas no relatório."],
+  ssdata:["control.ssdata", "Retorna matrizes de estado conforme as saídas pedidas no MATLAB."],
+  c2d:["control.c2d", "Discretiza o modelo com retenção de ordem zero para o período informado."],
+  place:["control.place", "Calcula o ganho de realimentação para os polos desejados."],
+  lqr:["control.lqr", "Calcula o ganho ótimo e, quando solicitados, a solução de Riccati e os polos."],
+  dlqr:["control.dlqr", "Calcula o regulador quadrático para o sistema discreto."],
+  ode45:["scipy.integrate.solve_ivp", "Integra a EDO com RK45. Compare soluções nos mesmos instantes e com tolerâncias explícitas."],
+  indice:["NumPy", "Converte índices MATLAB, que começam em 1, e aplica a ordem por colunas quando o índice é linear."],
+  bloco:["NumPy", "Monta matrizes e concatena os blocos nas linhas e colunas do literal MATLAB."],
+  multiplicar:["NumPy", "Aplica multiplicação matricial para matrizes e escala quando um operando é escalar."],
+  transpor:["NumPy", "Aplica transposição simples ou conjugada conforme o operador MATLAB de origem."],
+};
 let ultimoProjeto = null;
 let arquivoParaEditor = null;
 let posicaoAntesDoMenu = 0;
@@ -102,7 +130,7 @@ function inicio() {
   const caminhos = elemento("div","","caminhos");
   for(const [id,nome,descricao] of [
     ["cascata","Comparar malhas","Veja como uma malha interna reage a uma perturbação."],
-    ["limite_cruzado","Coordenar vazões","Calcule a razão e avalie o limite cruzado."],
+    ["reator_protec","Simular uma planta","Varie o catalisador no reator da PROTEC e acompanhe a reação."],
     ["maker","Desenhar um diagrama","Monte a malha e exporte o desenho."],
   ]) {
     const caminho = link("",`#${id}`,"caminho");
@@ -128,6 +156,58 @@ function inicio() {
     catalogo.append(secao);
   }
   area.append(catalogo);
+  const estudo = elemento("section", "", "continuar-estudo");
+  estudo.append(elemento("h2", "Biblioteca e notebooks"),
+    elemento("p", "Consulte os modelos, confira de onde vêm os parâmetros e refaça os ensaios célula por célula."),
+    link("Abrir a biblioteca", site + "assuntos/"), link("Ver os notebooks", site + "notebooks.html"),
+    link("Ver plantas e diagramas de origem", site + "plantas.html"));
+  area.append(estudo);
+}
+
+function continuarEstudo(rota) {
+  const slug = assuntos[rota];
+  const planta = plantas[rota];
+  const identificacao = rota === "identificacao";
+  if (!slug && !planta && !identificacao) return;
+  const secao = elemento("section", "", "continuar-estudo");
+  secao.append(elemento("h2", "Continuar o estudo"));
+  if (planta) {
+    secao.append(link("Equações, parâmetros e fonte", site + "plantas.html#" + planta[0]),
+      link("Executar no Jupyter ou Colab", site + "notebooks.html#notebook-protec-reator-trocador"));
+  } else {
+    secao.append(link("Ler o estudo na biblioteca", identificacao ? site + "plantas.html#identificacao" : site + "assuntos/" + slug + ".html"),
+      link("Abrir o notebook", site + "notebooks.html#notebook-" + (identificacao ? "identificacao-sistemas" : slug)));
+  }
+  area.append(secao);
+}
+
+function explicarOperacoes(codigo, apoio) {
+  const nomes = [...new Set(Array.from(codigo.matchAll(/\b_matlab\.([a-z][a-z0-9_]*)\s*\(/gi), m => m[1]))];
+  if (!nomes.length) return null;
+  const painel = elemento("details", "", "conversor-operacoes");
+  painel.append(elemento("summary", "Como estas operações foram convertidas"),
+    elemento("p", "Escolha uma operação para ver a biblioteca usada e a função que acompanha o seu arquivo."));
+  const campo = elemento("label", "Operação no Python", "campo");
+  const seletor = elemento("select");
+  for (const nome of nomes) seletor.add(new Option("_matlab." + nome, nome));
+  campo.append(seletor);
+  const descricao = elemento("p");
+  const trecho = elemento("pre");
+  const funcoes = new Map((apoio || "").split(/(?=^def [a-z_][a-z0-9_]*\()/m)
+    .filter(texto => texto.startsWith("def "))
+    .map(texto => [texto.slice(4, texto.indexOf("(")), texto.trimEnd()]));
+  function mostrar() {
+    const nome = seletor.value;
+    const operacao = Object.hasOwn(operacoes, nome) ? operacoes[nome] : null;
+    descricao.textContent = operacao ? operacao.join(" — ")
+      : "Função de apoio do CntrlBench. Consulte a implementação e as chamadas no arquivo gerado.";
+    trecho.textContent = funcoes.get(nome) || "";
+    trecho.hidden = !trecho.textContent;
+  }
+  seletor.addEventListener("change", mostrar);
+  painel.append(campo, descricao, trecho);
+  mostrar();
+  return painel;
 }
 
 function listarDados(registros,colunas) {
@@ -242,12 +322,12 @@ function montarConversor() {
   let selecionado = null;
   let ocupado = false;
 
-  function painelCodigo(rotulo, trecho, cortado = false) {
+  function painelCodigo(rotulo, trecho, cortado = false, primeiraLinha = 1) {
     const bloco = elemento("figure", "", "conversor-codigo");
     const linhas = trecho.split("\n");
     const visiveis = linhas.slice(0, 24);
     bloco.append(elemento("figcaption", rotulo),
-      elemento("pre", visiveis.map((linha, i) => String(i + 1).padStart(2) + "  " + linha).join("\n")));
+      elemento("pre", visiveis.map((linha, i) => String(i + primeiraLinha).padStart(2) + "  " + linha).join("\n")));
     if (cortado || linhas.length > visiveis.length) {
       bloco.append(elemento("p", "Prévia do início do arquivo. Consulte o código completo no editor ou no ZIP."));
     }
@@ -372,11 +452,22 @@ function montarConversor() {
         if (arquivos && Object.hasOwn(arquivos, nomePy)) {
           const mostrarOrigem = origem && ficha.origem === item.name;
           const codigos = elemento("div", "", "conversor-par-codigo");
+          const primeiraLinha = ficha.linhas?.[0] ?? 1;
+          const codigo = ficha.linhas ? arquivos[nomePy].split("\n").slice(primeiraLinha - 1, ficha.linhas[1]).join("\n") : arquivos[nomePy];
           if (mostrarOrigem) codigos.append(painelCodigo(`${ficha.origem} • MATLAB`, origem, item.size > limitePrevia));
-          codigos.append(painelCodigo(`${nomePy} • Python`, arquivos[nomePy]));
+          codigos.append(painelCodigo(nomePy + " • Python", codigo, false, primeiraLinha));
           indicar.replaceWith(codigos);
+          const operacoesNoArquivo = explicarOperacoes(codigo, arquivos["_operacoes_matlab.py"]);
+          if (operacoesNoArquivo) auditoria.append(operacoesNoArquivo);
+          if (ficha.tipo === "diagrama Simulink") auditoria.append(elemento("p",
+            "O script carrega o diagrama que acompanha o ZIP, prepara as variáveis e integra os blocos reconhecidos com SciPy. Os sinais exportados correspondem aos blocos To Workspace.",
+            "subtitulo conversor-nota"));
         } else indicar.textContent = "A prévia não está disponível para este projeto. O ZIP contém os arquivos gerados.";
-        auditoria.append(elemento("p", "A tradução foi verificada quanto à sintaxe. Compare os resultados com o MATLAB para confirmar a equivalência.", "subtitulo conversor-nota"));
+        const verificacao = elemento("section", "", "conversor-verificacao");
+        verificacao.append(elemento("h3", "Como conferir o resultado"),
+          elemento("p", "O Python gerado passou pela verificação de sintaxe. Abra no Editor Python, execute com as entradas originais e compare valores, unidades e instantes de amostragem com uma referência do MATLAB ou do Simulink. A execução no editor registra o resultado em Python."),
+          link("Ver modelos e exemplos de verificação", site + "plantas.html"));
+        auditoria.append(verificacao);
       }
 
       const principal = gerados.find(item => item.tipo === "script") || gerados[0] || registros[0];
@@ -710,6 +801,11 @@ function navegar() {
   else {
     const dados=ferramentas[rota];
     if(rota!=="conversor") topo(dados.nome,dados.detalhe,rota);
+    if (Object.hasOwn(plantas, rota)) {
+      const contexto = elemento("section", "", "contexto-planta");
+      contexto.append(elemento("h2", "O que observar"), elemento("p", plantas[rota][1]));
+      area.append(contexto);
+    }
     if(dados.tipo==="arquivo") desmontar=projeto(rota);
     else if(dados.tipo==="editor") {
       desmontar=montarEditor(area,{
@@ -730,7 +826,8 @@ function navegar() {
       desmontar=montarEstudo(area,estudosControle[rota],{
         elemento,link,simular:()=>simulacao(rota,dados,true),
       });
-    } else desmontar=simulacao(rota,dados);
+    } else desmontar=simulacao(rota,dados,Object.hasOwn(plantas,rota));
+    continuarEstudo(rota);
   }
   document.title=rota==="inicio" ? "CntrlBench — Ferramentas para Controle"
     : `${ferramentas[rota]?.nome || "Guia da disciplina"} | CntrlBench`;

@@ -71,6 +71,7 @@ NOTEBOOKS_EXISTENTES = ("cascata", "feedforward", "razao", "faixa-dividida", "se
 NOTEBOOKS_COMPLEMENTARES = {
     "identificacao-sistemas": ("Identificação de sistemas", "Estime um modelo P1 do tanque aquecido e meça o erro em dados reservados."),
     "planta-protec": ("Tanque de carga da planta PROTEC", "Simule como o tanque filtra mudanças de temperatura e composição no reciclo."),
+    "protec-reator-trocador": ("Reator e trocador da PROTEC", "Simule a reação e a troca térmica em Python e confira os balanços das duas unidades."),
 }
 ENSAIOS = {
     "cascata": "Na Toolbox, abra Controle em cascata. Aplique a mesma carga à malha simples e à cascata e compare o IAE.",
@@ -79,7 +80,7 @@ ENSAIOS = {
     "seletivo": "Para praticar a seleção antes do controlador, compare as três medições do exercício. O ensaio local Controle seletivo aplica seleção entre comandos e é discutido em Override.",
     "override": "Na Toolbox, abra Controle seletivo. Altere o limite de proteção e compare o rastreamento.",
     "tempo-morto": "Na Toolbox, abra Preditor de Smith e repita o ensaio com atrasos diferentes.",
-    "inferencial": "Na Toolbox, abra Observador de estados. Varie o erro inicial e acompanhe a convergência.",
+    "inferencial": "Na Toolbox, abra Controle inferencial. Varie o atraso do laudo e o desvio do termômetro para medir o efeito sobre a estimativa e a malha.",
     "adaptativo": "Na Toolbox, abra Modelar tanque cônico. Gere duas linearizações em níveis iniciais diferentes.",
     "alocacao-polos": "Na Toolbox, abra Alocação de polos e varie a velocidade desejada.",
     "servomecanismo": "Na Toolbox, abra Controle LQI e compare a atuação para diferentes resistências no circuito RLC.",
@@ -92,6 +93,14 @@ ENSAIOS = {
     "mpc-economico": "Use o ensaio MPC como referência regulatória. Proponha um custo econômico adicional e justifique suas unidades.",
 }
 OUTROS_MATERIAIS = {
+    "feedforward": [("Compressor e válvula de reciclo, Fig. 2 de Yang et al. (2018)",
+                     BLOB+"estrategias/02_antecipacao/assets/processo.png")],
+    "razao": [("Forno de reaquecimento, Fig. 2 de Teixeira, Jota e Teixeira (2007)",
+               BLOB+"estrategias/03_razao_limites_cruzados/assets/processo.png")],
+    "faixa-dividida": [("Recursos de aquecimento, Fig. 1 de Luna et al. (2024)",
+                       BLOB+"estrategias/04_split_range/assets/divisor.png")],
+    "override": [("Módulo de vazão e nível, Fig. 2 de Silva e Jesus (2019)",
+                  BLOB+"estrategias/05_controle_seletivo/imagens/processo.png")],
     "otimizacao": [("Convex Optimization, de Boyd e Vandenberghe", "https://web.stanford.edu/~boyd/cvxbook/")],
     "tempo-morto": [("Ensaios de controle em Python", BLOB+"toolbox-controle/controle.py")],
     "inferencial": [("Ensaio de observação em Python", BLOB+"toolbox-controle/controle.py")],
@@ -419,13 +428,13 @@ CELULAS_DAS_FIGURAS = {
 }
 
 
-def publicar_figura_de_ensaio(slug, ensaio):
+def publicar_figura_de_ensaio(slug, imagem, celula_id):
     caderno = json.loads((DOCS / PASTA_NOTEBOOKS / f"{slug}.ipynb").read_text(encoding="utf-8"))
-    celula = next(c for c in caderno["cells"] if c.get("id") == CELULAS_DAS_FIGURAS[slug])
+    celula = next(c for c in caderno["cells"] if c.get("id") == celula_id)
     png = next(o["data"]["image/png"] for o in celula.get("outputs", []) if "image/png" in o.get("data", {}))
     pasta = DOCS / "assuntos/figuras"
     pasta.mkdir(exist_ok=True)
-    (pasta / ensaio["imagem"]).write_bytes(b64decode("".join(png)))
+    (pasta / imagem).write_bytes(b64decode("".join(png)))
 
 
 def mostrar_ensaio(ensaio):
@@ -505,6 +514,9 @@ def roteiro(item, itens):
         secoes.insert(2, ("laboratorio-antecipacao", "Ensaio do compressor", LABORATORIO_ANTECIPACAO))
         chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle por antecipação">' + chamada
                    + '<a class="assunto-caso-link" href="#laboratorio-antecipacao">Ver ensaio</a></nav>')
+    if slug != "cascata":
+        pratica_local = '<a href="../guia-zip.html">Usar a toolbox local</a>' if ensaio else ""
+        chamada += f'<div class="assunto-acoes-leitura">{pratica_local}<a href="../notebooks.html#notebook-{slug}">Ver notebook</a></div>'
     atalhos = "".join(f'<a href="#{ancora}">{escape(rotulo)}</a>' for ancora, rotulo, _ in secoes)
     secoes_html = "".join(html for _, _, html in secoes)
     conteudo = f"""
@@ -553,7 +565,8 @@ def indice(itens):
     conteudo = f"""
     <header class="faixa-interna faixa-biblioteca"><div class="largura largura-interna destaque-interno">
       <div><h1>Biblioteca de controle</h1><p>{len(itens)} assuntos com aplicações, exercícios resolvidos e referências para aprofundar.</p>
-        <a class="botao" href="../notebooks.html">Ver notebooks de controle</a></div>
+        <div class="guia-download-acoes"><a class="botao" href="../notebooks.html">Ver notebooks de controle</a>
+        <a href="../plantas.html">Plantas do Simulink em Python</a></div></div>
       <figure class="foto-interna"><img src="../plantas/destilacao-montreal-mobile.webp" width="610" height="405" alt="Torres de destilação de uma refinaria em Montreal"><figcaption>Montreal · <a href="https://commons.wikimedia.org/wiki/File:Shell_Montreal_East_Refinery.jpg">Fredoues / Wikimedia Commons</a></figcaption></figure>
     </div></header>
     <div class="miolo-interno largura largura-interna">
@@ -591,14 +604,16 @@ def catalogo_notebooks(itens):
         )
         secoes.append(f'<section class="modulo" id="modulo-{grupo}"><div>'
                       f'<h2>{escape(nome)}</h2><p>{escape(descricao)}</p></div><ul>{linhas}</ul></section>')
-    extras = "".join(linha(slug, titulo, resumo)
+    destinos = {"identificacao-sistemas": "plantas.html#identificacao",
+                "planta-protec": "plantas.html#cobertura", "protec-reator-trocador": "plantas.html#reator"}
+    extras = "".join(linha(slug, titulo, resumo, destinos[slug])
                      for slug, (titulo, resumo) in NOTEBOOKS_COMPLEMENTARES.items())
     navegacao = "".join(f'<a href="#modulo-{i}">{escape(dados[0])}</a>' for i, dados in MODULOS.items())
     conteudo = f"""
     <header class="faixa-interna faixa-guia"><div class="largura largura-interna">
       <nav class="trilha" aria-label="Localização"><a href="assuntos/">Biblioteca</a></nav>
       <h1>Notebooks de controle</h1>
-      <p>Um caderno para cada um dos {len(itens)} assuntos da biblioteca, com dois estudos de planta adicionais.</p>
+      <p>Um caderno para cada um dos {len(itens)} assuntos da biblioteca, com {len(NOTEBOOKS_COMPLEMENTARES)} estudos de planta adicionais.</p>
       <div class="guia-download-acoes"><a class="botao" href="{ZIP_NOTEBOOKS}" download>Baixar coleção em ZIP</a>
         <a href="{TREE}docs/{PASTA_NOTEBOOKS}">Ver arquivos no GitHub</a></div>
     </div></header>
@@ -607,12 +622,84 @@ def catalogo_notebooks(itens):
       <nav class="modulos-nav" aria-label="Módulos de notebooks">{navegacao}<a href="#complementos">Complementos</a></nav>
       {"".join(secoes)}
       <section class="modulo" id="complementos">
-        <div><h2>Identificação e PROTEC</h2><p>Dois casos baseados nos modelos e dados do acervo.</p></div>
+        <div><h2>Identificação e PROTEC</h2><p>Ensaios baseados nos modelos e dados do acervo.</p></div>
         <ul>{extras}</ul>
       </section>
       <p><a href="{BLOB}estudos/origem-notebooks.md">Arquivos de origem e cobertura dos notebooks</a></p>
     </div>"""
     return pagina("Notebooks de controle", "./", conteudo, "assuntos")
+
+
+def plantas_em_python():
+    cobertura = [
+        ("tanque_cascata.mdl", "Cascata", "assuntos/cascata.html", "Estudo da estratégia com modelo próprio. O diagrama do acervo permanece como referência."),
+        ("tanque_feedforward.mdl", "Antecipação", "assuntos/feedforward.html", "Estudo da estratégia com o compressor. Para o tanque aquecido, veja a comparação MPC com e sem carga medida."),
+        ("Preditor_Smith.mdl", "Tempo morto", "assuntos/tempo-morto.html", "Modelo reduzido com atraso e ensaio de erro de predição."),
+        ("tanque.slx", "Controle por restrições", "assuntos/override.html", "Reimplementação do misturador e dos seletores no estudo de nível."),
+        ("conico.slx", "Tanque cônico", "assuntos/adaptativo.html", "Equação hidráulica, linearização local e ensaio de ganho escalonado."),
+        ("FK_circuitoRC.slx", "Circuito RC", "assuntos/inferencial.html", "Circuito RC e filtro de Kalman no notebook. O aplicativo inclui um ensaio de estimativa de concentração."),
+        ("sim_tanque.mdl (duas cópias no acervo)", "Tanque aquecido multivariável", "assuntos/multivariavel.html", "Balanços do tanque, modelo em espaço de estados e comparação de regimes em Python."),
+        ("sim_tanque_MPC.mdl", "MPC do tanque aquecido", "assuntos/mpc-visao-geral.html", "Planta não linear e controle com horizonte móvel. O bloco proprietário de MPC é representado por um controlador em Python."),
+        ("sim_tanque_teste.mdl", "Tanque de identificação", "#identificacao", "Conversão do diagrama e da função do tanque. O projeto inclui regressões com dados de referência."),
+        ("planta_PROTEC_fornalha_LC.mdl", "Fornalha e limite cruzado", "assuntos/razao.html", "Modelo reduzido da lógica de seleção de ar e combustível."),
+        ("planta_PROTEC.mdl", "PROTEC", "#reator", "Tanque de carga no notebook, reator e trocador em Python na toolbox e no notebook. A rede acoplada e os demais subsistemas ainda estão em aberto."),
+    ]
+    linhas = "".join(
+        f'<tr><th scope="row"><code>{escape(arquivo)}</code></th>'
+        f'<td><a href="{url}">{escape(titulo)}</a></td><td>{escape(situacao)}</td></tr>'
+        for arquivo, titulo, url, situacao in cobertura
+    )
+    notebook = acoes_notebook("protec-reator-trocador", "./")
+    conteudo = f"""
+    <header class="faixa-interna faixa-guia faixa-plantas"><div class="largura largura-interna">
+      <nav class="trilha" aria-label="Localização"><a href="assuntos/">Biblioteca</a></nav>
+      <h1>Plantas do Simulink em Python</h1>
+      <p>Abra o notebook para refazer os balanços ou instale a toolbox para variar as entradas e exportar as curvas do ensaio.</p>
+      <div class="guia-download-acoes">
+        <a class="botao" href="guia-zip.html">Instalar a toolbox</a><a href="#cobertura">Consultar cobertura</a>
+        <button class="botao neutro" type="button" data-imprimir hidden>Imprimir ou salvar em PDF</button>
+      </div>
+    </div></header>
+    <div class="miolo-interno largura largura-interna plantas-leitura">
+      <section class="planta-caso" id="reator">
+        <div><h2>Reator contínuo da PROTEC</h2>
+          <p>Suba ou reduza a dosagem de catalisador. O modelo acompanha nível, concentrações de reagente, produto e inerte e temperaturas do reator e da camisa. Vazões iguais mantêm o nível em 1 m.</p>
+          <p>Um aumento de 30% no catalisador elevou B em 0,200 kmol/m³ e reduziu a temperatura do reator em 6,81 °C ao fim de 20 min. O sinal do termo de reação no balanço de energia produz esse resfriamento.</p>
+          <p>Na toolbox, abra <strong>Modelos e análise → Reator contínuo da PROTEC</strong>.</p>
+        </div>
+        <figure><img src="assuntos/figuras/protec-reator.png" width="1276" height="485" alt="Com degrau positivo de catalisador, B aumenta e a temperatura cai. Com degrau negativo, os sentidos se invertem.">
+          <figcaption>Curvas do notebook. Equações de <code>CSTR_sedo.m</code>, área 400 da planta PROTEC, de Ricardo de Araujo Kalid. <a href="assuntos/figuras/protec-reator.png">Ampliar gráfico</a></figcaption></figure>
+      </section>
+      <section class="planta-caso" id="trocador">
+        <div><h2>Trocador em contracorrente</h2>
+          <p>São 24 estados: oito temperaturas no tubo, oito no casco e oito na parede do tubo. O modelo acompanha o calor que sai do fluido no tubo, passa pela parede e chega ao casco.</p>
+          <p>Com o degrau de +15 °C na entrada do tubo, aos 500 s a saída do tubo subiu 0,378 °C e a do casco, 14,104 °C. O casco tem menor taxa de capacidade térmica e sua saída fica próxima à entrada quente.</p>
+          <p>Na toolbox, abra <strong>Modelos e análise → Trocador de calor da PROTEC</strong>.</p>
+        </div>
+        <figure><img src="assuntos/figuras/protec-trocador.png" width="1276" height="485" alt="Variações opostas nas saídas do tubo e do casco para degraus de mais e menos 15 graus.">
+          <figcaption>Curvas do notebook. Equações de <code>TROCADOR_sedo.m</code>, área 200 da planta PROTEC, de Ricardo de Araujo Kalid. <a href="assuntos/figuras/protec-trocador.png">Ampliar gráfico</a></figcaption></figure>
+      </section>
+      <section class="planta-validacao" id="verificacao"><h2>Como os ensaios foram conferidos</h2>
+        <p>Os equilíbrios foram conferidos pelas derivadas. O ensaio do reator verifica o balanço de espécies. O do trocador testa a conservação de energia entre tubo, metal e casco sem escoamento e a simetria dos degraus para vazões fixas.</p>
+        <p>Também comparamos as derivadas das versões nativas com as duas S-functions traduzidas automaticamente, no estado de equilíbrio e com o vetor de estado em ±5%. A maior diferença numérica entre os dois cálculos em Python foi inferior a 2 × 10⁻¹⁵. O notebook registra as condições de contorno. A comparação das trajetórias com o Simulink depende de repetir as mesmas entradas e estados iniciais no ambiente original.</p>
+        {notebook}<p><a href="{BLOB}toolbox-controle/plantas_protec.py">Ver a implementação em Python</a>
+        · <a href="{BLOB}estudos/conferir_protec.py">Ver o código de comparação das derivadas</a></p>
+      </section>
+      <section id="identificacao"><h2>Exemplo de conversão de um diagrama</h2>
+        <p>O ensaio de identificação usa <code>sim_tanque_teste.mdl</code> e o balanço do tanque do arquivo <code>tanque.m</code>. O material inclui a tradução da S-function, o registro das saídas e o procedimento de comparação com curvas MATLAB.</p>
+        <p><a href="{BLOB}toolbox-controle/ensaios/identificacao/LEIA-ME.md">Ver o procedimento e o material de origem</a></p>
+      </section>
+      <section id="cobertura"><h2>Cobertura do acervo Simulink</h2>
+        <p>O pacote contém 12 arquivos principais <code>.mdl</code> ou <code>.slx</code>, agrupados abaixo por nome. A tabela indica qual caso cada arquivo originou e o que já roda em Python. Arquivos de compatibilidade e cache ficam fora dessa contagem.</p>
+        <div class="planta-tabela" data-regiao-tabela aria-label="Cobertura dos diagramas do acervo"><table>
+        <thead><tr><th>Arquivo de origem</th><th>Estudo</th><th>Cobertura em Python</th></tr></thead>
+        <tbody>{linhas}</tbody></table></div>
+        <p><a href="{BLOB}estudos/origem-notebooks.md">Ver também a relação dos scripts MATLAB com os notebooks</a>.</p>
+      </section>
+    </div>"""
+    return pagina("Plantas do Simulink em Python", "./", conteudo, "assuntos",
+                  '<script type="module" src="leitura.js?v=plantas1"></script>',
+                  '  <link rel="stylesheet" href="assuntos.css?v=plantas1">\n')
 
 
 def exemplo_alocacao():
@@ -679,7 +766,8 @@ def ferramentas():
     conteudo = f"""
     <header class="faixa-interna faixa-ferramentas"><div class="largura largura-interna destaque-interno">
       <div><h1>Ferramentas em ação</h1><p>Compare o código de alocação de polos em MATLAB e Python e veja os resultados do ensaio de controle preditivo.</p>
-      <a class="botao" href="guia-zip.html">Abrir o guia do ZIP</a></div>
+      <div class="guia-download-acoes"><a class="botao" href="guia-zip.html">Abrir o guia do ZIP</a>
+      <a href="plantas.html">Ver plantas em Python</a></div></div>
       <figure class="foto-interna"><img src="plantas/port-arthur-mobile.webp" width="720" height="490" alt="Torres e equipamentos iluminados da refinaria de Port Arthur"><figcaption>Port Arthur · <a href="https://commons.wikimedia.org/wiki/File:Industrial-720706_640.jpg">Carol M. Highsmith / Library of Congress</a></figcaption></figure>
     </div></header>
     <div class="miolo-interno largura largura-interna">
@@ -712,7 +800,8 @@ def fluxo_inicio():
             </section>
             <section class="fluxo-painel" id="fluxo-simular" aria-label="Simular">
               <div><h3>Compare estratégias na mesma planta</h3><p>Na toolbox local, ajuste os parâmetros, compare as respostas e baixe os dados. O exemplo ao lado mostra o efeito da antecipação no MPC.</p>
-                <a href="ferramentas.html#demo-simular">Ver o exemplo e os dados de MPC</a></div>
+                <a href="ferramentas.html#demo-simular">Ver o exemplo e os dados de MPC</a>
+                <a href="plantas.html">Ver plantas Simulink implementadas em Python</a></div>
               <figure class="fluxo-curva"><img src="marca/previa-mpc.png" width="900" height="300" loading="lazy" alt="Curvas de temperatura com e sem feedforward no ensaio de MPC"><figcaption>Temperatura (°C) ao longo do tempo (min).</figcaption></figure>
             </section>
             <section class="fluxo-painel" id="fluxo-diagramar" aria-label="Diagramar">
@@ -873,7 +962,7 @@ def inicio(itens):
         <div class="recursos-links" id="materiais">
           <h3>Biblioteca e materiais</h3>
           <p>{len(itens)} assuntos, das estratégias clássicas ao controle preditivo.</p>
-          <ul>{links([("Explorar biblioteca", "assuntos/"), ("Notebooks por assunto", "notebooks.html"),
+          <ul>{links([("Explorar biblioteca", "assuntos/"), ("Notebooks por assunto", "notebooks.html"), ("Plantas do Simulink em Python", "plantas.html"),
             ("Notebook integrado para Jupyter ou Colab", "downloads/Estudos-ENGF96.ipynb"), ("Dados e materiais de identificação", TREE+"materiais_comuns"),
             ("Manual do CntrlBench", BLOB+"toolbox-controle/LEIA-ME.md"), PROGRAMA])}</ul>
         </div>
@@ -924,6 +1013,9 @@ def main():
     (DOCS/"maker.html").write_text(maker(), encoding="utf-8", newline="\n")
     (DOCS/"guia-zip.html").write_text(guia_zip(), encoding="utf-8", newline="\n")
     (DOCS/"notebooks.html").write_text(catalogo_notebooks(itens), encoding="utf-8", newline="\n")
+    (DOCS/"plantas.html").write_text(plantas_em_python(), encoding="utf-8", newline="\n")
+    for unidade in ("reator", "trocador"):
+        publicar_figura_de_ensaio("protec-reator-trocador", f"protec-{unidade}.png", f"protec-{unidade}-figura")
     copyfile(RAIZ/"toolbox-controle/site/diagramas.js", DOCS/"maker-core.js")
     for nome in ("maker-matematica.js", "maker-matematica.LICENSE.txt",
                  "antecipacao.js", "antecipacao-dados.js", "antecipacao.css"):
@@ -931,7 +1023,7 @@ def main():
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
     for item in itens:
         if ensaio := item["conteudo"].get("ensaio_publico"):
-            publicar_figura_de_ensaio(item["slug"], ensaio)
+            publicar_figura_de_ensaio(item["slug"], ensaio["imagem"], CELULAS_DAS_FIGURAS[item["slug"]])
         # Preserva conteúdo e navegação da página de cascata.
         vizinhanca = itens_legados if item["slug"] == "cascata" else itens
         (pasta/f'{item["slug"]}.html').write_text(roteiro(item, vizinhanca), encoding="utf-8", newline="\n")
@@ -943,6 +1035,7 @@ def main():
         {"titulo": "Instalar o CntrlBench", "grupo": "Instalação", "url": "index.html#instalacao"},
         {"titulo": "Guia do ZIP do CntrlBench", "grupo": "Instalação", "url": "guia-zip.html", "termos": "manual abrir extrair conversor diagnóstico cobertura"},
         {"titulo": "Notebooks de controle", "grupo": "Biblioteca", "url": "notebooks.html", "termos": "jupyter colab matlab python simulação baixar"},
+        {"titulo": "Plantas do Simulink em Python", "grupo": "Biblioteca", "url": "plantas.html", "termos": "PROTEC reator CSTR trocador modelos diagramas mdl slx"},
     ]
     indice_busca.extend({
         "titulo": item["titulo"], "grupo": MODULOS[item["grupo"]][0],

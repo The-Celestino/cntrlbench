@@ -52,6 +52,37 @@ class Expressoes(unittest.TestCase):
 
 
 class Simulacao(unittest.TestCase):
+    def test_sistema_externo_em_slx_e_mdl_opc(self):
+        partes = {
+            "simulink/blockdiagram.xml": '<ModelInformation><Model><System Ref="system_root"/></Model></ModelInformation>',
+            "simulink/systems/system_root.xml": (
+                '<System><Block BlockType="Constant" Name="Fonte" SID="1"/>'
+                '<Block BlockType="ToWorkspace" Name="Registro" SID="2">'
+                '<P Name="VariableName">y</P><P Name="SaveFormat">Array</P></Block>'
+                '<Line><P Name="Src">1#out:1</P><P Name="Dst">2#in:1</P></Line></System>'
+            ),
+            "simulink/bddefaults.xml": (
+                '<BlockDiagramDefaults><BlockParameterDefaults><Block BlockType="Constant">'
+                '<P Name="Value">4</P></Block></BlockParameterDefaults></BlockDiagramDefaults>'
+            ),
+        }
+        memoria = io.BytesIO()
+        with ZipFile(memoria, "w") as arquivo:
+            for nome, dados in partes.items():
+                arquivo.writestr(nome, dados)
+        texto = "__MWOPC_PACKAGE_BEGIN__ R2025b\n" + "".join(
+            f"__MWOPC_PART_BEGIN__ /{nome}\n{dados}\n" for nome, dados in partes.items()
+        ) + "__MWOPC_PACKAGE_END__\n"
+        for nome, dados in [("modelo.slx", memoria.getvalue()), ("modelo.mdl", texto.encode())]:
+            with self.subTest(nome=nome):
+                modelo = sl.carregar(dados, nome)
+                self.assertEqual(modelo.ligacoes, [("Fonte", 1, "Registro", 1)])
+                self.assertEqual(modelo.blocos["Fonte"].p("Value"), "4")
+                np.testing.assert_array_equal(sl.simular(modelo)["y"], 4)
+
+    def test_sistema_vazio_nao_recebe_parecer_de_conversao(self):
+        self.assertRegex(sl.verificar(sl.carregar(mdl([], [])))[0], "não tem blocos")
+
     def test_integrador_ganho_e_registro(self):
         modelo = sl.carregar(mdl(
             [("Constant", "C", {"Value": "a"}), ("Gain", "G", {"Gain": "3"}),
@@ -95,6 +126,29 @@ class Simulacao(unittest.TestCase):
 
 
 class ConversaoComDiagrama(unittest.TestCase):
+    def test_projeto_tenta_diagramas_independentes_e_preserva_homonimos(self):
+        memoria = io.BytesIO()
+        with ZipFile(memoria, "w") as arquivo:
+            for pasta, valor in [("a", "2"), ("b", "4")]:
+                arquivo.writestr(f"{pasta}/planta.mdl", mdl(
+                    [("Constant", "C", {"Value": valor}),
+                     ("ToWorkspace", "W", {"VariableName": "y", **REGISTRO})],
+                    [("C", 1, "W", 1)]))
+            arquivo.writestr("invalido.mdl", b"sem diagrama")
+            arquivo.writestr("sem_equivalente.mdl", mdl([("Fcn", "G", {})], []))
+        relatorio, programas = montar_projeto("caso.zip", memoria.getvalue())
+        self.assertEqual(relatorio["resumo"]["diagramas_simulados"], 2)
+        self.assertEqual(relatorio["resumo"]["fontes_bloqueadas"], 2)
+        self.assertEqual({n for n in programas if n.endswith(".mdl")}, {"planta.mdl", "planta_2.mdl"})
+        codigo = programas["caso.py"]
+        with tempfile.TemporaryDirectory() as pasta:
+            for nome in ("planta.mdl", "planta_2.mdl"):
+                Path(pasta, nome).write_bytes(programas[nome])
+            escopo = {"__file__": str(Path(pasta, "caso.py")), "__name__": "caso"}
+            exec(compile(codigo, "caso.py", "exec"), escopo)
+            np.testing.assert_array_equal(escopo["simular_planta"]()["y"], 2)
+            np.testing.assert_array_equal(escopo["simular_planta_2"]()["y"], 4)
+
     def test_diagrama_sem_cobertura_bloqueia_com_motivo(self):
         memoria = io.BytesIO()
         with ZipFile(memoria, "w") as arquivo:

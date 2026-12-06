@@ -79,6 +79,10 @@ def simular(dados):
         from modelagem import simular_tanque_conico
 
         return simular_tanque_conico(parametros)
+    if ferramenta in {"reator_protec", "trocador_protec"}:
+        from plantas_protec import simular as simular_protec
+
+        return simular_protec(ferramenta, parametros)
     from controle import simular as simular_controle
 
     return simular_controle(ferramenta, parametros)

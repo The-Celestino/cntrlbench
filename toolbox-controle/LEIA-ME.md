@@ -38,6 +38,10 @@ No menu **Controle de processos**, abra **Controle em cascata**, **Razão e limi
 - **Razão e limite cruzado** calcula a vazão seguidora e demonstra o limite cruzado de ar e combustível. O ensaio **Controle seletivo** mostra a proteção com um atuador compartilhado (override).
 - **Faixa dividida** mostra a passagem entre aquecimento e resfriamento e o efeito de uma referência que excede a capacidade do atuador.
 
+### Plantas da PROTEC
+
+Em **Modelos e análise**, abra **Reator contínuo da PROTEC** ou **Trocador de calor da PROTEC**. Ajuste o degrau, execute o ensaio e use **Reproduzir** para acompanhar as curvas no tempo. Os parâmetros das equações vêm das S-functions das áreas 400 e 200. Os dois ensaios simulam as unidades isoladas em malha aberta e partem de equilíbrios calculados em Python. O [notebook e o mapa de cobertura](https://the-celestino.github.io/cntrlbench/plantas.html) mostram as hipóteses, os dados de entrada e as verificações.
+
 ### Padrão das páginas de ensaio
 
 1. Apresente o problema industrial, a variável controlada e quando usar a estratégia.
@@ -68,6 +72,8 @@ No menu **Controle de processos**, abra **Controle em cascata**, **Razão e limi
 Na auditoria inicial, antes da ampliação do conversor de identificação, a varredura abriu o ZIP principal, outros 11 ZIPs e seis RARs. Ao todo foram 120 registros, com 36 fontes MATLAB e 27 diagramas Simulink. O conversor gerou 32 módulos Python compiláveis. Na conferência local, 14 scripts executaram, 17 módulos de função foram importados e sete dessas funções também passaram em verificações de valores. O script `sim_simb.m` gerou código, mas falhou ao pedir coeficientes SISO com `tfdata(..., 'v')` para uma planta MIMO.
 
 Quatro fontes receberam diagnóstico de bloqueio. São o script de identificação dependente de sinais do Simulink e da System Identification Toolbox, duas cópias da inicialização PROTEC que exigem carga de workspace e structs e um script de configuração que depende de recursos da MPC Toolbox. O guia e o relatório registram essas condições para orientar os próximos portes.
+
+Na execução mais recente sobre o ZIP completo, foram geradas traduções para 33 das 36 fontes MATLAB. Entre os 14 diagramas selecionados para conversão, um gerou um ensaio Python e 13 receberam diagnósticos por bloco ou dependência. O total inclui alguns arquivos de compatibilidade para os quais o contêiner não tem um original no mesmo caminho. O resultado indica geração de código. As verificações dos modelos isolados estão na [página das plantas](https://the-celestino.github.io/cntrlbench/plantas.html#verificacao).
 
 ## Executar o motor por terminal
 

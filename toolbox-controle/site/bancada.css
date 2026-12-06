@@ -191,8 +191,10 @@ body.lateral-recolhida { --largura-nav: 70px; }
 }
 
 /* Controle inferencial */
-.inf-lab {min-width:0;padding:clamp(1rem,3vw,1.7rem);border:1px solid var(--regua-clara);border-radius:9px;background:#fff}
-.inf-lab h3 {margin-top:2rem}
+.inf-lab {min-width:0;max-width:69rem;padding:clamp(1rem,3vw,1.7rem);border:1px solid var(--regua-clara);border-radius:9px;background:#fff}
+.inf-lab h2 {font-size:clamp(1.32rem,2vw,1.7rem)}
+.inf-lab h3 {margin-top:1.55rem;font-size:clamp(1.08rem,1.6vw,1.26rem)}
+.inf-lab p {max-width:78ch}
 .inf-fields {display:flex;flex-wrap:wrap;gap:1rem;align-items:end;margin:1rem 0}
 .inf-fields label {display:grid;gap:.3rem;font-weight:600}
 .inf-fields label:has(input[type=checkbox]) {display:block}
@@ -201,7 +203,10 @@ body.lateral-recolhida { --largura-nav: 70px; }
 .inf-result,.inf-lab #inf-score,.inf-lab #inf-perf {padding:.8rem;border-left:3px solid #16716a;background:#edf6f5}
 .inf-scroll {overflow-x:auto}
 .inf-lab figure {margin:1rem 0;padding:.7rem;border:1px solid #c5d3d9;border-radius:.4rem}
-.inf-lab figure svg {width:100%;height:auto;display:block;min-width:290px}
+.inf-lab figure svg {width:100%;height:auto;display:block;min-width:0}
+.inf-lab #inf-open {max-width:46rem}
+.inf-comparacao {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+@media (max-width:1050px) { .inf-comparacao {grid-template-columns:minmax(0,1fr);max-width:46rem} }
 .inf-lab figcaption {color:#15344a;font-weight:600}
 .inf-key {display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-size:.86rem}
 .inf-key span {display:inline-flex;align-items:center;gap:.3rem}
@@ -214,3 +219,10 @@ body.lateral-recolhida { --largura-nav: 70px; }
 .inf-lab input[type=checkbox] {width:auto;min-height:auto;accent-color:var(--azul)}
 .inf-lab details {padding:.55rem .7rem;border:1px solid var(--regua-clara);border-radius:6px}
 .inf-lab summary {cursor:pointer;font-weight:650}
+
+.continuar-estudo,.contexto-planta {margin-block:1.4rem;padding:1rem 1.2rem;border-inline-start:3px solid var(--sinal);background:#e8f1f8}
+.continuar-estudo h2,.contexto-planta h2 {font-size:1.12rem;margin:0 0 .45rem}
+.continuar-estudo p,.contexto-planta p {max-width:72ch;margin:0 0 .5rem}
+.continuar-estudo a {display:inline-block;margin:.2rem 1rem .15rem 0}
+[data-pagina="reator_protec"] .cabecalho-pagina {--sinal:#08786c}
+[data-pagina="trocador_protec"] .cabecalho-pagina {--sinal:#986124}

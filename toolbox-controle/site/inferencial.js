@@ -83,7 +83,7 @@ export function montarInferencial(pai) {
     </details>
     <h3>3 · O que muda quando a estimativa controla a planta?</h3>
     <p>O objetivo é manter a concentração em 10%. O mesmo controlador tenta fazer isso de duas maneiras: usando o último laudo disponível ou a estimativa atual. Compare quanto a concentração se afasta de 10% em cada curva. O controlador não recebe diretamente o valor verdadeiro da simulação.</p>
-    <div id="inf-loop"></div><div id="inf-action"></div><p id="inf-perf"></p>
+    <div class="inf-comparacao"><div id="inf-loop"></div><div id="inf-action"></div></div><p id="inf-perf"></p>
     <details><summary>Hipóteses e unidades do modelo</summary>
       <p>O cálculo avança de minuto em minuto. A mudança no processo é de 1,8 ponto percentual e não é informada ao estimador. Os dois modos recebem a mesma mudança e o mesmo padrão de ruído do termômetro. Os campos da etapa 1 não alteram este cenário.</p>
       <p>Neste exemplo, o laboratório mede sem erro. Antes do primeiro laudo, o controle por laudo parte de 10%. Na avaliação da estimativa em malha aberta, os laudos alternam entre correção e validação. Na comparação em malha fechada, o controle por laudo usa todos os resultados liberados.</p>

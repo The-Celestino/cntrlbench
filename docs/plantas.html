@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3667">
+  <title>Plantas do Simulink em Python · CntrlBench</title>
+  <link rel="icon" type="image/png" href="./marca/cntrlbench-aba.png">
+  <link rel="stylesheet" href="./estilo.css?v=maker1">
+  <link rel="stylesheet" href="./internas.css?v=nivel1">
+  <link rel="stylesheet" href="./revisao.css?v=notebooks1">
+  <link rel="stylesheet" href="assuntos.css?v=plantas1">
+</head>
+<body class="pagina-interna">
+  <a class="pular" href="#conteudo">Ir ao conteúdo</a>
+  <header>
+    <div class="cabecalho largura">
+      <a class="marca-produto" href="./index.html"><img class="marca-sinal" src="./marca/cntrlbench.png" width="44" height="44" alt=""><span>CntrlBench</span></a>
+      <a class="vinculo-poli" href="https://eng.ufba.br/"><img class="poli" src="./marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
+    </div>
+    <nav class="menu menu-maker" aria-label="Navegação principal"><div class="largura">
+      <a href="./ferramentas.html">Ferramentas</a>
+      <a href="./maker.html">Maker</a>
+      <a href="./assuntos/" aria-current="page">Biblioteca</a>
+      <a href="./index.html#materiais">Materiais</a>
+      <button type="button" class="menu-busca" data-buscar hidden>Buscar <kbd>Ctrl K</kbd></button>
+    </div></nav>
+  </header>
+  <main id="conteudo">
+
+    <header class="faixa-interna faixa-guia faixa-plantas"><div class="largura largura-interna">
+      <nav class="trilha" aria-label="Localização"><a href="assuntos/">Biblioteca</a></nav>
+      <h1>Plantas do Simulink em Python</h1>
+      <p>Abra o notebook para refazer os balanços ou instale a toolbox para variar as entradas e exportar as curvas do ensaio.</p>
+      <div class="guia-download-acoes">
+        <a class="botao" href="guia-zip.html">Instalar a toolbox</a><a href="#cobertura">Consultar cobertura</a>
+        <button class="botao neutro" type="button" data-imprimir hidden>Imprimir ou salvar em PDF</button>
+      </div>
+    </div></header>
+    <div class="miolo-interno largura largura-interna plantas-leitura">
+      <section class="planta-caso" id="reator">
+        <div><h2>Reator contínuo da PROTEC</h2>
+          <p>Suba ou reduza a dosagem de catalisador. O modelo acompanha nível, concentrações de reagente, produto e inerte e temperaturas do reator e da camisa. Vazões iguais mantêm o nível em 1 m.</p>
+          <p>Um aumento de 30% no catalisador elevou B em 0,200 kmol/m³ e reduziu a temperatura do reator em 6,81 °C ao fim de 20 min. O sinal do termo de reação no balanço de energia produz esse resfriamento.</p>
+          <p>Na toolbox, abra <strong>Modelos e análise → Reator contínuo da PROTEC</strong>.</p>
+        </div>
+        <figure><img src="assuntos/figuras/protec-reator.png" width="1276" height="485" alt="Com degrau positivo de catalisador, B aumenta e a temperatura cai. Com degrau negativo, os sentidos se invertem.">
+          <figcaption>Curvas do notebook. Equações de <code>CSTR_sedo.m</code>, área 400 da planta PROTEC, de Ricardo de Araujo Kalid. <a href="assuntos/figuras/protec-reator.png">Ampliar gráfico</a></figcaption></figure>
+      </section>
+      <section class="planta-caso" id="trocador">
+        <div><h2>Trocador em contracorrente</h2>
+          <p>São 24 estados: oito temperaturas no tubo, oito no casco e oito na parede do tubo. O modelo acompanha o calor que sai do fluido no tubo, passa pela parede e chega ao casco.</p>
+          <p>Com o degrau de +15 °C na entrada do tubo, aos 500 s a saída do tubo subiu 0,378 °C e a do casco, 14,104 °C. O casco tem menor taxa de capacidade térmica e sua saída fica próxima à entrada quente.</p>
+          <p>Na toolbox, abra <strong>Modelos e análise → Trocador de calor da PROTEC</strong>.</p>
+        </div>
+        <figure><img src="assuntos/figuras/protec-trocador.png" width="1276" height="485" alt="Variações opostas nas saídas do tubo e do casco para degraus de mais e menos 15 graus.">
+          <figcaption>Curvas do notebook. Equações de <code>TROCADOR_sedo.m</code>, área 200 da planta PROTEC, de Ricardo de Araujo Kalid. <a href="assuntos/figuras/protec-trocador.png">Ampliar gráfico</a></figcaption></figure>
+      </section>
+      <section class="planta-validacao" id="verificacao"><h2>Como os ensaios foram conferidos</h2>
+        <p>Os equilíbrios foram conferidos pelas derivadas. O ensaio do reator verifica o balanço de espécies. O do trocador testa a conservação de energia entre tubo, metal e casco sem escoamento e a simetria dos degraus para vazões fixas.</p>
+        <p>Também comparamos as derivadas das versões nativas com as duas S-functions traduzidas automaticamente, no estado de equilíbrio e com o vetor de estado em ±5%. A maior diferença numérica entre os dois cálculos em Python foi inferior a 2 × 10⁻¹⁵. O notebook registra as condições de contorno. A comparação das trajetórias com o Simulink depende de repetir as mesmas entradas e estados iniciais no ambiente original.</p>
+        <div class="notebook-acoes"><a href="./downloads/notebooks/protec-reator-trocador.ipynb" download>Baixar notebook</a><a href="https://colab.research.google.com/github/The-Celestino/cntrlbench/blob/main/docs/downloads/notebooks/protec-reator-trocador.ipynb">Abrir no Colab</a></div><p><a href="https://github.com/The-Celestino/cntrlbench/blob/main/toolbox-controle/plantas_protec.py">Ver a implementação em Python</a>
+        · <a href="https://github.com/The-Celestino/cntrlbench/blob/main/estudos/conferir_protec.py">Ver o código de comparação das derivadas</a></p>
+      </section>
+      <section id="identificacao"><h2>Exemplo de conversão de um diagrama</h2>
+        <p>O ensaio de identificação usa <code>sim_tanque_teste.mdl</code> e o balanço do tanque do arquivo <code>tanque.m</code>. O material inclui a tradução da S-function, o registro das saídas e o procedimento de comparação com curvas MATLAB.</p>
+        <p><a href="https://github.com/The-Celestino/cntrlbench/blob/main/toolbox-controle/ensaios/identificacao/LEIA-ME.md">Ver o procedimento e o material de origem</a></p>
+      </section>
+      <section id="cobertura"><h2>Cobertura do acervo Simulink</h2>
+        <p>O pacote contém 12 arquivos principais <code>.mdl</code> ou <code>.slx</code>, agrupados abaixo por nome. A tabela indica qual caso cada arquivo originou e o que já roda em Python. Arquivos de compatibilidade e cache ficam fora dessa contagem.</p>
+        <div class="planta-tabela" data-regiao-tabela aria-label="Cobertura dos diagramas do acervo"><table>
+        <thead><tr><th>Arquivo de origem</th><th>Estudo</th><th>Cobertura em Python</th></tr></thead>
+        <tbody><tr><th scope="row"><code>tanque_cascata.mdl</code></th><td><a href="assuntos/cascata.html">Cascata</a></td><td>Estudo da estratégia com modelo próprio. O diagrama do acervo permanece como referência.</td></tr><tr><th scope="row"><code>tanque_feedforward.mdl</code></th><td><a href="assuntos/feedforward.html">Antecipação</a></td><td>Estudo da estratégia com o compressor. Para o tanque aquecido, veja a comparação MPC com e sem carga medida.</td></tr><tr><th scope="row"><code>Preditor_Smith.mdl</code></th><td><a href="assuntos/tempo-morto.html">Tempo morto</a></td><td>Modelo reduzido com atraso e ensaio de erro de predição.</td></tr><tr><th scope="row"><code>tanque.slx</code></th><td><a href="assuntos/override.html">Controle por restrições</a></td><td>Reimplementação do misturador e dos seletores no estudo de nível.</td></tr><tr><th scope="row"><code>conico.slx</code></th><td><a href="assuntos/adaptativo.html">Tanque cônico</a></td><td>Equação hidráulica, linearização local e ensaio de ganho escalonado.</td></tr><tr><th scope="row"><code>FK_circuitoRC.slx</code></th><td><a href="assuntos/inferencial.html">Circuito RC</a></td><td>Circuito RC e filtro de Kalman no notebook. O aplicativo inclui um ensaio de estimativa de concentração.</td></tr><tr><th scope="row"><code>sim_tanque.mdl (duas cópias no acervo)</code></th><td><a href="assuntos/multivariavel.html">Tanque aquecido multivariável</a></td><td>Balanços do tanque, modelo em espaço de estados e comparação de regimes em Python.</td></tr><tr><th scope="row"><code>sim_tanque_MPC.mdl</code></th><td><a href="assuntos/mpc-visao-geral.html">MPC do tanque aquecido</a></td><td>Planta não linear e controle com horizonte móvel. O bloco proprietário de MPC é representado por um controlador em Python.</td></tr><tr><th scope="row"><code>sim_tanque_teste.mdl</code></th><td><a href="#identificacao">Tanque de identificação</a></td><td>Conversão do diagrama e da função do tanque. O projeto inclui regressões com dados de referência.</td></tr><tr><th scope="row"><code>planta_PROTEC_fornalha_LC.mdl</code></th><td><a href="assuntos/razao.html">Fornalha e limite cruzado</a></td><td>Modelo reduzido da lógica de seleção de ar e combustível.</td></tr><tr><th scope="row"><code>planta_PROTEC.mdl</code></th><td><a href="#reator">PROTEC</a></td><td>Tanque de carga no notebook, reator e trocador em Python na toolbox e no notebook. A rede acoplada e os demais subsistemas ainda estão em aberto.</td></tr></tbody></table></div>
+        <p><a href="https://github.com/The-Celestino/cntrlbench/blob/main/estudos/origem-notebooks.md">Ver também a relação dos scripts MATLAB com os notebooks</a>.</p>
+      </section>
+    </div>
+  </main>
+  <footer><div class="largura rodape">
+    <a href="https://www.ufba.br/"><img src="./marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
+    <a href="./guia-zip.html">Guia do ZIP</a>
+    <a href="https://github.com/The-Celestino/cntrlbench">GitHub</a>
+    <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
+  </div></footer>
+  <dialog class="busca-rapida" aria-labelledby="titulo-busca" data-raiz="./">
+    <form method="dialog" class="busca-rapida-cabecalho">
+      <h2 id="titulo-busca">Buscar no CntrlBench</h2>
+      <button class="botao neutro compacto" type="submit">Fechar</button>
+    </form>
+    <label for="pesquisa-geral">Assunto ou ferramenta</label>
+    <input id="pesquisa-geral" type="search" placeholder="Ex.: MPC, cascata ou converter MATLAB" autocomplete="off">
+    <p class="busca-contagem" role="status"></p>
+    <ul class="busca-resultados"></ul>
+  </dialog>
+  <script type="module" src="./busca-rapida.js"></script>
+<script type="module" src="leitura.js?v=plantas1"></script>
+</body>
+</html>

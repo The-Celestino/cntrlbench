@@ -5,7 +5,7 @@ let quadro = 0;
 function acompanhar() {
   let selecionada = 0;
   for (let i = 0; i < secoes.length; i++) {
-    if (secoes[i].getBoundingClientRect().top <= 100) selecionada = i;
+    if (secoes[i]?.getBoundingClientRect().top <= 100) selecionada = i;
   }
   sumario.forEach((link, indice) => {
     if (selecionada === indice) link.setAttribute("aria-current", "location");
@@ -66,6 +66,31 @@ window.addEventListener("hashchange", abrirAnexo);
 window.addEventListener("resize", identificarRolagem);
 abrirAnexo();
 identificarRolagem();
+
+const abrirImpressao = () => window.print();
+let imprimir = document.querySelector("[data-imprimir]");
+const acoesEstudo = document.querySelector(".assunto-chamada");
+if (!imprimir && acoesEstudo) {
+  imprimir = document.createElement("button");
+  imprimir.type = "button";
+  imprimir.className = "assunto-imprimir";
+  imprimir.setAttribute("data-imprimir", "");
+  imprimir.textContent = "Imprimir ou salvar em PDF";
+  (acoesEstudo.querySelector(".assunto-acoes-leitura") || acoesEstudo).append(imprimir);
+}
+if (imprimir) {
+  imprimir.hidden = false;
+  imprimir.addEventListener("click", abrirImpressao);
+}
+let detalhesFechados = [];
+window.addEventListener("beforeprint", () => {
+  detalhesFechados = Array.from(document.querySelectorAll("main details:not([open])"));
+  detalhesFechados.forEach(elemento => { elemento.open = true; });
+});
+window.addEventListener("afterprint", () => {
+  detalhesFechados.forEach(elemento => { elemento.open = false; });
+  detalhesFechados = [];
+});
 
 const formulas = document.querySelectorAll("[data-tex]");
 if (formulas.length) {

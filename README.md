@@ -1,57 +1,87 @@
-# CntrlBench
+# CntrlBench · Ferramentas para Controle
 
-Ferramentas para Controle
+Traga um projeto MATLAB ou Simulink para Python, confira o código gerado e use as plantas da toolbox para estudar como um processo responde a mudanças de carga, atuação e sintonia.
 
-[Baixar para Windows](https://the-celestino.github.io/cntrlbench/downloads/Toolbox-Controle-Avancado.zip) · [Guia de instalação](https://the-celestino.github.io/cntrlbench/guia-zip.html) · [Maker](https://the-celestino.github.io/cntrlbench/maker.html) · [Biblioteca](https://the-celestino.github.io/cntrlbench/assuntos/)
+[Baixar para Windows](https://the-celestino.github.io/cntrlbench/downloads/Toolbox-Controle-Avancado.zip) · [Site do CntrlBench](https://the-celestino.github.io/cntrlbench/) · [Notebooks e Colab](https://the-celestino.github.io/cntrlbench/notebooks.html)
 
-O CntrlBench converte projetos MATLAB para Python dentro da cobertura documentada, simula estratégias de controle e exporta dados e diagramas. O aplicativo roda localmente. O site reúne os downloads, o editor de diagramas e a biblioteca de controle.
+## Por onde começar
 
-## Instalação no Windows
+| O que você quer fazer | Onde abrir |
+| --- | --- |
+| Converter um arquivo ou projeto próprio e executar o Python gerado | [Toolbox para Windows](https://the-celestino.github.io/cntrlbench/downloads/Toolbox-Controle-Avancado.zip) |
+| Estudar um conceito, conferir uma equação ou salvar o estudo em PDF | [Biblioteca](https://the-celestino.github.io/cntrlbench/assuntos/) |
+| Reproduzir uma simulação e editar o modelo ou os gráficos | [Catálogo de notebooks](https://the-celestino.github.io/cntrlbench/notebooks.html) |
+| Descobrir quais plantas do Simulink já rodam em Python | [Plantas e cobertura do acervo](https://the-celestino.github.io/cntrlbench/plantas.html) |
+| Montar e exportar um diagrama de blocos | [Maker no navegador](https://the-celestino.github.io/cntrlbench/maker.html) |
 
-1. Instale o Python 3.11 ou 3.12 e extraia o ZIP completo.
-2. Na pasta extraída, abra `1 - Abrir CntrlBench.cmd`. O iniciador prepara o ambiente na primeira execução.
-3. Para usar o navegador com console, execute `"1 - Abrir CntrlBench.cmd" /classico` no Prompt de Comando.
+### Primeiro projeto na toolbox
 
-O [manual do aplicativo](toolbox-controle/LEIA-ME.md) detalha os formatos de entrada, o relatório de conversão e os ensaios incluídos. O [estudo de identificação](toolbox-controle/ensaios/identificacao/LEIA-ME.md) documenta a tradução de um diagrama Simulink e a comparação com o MATLAB.
+1. Instale Python 3.11 ou 3.12, extraia o ZIP inteiro e abra **1 - Abrir CntrlBench.cmd**. Na primeira execução, o iniciador instala as dependências. [Guia de instalação e solução de problemas](https://the-celestino.github.io/cntrlbench/guia-zip.html).
+2. Em **Converter MATLAB**, envie o arquivo ou o pacote da planta. Confira os arquivos gerados e abra **Como estas operações foram convertidas** para inspecionar funções de apoio, como o equivalente de **step**.
+3. Clique em **Abrir no Editor Python** para rodar o arquivo e ver a saída e os gráficos. Para conferir equivalência, execute com as mesmas entradas, condições iniciais e instantes de amostragem do MATLAB ou Simulink e compare os resultados.
+4. Para estudar o efeito de uma mudança antes de aplicá-la, use um ensaio em **Controle de processos**, **Modelos e análise** ou **Controle moderno**. Cada ensaio inclui um caminho para o estudo público ou notebook correspondente.
+
+A conversão automática cobre um subconjunto de MATLAB e Simulink. O relatório informa o que foi traduzido e o que depende de revisão. A toolbox também inclui modelos portados diretamente dos balanços e dos blocos, como o reator, o trocador e o tanque aquecido. [Manual do aplicativo](toolbox-controle/LEIA-ME.md).
+
+## Todos os estudos e notebooks
+
+Abra o Jupyter a partir da tabela. Para usar o Colab ou baixar apenas um arquivo, entre no [catálogo de notebooks](https://the-celestino.github.io/cntrlbench/notebooks.html). O [ZIP da coleção](https://the-celestino.github.io/cntrlbench/downloads/CntrlBench-Notebooks.zip) inclui os notebooks e as dependências.
+
+| Assunto | Biblioteca | Notebook |
+| --- | --- | --- |
+| Controle em cascata | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/cascata.html) | [Jupyter](docs/downloads/notebooks/cascata.ipynb) |
+| Controle por antecipação | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/feedforward.html) | [Jupyter](docs/downloads/notebooks/feedforward.ipynb) |
+| Razão e limite cruzado | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/razao.html) | [Jupyter](docs/downloads/notebooks/razao.ipynb) |
+| Controle por faixa dividida | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/faixa-dividida.html) | [Jupyter](docs/downloads/notebooks/faixa-dividida.ipynb) |
+| Controle seletivo | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/seletivo.html) | [Jupyter](docs/downloads/notebooks/seletivo.ipynb) |
+| Controle por restrições | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/override.html) | [Jupyter](docs/downloads/notebooks/override.ipynb) |
+| Tempo morto e preditor de Smith | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/tempo-morto.html) | [Jupyter](docs/downloads/notebooks/tempo-morto.ipynb) |
+| Controle inferencial | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/inferencial.html) | [Jupyter](docs/downloads/notebooks/inferencial.ipynb) |
+| Controle adaptativo | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/adaptativo.html) | [Jupyter](docs/downloads/notebooks/adaptativo.ipynb) |
+| Controle multivariável | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/multivariavel.html) | [Jupyter](docs/downloads/notebooks/multivariavel.ipynb) |
+| Alocação de polos | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/alocacao-polos.html) | [Jupyter](docs/downloads/notebooks/alocacao-polos.ipynb) |
+| Servomecanismo e ação integral | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/servomecanismo.html) | [Jupyter](docs/downloads/notebooks/servomecanismo.ipynb) |
+| Observadores de estado | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/observadores.html) | [Jupyter](docs/downloads/notebooks/observadores.ipynb) |
+| Otimização de processos | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/otimizacao.html) | [Jupyter](docs/downloads/notebooks/otimizacao.ipynb) |
+| Regulador linear quadrático | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/lqr.html) | [Jupyter](docs/downloads/notebooks/lqr.ipynb) |
+| MPC e horizonte móvel | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/mpc-visao-geral.html) | [Jupyter](docs/downloads/notebooks/mpc-visao-geral.ipynb) |
+| Predições SISO e MIMO | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/mpc-predicoes.html) | [Jupyter](docs/downloads/notebooks/mpc-predicoes.ipynb) |
+| Lei de controle preditivo | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/mpc-lei.html) | [Jupyter](docs/downloads/notebooks/mpc-lei.ipynb) |
+| Sintonia do MPC | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/mpc-sintonia.html) | [Jupyter](docs/downloads/notebooks/mpc-sintonia.ipynb) |
+| MPC e otimização econômica | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/mpc-economico.html) | [Jupyter](docs/downloads/notebooks/mpc-economico.ipynb) |
+| Identificação do tanque aquecido | [Estudo](https://the-celestino.github.io/cntrlbench/plantas.html#identificacao) | [Jupyter](docs/downloads/notebooks/identificacao-sistemas.ipynb) |
+| Tanque de carga da PROTEC | [Estudo](https://the-celestino.github.io/cntrlbench/plantas.html#cobertura) | [Jupyter](docs/downloads/notebooks/planta-protec.ipynb) |
+| Reator e trocador da PROTEC | [Estudo](https://the-celestino.github.io/cntrlbench/plantas.html#reator) | [Jupyter](docs/downloads/notebooks/protec-reator-trocador.ipynb) |
+
+### Dossiês e materiais de referência
+
+Os cinco dossiês de controle clássico guardam ensaios, figuras de referência, bibliografia e os dados dos casos originais.
+
+- [Cascata e refervedor](estrategias/01_controle_cascata/)
+- [Antecipação no compressor](estrategias/02_antecipacao/)
+- [Razão e limite cruzado no forno](estrategias/03_razao_limites_cruzados/)
+- [Faixa dividida no aquecimento](estrategias/04_split_range/)
+- [Controle seletivo e proteção de nível](estrategias/05_controle_seletivo/)
+- [Materiais de identificação](materiais_comuns/) e [origem dos modelos e notebooks](estudos/origem-notebooks.md)
 
 ## Organização do repositório
 
 | Pasta | Conteúdo |
 | --- | --- |
-| [`toolbox-controle/`](toolbox-controle/) | Aplicativo local, conversor, simulações, Maker e testes |
-| [`docs/`](docs/) | GitHub Pages, biblioteca e downloads públicos |
-| [`estudos/`](estudos/) | Fontes e geradores das páginas e do ZIP |
-| [`estrategias/`](estrategias/) | Notebooks e ensaios de controle clássico |
-| [`materiais_comuns/`](materiais_comuns/) | Dados e materiais de identificação |
+| [toolbox-controle](toolbox-controle/) | Aplicativo local, conversor, editor Python, simulações, Maker e testes |
+| [docs](docs/) | GitHub Pages, biblioteca e downloads públicos |
+| [estudos](estudos/) | Fontes da biblioteca e geradores do site e do ZIP |
+| [estrategias](estrategias/) | Dossiês originais de controle clássico |
+| [materiais_comuns](materiais_comuns/) | Dados e materiais de identificação |
 
-Para atualizar a distribuição, rode estes comandos da raiz depois de preparar as fontes:
+Para atualizar a distribuição, execute da raiz depois de versionar as fontes que devem entrar no pacote.
 
 ```text
 python estudos/gerar_paginas.py
 python estudos/empacotar_toolbox.py
 ```
 
-O GitHub Pages publica a pasta `docs/` da branch `main`.
-
-## Notebooks de controle clássico
-
-O [catálogo de notebooks](https://the-celestino.github.io/cntrlbench/notebooks.html) reúne um caderno por assunto e dois estudos complementares. Cada arquivo pode ser baixado ou aberto no Colab. A coleção completa também está disponível [em ZIP](https://the-celestino.github.io/cntrlbench/downloads/CntrlBench-Notebooks.zip).
-
-| Estratégia | Teoria | Código |
-|---|---|---|
-| 01 — Cascata | [README](estrategias/01_controle_cascata/README.md) | [Colab](https://colab.research.google.com/drive/1NXIlPniygCnQuvOYHTX7nrvKJKcmN1B3) |
-| 02 — Antecipação | [README](estrategias/02_antecipacao/README.md) | [Colab](https://colab.research.google.com/drive/132PqVwWt00uGhxk0T4wMzUwh8kETtNNf) |
-| 03 — Controle de razão e limite cruzado | [README](estrategias/03_razao_limites_cruzados/README.md) | [Colab](https://colab.research.google.com/github/The-Celestino/cntrlbench/blob/main/docs/downloads/notebooks/razao.ipynb) |
-| 04 — Faixa dividida | [README](estrategias/04_split_range/README.md) | [Colab](https://colab.research.google.com/drive/172l9HdNCzOoUF0heMQLK04Rvqr6JDvvt) |
-| 05 — Seletivo | [README](estrategias/05_controle_seletivo/README.md) | [Colab](https://colab.research.google.com/drive/1vM2Ly36GAoXYpaAFQt31-j3gfqcSdEv6) |
-
-[Pasta no Drive](https://drive.google.com/drive/folders/1wLEY7YQ50n-6a33st90eDabJtU6B0zS7) · [Materiais de identificação](materiais_comuns/)
-
-## Uso
-
-Abrir o Colab e executar as células em ordem. Para execução local, usar Python 3.11 ou posterior e instalar [requirements.txt](requirements.txt).
-
-Cada estratégia contém um notebook, teoria, referências, imagens, ensaios CSV e materiais de apoio.
+O GitHub Pages publica a pasta **docs** da branch **main**.
 
 ## Identificação
 

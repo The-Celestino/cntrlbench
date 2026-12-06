@@ -1,7 +1,7 @@
 export const grupos = [
   ["Código e arquivos", ["conversor", "editor", "inventario"]],
   ["Controle de processos", ["cascata", "limite_cruzado", "faixa_dividida", "feedforward", "smith", "seletivo", "inferencial"]],
-  ["Modelos e análise", ["identificacao", "tanque_conico", "robustez"]],
+  ["Modelos e análise", ["identificacao", "tanque_conico", "reator_protec", "trocador_protec", "robustez"]],
   ["Controle moderno", ["polos", "observador", "lqr", "lqi", "mpc"]],
   ["Diagramas", ["maker"]],
 ];
@@ -35,6 +35,10 @@ export const ferramentas = {
     numero("coeficiente","Coeficiente de descarga (m⁵ᐟ²/s)",1,.01,10),
     numero("nivel","Nível inicial (m)",1.5,.05,18),
     numero("variacao","Degrau de vazão (m³/s)",.15,-4,4)]},
+  reator_protec: {nome:"Reator contínuo da PROTEC", detalhe:"Varie a dosagem de catalisador e acompanhe a composição e a temperatura do reator.", campos:[
+    numero("variacao_pct","Variação de catalisador aos 2 min (%)",30,-75,100,1)]},
+  trocador_protec: {nome:"Trocador de calor da PROTEC", detalhe:"Aplique uma mudança térmica na entrada do tubo e acompanhe as duas saídas em contracorrente.", campos:[
+    numero("variacao_c","Variação na entrada do tubo aos 30 s (°C)",15,-30,35,1)]},
   polos: {nome:"Alocação de polos", detalhe:"Escolha a velocidade do regulador e confira os polos e a resposta.", campos:[
     numero("velocidade","Fator de velocidade",1,.25,3)]},
   observador: {nome:"Observador de estados", detalhe:"Veja como o erro inicial de estimação evolui.", campos:[

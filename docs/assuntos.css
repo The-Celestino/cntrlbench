@@ -308,3 +308,63 @@
 @media (max-width: 800px) {
   .estudo-ampliado[data-formato="lado"] { grid-template-columns: 1fr; }
 }
+
+.assunto-acoes-leitura {
+  display:flex;flex-wrap:wrap;gap:.45rem 1.2rem;grid-column:1;
+  align-items:center;margin-top:.55rem;font-size:.91rem;
+}
+.pagina-assunto:not([data-assunto="cascata"]) .assunto-chamada h1 {
+  font-size:clamp(2.1rem,4.65vw,4.35rem);
+}
+.assunto-imprimir {
+  border:0;padding:0;background:transparent;color:var(--tinta);font:inherit;
+  font-size:.91rem;text-decoration:underline;text-underline-offset:.15em;cursor:pointer;
+}
+.assunto-chamada > .assunto-imprimir {margin-block:.8rem;justify-self:start}
+.faixa-interna.faixa-plantas > div {padding-block:clamp(1.5rem,4vw,3.5rem)}
+.faixa-interna.faixa-plantas h1 {font-size:clamp(2rem,4.35vw,3.8rem);max-width:25ch}
+.plantas-leitura {display:grid;gap:2.3rem}
+.plantas-leitura section {min-width:0;scroll-margin-top:5rem}
+.plantas-leitura section > p, .planta-caso p {max-width:72ch}
+.planta-caso {display:grid;gap:1.1rem 2rem;align-items:center;padding-block:1.1rem;border-top:3px solid #1a6381}
+.planta-caso#trocador {border-color:#28786f}
+.planta-caso h2,.plantas-leitura h2 {margin:0 0 .45rem;font-size:clamp(1.4rem,2.6vw,2rem)}
+.planta-caso p,.plantas-leitura section > p {margin:.4rem 0 .8rem}
+.planta-caso figure {min-width:0;margin:0}
+.planta-caso img {width:100%;height:auto;display:block;border:1px solid #bdcedb}
+.planta-caso figcaption {margin-top:.55rem;color:#405772;font-size:.9rem}
+.planta-validacao {border-left:3px solid #347890;padding:.9rem 1.1rem;background:#edf5fa}
+.planta-tabela {overflow:auto;max-width:100%}
+.planta-tabela table {border-collapse:collapse;width:100%;font-size:.93rem}
+.planta-tabela :is(th,td) {padding:.62rem .7rem;text-align:left;vertical-align:top;border-bottom:1px solid #c5d7e4}
+.planta-tabela thead th {background:#e4edf5;color:#10395c}
+.planta-tabela tbody th {font-weight:500;overflow-wrap:anywhere}
+@media (min-width:940px) {
+  .planta-caso {grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr)}
+}
+@media (max-width:620px) {
+  .planta-tabela table {font-size:.83rem}
+  .planta-tabela :is(th,td) {padding:.48rem .3rem}
+}
+
+@media print {
+  @page {margin:16mm}
+  body {background:#fff;color:#141b23;font-size:10.5pt}
+  body > :is(header,footer),.pular,.assunto-indice,.assunto-acoes-leitura,.assunto-caso-link,
+  .acoes-equacao,.sequencia,.relacionados,.notebook-do-assunto,button,.guia-download-acoes {
+    display:none !important;
+  }
+  :is(.largura,.largura-interna,.assunto-miolo,.plantas-leitura,.miolo-interno) {width:100%;max-width:none;padding:0;margin:0}
+  :is(.assunto-abertura,.faixa-interna) {background:#fff}
+  .assunto-abertura > div,.faixa-interna > div,.faixa-interna.faixa-plantas > div {padding-block:.15rem .6rem}
+  .assunto-abertura .trilha,.faixa-interna .trilha {display:none}
+  .pagina-assunto .assunto-composicao,.assunto-leitura,.plantas-leitura,.planta-caso {display:block}
+  .pagina-assunto .assunto-chamada {display:block}
+  .pagina-assunto[data-assunto] .assunto-chamada h1,.faixa-interna.faixa-plantas h1 {font-size:22pt;line-height:1.15;max-width:none}
+  main :is(h2,h3) {break-after:avoid;font-size:13pt}
+  main :is(figure,tr) {break-inside:avoid}
+  main figure {max-width:100%;margin-inline:0}
+  main img {max-height:105mm;object-fit:contain}
+  .assunto-figura {max-width:125mm}
+  .planta-tabela {overflow:visible}
+}

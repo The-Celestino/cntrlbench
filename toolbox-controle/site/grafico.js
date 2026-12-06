@@ -54,7 +54,7 @@ export function montarGraficos(pai, dados, reproduzir = false) {
     function mostrar(indice) {
       amostra = indice;
       cursor.value = indice;
-      leitura.textContent = formatar(dados.tempo[indice], 1) + " s";
+      leitura.textContent = formatar(dados.tempo[indice], 1) + " " + (dados.unidade_tempo || "s");
       cursor.setAttribute("aria-valuetext", leitura.textContent);
       atualizarGraficos.forEach(pintar => pintar());
     }
