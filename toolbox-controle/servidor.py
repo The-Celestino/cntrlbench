@@ -171,7 +171,7 @@ class Interface(BaseHTTPRequestHandler):
                         saida = Path(pasta) / "projeto-python.zip"
                         salvar_projeto(saida, resultado, programas)
                         resultado["pacote"] = b64encode(saida.read_bytes()).decode("ascii")
-                    resultado["gerados"] = len(programas)
+                    resultado["gerados"] = sum(1 for nome in programas if nome.endswith(".py"))
             self.json(200, resultado)
         except ModuleNotFoundError as erro:
             pacote = (erro.name or "").split(".")[0]

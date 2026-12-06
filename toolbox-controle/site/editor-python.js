@@ -21,6 +21,8 @@ export function montarEditor(pai, {projeto, elemento, botao, status, baixar, env
   let arquivos = salvo?.arquivos || {"exemplo.py": EXEMPLO};
   let atual = salvo?.atual || "exemplo.py";
   let outros = salvo?.outros || 0;
+  let dadosProjeto = salvo?.dadosProjeto || {};
+  let notas = salvo?.notas || {};
   let carregou = Boolean(salvo) || !projeto?.pacote || !projeto.gerados;
   let ocupado = false;
   const editor = elemento("section", "", "editor-python");
@@ -54,6 +56,9 @@ export function montarEditor(pai, {projeto, elemento, botao, status, baixar, env
 
   const consolePython = elemento("section", "", "editor-console");
   consolePython.append(elemento("h2", "Console"));
+  const notasConversao = elemento("details", "", "editor-notas");
+  notasConversao.hidden = true;
+  consolePython.append(notasConversao);
   const resultado = elemento("div", "", "editor-saida");
   const informacao = elemento("p", "A saída de print, os erros e as figuras do Matplotlib aparecem aqui.");
   resultado.append(informacao);
@@ -87,29 +92,98 @@ export function montarEditor(pai, {projeto, elemento, botao, status, baixar, env
     contagem.textContent = linhas === 1 ? "1 linha" : linhas + " linhas";
   }
 
+  function irParaLinha(numero) {
+    const linhas = texto.value.split("\n");
+    const inicio = linhas.slice(0, numero - 1).reduce((total, linha) => total + linha.length + 1, 0);
+    const fim = inicio + (linhas[numero - 1] || "").length;
+    texto.focus();
+    texto.setSelectionRange(inicio, fim);
+    const altura = parseFloat(getComputedStyle(texto).lineHeight) || 20;
+    texto.scrollTop = Math.max(0, (numero - 4) * altura);
+  }
+
+  function mostrarNotas() {
+    const nota = notas[atual];
+    const total = nota ? nota.acoes.length + nota.pendencias.length + nota.avisos.length : 0;
+    notasConversao.hidden = !total;
+    if (!total) return;
+    const pedidos = nota.acoes.length + nota.pendencias.length;
+    const resumo = elemento("summary", pedidos
+      ? `Notas da conversão · ${pedidos} ${pedidos === 1 ? "ponto para conferir" : "pontos para conferir"}`
+      : "Notas da conversão");
+    const conteudo = [resumo, elemento("p", "Origem: " + nota.origens.join("; "), "editor-notas-origem")];
+    if (pedidos) {
+      const lista = elemento("ol", "", "editor-acoes");
+      for (const acao of nota.acoes) {
+        const item = elemento("li");
+        const cabecalho = elemento("div", "", "editor-acao-cabecalho");
+        cabecalho.append(elemento("strong", `Linha ${acao.linha}`));
+        const ir = botao("Ir para a linha", "botao neutro compacto");
+        ir.addEventListener("click", () => irParaLinha(acao.linha));
+        cabecalho.append(ir);
+        item.append(cabecalho, elemento("p", acao.descricao));
+        if (acao.codigo) item.append(elemento("pre", acao.codigo));
+        lista.append(item);
+      }
+      for (const pendencia of nota.pendencias) lista.append(elemento("li", pendencia, "pendencia"));
+      conteudo.push(lista);
+    }
+    if (nota.avisos.length) {
+      const extras = elemento("details", "", "editor-informacoes");
+      extras.append(elemento("summary", `Outras informações (${nota.avisos.length})`));
+      const lista = elemento("ul");
+      for (const aviso of nota.avisos) lista.append(elemento("li", aviso));
+      extras.append(lista);
+      conteudo.push(extras);
+    }
+    notasConversao.replaceChildren(...conteudo);
+    notasConversao.open = pedidos > 0;
+  }
+
   function abrirCodigo() {
     nome.textContent = atual;
     texto.value = arquivos[atual];
     refletirEdicao();
+    mostrarNotas();
   }
 
   function carregarArquivos(dados, preferido) {
     arquivos = Object.assign(Object.create(null), dados.arquivos);
     outros = dados.outros || 0;
+    dadosProjeto = dados.dados || {};
+    notas = dados.notas || {};
     const nomes = Object.keys(arquivos);
     atual = nomes.includes(preferido) ? preferido : nomes.find(caminho => !caminho.startsWith("_")) || nomes[0];
-    seletor.replaceChildren(...nomes.map(caminho => {
-      const opcao = elemento("option", caminho);
-      opcao.value = caminho;
-      return opcao;
-    }));
+    // As bibliotecas de apoio (_operacoes_matlab.py...) ficam num grupo à parte: o código do projeto vem primeiro.
+    const opcao = caminho => {
+      const item = elemento("option", caminho);
+      item.value = caminho;
+      return item;
+    };
+    const apoio = nomes.filter(caminho => caminho.split("/").pop().startsWith("_"));
+    const proprios = nomes.filter(caminho => !apoio.includes(caminho));
+    const grupos = [];
+    if (proprios.length) grupos.push(...proprios.map(opcao));
+    if (apoio.length) {
+      const grupo = elemento("optgroup");
+      grupo.label = "Bibliotecas de apoio (equivalentes das funções MATLAB)";
+      grupo.append(...apoio.map(opcao));
+      grupos.push(grupo);
+    }
+    seletor.replaceChildren(...grupos);
     seletor.value = atual;
     aceite.checked = false;
     resultado.replaceChildren(informacao);
     abrirCodigo();
-    const total = nomes.length === 1 ? "1 fonte Python aberta." : nomes.length + " fontes Python abertas.";
-    status(mensagem, total + (dados.outros
-      ? " Arquivos que não são Python ficam no ZIP original. Use o projeto extraído no seu computador se o código depender deles."
+    const total = proprios.length === 1
+      ? `${proprios[0]} aberto${apoio.length ? `, com ${apoio.length} biblioteca(s) de apoio` : ""}.`
+      : `${proprios.length} fontes Python abertas${apoio.length ? `, com ${apoio.length} biblioteca(s) de apoio` : ""}.`;
+    const extras = Object.keys(dadosProjeto);
+    const textoExtras = extras.length
+      ? ` ${extras.length === 1 ? "O arquivo" : "Os arquivos"} ${extras.join(", ")} ${extras.length === 1 ? "vai" : "vão"} junto na execução.`
+      : "";
+    status(mensagem, total + textoExtras + (dados.outros
+      ? ` ${dados.outros} arquivo(s) ficaram de fora por tamanho ou nome. Use o projeto extraído no seu computador se o código depender deles.`
       : ""));
   }
 
@@ -149,7 +223,7 @@ export function montarEditor(pai, {projeto, elemento, botao, status, baixar, env
     try {
       const dados = await enviar("/api/editor/executar", {
         method: "POST",
-        body: JSON.stringify({principal: atual, arquivos, confirmado: aceite.checked}),
+        body: JSON.stringify({principal: atual, arquivos, dados: dadosProjeto, confirmado: aceite.checked}),
         signal: controle.signal,
         headers: {"Content-Type": "application/json", "X-CntrlBench-Editor": "1"},
       });
@@ -208,7 +282,7 @@ export function montarEditor(pai, {projeto, elemento, botao, status, baixar, env
       rodar();
     }
   });
-  carregarArquivos({arquivos, outros}, atual);
+  carregarArquivos({arquivos, outros, dados: dadosProjeto, notas}, atual);
   habilitar();
   if (!carregou) {
     const bytes = Uint8Array.from(atob(projeto.pacote), c => c.charCodeAt(0));
@@ -216,7 +290,7 @@ export function montarEditor(pai, {projeto, elemento, botao, status, baixar, env
     importar(bytes, "projeto-python.zip", principal);
   }
   return () => {
-    if (carregou) rascunho = {projeto, arquivos, atual, outros};
+    if (carregou) rascunho = {projeto, arquivos, atual, outros, dadosProjeto, notas};
     controle.abort();
   };
 }

@@ -118,7 +118,13 @@ class ConversorTest(unittest.TestCase):
             "main.m": "[t,y]=ode45(@(t,x)auxiliar(t,x),0:.1:1,1);",
         })
         relatorio, programas = montar_projeto("exemplo.zip", entrada)
-        self.assertEqual(len(programas), 2)
+        # Um arquivo só: a função auxiliar e o script principal, que roda no bloco final.
+        self.assertEqual(list(programas), ["exemplo.py"])
+        codigo = programas["exemplo.py"]
+        self.assertIn("def auxiliar(", codigo)
+        self.assertIn("def main():", codigo)
+        self.assertTrue(codigo.rstrip().endswith("main()"))
+        self.assertEqual({item["python"] for item in relatorio["conversao"]}, {"exemplo.py"})
         self.assertFalse(relatorio["resumo"]["equivalencia_matlab_validada"])
         with tempfile.TemporaryDirectory() as temp:
             p = Path(temp) / "saida.zip"
@@ -154,6 +160,53 @@ class ConversorTest(unittest.TestCase):
         self.assertEqual(contexto["termo"], -4)
         self.assertEqual(contexto["palavra"], "taxa 10%")
         np.testing.assert_array_equal(contexto["mundo"], [[0, 2]])
+
+
+    def test_funcoes_de_mesmo_nome_em_pastas_diferentes_ficam_em_arquivos_separados(self):
+        entrada = zip_memoria({
+            "a/ganho.m": "function y=ganho(x)\ny=2*x;\nend", "a/usa.m": "z = ganho(1);",
+            "b/ganho.m": "function y=ganho(x)\ny=3*x;\nend", "b/usa.m": "w = ganho(1);",
+        })
+        _, programas = montar_projeto("duas.zip", entrada)
+        self.assertGreater(len(programas), 1)
+
+
+class TesteCanalTfdata(unittest.TestCase):
+    """tfdata(sys, 'v') num sistema com várias entradas e saídas."""
+
+    def setUp(self):
+        import control
+        self.sistema = control.ss([[-2, 0], [1, -5]], [[1, 0], [0, 2]], [[1, 0], [0, 1]], [[0, 0], [0, 0]])
+
+    def test_comentarios_viram_dicas_no_codigo_gerado(self):
+        from projeto import _incluir_dicas, dicas_de_canal
+        texto = "sys = ss(A,B,C,D);\n[num,den]=tfdata(sys,'v');\n% Kp=0.5\n% tau_p = 0.5\nk = 7;"
+        self.assertEqual(dicas_de_canal(texto), {"ganho": 0.5, "tau": 0.5})
+        codigo = _incluir_dicas("num, den = _matlab.tfdata(f(sys, 1), 'v', saidas=2)", {"ganho": 0.5})
+        self.assertEqual(codigo, "num, den = _matlab.tfdata(f(sys, 1), 'v', saidas=2, dicas={'ganho': 0.5})")
+        self.assertEqual(dicas_de_canal("% K=1\n% K=2\n"), {})
+
+    def test_dicas_escolhem_um_unico_canal(self):
+        from contextlib import redirect_stderr
+        import _operacoes_matlab as matlab
+        mensagens = io.StringIO()
+        with redirect_stderr(mensagens):
+            num, den = matlab.tfdata(self.sistema, "v", saidas=2, dicas={"ganho": 0.5, "tau": 0.5})
+        # Canal saída 1 ← entrada 1: 1/(s + 2), mesmo que venha sem cancelar polos e zeros comuns.
+        for s in (0.0, 1.0, 3.0j):
+            self.assertAlmostEqual(np.polyval(num, s) / np.polyval(den, s), 1 / (s + 2))
+        self.assertIn("saída 1 ← entrada 1 (K = 0.5, τ = 0.5), e ele foi usado", mensagens.getvalue())
+        self.assertIn("sistema[0, 0]", mensagens.getvalue())
+
+    def test_sem_escolha_unica_a_execucao_lista_os_canais(self):
+        import _operacoes_matlab as matlab
+        for dicas in (None, {"ganho": 9.0}):
+            with self.subTest(dicas=dicas), self.assertRaisesRegex(ValueError, r"sistema\[1, 1\].*# saída 2 ← entrada 2: K = 0\.4"):
+                matlab.tfdata(self.sistema, "v", saidas=2, dicas=dicas)
+        num, den = matlab.tfdata(self.sistema, "v", saidas=2, canal=(2, 2))
+        np.testing.assert_allclose(np.real(np.roots(den)), [-5.0, -2.0], atol=1e-9)
+        with self.assertRaises(ValueError):
+            matlab.tfdata(self.sistema, "v", saidas=2, canal=(3, 1))
 
 
 if __name__ == "__main__":

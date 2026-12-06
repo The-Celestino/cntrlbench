@@ -1,7 +1,10 @@
 """Diagramas Simulink simulados em Python e o material identificacao_sistemas de ponta a ponta."""
 
 import io
+import os
+import re
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -148,6 +151,52 @@ class MaterialIdentificacao(unittest.TestCase):
         self.assertAlmostEqual(valores["Tp1"], 0.321, delta=0.03)
         self.assertGreater(valores["ajuste_validacao"], 85)
 
+    def test_projeto_vira_um_arquivo_so_e_le_o_diagrama_da_pasta(self):
+        arquivos = {item["python"] for item in self.relatorio["conversao"]}
+        self.assertEqual(arquivos, {"identificacao_sistemas.py"})
+        codigo = (self.destino / "identificacao_sistemas.py").read_text(encoding="utf-8")
+        self.assertNotIn("base64", codigo)
+        self.assertIn("with_name('sim_tanque_teste.mdl')", codigo)
+        self.assertTrue((self.destino / "sim_tanque_teste.mdl").is_file())
+        # Ordem do MATLAB: S-function, InitFcn, diagrama e o script principal.
+        posicoes = [codigo.index(f"def {nome}(") for nome in ("tanque", "sim_simb", "simular_sim_tanque_teste", "estimacao")]
+        self.assertEqual(posicoes, sorted(posicoes))
+
+    def test_tfdata_traz_a_troca_exata_no_codigo_e_no_relatorio(self):
+        codigo = (self.destino / "identificacao_sistemas.py").read_text(encoding="utf-8").splitlines()
+        sim_simb = next(item for item in self.relatorio["conversao"] if item["origem"].endswith("sim_simb.m"))
+        [acao] = sim_simb["acoes"]
+        self.assertIn("_matlab.tfdata(sys, 'v'", codigo[acao["linha"] - 1])
+        self.assertEqual(acao["codigo"], "num, den = _matlab.tfdata(sys[i, j], 'v', saidas=2)")
+        self.assertIn("2 saídas (L, T) e 3 entradas (Fi, Ti, Fv)", acao["descricao"])
+        self.assertIn("sim_simb.m, linha 43", acao["descricao"])
+        comentario = "\n".join(codigo[acao["linha"] - 6:acao["linha"] - 1])
+        self.assertIn("i = 0 (L), 1 (T); j = 0 (Fi), 1 (Ti), 2 (Fv)", comentario)
+
+    def test_execucao_escolhe_o_canal_e_mostra_a_linha_pronta(self):
+        resultado = subprocess.run([sys.executable, "identificacao_sistemas.py"], cwd=self.destino,
+                                   capture_output=True, text=True, encoding="utf-8",
+                                   env={**os.environ, "MPLBACKEND": "Agg", "PYTHONIOENCODING": "utf-8"}, timeout=300)
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertIn("L ← Fi (K = 0.4082, τ = 0.3206)", resultado.stderr)
+        self.assertIn("num, den = _matlab.tfdata(sys[0, 0], 'v', saidas=2)  # L ← Fi", resultado.stderr)
+        self.assertNotIn("Warning", resultado.stderr)
+
+    def test_canal_fixado_no_codigo_dispensa_a_escolha_automatica(self):
+        arquivo = self.destino / "identificacao_sistemas.py"
+        original = arquivo.read_text(encoding="utf-8")
+        try:
+            fixado = re.sub(r"_matlab\.tfdata\(sys, 'v', saidas=2, [^\n]*\)$",
+                            "_matlab.tfdata(sys[0, 0], 'v', saidas=2)", original, flags=re.M)
+            self.assertNotEqual(fixado, original)
+            arquivo.write_text(fixado, encoding="utf-8")
+            resultado = subprocess.run([sys.executable, "-c", "import identificacao_sistemas as p; print(p.sim_simb()['num'])"],
+                                       cwd=self.destino, capture_output=True, text=True, encoding="utf-8",
+                                       env={**os.environ, "MPLBACKEND": "Agg", "PYTHONIOENCODING": "utf-8"}, timeout=300)
+            self.assertEqual(resultado.returncode, 0, resultado.stderr)
+            self.assertEqual(resultado.stderr, "")
+        finally:
+            arquivo.write_text(original, encoding="utf-8")
 
 if __name__ == "__main__":
     unittest.main()

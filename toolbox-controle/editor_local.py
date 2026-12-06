@@ -1,7 +1,9 @@
 """Abre fontes para edição e executa projetos Python locais de origem conhecida."""
 
-from base64 import b64encode
+from base64 import b64decode, b64encode
+import binascii
 from io import BytesIO
+import json
 import os
 from pathlib import Path, PureWindowsPath
 import re
@@ -15,7 +17,10 @@ from zipfile import BadZipFile, ZipFile
 
 LIMITE_CODIGO = 256 * 1024
 LIMITE_PROJETO = 4 * 1024**2
-LIMITE_JSON = 8 * 1024**2
+LIMITE_DADOS = 4 * 1024**2      # arquivos de dados (diagramas, CSV...) levados junto ao projeto
+LIMITE_ARQUIVOS_DADOS = 40
+LIMITE_JSON = 14 * 1024**2
+NAO_EXECUTAVEIS = {"LEIA-ME.txt", "relatorio.json", "requirements.txt"}
 LIMITE_ARQUIVOS = 240
 LIMITE_SAIDA = 64 * 1024
 TEMPO_MAXIMO = 15
@@ -40,6 +45,18 @@ try:
         runpy.run_module(".".join(partes), run_name="__main__", alter_sys=True)
     else:
         runpy.run_path(str(alvo), run_name="__main__")
+except (SystemExit, KeyboardInterrupt):
+    raise
+except BaseException as erro:
+    # Mostra só as linhas do projeto: as camadas do runpy e do executor não ajudam a achar o erro.
+    import traceback
+    quadros = [quadro for quadro in traceback.extract_tb(erro.__traceback__)
+               if Path(quadro.filename).is_absolute() and Path(quadro.filename).resolve().is_relative_to(raiz.resolve())]
+    # Módulos de apoio gerados pela toolbox (_operacoes_matlab.py...) ficam de fora quando há código do usuário.
+    quadros = [quadro for quadro in quadros if not Path(quadro.filename).name.startswith("_")] or quadros
+    texto = ["Traceback (most recent call last):\\n", *traceback.format_list(quadros)] if quadros else []
+    sys.stderr.write("".join(texto + traceback.format_exception_only(erro)))
+    sys.exit(1)
 finally:
     graficos = sys.modules.get("matplotlib.pyplot")
     if graficos:
@@ -48,8 +65,8 @@ finally:
 """
 
 
-def _caminho(nome):
-    if not isinstance(nome, str) or len(nome) > 256 or not nome.lower().endswith(".py"):
+def _caminho(nome, python=True):
+    if not isinstance(nome, str) or len(nome) > 256 or (python and not nome.lower().endswith(".py")):
         raise ValueError("O projeto só pode conter nomes válidos de arquivos Python.")
     partes = nome.split("/")
     if any(
@@ -99,7 +116,62 @@ def _validar(arquivos):
             raise ValueError("O editor suporta até 256 KiB por fonte e 4 MiB por projeto.")
 
 
+def _notas(relatorio):
+    """Notas da conversão por arquivo Python: o que corrigir (com a linha) e as demais informações."""
+    try:
+        conversao = json.loads(relatorio.decode("utf-8")).get("conversao", [])
+    except (UnicodeError, ValueError, AttributeError):
+        return {}
+    notas = {}
+    for item in conversao if isinstance(conversao, list) else []:
+        if not isinstance(item, dict) or not isinstance(item.get("python"), str):
+            continue
+        origem = str(item.get("origem", "")).split("!/")[-1].rsplit("/", 1)[-1]
+        nota = notas.setdefault(item["python"], {"origens": [], "estado": str(item.get("estado", "")),
+                                                 "acoes": [], "pendencias": [], "avisos": []})
+        secao = f" · {item['secao']}" if isinstance(item.get("secao"), str) else ""
+        linhas = item.get("linhas")
+        if isinstance(linhas, list) and len(linhas) == 2:
+            secao += f", linhas {linhas[0]}–{linhas[1]}"
+        nota["origens"].append(origem + secao)
+        for acao in item.get("acoes") or []:
+            if isinstance(acao, dict):
+                nota["acoes"].append({chave: acao.get(chave) for chave in ("linha", "descricao", "atual", "codigo")})
+        for pendencia in item.get("pendencias") or []:
+            if isinstance(pendencia, dict):
+                linha = f"{origem}, linha {pendencia.get('linha')}: " if pendencia.get("linha") else f"{origem}: "
+                nota["pendencias"].append(linha + str(pendencia.get("motivo")))
+        nota["avisos"] += [f"{origem}: {aviso}" for aviso in item.get("avisos") or []]
+    for nota in notas.values():
+        nota["avisos"] = nota["avisos"][:20]
+    return notas
+
+
+def _validar_dados(dados, arquivos):
+    """Arquivos de dados em base64. Devolve {nome: bytes}."""
+    if dados is None:
+        return {}
+    if not isinstance(dados, dict) or len(dados) > LIMITE_ARQUIVOS_DADOS:
+        raise ValueError(f"O editor leva até {LIMITE_ARQUIVOS_DADOS} arquivos de dados.")
+    nomes_codigo = {nome.casefold() for nome in arquivos}
+    decodificados, total = {}, 0
+    for nome, conteudo in dados.items():
+        _caminho(nome, python=False)
+        if nome.lower().endswith(".py") or nome.casefold() in nomes_codigo:
+            raise ValueError("Um arquivo de dados não pode ter o nome de uma fonte Python.")
+        try:
+            bruto = b64decode(conteudo, validate=True)
+        except (binascii.Error, TypeError, ValueError) as erro:
+            raise ValueError("Um arquivo de dados do projeto está corrompido.") from erro
+        total += len(bruto)
+        if total > LIMITE_DADOS:
+            raise ValueError("Os arquivos de dados excedem 4 MiB.")
+        decodificados[nome] = bruto
+    return decodificados
+
+
 def abrir(nome, dados):
+    extras, notas = {}, {}
     if nome.lower().endswith(".py"):
         if len(dados) > LIMITE_CODIGO:
             raise ValueError("O editor suporta até 256 KiB por fonte Python.")
@@ -107,16 +179,30 @@ def abrir(nome, dados):
         outros = 0
     elif nome.lower().endswith(".zip"):
         arquivos = {}
-        tamanho = outros = 0
+        tamanho = outros = tamanho_extras = 0
         try:
             with ZipFile(BytesIO(dados)) as pacote:
                 for membro in pacote.infolist():
                     if membro.is_dir():
                         continue
                     nome_interno = membro.filename
+                    if nome_interno == "relatorio.json" and membro.file_size <= LIMITE_CODIGO * 8:
+                        notas = _notas(pacote.read(membro))
                     if not nome_interno.lower().endswith(".py"):
-                        if nome_interno not in {"LEIA-ME.txt", "relatorio.json", "requirements.txt"}:
+                        if nome_interno in NAO_EXECUTAVEIS:
+                            continue
+                        # Dados do projeto (diagramas, CSV...) vão junto para a execução, se couberem.
+                        try:
+                            _caminho(nome_interno, python=False)
+                        except ValueError:
                             outros += 1
+                            continue
+                        if (len(extras) >= LIMITE_ARQUIVOS_DADOS
+                                or tamanho_extras + membro.file_size > LIMITE_DADOS):
+                            outros += 1
+                            continue
+                        tamanho_extras += membro.file_size
+                        extras[nome_interno] = b64encode(pacote.read(membro)).decode("ascii")
                         continue
                     _caminho(nome_interno)
                     tamanho += membro.file_size
@@ -130,7 +216,8 @@ def abrir(nome, dados):
     else:
         raise ValueError("Selecione um arquivo .py ou um ZIP que contenha fontes Python.")
     _validar(arquivos)
-    return {"arquivos": arquivos, "outros": outros}
+    _validar_dados(extras, arquivos)
+    return {"arquivos": arquivos, "dados": extras, "notas": notas, "outros": outros}
 
 
 def _ler_saida(arquivo):
@@ -146,6 +233,7 @@ def executar(dados):
     principal = dados.get("principal")
     if not isinstance(principal, str) or principal not in arquivos:
         raise ValueError("Selecione o arquivo Python que deseja executar.")
+    extras = _validar_dados(dados.get("dados"), arquivos)
     ambiente = {chave: os.environ[chave] for chave in ("SYSTEMROOT", "WINDIR", "COMSPEC")
                 if chave in os.environ}
     with TemporaryDirectory(prefix="cntrlbench-editor-") as temporaria:
@@ -153,6 +241,10 @@ def executar(dados):
         projeto = raiz / "projeto"
         artefatos = raiz / "artefatos"
         artefatos.mkdir()
+        for nome, conteudo in extras.items():
+            caminho = projeto.joinpath(*nome.split("/"))
+            caminho.parent.mkdir(parents=True, exist_ok=True)
+            caminho.write_bytes(conteudo)
         for nome, texto in arquivos.items():
             caminho = projeto.joinpath(*nome.split("/"))
             caminho.parent.mkdir(parents=True, exist_ok=True)
