@@ -5,6 +5,7 @@ import {estudosControle,montarEstudo} from "./estudos-controle.js";
 import {desenhoSinal,icone} from "./visuais.js";
 import {montarEditor} from "./editor-python.js";
 import {montarInferencial} from "./inferencial.js";
+import {montarAntecipacao} from "./antecipacao.js";
 
 const area = document.querySelector("#conteudo");
 const lateral = document.querySelector("#navegacao");
@@ -462,6 +463,21 @@ function fecharMenu() {
   atualizarMenu();
 }
 
+// Mantém a lateral inteira visível: primeiro compacta, depois recolhe os grupos fora de uso.
+const cabe = () => lateral.scrollHeight <= lateral.clientHeight + 1;
+function ajustarLateral(grupoPreferido) {
+  const grupos=[...atalhos.querySelectorAll(".nav-grupo")];
+  const icones=!telaEstreita.matches && document.body.classList.contains("lateral-recolhida");
+  lateral.classList.remove("densa","sanfona");
+  grupos.forEach(grupo=>{grupo.open=true;});
+  if(cabe()) return;
+  lateral.classList.add("densa");
+  if(cabe() || icones) return;
+  lateral.classList.add("sanfona");
+  const ativo=grupoPreferido || atalhos.querySelector("[aria-current=page]")?.closest(".nav-grupo");
+  grupos.forEach(grupo=>{grupo.open=grupo===ativo;});
+}
+
 function atualizarMenu() {
   const aberto = telaEstreita.matches ? lateral.classList.contains("aberta") : !document.body.classList.contains("lateral-recolhida");
   const nome = aberto ? (telaEstreita.matches ? "Fechar navegação" : "Recolher navegação") : "Abrir navegação";
@@ -487,6 +503,7 @@ function navegar() {
     }
     else a.removeAttribute("aria-current");
   });
+  ajustarLateral();
   if(rota==="inicio") inicio();
   else if(rota==="guia") guia();
   else {
@@ -497,6 +514,9 @@ function navegar() {
       projeto:ultimoProjeto,elemento,link,botao,status,baixar,enviar,
     });
     else if(dados.tipo==="inferencial") montarInferencial(area);
+    else if(dados.tipo==="antecipacao") desmontar=montarAntecipacao(area,{
+      endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/feedforward.html",
+    });
     else if(dados.tipo==="maker") {
       const oficina=elemento("section");
       area.append(oficina);
@@ -530,12 +550,25 @@ for(const [nome,itens] of grupos){
   atalhos.append(grupo);
 }
 atalhos.append(atalho("guia","Guia de uso"));
+for(const grupo of atalhos.querySelectorAll(".nav-grupo")) {
+  grupo.querySelector("summary").addEventListener("click",evento=>{
+    if(!lateral.classList.contains("sanfona")) return;
+    evento.preventDefault();
+    const abrir=!grupo.open;
+    atalhos.querySelectorAll(".nav-grupo").forEach(outro=>{outro.open=abrir && outro===grupo;});
+    if(!abrir) return;
+    // Se o grupo aberto ainda não couber, a rolagem leva até ele.
+    grupo.scrollIntoView({block:"nearest"});
+  });
+}
+let espera=0;
+addEventListener("resize",()=>{cancelAnimationFrame(espera); espera=requestAnimationFrame(()=>ajustarLateral());});
 menu.append(icone("menu"));
 menu.addEventListener("click",()=>{
-  if(telaEstreita.matches) lateral.classList.toggle("aberta");
+  if(telaEstreita.matches) { lateral.classList.toggle("aberta"); ajustarLateral(); }
   else {
     const recolhida=document.body.classList.toggle("lateral-recolhida");
-    if(recolhida) atalhos.querySelectorAll("details").forEach(grupo=>{grupo.open=true;});
+    setTimeout(()=>ajustarLateral(),180);
     try { localStorage.setItem("cntrlbench-nav-recolhida",String(recolhida)); } catch {}
   }
   atualizarMenu();

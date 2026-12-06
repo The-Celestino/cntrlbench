@@ -73,7 +73,7 @@ NOTEBOOKS_COMPLEMENTARES = {
 }
 ENSAIOS = {
     "cascata": "Na Toolbox, abra Controle em cascata. Aplique a mesma carga à malha simples e à cascata e compare o IAE.",
-    "feedforward": "Na Toolbox, abra Controle feedforward. Varie a amplitude da perturbação e compare as duas trajetórias.",
+    "feedforward": "Na Toolbox, abra Controle feedforward. Varie a queda, o atraso da medida, o efeito real, o compensador e λ e compare os três arranjos.",
     "faixa-dividida": "Na Toolbox, abra Controle de faixa dividida e observe quando cada válvula é acionada.",
     "seletivo": "Para praticar a seleção antes do controlador, compare as três medições do exercício. O ensaio local Controle seletivo aplica seleção entre comandos e é discutido em Override.",
     "override": "Na Toolbox, abra Controle seletivo. Altere o limite de proteção e compare o rastreamento.",
@@ -402,6 +402,24 @@ RESULTADOS_INFERENCIAIS = """<section id="laboratorio-inferencial">
 """
 
 
+LABORATORIO_ANTECIPACAO = """<section id="laboratorio-antecipacao" class="laboratorio-antecipacao">
+  <h2>Laboratório: queda da alimentação do compressor</h2>
+  <p>A alimentação de gás cai em 10 u.t. e volta em 35 u.t. Compare o desvio da vazão e o comando da válvula em três arranjos: só PI, só antecipação e PI + antecipação. Os modelos, o PI-IMC e os compensadores vêm do notebook deste assunto, e a medida da alimentação tem ruído.</p>
+  <ul class="laboratorio-legenda">
+    <li><strong>Atraso da medida</strong>: tempo até a medida da alimentação chegar ao compensador.</li>
+    <li><strong>Efeito real</strong>: multiplica só o ganho real da alimentação; 1 significa modelo correto.</li>
+    <li><strong>Compensador</strong>: estático, avanço-atraso ou dinâmico, projetados com os modelos identificados, ou o ideal, com o modelo publicado.</li>
+    <li><strong>IMC λ</strong>: muda só o PI.</li>
+  </ul>
+  <div data-laboratorio-antecipacao></div>
+  <noscript><p>Ative JavaScript para usar o laboratório.</p></noscript>
+</section>"""
+SCRIPT_ANTECIPACAO = """<script type="module">
+  import {montarAntecipacao} from "../antecipacao.js?v=lab1";
+  montarAntecipacao(document.querySelector("[data-laboratorio-antecipacao]"), {endereco_toolbox: "../guia-zip.html"});
+</script>"""
+
+
 def roteiro(item, itens):
     slug, nome, grupo = item["slug"], escape(item["titulo"]), item["grupo"]
     modulo = MODULOS[grupo][0]
@@ -463,6 +481,11 @@ def roteiro(item, itens):
                    + chamada + '<a class="assunto-caso-link" href="#laboratorio-inferencial">'
                    'Ver resultados</a></nav>')
         versao_css = "inferencial2"
+    if slug == "feedforward":
+        secoes.insert(2, ("laboratorio-antecipacao", "Laboratório", LABORATORIO_ANTECIPACAO))
+        chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle por antecipação">' + chamada
+                   + '<a class="assunto-caso-link" href="#laboratorio-antecipacao">Abrir laboratório</a></nav>')
+        leitor += "\n" + SCRIPT_ANTECIPACAO
     atalhos = "".join(f'<a href="#{ancora}">{escape(rotulo)}</a>' for ancora, rotulo, _ in secoes)
     secoes_html = "".join(html for _, _, html in secoes)
     conteudo = f"""
@@ -488,9 +511,10 @@ def roteiro(item, itens):
       <section class="relacionados"><h2>Mais deste módulo</h2><ul class="recursos">{links(irmaos)}</ul></section>
     </div>
     </div>"""
-    return pagina(item["titulo"], "../", conteudo, "assuntos",
-                  leitor,
-                  f'  <link rel="stylesheet" href="../assuntos.css?v={versao_css}">\n')
+    estilo = f'  <link rel="stylesheet" href="../assuntos.css?v={versao_css}">\n'
+    if slug == "feedforward":
+        estilo += '  <link rel="stylesheet" href="../antecipacao.css?v=lab1">\n'
+    return pagina(item["titulo"], "../", conteudo, "assuntos", leitor, estilo)
 
 
 def lista_modulos(itens):
@@ -884,7 +908,8 @@ def main():
     (DOCS/"guia-zip.html").write_text(guia_zip(), encoding="utf-8", newline="\n")
     (DOCS/"notebooks.html").write_text(catalogo_notebooks(itens), encoding="utf-8", newline="\n")
     copyfile(RAIZ/"toolbox-controle/site/diagramas.js", DOCS/"maker-core.js")
-    for nome in ("maker-matematica.js", "maker-matematica.LICENSE.txt"):
+    for nome in ("maker-matematica.js", "maker-matematica.LICENSE.txt",
+                 "antecipacao.js", "antecipacao-dados.js", "antecipacao.css"):
         copyfile(RAIZ/"toolbox-controle/site"/nome, DOCS/nome)
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
     for item in itens:

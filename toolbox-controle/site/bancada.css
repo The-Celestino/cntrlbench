@@ -62,6 +62,19 @@ body.lateral-recolhida { --largura-nav: 70px; }
 .nav-grupo summary::-webkit-details-marker { display: none; }
 .nav-grupo summary::after { content: ""; width: .4rem; height: .4rem; border-right: 1px solid; border-bottom: 1px solid; transform: rotate(-45deg); }
 .nav-grupo[open] summary::after { transform: rotate(45deg); }
+/* Barra lateral fixa: cabe na altura da janela sem rolagem própria.
+   aplicacao.js aplica .densa e, se ainda faltar altura, recolhe os grupos que não estão em uso. */
+.navegacao { display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.navegacao::-webkit-scrollbar { display: none; }
+#atalhos { display: flex; flex-direction: column; min-height: 0; }
+#atalhos > .atalho-local:last-child { margin-top: auto; }
+.navegacao.densa { padding-block: .55rem .7rem; }
+.navegacao.densa a { min-height: 29px; padding-block: .2rem; margin-block: 0; font-size: .84rem; }
+.navegacao.densa .nav-grupo { margin: .25rem 0; padding-top: .15rem; }
+.navegacao.densa .nav-grupo summary { min-height: 25px; padding-block: 0; }
+.navegacao.densa .icone { width: 1.1rem; height: 1.1rem; }
+.navegacao.sanfona .nav-grupo:not([open]) summary { color: #e4effb; }
+.navegacao.sanfona .nav-grupo:not([open]) summary:hover { background: #173f68; border-radius: 6px; }
 .fechar-navegacao { position: fixed; inset: var(--topo) 0 0; z-index: 3; border: 0; padding: 0; background: #081e3a85; }
 main { margin-left: var(--largura-nav); max-width: 1710px; padding: clamp(1.2rem, 3.2vw, 3.2rem); transition: margin-left 170ms ease; }
 
@@ -161,6 +174,8 @@ main { margin-left: var(--largura-nav); max-width: 1710px; padding: clamp(1.2rem
   .lateral-recolhida .navegacao a { justify-content: center; padding-inline: .35rem; }
   .lateral-recolhida .navegacao .atalho-local span, .lateral-recolhida .nav-grupo summary { display: none; }
   .lateral-recolhida .nav-grupo { margin-block: .45rem; }
+  .lateral-recolhida .navegacao.densa a { min-height: 27px; padding-block: .12rem; }
+  .lateral-recolhida .navegacao.densa .nav-grupo { margin-block: .2rem; padding-top: .1rem; }
 }
 @media (max-width:1150px) {
   .caminho { grid-template-columns: auto minmax(0,1fr); }
@@ -175,7 +190,8 @@ main { margin-left: var(--largura-nav); max-width: 1710px; padding: clamp(1.2rem
   :root { --topo: 59px; }
   .cabecalho .sessao { display: none; }
   .cabecalho .marca-nome { display: none; }
-  .navegacao { width: min(274px,86vw); transition: none; }
+  .navegacao { display: none; width: min(274px,86vw); transition: none; }
+  .navegacao.aberta { display: flex; }
   main { margin-left: 0; transition: none; }
   .cabecalho-pagina:has(.sinal-esquema) { grid-template-columns: 1fr; }
   .cabecalho-pagina .sinal-esquema { max-width: 390px; }

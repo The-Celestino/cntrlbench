@@ -20,8 +20,7 @@ export const ferramentas = {
   limite_cruzado: {nome:"Razão e limite cruzado", detalhe:"Calcule a vazão seguidora e veja como os seletores coordenam ar e combustível quando a carga do forno muda.", campos:[
     numero("degrau","Aumento da demanda (%)",30,5,60),
     numero("tau_ar","Constante de tempo da malha de ar (s)",5,.5,12)]},
-  feedforward: {nome:"Controle feedforward", detalhe:"Compare a antecipação de uma carga medida com a realimentação.", campos:[
-    numero("referencia","Referência",1,.1,10), numero("perturbacao","Amplitude da perturbação",.5,-5,5)]},
+  feedforward: {nome:"Controle feedforward", detalhe:"Meça a queda da alimentação do compressor e compare só PI, só antecipação e as duas ações juntas.", tipo:"antecipacao"},
   smith: {nome:"Preditor de Smith", detalhe:"Explore o efeito do tempo morto no seguimento da referência.", campos:[
     numero("referencia","Referência",1,.1,10), numero("atraso","Tempo morto (s)",5,0,12)]},
   faixa_dividida: {nome:"Controle de faixa dividida", detalhe:"Use um único PI para alternar entre aquecimento e resfriamento ao redor de um ponto de operação.", campos:[
