@@ -3,87 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b3667">
-  <title>Limite cruzado · CntrlBench</title>
-  <link rel="icon" type="image/png" href="../marca/cntrlbench-aba.png">
-  <link rel="stylesheet" href="../estilo.css?v=maker1">
-  <link rel="stylesheet" href="../internas.css?v=nivel1">
-  <link rel="stylesheet" href="../revisao.css?v=notebooks1">
-  <link rel="stylesheet" href="../assuntos.css?v=figuras1">
+  <title>Controle de razão e limite cruzado · CntrlBench</title>
+  <link rel="canonical" href="https://the-celestino.github.io/cntrlbench/assuntos/razao.html">
+  <script>
+    const secoes = new Map([
+      ["#fundamento", "#limite-cruzado"], ["#projeto", "#projeto-limite-cruzado"],
+      ["#caso", "#caso-limite-cruzado"], ["#aplicacao", "#verificacao-limite-cruzado"],
+      ["#exercicio", "#exercicio-limite-cruzado"], ["#procedimento", "#procedimento-limite-cruzado"],
+      ["#slides", "#slides"], ["#fontes", "#fontes"]
+    ]);
+    location.replace("razao.html" + (secoes.get(location.hash) || "#limite-cruzado"));
+  </script>
+  <noscript><meta http-equiv="refresh" content="0; url=razao.html#limite-cruzado"></noscript>
 </head>
-<body class="pagina-interna">
-  <a class="pular" href="#conteudo">Ir ao conteúdo</a>
-  <header>
-    <div class="cabecalho largura">
-      <a class="marca-produto" href="../index.html"><img class="marca-sinal" src="../marca/cntrlbench.png" width="44" height="44" alt=""><span>CntrlBench</span></a>
-      <a class="vinculo-poli" href="https://eng.ufba.br/"><img class="poli" src="../marca/politecnica.png" alt="Escola Politécnica da UFBA"></a>
-    </div>
-    <nav class="menu menu-maker" aria-label="Navegação principal"><div class="largura">
-      <a href="../ferramentas.html">Ferramentas</a>
-      <a href="../maker.html">Maker</a>
-      <a href="../assuntos/" aria-current="page">Biblioteca</a>
-      <a href="../index.html#materiais">Materiais</a>
-      <button type="button" class="menu-busca" data-buscar hidden>Buscar <kbd>Ctrl K</kbd></button>
-    </div></nav>
-  </header>
-  <main id="conteudo">
-
-    <div class="pagina-assunto" data-perfil="operacao" data-assunto="limite-cruzado">
-    <header class="assunto-abertura">
-      <div class="largura largura-interna">
-        <nav class="trilha" aria-label="Localização"><a href="./">Biblioteca</a><span aria-hidden="true">/</span><a href="./#modulo-2">Estratégias clássicas</a></nav>
-        <div class="assunto-composicao">
-          <div class="assunto-chamada">
-            <h1>Limite cruzado</h1><p>Na subida de carga, o ar precisa anteceder o combustível. Na descida, o combustível cai primeiro. Os seletores coordenam as referências com as vazões medidas.</p>
-            <a class="assunto-caso-link" href="#caso">Estudo de caso</a>
-          </div>
-          <figure class="assunto-figura" aria-labelledby="titulo-figura"><h2 id="titulo-figura">Sequência de ar e combustível</h2><div class="assunto-visual"><svg viewBox="0 0 520 252" aria-hidden="true" focusable="false"><defs><marker id="seta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z"/></marker></defs><rect x="32" y="36" width="143" height="54" rx="5" class="bloco "/><text x="103.5" y="60" text-anchor="middle" class="rotulo-bloco">Aumentar carga</text><text x="103.5" y="81" text-anchor="middle" class="rotulo-menor">referência ↑</text><rect x="259" y="36" width="225" height="54" rx="5" class="bloco bloco-forte"/><text x="371.5" y="60" text-anchor="middle" class="rotulo-bloco">Ar sobe antes</text><text x="371.5" y="81" text-anchor="middle" class="rotulo-menor">combustível é limitado</text><rect x="32" y="145" width="143" height="54" rx="5" class="bloco "/><text x="103.5" y="169" text-anchor="middle" class="rotulo-bloco">Reduzir carga</text><text x="103.5" y="190" text-anchor="middle" class="rotulo-menor">referência ↓</text><rect x="259" y="145" width="225" height="54" rx="5" class="bloco "/><text x="371.5" y="169" text-anchor="middle" class="rotulo-bloco">Combustível cai antes</text><text x="371.5" y="190" text-anchor="middle" class="rotulo-menor">ar permanece disponível</text><path d="M175 63H255" class="sinal" marker-end="url(#seta)"/><path d="M175 172H255" class="fio" marker-end="url(#seta)"/><text x="258" y="230" text-anchor="middle" class="rotulo-menor">A vazão efetivamente medida governa o limite.</text></svg></div><figcaption>Na subida de carga, o ar sobe primeiro. Na descida, o combustível cai primeiro. O exemplo supõe proteção por excesso de ar.</figcaption></figure>
-        </div>
-      </div>
-    </header>
-    <div class="assunto-miolo largura largura-interna">
-      <div class="assunto-leitura">
-        <aside class="indice-fixo assunto-indice"><nav aria-label="Nesta página"><h2>Nesta página</h2><a href="#fundamento">Modelo</a><a href="#projeto">Projeto</a><a href="#caso">Estudo de caso</a><a href="#aplicacao">Verificação</a><a href="#slides">Slides</a><a href="#fontes">Referências</a></nav></aside>
-        <article><aside class="notebook-do-assunto" aria-label="Notebook do assunto"><div class="notebook-acoes"><a href="../downloads/notebooks/limite-cruzado.ipynb" download>Baixar notebook</a><a href="https://colab.research.google.com/github/The-Celestino/cntrlbench/blob/main/docs/downloads/notebooks/limite-cruzado.ipynb">Abrir no Colab</a></div></aside>
-        <section id="fundamento"><h2>Limites das referências de ar e combustível</h2><p>Na convenção a seguir, a demanda D está em unidades de vazão de combustível. R é a razão mínima de ar por combustível. Os seletores operam com as vazões medidas, q ar e q combustível, para coordenar as referências durante as mudanças de carga.</p>
-          <div class="assunto-modelo">
-            <div class="formula-assunto" data-tex="r_{\mathrm{ar}}=\max(RD,\,R q_{\mathrm{comb}})" role="math" aria-label="r_{\mathrm{ar}}=\max(RD,\,R q_{\mathrm{comb}})"><code aria-hidden="true">r_{\mathrm{ar}}=\max(RD,\,R q_{\mathrm{comb}})</code></div><div class="formula-assunto" data-tex="r_{\mathrm{comb}}=\min(D,\,q_{\mathrm{ar}}/R)" role="math" aria-label="r_{\mathrm{comb}}=\min(D,\,q_{\mathrm{ar}}/R)"><code aria-hidden="true">r_{\mathrm{comb}}=\min(D,\,q_{\mathrm{ar}}/R)</code></div>
-            <div class="acoes-equacao"><code data-fonte-equacao hidden>r_{\mathrm{ar}}=\max(RD,\,R q_{\mathrm{comb}})
-r_{\mathrm{comb}}=\min(D,\,q_{\mathrm{ar}}/R)</code><button type="button" data-copiar hidden>Copiar LaTeX</button><span class="visualmente-oculto" role="status"></span></div>
-          </div>
-        </section><section id="projeto" class="assunto-projeto"><h2>Condições de liberação das referências</h2><div class="assunto-conceitos"><div><h3>Sequência das referências</h3><p>Na subida de demanda, a referência de ar aumenta e o combustível fica limitado pelo ar medido. Na descida, o combustível pode receber a referência menor imediatamente, enquanto o valor solicitado de ar considera o combustível que ainda está passando. Os PIs determinam a dinâmica das duas vazões.</p></div><div><h3>Escala dos fluxômetros</h3><p>O notebook normaliza cada canal pelo seu ganho estacionário. A razão no painel é entre vazões normalizadas e serve para estudar a coordenação. Uma razão de vazões físicas exige que as medições estejam expressas em bases compatíveis.</p></div></div></section><section id="caso" class="assunto-caso"><h2>Seleção de referências durante dois degraus de demanda</h2><p>Use R = 1,2 e grandezas normalizadas. D indica demanda de combustível, Qa é ar medido e Qg é combustível medido. A tabela fornece valores instantâneos para o cálculo das referências.</p><div class="assunto-calculos"><div><h3>Regra dos seletores</h3><p>O seletor de mínimo limita a referência de combustível e o seletor de máximo estabelece o limite inferior da referência de ar.</p><div class="formula-assunto" data-tex="r_g=\min\left(D,\frac{Q_a}{R}\right)" role="math" aria-label="r_g=\min\left(D,\frac{Q_a}{R}\right)"><code aria-hidden="true">r_g=\min\left(D,\frac{Q_a}{R}\right)</code></div><div class="formula-assunto" data-tex="r_a=\max(RD,RQ_g)" role="math" aria-label="r_a=\max(RD,RQ_g)"><code aria-hidden="true">r_a=\max(RD,RQ_g)</code></div></div><div><h3>Subida da demanda</h3><p>A referência de combustível só alcança 0,40 quando a medição de ar chega a 0,48.</p><div class="formula-assunto" data-tex="r_g=\min(0{,}40,0{,}36/1{,}2)=0{,}30" role="math" aria-label="r_g=\min(0{,}40,0{,}36/1{,}2)=0{,}30"><code aria-hidden="true">r_g=\min(0{,}40,0{,}36/1{,}2)=0{,}30</code></div><div class="formula-assunto" data-tex="r_a=\max(0{,}48,0{,}36)=0{,}48" role="math" aria-label="r_a=\max(0{,}48,0{,}36)=0{,}48"><code aria-hidden="true">r_a=\max(0{,}48,0{,}36)=0{,}48</code></div></div><div><h3>Descida da demanda</h3><p>A referência de ar só retorna a 0,36 quando o combustível medido volta a 0,30.</p><div class="formula-assunto" data-tex="r_g=\min(0{,}30,0{,}48/1{,}2)=0{,}30" role="math" aria-label="r_g=\min(0{,}30,0{,}48/1{,}2)=0{,}30"><code aria-hidden="true">r_g=\min(0{,}30,0{,}48/1{,}2)=0{,}30</code></div><div class="formula-assunto" data-tex="r_a=\max(0{,}36,0{,}48)=0{,}48" role="math" aria-label="r_a=\max(0{,}36,0{,}48)=0{,}48"><code aria-hidden="true">r_a=\max(0{,}36,0{,}48)=0{,}48</code></div></div></div><div class="tabela-caso" data-regiao-tabela aria-label="Resultados"><table><caption>Resultados</caption><thead><tr><th scope="col">Estado</th><th scope="col">D</th><th scope="col">Qa</th><th scope="col">Qg</th><th scope="col">Ref. ar</th><th scope="col">Ref. combustível</th></tr></thead><tbody><tr><th scope="row">Após subida</th><td>0,40</td><td>0,36</td><td>0,30</td><td>0,48</td><td>0,30</td></tr><tr><th scope="row">Ar estabelecido</th><td>0,40</td><td>0,48</td><td>0,30</td><td>0,48</td><td>0,40</td></tr><tr><th scope="row">Após descida</th><td>0,30</td><td>0,48</td><td>0,40</td><td>0,48</td><td>0,30</td></tr><tr><th scope="row">Combustível estabelecido</th><td>0,30</td><td>0,48</td><td>0,30</td><td>0,36</td><td>0,30</td></tr></tbody></table></div><p class="assunto-resultado">O ar recebe a primeira mudança de referência na subida. O combustível recebe a primeira mudança na descida.</p><ul class="fontes-caso"><li><a href="https://github.com/The-Celestino/cntrlbench/blob/main/estrategias/03_razao_limites_cruzados/README.md">Arquitetura e ensaio de limites cruzados no repositório</a></li></ul></section>
-        <section id="aplicacao"><h2>Verificação em ensaio</h2>
-          <p>Registre referências e vazões medidas na subida e na descida da demanda. No notebook, as malhas ideais com seletores zeram o déficit integrado de ar para o cenário nominal. O estudo também injeta erro na medição de ar e compara a inclusão de uma margem nas referências.</p>
-          <details id="procedimento"><summary>Ver ensaio complementar</summary>
-            <p>Parta do ponto que o slide ilustra: 10 de ar e 5 de combustível, com razão 2. Com demanda subindo a 7 e medições ainda em 10 e 5, as referências iniciais são 14 de ar e 5 de combustível. Com demanda descendo a 3 no mesmo ponto inicial, são 10 de ar e 3 de combustível. Simule também as malhas do notebook para observar os atrasos.</p><ol><li>Defina a razão mínima e a demanda D na base de combustível</li><li>Avalie sequências de subida e descida</li><li>Confira a razão medida durante os transitórios</li></ol><p>Verifique a razão ar/combustível ao longo da transição, com tratamento explícito quando a vazão de combustível se aproxima de zero. Um gráfico somente das referências não comprova que as vazões reais respeitaram o limite.</p>
-          </details>
-          <details id="exercicio"><summary>Ver exercício resolvido</summary>
-            <p>Para R = 10, demanda de combustível 5 e ar medido 40 na mesma base, qual é o teto da referência de combustível?</p><p>4 unidades de combustível por unidade de tempo. A demanda de 5 só fica disponível quando houver ar medido suficiente.</p>
-          </details>
-        </section><section id="slides" class="base-slides"><h2>Slides de aula</h2><p>Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 28–29 do PDF. A página 29 contém o esquema de forno com seletores.</p><details><summary>Ver resumo dos slides</summary><div class="bloco-slide"><h3>Seleção baixa do combustível</h3><p>O combustível segue a demanda de calor enquanto houver ar medido suficiente. A medição de ar convertida para uma quantidade admissível de combustível entra no seletor de sinal baixo. Assim, a autorização usa a vazão efetivamente disponível.</p><code>SP_comb = mín(D, F_ar/R)</code></div><div class="bloco-slide"><h3>Seleção alta do ar</h3><p>A referência de ar considera tanto a demanda quanto o combustível já medido. Para aumentar a carga, o ar ganha antecedência. Para diminuir a carga, a medição de combustível preserva a referência mínima de ar enquanto ainda houver combustível em circulação.</p><code>SP_ar = máx(R·D, R·F_comb)</code></div><div class="bloco-slide"><h3>Leitura do diagrama da aula</h3><p>O slide marca vazões 10 de ar e 5 de combustível, com fator 2. Os dois caminhos de conversão concordam no ponto mostrado. Esse valor é um exemplo em uma base normalizada. No notebook, verifique os seletores, as duas medições e os sentidos de transição. As vazões foram normalizadas, então a proporção do ensaio é um indicador de coordenação do modelo.</p></div></details></section><section id="fontes"><h2>Referências e arquivos</h2><ul class="recursos"><li><a href="https://www.scielo.br/j/ca/a/FhFyNdV79BJ48tF6SXCrjWF/">Teixeira, Jota e Teixeira · Modelagem e controle de fornos</a></li><li><a href="https://github.com/The-Celestino/cntrlbench/tree/main/estrategias/03_razao_limites_cruzados">Guia do assunto e ensaios</a></li><li><a href="https://github.com/The-Celestino/cntrlbench/blob/main/estrategias/04_split_range/materiais_aula/ENGF96_parte_III.pdf">Slides da Parte III disponíveis no repositório</a></li><li><a href="https://skoge.folk.ntnu.no/publications/2023/skogestad-advanced-regulatory-control_arc/README.html">Skogestad · Advanced control using decomposition and simple elements</a></li><li><a href="https://www.eng.ufba.br/sites/eng.ufba.br/files/p_proj_curso_grad_controle_automacao.pdf#page=66">Componente ENGF96 no projeto pedagógico da UFBA</a></li><li><a href="../notebooks.html#complementos">Notebooks de identificação e PROTEC</a></li><li><a href="../downloads/Estudos-ENGF96.ipynb">Baixar o notebook integrado da ENGF96</a></li></ul></section></article>
-      </div>
-      <nav class="sequencia" aria-label="Sequência de estudo"><a href="razao.html"><small>Anterior</small>Controle de razão</a><a href="faixa-dividida.html"><small>Próximo</small>Controle por faixa dividida</a></nav>
-      <section class="relacionados"><h2>Mais deste módulo</h2><ul class="recursos"><li><a href="cascata.html">Controle em cascata</a></li><li><a href="feedforward.html">Controle por antecipação</a></li><li><a href="razao.html">Controle de razão</a></li><li><a href="faixa-dividida.html">Controle por faixa dividida</a></li><li><a href="seletivo.html">Controle seletivo</a></li><li><a href="override.html">Controle por restrições</a></li><li><a href="tempo-morto.html">Tempo morto e preditor de Smith</a></li><li><a href="inferencial.html">Controle inferencial</a></li><li><a href="adaptativo.html">Controle adaptativo</a></li><li><a href="multivariavel.html">Controle multivariável</a></li></ul></section>
-    </div>
-    </div>
-  </main>
-  <footer><div class="largura rodape">
-    <a href="https://www.ufba.br/"><img src="../marca/ufba.png" alt="Universidade Federal da Bahia" width="160" height="60"></a>
-    <a href="../guia-zip.html">Guia do ZIP</a>
-    <a href="https://github.com/The-Celestino/cntrlbench">GitHub</a>
-    <a href="https://eng.ufba.br/">Site da Escola Politécnica</a>
-  </div></footer>
-  <dialog class="busca-rapida" aria-labelledby="titulo-busca" data-raiz="../">
-    <form method="dialog" class="busca-rapida-cabecalho">
-      <h2 id="titulo-busca">Buscar no CntrlBench</h2>
-      <button class="botao neutro compacto" type="submit">Fechar</button>
-    </form>
-    <label for="pesquisa-geral">Assunto ou ferramenta</label>
-    <input id="pesquisa-geral" type="search" placeholder="Ex.: MPC, cascata ou converter MATLAB" autocomplete="off">
-    <p class="busca-contagem" role="status"></p>
-    <ul class="busca-resultados"></ul>
-  </dialog>
-  <script type="module" src="../busca-rapida.js"></script>
-<script type="module" src="../leitura.js?v=referencia1"></script>
+<body>
+  <p><a href="razao.html#limite-cruzado">Abrir Controle de razão e limite cruzado</a></p>
 </body>
 </html>

@@ -18,6 +18,8 @@ BLOB = REPO + "/blob/main/"
 COLAB = "https://colab.research.google.com/github/The-Celestino/cntrlbench/blob/main/"
 PASTA_NOTEBOOKS = "downloads/notebooks"
 ZIP_NOTEBOOKS = "downloads/CntrlBench-Notebooks.zip"
+RAZAO = "razao"
+LIMITE_CRUZADO = "limite-cruzado"
 ESCOLA = "https://eng.ufba.br/"
 UFBA = "https://www.ufba.br/"
 PROGRAMA = ("Componente ENGF96 no projeto pedagógico da UFBA",
@@ -179,6 +181,8 @@ def publicar_notebooks(slugs):
     for slug in NOTEBOOKS_EXISTENTES:
         origem = RAIZ / "estrategias" / CLASSICOS[slug] / "toolbox.ipynb"
         (pasta / f"{slug}.ipynb").write_bytes(origem.read_bytes().replace(b"\r\n", b"\n"))
+    # Mantém downloads antigos operacionais. O catálogo e o ZIP usam o caderno canônico.
+    copyfile(pasta / f"{RAZAO}.ipynb", pasta / f"{LIMITE_CRUZADO}.ipynb")
     arquivos = [pasta / f"{slug}.ipynb" for slug in sorted(slugs | NOTEBOOKS_COMPLEMENTARES.keys())]
     faltam = [arquivo.name for arquivo in arquivos if not arquivo.is_file()]
     if faltam:
@@ -212,7 +216,7 @@ def materiais(item):
         resultado.extend([("Código e instruções do estudo MPC", TREE+"toolbox-controle/mpc"), LIVRO_MPC])
     else:
         resultado.append(PROGRAMA)
-    if slug in {"inferencial", "adaptativo", "multivariavel", "limite-cruzado"}:
+    if slug in {"inferencial", "adaptativo", "multivariavel", LIMITE_CRUZADO} or item.get("limite"):
         resultado.append(("Notebooks de identificação e PROTEC", "../notebooks.html#complementos"))
     resultado.append(("Baixar o notebook integrado da ENGF96", "../downloads/Estudos-ENGF96.ipynb"))
     return list({url: (nome, url) for nome, url in resultado}.values())
@@ -229,12 +233,12 @@ def base_nos_slides(item):
             f'{"".join(partes)}</details></section>')
 
 
-def aprofundamento(dados):
+def aprofundamento(dados, ancora="projeto"):
     secoes = "".join(
         f'<div><h3>{escape(titulo)}</h3><p>{escape(texto)}</p></div>'
         for titulo, texto in dados["secoes"]
     )
-    return (f'<section id="projeto" class="assunto-projeto"><h2>{escape(dados["titulo"])}</h2>'
+    return (f'<section id="{ancora}" class="assunto-projeto"><h2>{escape(dados["titulo"])}</h2>'
             f'<div class="assunto-conceitos">{secoes}</div></section>')
 
 
@@ -283,7 +287,7 @@ def formula_inferencial(conta):
             f'<span aria-hidden="true">{corpo}</span></div>')
 
 
-def estudo_de_caso(dados, formatar=formula):
+def estudo_de_caso(dados, formatar=formula, ancora="caso"):
     caso = dados["caso"]
     passos = []
     for passo in caso["passos"]:
@@ -298,48 +302,102 @@ def estudo_de_caso(dados, formatar=formula):
     if dados.get("csv"):
         fontes.append(("Dados do ensaio (CSV)", "../downloads/exemplos/tanque-mpc.csv"))
     nota = f'<ul class="fontes-caso">{links(fontes)}</ul>' if fontes else ""
-    return (f'<section id="caso" class="assunto-caso"><h2>{escape(caso["titulo"])}</h2>'
+    return (f'<section id="{ancora}" class="assunto-caso"><h2>{escape(caso["titulo"])}</h2>'
             f'<p>{escape(caso["dados"])}</p>{entrada}'
             f'<div class="assunto-calculos">{"".join(passos)}</div>{saida}'
             f'<p class="assunto-resultado">{escape(caso["resultado"])}</p>{nota}</section>')
 
 
-LABORATORIO_INFERENCIAL = """<section id="laboratorio-inferencial" class="inf-lab">
-  <p class="inf-eye">Simulação com dados fictícios</p>
-  <h2>Laboratório de controle inferencial</h2>
-  <p>A concentração não é medida a todo instante. Neste exemplo, a temperatura ajuda a estimá-la enquanto o resultado do laboratório não chega.</p>
-  <noscript>Ative o JavaScript para executar o laboratório. O estudo de caso está disponível abaixo.</noscript>
-  <h3>1 · Quanto confiar no termômetro?</h3>
-  <p>Mantenha a temperatura em <strong>42 °C</strong> e aumente a incerteza do termômetro. Observe como a estimativa se aproxima da previsão inicial de <strong>10,00%</strong>.</p>
-  <div class="inf-fields">
-    <label>Temperatura medida (°C)<input id="inf-temp" type="number" min="20" max="60" step="0.1" value="42"></label>
-    <label>Incerteza do termômetro (variância em °C²)<input id="inf-var" type="number" min="0.1" max="100" step="0.1" value="9"></label>
+def sessoes_limite_cruzado(limite):
+    _, figura = figura_assunto(LIMITE_CRUZADO, "figura-limite-cruzado")
+    relacoes = "".join(formula(conta, rotulo) for conta, rotulo in zip(
+        limite["latex"], ("Referência de ar: máximo entre R vezes a demanda e R vezes o combustível medido",
+                          "Referência de combustível: mínimo entre a demanda e o ar medido dividido por R")
+    ))
+    passos = "".join(f"<li>{escape(passo)}</li>" for passo in limite["procedimento"].split(" / "))
+    dados = limite["conteudo"]
+    return [
+        (LIMITE_CRUZADO, "Limite cruzado", f"""
+        <section id="{LIMITE_CRUZADO}">
+          <h2>Limite cruzado de ar e combustível</h2>
+          <p>No misturador, a razão traduz a composição desejada em referência de vazão.
+            No forno, a mesma ideia de proporção define o ar mínimo necessário para a vazão
+            de combustível, e os seletores coordenam a transição entre cargas.</p>
+          <p>{escape(limite["fundamento"])}</p>
+          {figura}
+          <div class="assunto-modelo">{relacoes}</div>
+        </section>"""),
+        ("projeto-limite-cruzado", "Seleção das referências", aprofundamento(dados, "projeto-limite-cruzado")),
+        ("caso-limite-cruzado", "Dois degraus de demanda", estudo_de_caso(dados, ancora="caso-limite-cruzado")),
+        ("verificacao-limite-cruzado", "Verificação no forno", f"""
+        <section id="verificacao-limite-cruzado">
+          <h2>Verificação no forno</h2><p>{escape(dados["checagem"])}</p>
+          <details id="procedimento-limite-cruzado"><summary>Ver ensaio complementar</summary>
+            <p>{escape(limite["aplicacao"])}</p><ol>{passos}</ol><p>{escape(limite["criterio"])}</p>
+          </details>
+          <details id="exercicio-limite-cruzado"><summary>Ver exercício resolvido</summary>
+            <p>{escape(limite["exercicio"])}</p><p>{escape(limite["resolucao"])}</p>
+          </details>
+        </section>"""),
+    ]
+
+
+REDIRECIONAMENTO_LIMITE = """<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Controle de razão e limite cruzado · CntrlBench</title>
+  <link rel="canonical" href="https://the-celestino.github.io/cntrlbench/assuntos/razao.html">
+  <script>
+    const secoes = new Map([
+      ["#fundamento", "#limite-cruzado"], ["#projeto", "#projeto-limite-cruzado"],
+      ["#caso", "#caso-limite-cruzado"], ["#aplicacao", "#verificacao-limite-cruzado"],
+      ["#exercicio", "#exercicio-limite-cruzado"], ["#procedimento", "#procedimento-limite-cruzado"],
+      ["#slides", "#slides"], ["#fontes", "#fontes"]
+    ]);
+    location.replace("razao.html" + (secoes.get(location.hash) || "#limite-cruzado"));
+  </script>
+  <noscript><meta http-equiv="refresh" content="0; url=razao.html#limite-cruzado"></noscript>
+</head>
+<body>
+  <p><a href="razao.html#limite-cruzado">Abrir Controle de razão e limite cruzado</a></p>
+</body>
+</html>
+"""
+
+
+def combinar_razao_e_limite(itens):
+    limite = next(item for item in itens if item["slug"] == LIMITE_CRUZADO)
+    return [
+        {**item,
+         "titulo": "Controle de razão e limite cruzado",
+         "resumo": "Use a vazão líder para determinar a referência da seguidora e veja como o limite cruzado coordena ar e combustível quando a carga do forno muda.",
+         "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 18–29 do PDF. Razão nas páginas 18–27 e limite cruzado nas páginas 28–29.",
+         "blocos": [*item["blocos"], *limite["blocos"]],
+         "itens": [*item.get("itens", ()),
+                   ("Universidade de Brasília · Controle de razão em mistura e combustão",
+                    "https://www.ene.unb.br/estognetti/files/controle_razao_tca_2012_2.pdf"),
+                   *limite.get("itens", ())],
+         "limite": limite}
+        if item["slug"] == RAZAO else item
+        for item in itens if item["slug"] != LIMITE_CRUZADO
+    ]
+
+
+RESULTADOS_INFERENCIAIS = """<section id="laboratorio-inferencial">
+  <h2>Efeito do atraso e do viés do termômetro</h2>
+  <p>Num processo simulado, o controlador busca manter a concentração em 10%. O IAE mede o desvio absoluto acumulado ao longo de 120 min. A temperatura alimenta o estimador entre as coletas de laboratório.</p>
+  <div class="tabela-caso" data-regiao-tabela aria-label="Comparação do erro acumulado">
+    <table><caption>IAE da concentração em dois cenários (pp·min)</caption>
+      <thead><tr><th scope="col">Condição</th><th scope="col">Controle por laudo</th><th scope="col">Controle pela estimativa</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Laudo em 8 min e viés de +2 °C</th><td>72,19</td><td>50,72</td></tr>
+        <tr><th scope="row">Laudo imediato e viés de +6 °C</th><td>39,03</td><td>79,66</td></tr>
+      </tbody>
+    </table>
   </div>
-  <p class="inf-result" id="inf-single" role="status"></p>
-  <h3>2 · E quando o laudo chega depois?</h3>
-  <p>Escolha o atraso do laudo e clique em <strong>Simular cenário</strong>. No gráfico de 120 min, o processo muda no minuto 30 e o desvio do termômetro começa no minuto 60. Os pontos marcam as coletas, feitas a cada 10 min.</p>
-  <div class="inf-fields">
-    <label>Atraso do laudo (min)<input id="inf-delay" type="number" min="0" max="40" step="1" value="8"></label>
-    <label>Desvio do termômetro (°C)<input id="inf-drift" type="number" min="-6" max="6" step="0.1" value="2"></label>
-    <label><input id="inf-adjust" type="checkbox" checked> Usar laudos alternados para corrigir a estimativa</label>
-  </div>
-  <button type="button" id="inf-run">Simular cenário</button>
-  <button type="button" id="inf-reset">Restaurar exemplo</button>
-  <p id="inf-state" role="status"></p>
-  <div id="inf-results">
-    <div id="inf-open"></div><p id="inf-score"></p>
-    <details><summary>Conferir coleta, liberação e validação</summary>
-      <p>Compare o laudo com a estimativa do momento da <strong>coleta</strong>, não com a da liberação. Laudos pendentes não contam. Nos resultados abaixo, um erro médio positivo indica que a estimativa ficou acima do laboratório, em média. O RMSE mede o tamanho dos erros sem que os positivos anulem os negativos. Ambos são expressos em pontos percentuais (pp).</p>
-      <div class="inf-scroll"><table><caption>Laudos da simulação em malha aberta</caption><thead><tr><th>Coleta (min)</th><th>Liberação (min)</th><th>Uso</th><th>Laudo (%)</th><th>Estimativa na coleta (%)</th></tr></thead><tbody id="inf-samples"></tbody></table></div>
-    </details>
-    <h3>3 · O que muda quando a estimativa controla a planta?</h3>
-    <p>O objetivo é manter a concentração em 10%. O mesmo controlador tenta fazer isso de duas maneiras: usando o último laudo disponível ou a estimativa atual. Compare quanto a concentração se afasta de 10% em cada curva. O controlador não recebe diretamente o valor verdadeiro da simulação.</p>
-    <div id="inf-loop"></div><div id="inf-action"></div><p id="inf-perf"></p>
-    <details><summary>Hipóteses e unidades do modelo</summary>
-      <p>O cálculo avança de minuto em minuto. A mudança no processo é de 1,8 ponto percentual e não é informada ao estimador. Os dois modos recebem a mesma mudança e o mesmo padrão de ruído do termômetro. Os campos da etapa 1 não alteram este cenário.</p>
-      <p>Neste exemplo, o laboratório mede sem erro. Antes do primeiro laudo, o controle por laudo parte de 10%. As amostras se alternam: uma pode corrigir a estimativa; a seguinte serve para conferir o erro. Isso testa o cálculo no exemplo, não comprova desempenho em uma fábrica.</p>
-    </details>
-  </div>
+  <p>Com laudo imediato e viés alto, usar a estimativa aumenta o desvio acumulado. O exemplo usa laudos simulados sem erro. Abra Controle inferencial na <a href="../guia-zip.html">toolbox local</a> para variar as condições.</p>
 </section>
 """
 
@@ -397,14 +455,14 @@ def roteiro(item, itens):
     chamada = '<a class="assunto-caso-link" href="#caso">Estudo de caso</a>'
     leitor = '<script type="module" src="../leitura.js?v=referencia1"></script>'
     versao_css = "figuras1"
+    if limite := item.get("limite"):
+        secoes[4:4] = sessoes_limite_cruzado(limite)
     if slug == "inferencial":
-        lab = LABORATORIO_INFERENCIAL
-        secoes.insert(0, ("laboratorio-inferencial", "Laboratório interativo", lab))
+        secoes.insert(2, ("laboratorio-inferencial", "Atraso e viés", RESULTADOS_INFERENCIAIS))
         chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle inferencial">'
                    + chamada + '<a class="assunto-caso-link" href="#laboratorio-inferencial">'
-                   'Abrir laboratório</a></nav>')
-        leitor = '<script defer src="../leitura.js?v=inferencial1"></script>'
-        versao_css = "inferencial1"
+                   'Ver resultados</a></nav>')
+        versao_css = "inferencial2"
     atalhos = "".join(f'<a href="#{ancora}">{escape(rotulo)}</a>' for ancora, rotulo, _ in secoes)
     secoes_html = "".join(html for _, _, html in secoes)
     conteudo = f"""
@@ -480,7 +538,8 @@ def catalogo_notebooks(itens):
     def linha(slug, titulo, resumo, assunto=None):
         nome = escape(titulo)
         cabecalho = f'<a href="{assunto}">{nome}</a>' if assunto else f'<strong>{nome}</strong>'
-        return (f'<li id="notebook-{slug}">{cabecalho}<p>{escape(resumo)}</p>'
+        legado = '<span id="notebook-limite-cruzado"></span>' if slug == RAZAO else ""
+        return (f'<li id="notebook-{slug}">{legado}{cabecalho}<p>{escape(resumo)}</p>'
                 f'{acoes_notebook(slug, "./")}</li>')
 
     secoes = []
@@ -688,9 +747,9 @@ def guia_zip():
       <article>
         <section id="instalar"><h2>Instalar e abrir</h2>
           <ol><li>Instale Python <strong>3.11 ou 3.12</strong>. O Windows precisa conseguir localizar uma dessas versões pelo executável <code>py</code> ou <code>python</code>.</li>
-          <li>Extraia <strong>todo</strong> o ZIP para uma pasta gravável. Abra a pasta <code>toolbox-controle</code> e execute <code>Abrir-Toolbox.cmd</code>.</li>
+          <li>Extraia <strong>todo</strong> o ZIP para uma pasta gravável. Na pasta extraída, abra <code>1 - Abrir CntrlBench.cmd</code>.</li>
           <li>O iniciador abre uma janela própria e prepara <code>.venv</code> e as dependências na primeira execução.</li>
-          <li>Para usar o navegador, execute <code>Abrir-Toolbox.cmd /classico</code> e acesse o endereço exibido no console. Nesse modo, pressione <kbd>Ctrl</kbd> + <kbd>C</kbd> no console para encerrar.</li></ol>
+          <li>Para usar o navegador, execute <code>"1 - Abrir CntrlBench.cmd" /classico</code> e acesse o endereço exibido no console. Nesse modo, pressione <kbd>Ctrl</kbd> + <kbd>C</kbd> no console para encerrar.</li></ol>
         </section>
         <section id="converter"><h2>Fazer a primeira conversão</h2>
           <ol><li>Abra <strong>Inventariar projeto</strong> e selecione uma fonte MATLAB ou um arquivo compactado. Confira os tipos detectados e as mensagens de leitura.</li>
@@ -710,7 +769,7 @@ def guia_zip():
           <p>O inventário aplica limites de 32 MiB por arquivo, 128 MiB de leitura acumulada, 2.500 itens e três níveis de aninhamento.</p>
         </section>
         <section id="problemas"><h2>Resolver problemas</h2>
-          <dl class="guia-formatos"><div><dt>A interface não abriu</dt><dd>Tente <code>Abrir-Toolbox.cmd /classico</code> e abra o endereço exibido no console. Se a porta padrão estiver ocupada, rode <code>Abrir-Toolbox.cmd --porta 8766</code> na pasta da aplicação.</dd></div>
+          <dl class="guia-formatos"><div><dt>A interface não abriu</dt><dd>Tente <code>"1 - Abrir CntrlBench.cmd" /classico</code> e abra o endereço exibido no console. Se a porta padrão estiver ocupada, rode <code>"1 - Abrir CntrlBench.cmd" --porta 8766</code> na pasta extraída.</dd></div>
           <div><dt>Erro ao preparar o ambiente</dt><dd>Confira a versão do Python, a conexão e a permissão de escrita. Se o lançador informar que o ambiente é incompatível, renomeie a pasta <code>.venv</code> e execute o inicializador novamente.</dd></div>
           <div><dt>Arquivo bloqueado</dt><dd>Veja o caminho, a linha e o motivo no relatório. Quando o relatório indicar função auxiliar ausente, envie também a dependência no mesmo pacote. Se o arquivo exceder um limite, divida o conjunto em lotes menores.</dd></div></dl>
         </section>
@@ -766,7 +825,7 @@ def inicio(itens):
           <details class="instalacao-inicio">
             <summary>Como instalar</summary>
             <ol id="instalacao"><li>Instale o Python 3.11 ou 3.12 e extraia o ZIP do CntrlBench.</li>
-              <li>Abra <code>Abrir-Toolbox.cmd</code>.</li>
+              <li>Abra <code>1 - Abrir CntrlBench.cmd</code>.</li>
               <li>Aguarde a instalação das dependências e abra a toolbox pelo iniciador.</li></ol>
           </details>
         </div>
@@ -807,7 +866,6 @@ def main():
     slugs = {item["slug"] for item in itens}
     if set(conteudo) != slugs or set(FIGURAS) != slugs:
         raise ValueError("Cada assunto precisa de um estudo de caso e de uma figura técnica.")
-    publicar_notebooks(slugs)
     for item in itens:
         item["latex"] = [item["latex"], item["latex_cont"]] if item["latex_cont"] else [item["latex"]]
         item.update(aplicacoes[item["slug"]])
@@ -815,6 +873,9 @@ def main():
         item["conteudo"] = conteudo[item["slug"]]
     if len({item["slug"] for item in itens}) != len(itens):
         raise ValueError("Os roteiros precisam de identificadores únicos.")
+    itens_legados = itens
+    itens = combinar_razao_e_limite(itens)
+    publicar_notebooks({item["slug"] for item in itens})
     pasta = DOCS/"assuntos"
     pasta.mkdir(exist_ok=True)
     (DOCS/"index.html").write_text(inicio(itens), encoding="utf-8", newline="\n")
@@ -827,7 +888,10 @@ def main():
         copyfile(RAIZ/"toolbox-controle/site"/nome, DOCS/nome)
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
     for item in itens:
-        (pasta/f'{item["slug"]}.html').write_text(roteiro(item, itens), encoding="utf-8", newline="\n")
+        # Preserva conteúdo e navegação da página de cascata.
+        vizinhanca = itens_legados if item["slug"] == "cascata" else itens
+        (pasta/f'{item["slug"]}.html').write_text(roteiro(item, vizinhanca), encoding="utf-8", newline="\n")
+    (pasta/f"{LIMITE_CRUZADO}.html").write_text(REDIRECIONAMENTO_LIMITE, encoding="utf-8", newline="\n")
     indice_busca = [
         {"titulo": "Converter MATLAB para Python", "grupo": "Ferramentas", "url": "ferramentas.html#demo-converter"},
         {"titulo": "Resultados do ensaio MPC", "grupo": "Ferramentas", "url": "ferramentas.html#ensaio-mpc"},

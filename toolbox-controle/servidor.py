@@ -15,6 +15,7 @@ import webbrowser
 
 from inventario import LIMITE_ARQUIVO, inspecionar
 from projeto import montar_projeto, salvar_projeto
+import editor_local
 
 RAIZ = Path(__file__).resolve().parent
 PAGINAS = {
@@ -31,11 +32,18 @@ PAGINAS = {
     "/maker-matematica.js": ("site/maker-matematica.js", "text/javascript; charset=utf-8"),
     "/ferramentas.js": ("site/ferramentas.js", "text/javascript; charset=utf-8"),
     "/estudos-controle.js": ("site/estudos-controle.js", "text/javascript; charset=utf-8"),
+    "/visuais.js": ("site/visuais.js", "text/javascript; charset=utf-8"),
+    "/inferencial.js": ("site/inferencial.js", "text/javascript; charset=utf-8"),
+    "/bancada.css": ("site/bancada.css", "text/css; charset=utf-8"),
+    "/editor-python.js": ("site/editor-python.js", "text/javascript; charset=utf-8"),
+    "/editor-python.css": ("site/editor-python.css", "text/css; charset=utf-8"),
     "/exemplos/rlc.html": ("piloto/relatorio_rlc.html", "text/html; charset=utf-8"),
     "/guia.txt": ("LEIA-ME.md", "text/plain; charset=utf-8"),
 }
 MODULOS = {"numpy", "scipy", "control", "plotly", "rarfile", "sympy"}
 VAGAS = threading.BoundedSemaphore(2)
+EDITOR = threading.BoundedSemaphore(1)
+ROTAS_EDITOR = {"/api/editor/abrir", "/api/editor/executar"}
 
 
 def nome_do_envio(cabecalho):
@@ -118,10 +126,13 @@ class Interface(BaseHTTPRequestHandler):
             self.json(403, {"erro": "A ferramenta aceita solicitações da interface local."})
             return
         rota = urlsplit(self.path).path
-        if rota not in {"/api/inventario", "/api/conversor", "/api/simular"}:
+        if rota not in {"/api/inventario", "/api/conversor", "/api/simular"} | ROTAS_EDITOR:
             self.json(404, {"erro": "Ferramenta indisponível."})
             return
-        limite = 65536 if rota == "/api/simular" else LIMITE_ARQUIVO
+        if rota in ROTAS_EDITOR and (not origem or self.headers.get("X-CntrlBench-Editor") != "1"):
+            self.json(403, {"erro": "Abra a bancada Python na interface local da Toolbox."})
+            return
+        limite = {"/api/simular": 65536, "/api/editor/executar": editor_local.LIMITE_JSON}.get(rota, LIMITE_ARQUIVO)
         try:
             comprimento = int(self.headers.get("Content-Length", "0"))
         except ValueError:
@@ -129,24 +140,28 @@ class Interface(BaseHTTPRequestHandler):
         if not 0 < comprimento <= limite:
             self.json(413, {"erro": f"O conteúdo deve ter entre 1 e {limite:,} bytes."})
             return
-        if not VAGAS.acquire(blocking=False):
-            self.json(503, {"erro": "Há duas operações em andamento. Tente de novo em instantes."})
+        vagas = EDITOR if rota == "/api/editor/executar" else VAGAS
+        if not vagas.acquire(blocking=False):
+            self.json(503, {"erro": "A ferramenta está ocupada. Tente de novo em instantes."})
             return
         try:
             self.connection.settimeout(25)
             corpo = self.rfile.read(comprimento)
             if len(corpo) != comprimento:
                 raise ValueError("A leitura do arquivo foi interrompida.")
-            if rota == "/api/simular":
+            if rota in {"/api/simular", "/api/editor/executar"}:
                 if self.headers.get_content_type() != "application/json":
-                    raise ValueError("A simulação espera parâmetros JSON.")
-                resultado = simular(json.loads(corpo))
+                    raise ValueError("A ferramenta espera dados JSON.")
+                dados = json.loads(corpo)
+                resultado = simular(dados) if rota == "/api/simular" else editor_local.executar(dados)
             else:
                 if self.headers.get_content_type() != "application/octet-stream":
                     raise ValueError("Selecione um arquivo para processar.")
                 nome = nome_do_envio(self.headers.get("X-Nome-Arquivo", ""))
                 if rota == "/api/inventario":
                     resultado = {"inventario": inspecionar(nome, corpo)}
+                elif rota == "/api/editor/abrir":
+                    resultado = editor_local.abrir(nome, corpo)
                 else:
                     resultado, programas = montar_projeto(nome, corpo)
                     with TemporaryDirectory(prefix="toolbox-") as pasta:
@@ -169,7 +184,7 @@ class Interface(BaseHTTPRequestHandler):
             self.log_error("%s: %s", type(erro).__name__, erro)
             self.json(500, {"erro": "A operação falhou no motor local. Veja os detalhes no terminal."})
         finally:
-            VAGAS.release()
+            vagas.release()
 
 
 def principal():

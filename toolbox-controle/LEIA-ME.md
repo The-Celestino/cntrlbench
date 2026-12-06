@@ -4,9 +4,9 @@ Aplicativo local com interface no navegador. Use **Converter MATLAB** para proce
 
 ## Abrir no Windows
 
-1. Extraia o ZIP de distribuição para uma pasta gravável. Entre na subpasta `toolbox-controle`.
-2. Com Python 3.11 ou 3.12 disponível, abra `Abrir-Toolbox.cmd`. O iniciador abre a interface em uma janela própria. Na primeira execução, ele precisa de internet para baixar as dependências e preparar o ambiente virtual `.venv`.
-3. Para abrir no navegador, execute `Abrir-Toolbox.cmd /classico` e use o endereço exibido no console. Para escolher outra porta, execute `Abrir-Toolbox.cmd --porta 8766`. No modo clássico, pressione Ctrl+C no console para encerrar.
+1. Extraia todo o ZIP de distribuição para uma pasta gravável.
+2. Na pasta extraída, abra `1 - Abrir CntrlBench.cmd`. Tenha Python 3.11 ou 3.12 instalado. Na primeira execução, o iniciador precisa de internet para baixar as dependências e preparar o ambiente virtual `.venv`.
+3. Para abrir no navegador, execute `"1 - Abrir CntrlBench.cmd" /classico` no Prompt de Comando e use o endereço exibido. Para escolher outra porta, use `--porta 8766`. No modo clássico, pressione Ctrl+C para encerrar.
 4. Para ler RARs, use um leitor compatível. A Toolbox procura o UnRAR do WinRAR na instalação padrão do Windows ou um leitor disponível no PATH. O inventário explica a limitação quando o leitor não estiver disponível.
 
 Em outro sistema operacional, ou para escolher uma porta diferente:
@@ -26,12 +26,16 @@ Depois de instaladas as dependências, o motor e os gráficos funcionam no compu
 4. Em **Controle LQI**, abra o painel adicional de varredura do circuito RLC. Explore tensão, ação de controle e erro para três resistências com o mesmo ganho.
 5. No **Maker**, selecione e mova blocos, edite nomes, conecte sinais e exporte SVG, PNG ou o JSON editável.
 
+### Abrir e testar o código Python
+
+Depois de converter um projeto, escolha **Abrir no Editor Python**. Você também pode abrir um arquivo `.py` ou um ZIP com fontes Python. Selecione e edite o arquivo, confirme a execução se confiar no código e acompanhe a saída e os erros. Baixe o arquivo editado para guardá-lo. A execução usa o Python da toolbox em um processo separado e tem limite de tempo. Projetos que dependem de arquivos de dados fora das fontes Python devem ser executados a partir do ZIP extraído.
+
 ### Ensaios de controle de processos
 
-No menu **Controle de processos**, abra **Controle em cascata**, **Controle de limite** ou **Controle de faixa dividida**. Ajuste os parâmetros e clique em **Simular**. Use **Reproduzir** ou a barra de tempo para percorrer as curvas. O CSV contém os pontos calculados. O JSON também guarda os parâmetros e as métricas.
+No menu **Controle de processos**, abra **Controle em cascata**, **Razão e limite cruzado** ou **Controle de faixa dividida**. Ajuste os parâmetros e clique em **Simular**. Use **Reproduzir** ou a barra de tempo para percorrer as curvas. O CSV contém os pontos calculados. O JSON também guarda os parâmetros e as métricas.
 
 - **Cascata** compara dois arranjos para o mesmo tanque. Mude a perturbação ou a constante de tempo do atuador.
-- **Controle de limite** demonstra o limite cruzado das vazões de ar e de combustível. O ensaio **Controle seletivo** mostra separadamente a proteção com um atuador compartilhado (override).
+- **Razão e limite cruzado** calcula a vazão seguidora e demonstra o limite cruzado de ar e combustível. O ensaio **Controle seletivo** mostra a proteção com um atuador compartilhado (override).
 - **Faixa dividida** mostra a passagem entre aquecimento e resfriamento e o efeito de uma referência que excede a capacidade do atuador.
 
 ### Padrão das páginas de ensaio

@@ -1,14 +1,12 @@
-# Razão e limites cruzados
+# Controle de razão e limite cruzado
 
-[Abrir no Colab](https://colab.research.google.com/drive/1e6rVoVLpmtAASvUmJ_kE-cIBIlpE6GFa)
+[Abrir no Colab](https://colab.research.google.com/github/The-Celestino/cntrlbench/blob/main/docs/downloads/notebooks/razao.ipynb) · [Ler o material no site](https://the-celestino.github.io/cntrlbench/assuntos/razao.html)
 
 ## Teoria
 
-O controle por razão mantém uma proporção entre duas vazões. Os limites cruzados acrescentam uma ordem de atuação: aumentar o ar antes do combustível e reduzir o combustível antes do ar.
+O controle de razão mantém uma proporção entre duas vazões. No misturador do notebook, duas correntes contêm 10% e 40% de soluto em massa. Para obter 17,5% no produto, a estação multiplica a vazão líder por ⅓. Quando a líder cai de 240 para 180 kg/h, a referência da seguidora passa de 80 para 60 kg/h.
 
-![Controle por razão com limites cruzados](assets/diagrama_teorico.jpg)
-
-Diagrama gerado por IA.
+O limite cruzado aplica a proporção a duas referências coordenadas. Na subida de carga, o ar aumenta primeiro. Na descida, o combustível diminui primeiro.
 
 Para demanda de combustível $D$, razão desejada $R$ e vazões medidas $Q_g$ e $Q_a$:
 
@@ -24,7 +22,7 @@ Aplicar quando duas correntes precisam atuar de forma coordenada e o desequilíb
 
 ![Forno de reaquecimento](assets/processo.png)
 
-Fonte: Teixeira, Jota e Teixeira (2007), Figura 2, p. 71.
+Figura 2 de Teixeira, Jota e Teixeira (2007), p. 71. [Artigo](https://www.scielo.br/j/ca/a/FhFyNdV79BJ48tF6SXCrjWF/)
 
 Utilizar as malhas de gás GFIC441 e ar AFIC441 da mesma zona do forno, com os modelos médios de subida de 2004, Tabela 2, pp. 73–74:
 
@@ -37,7 +35,7 @@ Utilizar as malhas de gás GFIC441 e ar AFIC441 da mesma zona do forno, com os m
 \Delta Q(s)=\frac{K e^{-\theta s}}{\tau s+1}\Delta m(s).
 ```
 
-Os canais descrevem variações de vazão para variações de abertura. No painel, normalizar cada canal pelo seu ganho estático. A razão entre esses fluxos normalizados serve para comparar a coordenação das malhas; não corresponde a uma razão estequiométrica de combustão.
+Os canais descrevem variações de vazão para variações de abertura. No painel, cada canal é normalizado pelo seu ganho estático. A razão entre os fluxos normalizados serve para comparar a coordenação das malhas na escala do ensaio.
 
 ## Identificação e IMC
 

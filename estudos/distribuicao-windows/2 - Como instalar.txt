@@ -1,0 +1,14 @@
+CntrlBench para Windows
+
+1. Extraia todos os arquivos do ZIP.
+2. Na pasta extraída, abra "1 - Abrir CntrlBench.cmd".
+3. Na primeira abertura, tenha Python 3.11 ou 3.12 e conexão para instalar as dependências.
+
+O iniciador abre a toolbox em uma janela. Para usar o navegador, execute
+"1 - Abrir CntrlBench.cmd" /classico no terminal da pasta extraída.
+
+Na toolbox, abra Converter MATLAB. Confira o relatório e clique em
+Abrir no Editor Python para testar o código, ou baixe o ZIP do projeto.
+
+Guia completo
+https://the-celestino.github.io/cntrlbench/guia-zip.html

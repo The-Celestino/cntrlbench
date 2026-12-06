@@ -329,8 +329,8 @@ FIGURAS = {
 }
 
 
-def figura_assunto(slug):
+def figura_assunto(slug, identificador="titulo-figura"):
     perfil, titulo, legenda, renderizar = FIGURAS[slug]
-    return perfil, (f'<figure class="assunto-figura" aria-labelledby="titulo-figura">'
-                    f'<h2 id="titulo-figura">{escape(titulo)}</h2><div class="assunto-visual">{renderizar()}</div>'
+    return perfil, (f'<figure class="assunto-figura" aria-labelledby="{identificador}">'
+                    f'<h2 id="{identificador}">{escape(titulo)}</h2><div class="assunto-visual">{renderizar()}</div>'
                     f'<figcaption>{escape(legenda)}</figcaption></figure>')

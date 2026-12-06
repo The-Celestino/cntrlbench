@@ -23,7 +23,7 @@ export const estudosControle = {
     pagina: "cascata.html",
   },
   limite_cruzado: {
-    aplicacao: "Em um forno com malhas de vazão independentes, o combustível pode subir antes de haver ar disponível. O limite cruzado coordena as referências nas duas direções da transição e é indicado quando ambas as vazões são medidas.",
+    aplicacao: "A estação de razão calcula a vazão seguidora a partir da líder. Num forno, essa relação define quanto ar é necessário para o combustível. O limite cruzado usa as duas vazões medidas para coordenar a transição quando a demanda muda.",
     diagrama: [
       ["Demanda e ar disponível (Fₐᵣ/R)", "Seletor de mínimo", "Malha de combustível"],
       ["Demanda e combustível medido", "Seletor de máximo", "Malha de ar"],
@@ -40,7 +40,8 @@ export const estudosControle = {
     resultado: "Com aumento de carga de 30% e constante de ar de 5 s, o déficit integrado cai de 1,138 vazão norm.·s para zero, até a precisão exibida. O mesmo resultado foi obtido no notebook com a vazão de ar representada antes da normalização.",
     leitura: "Aumente a constante da malha de ar para observar a demora na liberação de combustível. Compare a margem com a demanda e a vazão real. Uma margem negativa representa déficit no modelo.",
     limites: "Os seletores seguem o esquema da Parte III e o estudo em Python associado a planta_PROTEC_fornalha_LC.mdl. O ensaio supõe medições ideais e omite a dinâmica da combustão. A trajetória ainda não foi comparada com uma execução do Simulink.",
-    pagina: "limite-cruzado.html",
+    pagina: "razao.html",
+    razao: true,
     relacionado: ["Controle seletivo (override)", "#seletivo"],
   },
   faixa_dividida: {
@@ -63,7 +64,46 @@ export const estudosControle = {
   },
 };
 
+function montarRazao(elemento) {
+  const painel = elemento("section", "", "razao-calculo");
+  painel.append(elemento("h2", "1. Calcular a vazão seguidora"),
+    elemento("p", "Uma corrente líder de 160 kg/h e uma fração seguidora de 20% exigem 40 kg/h da segunda corrente. O balanço usa correntes puras e independentes em massa. Ajuste os valores para conferir."));
+  const campos = elemento("div", "", "linhas");
+  const entradas = [
+    ["Vazão líder (kg/h)", 160, 0, 1000000],
+    ["Fração seguidora na mistura (%)", 20, 0, 99.9],
+  ].map(([nome, valor, minimo, maximo]) => {
+    const rotulo = elemento("label", nome, "campo");
+    const entrada = elemento("input");
+    entrada.type = "number";
+    entrada.min = minimo;
+    entrada.max = maximo;
+    entrada.step = "any";
+    entrada.value = valor;
+    rotulo.append(entrada);
+    campos.append(rotulo);
+    return entrada;
+  });
+  const saida = elemento("output");
+  const formatador = new Intl.NumberFormat("pt-BR", {maximumFractionDigits: 3});
+  function atualizar() {
+    if (entradas.some(entrada => entrada.value === "" || !entrada.validity.valid)) {
+      saida.textContent = "Informe uma vazão válida e uma fração entre 0 e 99,9%.";
+      return;
+    }
+    const [lider, porcentagem] = entradas.map(entrada => entrada.valueAsNumber);
+    const razao = porcentagem / (100 - porcentagem);
+    const seguidora = lider * razao;
+    saida.textContent = `Seguidora ${formatador.format(seguidora)} kg/h · total ${formatador.format(lider + seguidora)} kg/h · razão seguidora/líder ${formatador.format(razao)}`;
+  }
+  entradas.forEach(entrada => entrada.addEventListener("input", atualizar));
+  painel.append(campos, saida);
+  atualizar();
+  return painel;
+}
+
 export function montarEstudo(pai, estudo, {elemento, link, simular}) {
+  if(estudo.razao) pai.append(montarRazao(elemento), elemento("h2", "2. Aplicar o limite cruzado ao forno", "titulo-etapa"));
   const visao = elemento("section", "", "estudo-visao");
   const processo = elemento("div", "", "estudo-texto");
   processo.append(elemento("h2", "Aplicação"), elemento("p", estudo.aplicacao));

@@ -45,16 +45,10 @@
     "termos": "Quando a carga é medida, o controlador pode antecipar parte da correção. A relação entre ganhos e atrasos define o quanto é possível compensar."
   },
   {
-    "titulo": "Controle de razão",
+    "titulo": "Controle de razão e limite cruzado",
     "grupo": "Estratégias clássicas",
     "url": "assuntos/razao.html",
-    "termos": "A vazão da corrente líder determina a referência da seguidora. Em um misturador, essa proporção fixa a composição em regime."
-  },
-  {
-    "titulo": "Limite cruzado",
-    "grupo": "Estratégias clássicas",
-    "url": "assuntos/limite-cruzado.html",
-    "termos": "Na subida de carga, o ar precisa anteceder o combustível. Na descida, o combustível cai primeiro. Os seletores coordenam as referências com as vazões medidas."
+    "termos": "Use a vazão líder para determinar a referência da seguidora e veja como o limite cruzado coordena ar e combustível quando a carga do forno muda."
   },
   {
     "titulo": "Controle por faixa dividida",

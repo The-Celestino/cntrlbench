@@ -9,8 +9,8 @@ O CntrlBench converte projetos MATLAB para Python dentro da cobertura documentad
 ## Instalação no Windows
 
 1. Instale o Python 3.11 ou 3.12 e extraia o ZIP completo.
-2. Abra `toolbox-controle/Abrir-Toolbox.cmd`. O iniciador prepara o ambiente na primeira execução.
-3. Para usar o navegador com console, execute `Abrir-Toolbox.cmd /classico`.
+2. Na pasta extraída, abra `1 - Abrir CntrlBench.cmd`. O iniciador prepara o ambiente na primeira execução.
+3. Para usar o navegador com console, execute `"1 - Abrir CntrlBench.cmd" /classico` no Prompt de Comando.
 
 O [manual do aplicativo](toolbox-controle/LEIA-ME.md) detalha os formatos de entrada, o relatório de conversão e os ensaios incluídos. O [estudo de identificação](toolbox-controle/ensaios/identificacao/LEIA-ME.md) documenta a tradução de um diagrama Simulink e a comparação com o MATLAB.
 
@@ -41,7 +41,7 @@ O [catálogo de notebooks](https://the-celestino.github.io/cntrlbench/notebooks.
 |---|---|---|
 | 01 — Cascata | [README](estrategias/01_controle_cascata/README.md) | [Colab](https://colab.research.google.com/drive/1NXIlPniygCnQuvOYHTX7nrvKJKcmN1B3) |
 | 02 — Antecipação | [README](estrategias/02_antecipacao/README.md) | [Colab](https://colab.research.google.com/drive/132PqVwWt00uGhxk0T4wMzUwh8kETtNNf) |
-| 03 — Razão e limites cruzados | [README](estrategias/03_razao_limites_cruzados/README.md) | [Colab](https://colab.research.google.com/drive/1e6rVoVLpmtAASvUmJ_kE-cIBIlpE6GFa) |
+| 03 — Controle de razão e limite cruzado | [README](estrategias/03_razao_limites_cruzados/README.md) | [Colab](https://colab.research.google.com/github/The-Celestino/cntrlbench/blob/main/docs/downloads/notebooks/razao.ipynb) |
 | 04 — Faixa dividida | [README](estrategias/04_split_range/README.md) | [Colab](https://colab.research.google.com/drive/172l9HdNCzOoUF0heMQLK04Rvqr6JDvvt) |
 | 05 — Seletivo | [README](estrategias/05_controle_seletivo/README.md) | [Colab](https://colab.research.google.com/drive/1vM2Ly36GAoXYpaAFQt31-j3gfqcSdEv6) |
 

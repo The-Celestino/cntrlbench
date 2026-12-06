@@ -8,6 +8,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 RAIZ = Path(__file__).resolve().parents[1]
 DESTINO = RAIZ / "docs/downloads/Toolbox-Controle-Avancado.zip"
+ENTRADA = RAIZ / "estudos/distribuicao-windows"
 
 
 def main():
@@ -16,6 +17,9 @@ def main():
 
     memoria = BytesIO()
     with ZipFile(memoria, "w", ZIP_DEFLATED) as pacote:
+        for arquivo in sorted(ENTRADA.iterdir()):
+            if arquivo.is_file():
+                pacote.writestr(arquivo.name, arquivo.read_bytes())
         for nome in arquivos:
             pacote.writestr(nome, (RAIZ / nome).read_bytes())
     with ZipFile(memoria) as pacote:
@@ -24,7 +28,7 @@ def main():
             raise ValueError(f"Falha de integridade em {quebrado}.")
 
     DESTINO.write_bytes(memoria.getvalue())
-    print(f"{DESTINO.relative_to(RAIZ)}: {len(arquivos)} arquivos.")
+    print(f"{DESTINO.relative_to(RAIZ)}: {len(pacote.namelist())} arquivos.")
 
 
 if __name__ == "__main__":

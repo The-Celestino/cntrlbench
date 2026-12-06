@@ -1,7 +1,8 @@
 export const grupos = [
-  ["Arquivos do projeto", ["conversor", "inventario"]],
-  ["Controle de processos", ["cascata", "limite_cruzado", "faixa_dividida", "feedforward", "smith", "seletivo", "identificacao", "tanque_conico"]],
-  ["Controle moderno", ["polos", "observador", "lqr", "lqi", "mpc", "robustez"]],
+  ["Código e arquivos", ["conversor", "editor", "inventario"]],
+  ["Controle de processos", ["cascata", "limite_cruzado", "faixa_dividida", "feedforward", "smith", "seletivo", "inferencial"]],
+  ["Modelos e análise", ["identificacao", "tanque_conico", "robustez"]],
+  ["Controle moderno", ["polos", "observador", "lqr", "lqi", "mpc"]],
   ["Diagramas", ["maker"]],
 ];
 
@@ -10,12 +11,13 @@ const numero = (id, nome, inicial, minimo, maximo, passo = "any") =>
 
 export const ferramentas = {
   conversor: {nome:"Converter MATLAB", detalhe:"Gere código Python e veja até onde seu projeto pôde ser convertido.", tipo:"arquivo"},
+  editor: {nome:"Editor Python", detalhe:"Abra, edite e teste os scripts no Python da toolbox.", tipo:"editor"},
   inventario: {nome:"Inventariar projeto", detalhe:"Localize scripts, modelos Simulink e dependências em arquivos compactados.", tipo:"arquivo"},
   cascata: {nome:"Controle em cascata", detalhe:"Veja o que muda ao medir e corrigir a vazão de aquecimento antes que a temperatura do tanque varie.", campos:[
     numero("referencia","Referência de temperatura (u.t.)",1,.1,10),
     numero("perturbacao","Perturbação no atuador (u.c.)",.5,-5,5),
     numero("tau_atuador","Constante de tempo do atuador (s)",2,.5,8)]},
-  limite_cruzado: {nome:"Controle de limite", detalhe:"Ensaio de limite cruzado para coordenar as vazões de ar e combustível durante mudanças de carga.", campos:[
+  limite_cruzado: {nome:"Razão e limite cruzado", detalhe:"Calcule a vazão seguidora e veja como os seletores coordenam ar e combustível quando a carga do forno muda.", campos:[
     numero("degrau","Aumento da demanda (%)",30,5,60),
     numero("tau_ar","Constante de tempo da malha de ar (s)",5,.5,12)]},
   feedforward: {nome:"Controle feedforward", detalhe:"Compare a antecipação de uma carga medida com a realimentação.", campos:[
@@ -26,6 +28,7 @@ export const ferramentas = {
     numero("referencia","Referência positiva (u.t.)",1,.1,3)]},
   seletivo: {nome:"Controle seletivo", detalhe:"Compare o rastreamento com a atuação seletiva que protege um limite.", campos:[
     numero("limite","Limite de proteção",.8,.2,2)]},
+  inferencial: {nome:"Controle inferencial", detalhe:"Estime a concentração pela temperatura e compare o efeito de laudos atrasados no controle.", tipo:"inferencial"},
   identificacao: {nome:"Identificação de sistemas", detalhe:"Estime um modelo de primeira ordem a partir dos dados e confira a qualidade do ajuste.", campos:[
     numero("ruido","Amplitude do ruído",.03,0,.3)]},
   tanque_conico: {nome:"Modelar tanque cônico", detalhe:"Parametrize uma planta e compare a simulação não linear com a linearização.", campos:[
