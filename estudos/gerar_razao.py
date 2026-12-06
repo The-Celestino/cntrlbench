@@ -1,12 +1,14 @@
 """Gera os dados da página do Exemplo 1 de controle de razão a partir do notebook.
 
 O notebook ``estrategias/03_razao_limites_cruzados/toolbox.ipynb`` é a fonte: este script
-executa as células de modelagem, identificação, sintonia e simulação, roda o Exemplo 1
-(forno projetado a partir dos ensaios) com ``executar_razao`` e grava
-``toolbox-controle/site/razao-dados.js``.
+executa as células de modelagem, identificação, sintonia e simulação até ``executar_exemplo1``
+e grava ``toolbox-controle/site/razao-dados.js`` com:
 
-A página em JavaScript (``razao.js``) só desenha essas séries: os valores são os do
-próprio notebook, com o mesmo ruído e a mesma semente.
+- as plantas usadas na simulação e os modelos identificados (reduzidos a K, τ, θ);
+- as sequências normais do ruído (mesma semente de ``simular_razao``);
+- os valores iniciais do Exemplo 1 (``EXEMPLO_1``);
+- casos de referência calculados por ``executar_exemplo1``, para conferir a simulação
+  da página (``razao.js``), que percorre a mesma malha amostra a amostra.
 
 Uso: python estudos/gerar_razao.py
 """
@@ -26,26 +28,37 @@ RAIZ = Path(__file__).resolve().parents[1]
 NOTEBOOK = RAIZ / "estrategias/03_razao_limites_cruzados/toolbox.ipynb"
 SAIDA = RAIZ / "toolbox-controle/site/razao-dados.js"
 
-DECIMACAO = 2            # uma amostra a cada 0,2 s (o notebook simula com passo de 0,1 s)
-TOLERANCIA_FALTA = 0.002  # a mesma de avaliar_razao
-SINAIS = {"F_c": 4, "F_a": 4, "r_c": 4, "r_a": 4, "u_c": 3, "u_a": 3}
+AMOSTRAGEM_REFERENCIA = 50   # séries de referência a cada 5 s
+# Combinações conferidas entre o notebook e a página (além dos valores iniciais).
+CASOS_REFERENCIA = [
+    {},
+    {"damper_ar": 0.0, "ruido": 0.0},
+    {"demanda_final": 18.0, "razao": 2.4, "tempo_imc_combustivel": 4.0, "tempo_imc_ar": 12.0, "damper_ar": 3.0,
+     "ruido": 0.1, "abertura_max_ar": 70.0, "efeito_ar": 0.9, "folga": 0.2},
+    {"demanda_final": 12.0, "razao": 1.9, "tempo_imc_combustivel": 12.0, "tempo_imc_ar": 5.0, "damper_ar": 0.5,
+     "ruido": 0.0, "abertura_max_ar": 100.0, "efeito_ar": 1.15, "folga": 0.04},
+    {"demanda_final": 20.0, "razao": 2.6, "abertura_max_ar": 60.0, "efeito_ar": 0.8},
+]
 
 
 def celulas_de_codigo():
-    """Células necessárias até o Exemplo 1, sem widgets nem gráficos avulsos."""
+    """Células necessárias até executar_exemplo1, sem widgets nem gráficos avulsos."""
     dados = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
     celulas = []
     for celula in dados["cells"]:
         if celula["cell_type"] != "code":
             continue
         codigo = "".join(celula["source"])
-        if "widgets.interact" in codigo or "interactive_output" in codigo:
+        final = "def executar_exemplo1" in codigo
+        if final:                       # só as funções e a verificação, sem os widgets
+            codigo = codigo.split("\nlargo = ")[0]
+        elif "widgets.interact" in codigo or "interactive_output" in codigo:
             continue
         if codigo.lstrip().startswith(("mostrar_painel(", "mostrar_sequencia(")) or "resultados_limite =" in codigo:
             continue
         linhas = [linha for linha in codigo.splitlines() if not linha.lstrip().startswith("%")]
         celulas.append("\n".join(linhas))
-        if "parametros_forno = dict(" in codigo:
+        if final:
             break
     return celulas
 
@@ -56,88 +69,64 @@ def executar_notebook():
         for codigo in celulas_de_codigo():
             exec(compile(codigo, str(NOTEBOOK), "exec"), contexto)
             matplotlib.pyplot.close("all")
-    if "resultado_forno" not in contexto:
-        raise RuntimeError("O notebook não executou o Exemplo 1 (resultado_forno).")
+    if "executar_exemplo1" not in contexto:
+        raise RuntimeError("O notebook não definiu executar_exemplo1.")
     return contexto
 
 
-def intervalos_falta(resultado):
-    """Intervalos [início, fim] (s) em que F_a < R·F_c, com a tolerância das métricas."""
-    tempo = resultado["tempo"]
-    falta = resultado["F_a"] < (1 - TOLERANCIA_FALTA) * resultado["R"] * resultado["F_c"]
-    intervalos, inicio = [], None
-    for k, valor in enumerate(falta):
-        if valor and inicio is None:
-            inicio = tempo[k]
-        if not valor and inicio is not None:
-            intervalos.append([round(float(inicio), 2), round(float(tempo[k - 1]), 2)])
-            inicio = None
-    if inicio is not None:
-        intervalos.append([round(float(inicio), 2), round(float(tempo[-1]), 2)])
-    return intervalos
-
-
-def serie(valores, casas):
-    return [round(float(v), casas) for v in np.asarray(valores)[::DECIMACAO]]
+def reduzido(nb, canal):
+    K, tau, theta = nb["primeira_ordem_equivalente"](canal)
+    return {"K": float(K), "tau": float(tau), "theta": float(theta)}
 
 
 def montar_dados():
     nb = executar_notebook()
+    padrao = {nome: float(valor) for nome, valor in nb["EXEMPLO_1"].items()}
     forno = nb["resultado_forno"]
-    parametros = nb["parametros_forno"]
-    resultados = forno["resultados"]
-    primeiro = next(iter(resultados.values()))
-    tempo = primeiro["tempo"]
+    tempo = next(iter(forno["resultados"].values()))["tempo"]
 
-    estrategias = {}
-    for chave, r in resultados.items():
-        estrategias[chave] = {
-            "nome": nb["ESTRATEGIAS"][chave],
-            **{sinal: serie(r[sinal], casas) for sinal, casas in SINAIS.items()},
-            "metricas": {nome: float(valor) for nome, valor in forno["metricas"][chave].items()},
-            "falta_ar": intervalos_falta(r),
-            "u_a_min_descida": round(float(np.min(r["u_a"][tempo >= 110])), 3),
-            "u_a_max": round(float(np.max(r["u_a"])), 3),
-            "u_c_final_patamar": round(float(r["u_c"][np.argmin(np.abs(tempo - 109.9))]), 3),
-        }
+    # simular_razao: gerador.normal(0, σ, n) para o gás e depois para o ar = σ·(normal padrão).
+    gerador = np.random.default_rng(7)
+    normais = [gerador.standard_normal(tempo.size) for _ in range(2)]
+    verificacao = np.random.default_rng(7)
+    for z in normais:
+        if not np.array_equal(verificacao.normal(0, 0.05, tempo.size), 0.05 * z):
+            raise RuntimeError("O ruído do notebook não segue a sequência normal esperada.")
 
-    # Mesmo ensaio sem a dinâmica do damper e sem ruído (cenário base do notebook).
-    base = {chave: {nome: float(valor) for nome, valor in nb["avaliar_razao"](r).items()}
-            for chave, r in nb["resultados_base"].items()}
-
-    identificacao = {}
-    for canal, dados in forno["identificacao"].items():
-        identificacao[canal] = {"escolhido": dados["escolhido"],
-                                "fit_validacao": float(dados["fit_validacao"]),
-                                "rmse_validacao": float(dados["rmse_validacao"])}
-    controladores = {}
-    for canal, pi in forno["controladores"].items():
-        K, tau, theta = pi["modelo_reduzido"]
-        controladores[canal] = {"Kc": float(pi["Kc"]), "Ti": float(pi["Ti"]), "tempo_imc": float(pi["tempo_imc"]),
-                                "K": float(K), "tau": float(tau), "theta": float(theta)}
+    referencias = []
+    for alteracoes in CASOS_REFERENCIA:
+        parametros = {**padrao, **alteracoes}
+        r = nb["executar_exemplo1"](**parametros)
+        referencias.append({
+            "parametros": parametros,
+            "avisos": r["avisos"],
+            "estrategias": {
+                chave: {"metricas": {n: float(v) for n, v in r["metricas"][chave].items()},
+                        **{s: [round(float(v), 9) for v in res[s][::AMOSTRAGEM_REFERENCIA]]
+                           for s in ("F_c", "F_a", "u_c", "u_a")}}
+                for chave, res in r["resultados"].items()},
+        })
 
     return {
         "origem": "estrategias/03_razao_limites_cruzados/toolbox.ipynb",
         "exemplo": "Exemplo 1 — forno, projetado a partir dos ensaios",
-        "passo": float((tempo[1] - tempo[0]) * DECIMACAO),
+        "passo": float(tempo[1] - tempo[0]),
         "tempo_final": float(tempo[-1]),
-        "razao": float(primeiro["R"][0]),
         "marcas": [20, 110],
-        "tolerancia_falta": TOLERANCIA_FALTA,
-        "D": serie(primeiro["D"], 4),
-        "parametros": {
-            "folgas": list(parametros["folgas"]),
-            "limites_u": list(parametros["limites_u"]),
-            "ruido_combustivel": parametros["ruido_combustivel"],
-            "ruido_ar": parametros["ruido_ar"],
-            "atuador_ar_tau": float(sum(-1 / np.real(nb["controle"].poles(parametros["atuador_ar"].G)))),
-            "tempo_imc": parametros["tempo_imc"],
-        },
-        "identificacao": identificacao,
-        "controladores": controladores,
-        "ponto_operacao": {canal: [float(u0), float(F0)] for canal, (u0, F0) in forno["ponto_operacao"].items()},
-        "estrategias": estrategias,
-        "metricas_base": base,
+        "tolerancia_falta": 0.002,
+        "semente": 7,
+        "estrategias": dict(nb["ESTRATEGIAS"]),
+        "padrao": padrao,
+        "limite_u_combustivel": [0.0, 100.0],
+        "plantas": {"combustivel": reduzido(nb, nb["canal_combustivel"]), "ar": reduzido(nb, nb["canal_ar"])},
+        "modelos": {canal: reduzido(nb, modelo) for canal, modelo in forno["modelos"].items()},
+        "identificacao": {canal: {"escolhido": d["escolhido"], "fit_validacao": float(d["fit_validacao"]),
+                                  "rmse_validacao": float(d["rmse_validacao"])}
+                          for canal, d in forno["identificacao"].items()},
+        "ruido_normal": {"combustivel": [round(float(v), 12) for v in normais[0]],
+                         "ar": [round(float(v), 12) for v in normais[1]]},
+        "amostragem_referencia": AMOSTRAGEM_REFERENCIA,
+        "referencias": referencias,
     }
 
 
@@ -152,11 +141,11 @@ def main():
     SAIDA.write_text(
         "// Gerado por estudos/gerar_razao.py a partir do notebook de controle de razão. Não editar.\n"
         f"export const DADOS = {texto};\n", encoding="utf-8", newline="\n")
-    print(f"Dados do Exemplo 1 gravados em {SAIDA.relative_to(RAIZ)} ({len(dados['estrategias'])} estratégias).")
-    for chave, e in dados["estrategias"].items():
-        m = e["metricas"]
-        print(f"  {e['nome']:<23} IAE {m['IAE_combustivel']:8.2f}  falta {m['falta_ar_max']:6.2f}%  "
-              f"excesso {m['excesso_ar_max']:6.2f}%  var. {m['variacao_comandos']:7.1f}  falta em {e['falta_ar']}")
+    print(f"Dados do Exemplo 1 gravados em {SAIDA.relative_to(RAIZ)} "
+          f"({len(dados['referencias'])} casos de referência).")
+    for caso in dados["referencias"]:
+        print(" ", {n: v for n, v in caso["parametros"].items() if v != dados["padrao"][n]} or "valores iniciais",
+              {c: round(e["metricas"]["IAE_combustivel"], 2) for c, e in caso["estrategias"].items()}, caso["avisos"])
 
 
 if __name__ == "__main__":

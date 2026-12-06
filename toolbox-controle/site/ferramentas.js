@@ -20,7 +20,7 @@ export const ferramentas = {
   limite_cruzado: {nome:"Razão e limite cruzado", detalhe:"Calcule a vazão seguidora e veja como os seletores coordenam ar e combustível quando a carga do forno muda.", campos:[
     numero("degrau","Aumento da demanda (%)",30,5,60),
     numero("tau_ar","Constante de tempo da malha de ar (s)",5,.5,12)]},
-  controle_razao: {nome:"Controle de razão", detalhe:"Exemplo 1 do notebook: forno de reaquecimento com malhas de gás e de ar. Compare as quatro estratégias painel a painel e veja por que só os limites cruzados evitam a falta de ar.", tipo:"razao"},
+  controle_razao: {nome:"Controle de razão", detalhe:"Exemplo 1 do notebook: forno de reaquecimento com malhas de gás e de ar. Mude demanda, razão, λ, damper, ruído e limites do ar e compare as quatro estratégias painel a painel.", tipo:"razao"},
   feedforward: {nome:"Controle feedforward", detalhe:"Meça a queda da alimentação do compressor e compare só PI, só antecipação e as duas ações juntas.", tipo:"antecipacao"},
   smith: {nome:"Preditor de Smith", detalhe:"Explore o efeito do tempo morto no seguimento da referência.", campos:[
     numero("referencia","Referência",1,.1,10), numero("atraso","Tempo morto (s)",5,0,12)]},

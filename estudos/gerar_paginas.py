@@ -468,7 +468,8 @@ LABORATORIO_ANTECIPACAO = """<section id="laboratorio-antecipacao">
 
 LABORATORIO_RAZAO = """<section id="laboratorio-razao" class="laboratorio-razao">
   <h2>Exemplo 1: forno de reaquecimento</h2>
-  <p>As malhas de gás e de ar de uma zona do forno são identificadas a partir dos ensaios e os PIs são sintonizados por IMC. As quatro estratégias recebem a mesma demanda de gás: 10 mil Nm³/h, 15 a partir de 20 s e de volta a 10 em 110 s, com R = 2,2. O damper de ar tem 1,5 s de dinâmica que o ensaio não mostrou, e as duas medições têm ruído. As séries são as do notebook deste assunto.</p>
+  <p>As malhas de gás e de ar de uma zona do forno são identificadas a partir dos ensaios e os PIs são sintonizados por IMC. As quatro estratégias recebem a mesma demanda de gás: 10 mil Nm³/h, 15 a partir de 20 s e de volta a 10 em 110 s, com R = 2,2. O damper de ar tem 1,5 s de dinâmica que o ensaio não mostrou, e as duas medições têm ruído.</p>
+  <p>Os controles mudam a demanda final, a razão-alvo, o λ de cada malha, o damper, o ruído, a abertura máxima e o efeito real do ar e a folga do duplo limite, como na célula “Exemplo 1 interativo” do notebook. A página simula a mesma malha do notebook; os valores iniciais reproduzem o Exemplo 1.</p>
   <ul class="laboratorio-legenda">
     <li><strong>Vermelho tracejado</strong>: a referência do painel, R, D ou R·D.</li>
     <li><strong>Azul</strong>: a resposta da estratégia. No painel das válvulas, vermelho é o gás e azul é o ar.</li>
