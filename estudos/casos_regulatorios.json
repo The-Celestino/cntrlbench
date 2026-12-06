@@ -795,34 +795,58 @@
     "secoes": [
       [
         "Modelo do tanque",
-        "A seção transversal cresce com o quadrado do nível. Para o mesmo desbalanço inicial de vazão, a velocidade do nível é maior perto do vértice. O modelo do repositório integra o balanço de volume e obtém o nível pela geometria do cone."
+        "A seção transversal cresce com o quadrado do nível. Para a mesma diferença entre as vazões de entrada e saída, o nível varia mais rápido perto do vértice. A vazão de saída também depende do nível. O modelo integra o balanço de volume e obtém o nível pela geometria do cone."
       ],
       [
         "Estratégias de adaptação",
-        "O escalonamento seleciona ou interpola ganhos pré-calculados usando uma variável medida. O controle adaptativo por modelo de referência ajusta parâmetros para aproximar a resposta desejada. O autoajuste por identificação estima a planta e recalcula a sintonia quando há dados informativos."
+        "O escalonamento seleciona ou interpola ganhos calculados previamente a partir de uma variável medida. Neste tanque, o nível medido define os ganhos do PI. O MRAC ajusta parâmetros para aproximar a resposta de um modelo de referência. Já o autoajuste estima a planta durante a operação e recalcula a sintonia. O ensaio a seguir utiliza o escalonamento."
       ],
       [
         "Troca de sintonia",
-        "O estado integral pode ser recalculado para preservar a continuidade da ação durante uma troca de ganhos. A validação precisa abranger cruzamentos entre pontos de ajuste, ruído na variável de escalonamento e saturação do atuador."
+        "O PI fixo usa os ganhos do nível de 6 m durante todo o ensaio. No PI escalonado, os ganhos variam conforme o nível medido. A contribuição integral é mantida em unidades de vazão para não ser multiplicada novamente a cada troca de ganhos. A ação proporcional ainda pode variar. Por isso, é importante observar as transições e os limites de atuação."
       ]
     ],
     "caso": {
       "titulo": "Uma sintonia por nível de operação",
-      "dados": "O estudo usa um cone de altura de 12 m e raio superior de 2 m. Os modelos locais são avaliados com a mesma meta de resposta, λ = 12 min, e a descarga tem coeficiente efetivo 0,8 m⁵ᐟ²/min.",
+      "dados": "O estudo usa um cone de altura de 12 m e raio superior de 2 m, com coeficiente de descarga de 0,8 m⁵ᐟ²/min. São calculadas cinco sintonias entre 3 e 9 m com a mesma meta de resposta, λ = 12 min. A vazão de entrada é limitada a 3,9192 m³/min.",
       "passos": [
         {
-          "titulo": "Linearizar o balanço no equilíbrio",
-          "texto": "Cada ponto requer uma vazão de equilíbrio. A área muda com o quadrado do nível. A constante de tempo resulta da área multiplicada pelo ganho estacionário.",
+          "titulo": "Obter o balanço do tanque",
+          "texto": "Pela geometria do cone, o raio na altura h é Rh/H. A área A(h) e o volume V(h) dependem do nível. A diferença entre a vazão de entrada qₑ, a carga adicional d e a saída k√h determina a variação de volume. Em equilíbrio nominal (d = 0), a entrada iguala a saída.",
           "contas": [
-            "A(h)=\\pi(Rh/H)^2,\\quad q_e=k\\sqrt h",
-            "K=\\frac{2\\sqrt h}{k},\\quad \\tau=A(h)K"
+            "A(h)=\\pi(Rh/H)^2,\\quad V(h)=\\frac{\\pi R^2h^3}{3H^2}",
+            "\\frac{dV}{dt}=q_e+d-k\\sqrt h,\\quad \\frac{dh}{dt}=\\frac{q_e+d-k\\sqrt h}{A(h)}",
+            "q_{e0}=k\\sqrt{h_0}"
+          ]
+        },
+        {
+          "titulo": "Linearizar o balanço no equilíbrio",
+          "texto": "Derivamos a equação do nível em relação ao nível e à vazão. No equilíbrio, o numerador é zero, por isso o termo com a derivada da área desaparece. O modelo de primeira ordem obtido vale para pequenas variações em torno de h₀.",
+          "contas": [
+            "a=-\\frac{k}{2\\sqrt{h_0}A(h_0)},\\quad b=\\frac{1}{A(h_0)}",
+            "\\Delta\\dot h=a\\Delta h+b\\Delta q_e",
+            "G(s)=\\frac{b}{s-a}=\\frac{K}{\\tau s+1},\\quad K=\\frac{2\\sqrt{h_0}}{k},\\quad \\tau=A(h_0)K"
           ]
         },
         {
           "titulo": "Calcular os ganhos do PI",
-          "texto": "Interpole os ganhos pelo nível medido. Guarde a contribuição integral em unidades de vazão para evitar reescalar o estado integral toda vez que os ganhos mudarem.",
+          "texto": "Escolhemos o tempo integral igual à constante de tempo local e usamos λ para definir a rapidez desejada da malha. No modelo ideal, o zero do PI cancela o polo da planta. Em 6 m, com λ = 12 min, os ganhos são Kc = 0,26180 m²/min e Ki = 0,01361 m²/min². A mesma regra é aplicada aos demais níveis.",
           "contas": [
-            "K_c=\\frac{\\tau}{K\\lambda},\\quad K_i=\\frac{K_c}{\\tau}"
+            "C(s)=K_c+\\frac{K_i}{s},\\quad T_i=\\tau",
+            "K_c=\\frac{\\tau}{K\\lambda}=\\frac{A(h_0)}{\\lambda},\\quad K_i=\\frac{K_c}{\\tau}",
+            "C(s)G(s)=\\frac{1}{\\lambda s},\\quad T(s)=\\frac{1}{\\lambda s+1}"
+          ]
+        },
+        {
+          "titulo": "Interpolar os ganhos",
+          "texto": "O nível medido hₘ define os dois pontos vizinhos da tabela e o peso w. A interpolação vale para Kc e Ki. Fora da faixa de 3 a 9 m, mantemos o ganho do extremo mais próximo. O comando do PI soma a vazão de equilíbrio inicial, a ação proporcional e a contribuição integral I. Se a vazão saturar, a integração só continua quando o erro ajuda a trazer o comando de volta à faixa permitida. A última equação representa a atualização integral quando a integração está permitida.",
+          "contas": [
+            "w=\\frac{h_m-h_i}{h_{i+1}-h_i}",
+            "K_c(h_m)=(1-w)K_{c,i}+wK_{c,i+1}",
+            "K_i(h_m)=(1-w)K_{i,i}+wK_{i,i+1}",
+            "e=r-h_m,\\quad q^{*}=q_{e0}+K_c(h_m)e+I",
+            "q_e=\\operatorname{sat}(q^{*},0,q_{max})",
+            "I_{j+1}=I_j+\\Delta t K_i(h_m)e_j"
           ]
         }
       ],
@@ -835,33 +859,45 @@
         ],
         "linhas": [
           [
-            "3 m",
+            "3,0 m",
             "3,40 min",
             "4,94 m·min",
-            "3,57 m·min"
+            "3,58 m·min"
           ],
           [
-            "6 m",
+            "4,5 m",
+            "9,37 min",
+            "4,08 m·min",
+            "3,59 m·min"
+          ],
+          [
+            "6,0 m",
             "19,24 min",
             "3,61 m·min",
             "3,59 m·min"
           ],
           [
-            "9 m",
+            "7,5 m",
+            "33,61 min",
+            "4,99 m·min",
+            "3,60 m·min"
+          ],
+          [
+            "9,0 m",
             "53,01 min",
             "7,10 m·min",
             "3,68 m·min"
           ]
         ]
       },
-      "resultado": "Os ganhos interpolados foram calculados antes do ensaio. As respostas conferem a sintonia nos níveis testados. Estimação em operação exige um algoritmo e sinais informativos.",
+      "resultado": "Nos ensaios de 180 min, com degrau de 0,30 m, o IAE (integral do erro absoluto) do PI escalonado permanece entre 3,58 e 3,68 m·min. O PI fixo chega a 7,10 m·min quando parte de 9 m. O escalonamento torna a resposta mais uniforme nesses pontos, mas isso não garante o mesmo desempenho em toda a faixa de operação.",
       "caminho_repo": "docs/downloads/notebooks/adaptativo.ipynb",
       "fonte": "Caderno com balanço e PI escalonado"
     },
-    "checagem": "Com alimentação limitada a 1,98 m³/min, o teto estacionário é 6,126 m. O modelo confirma que a meta de 6,6 m excede a capacidade. O acervo forneceu o balanço e o Simulink do tanque. A comparação de trajetórias com o Simulink está pendente.",
+    "checagem": "Com alimentação limitada a 1,98 m³/min, o nível máximo de equilíbrio é 6,126 m. Assim, a referência de 6,6 m não pode ser alcançada. A proteção integral evita que o termo integral continue crescendo quando o erro força o comando para fora da faixa de atuação. No notebook e na toolbox local, também é possível testar uma mudança de referência de 3 para 9 m e depois para 4 m. Nesse ensaio, o PI escalonado reduz o IAE de 145,63 para 136,74 m·min, mas movimenta mais a vazão. Os cálculos foram conferidos pelo balanço de volume, pela linearização e pela redução do passo de integração. A comparação com o Simulink e a validação em planta real continuam pendentes.",
     "ensaio_publico": {
       "titulo": "A medição pode atingir a meta antes do nível real",
-      "descricao": "Aumente em 0,20 m o nível informado ao PI e à tabela de ganhos. Com vazão suficiente, o sinal indicado estabiliza em 6,60 m. O nível físico estabiliza em 6,40 m porque a integral corrige o erro medido.",
+      "descricao": "Aumente em 0,20 m o nível informado ao PI e à tabela de ganhos. Com vazão suficiente, o sinal indicado estabiliza em 6,60 m enquanto o nível real fica em 6,40 m. A integral corrige o erro medido, não o erro de calibração.",
       "imagem": "adaptativo-sensor.png",
       "alt": "Nível real nominal chega a 6,60 metros e, com viés positivo, a 6,40 metros.",
       "legenda": "Ensaio Python do CntrlBench. Mesma referência, mesmo tanque e mesma tabela de ganhos para os dois casos.",

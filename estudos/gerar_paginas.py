@@ -81,7 +81,7 @@ ENSAIOS = {
     "override": "Na Toolbox, abra Controle seletivo. Altere o limite de proteção e compare o rastreamento.",
     "tempo-morto": "Na Toolbox, abra Preditor de Smith e repita o ensaio com atrasos diferentes.",
     "inferencial": "Na Toolbox, abra Controle inferencial. Varie o atraso do laudo e o desvio do termômetro para medir o efeito sobre a estimativa e a malha.",
-    "adaptativo": "Na Toolbox, abra Modelar tanque cônico. Gere duas linearizações em níveis iniciais diferentes.",
+    "adaptativo": "Na toolbox local, abra Controle adaptativo para comparar os PIs. Use Modelar tanque cônico para explorar a linearização em malha aberta.",
     "alocacao-polos": "Na Toolbox, abra Alocação de polos e varie a velocidade desejada.",
     "servomecanismo": "Na Toolbox, abra Controle LQI e compare a atuação para diferentes resistências no circuito RLC.",
     "observadores": "Na Toolbox, abra Observador de estados e compare transientes para dois erros iniciais.",
@@ -297,6 +297,51 @@ def formula_inferencial(conta):
             f'<span aria-hidden="true">{corpo}</span></div>')
 
 
+# Fórmulas do caso adaptativo em HTML estático, com as frações já usadas na biblioteca.
+# Assim elas também são legíveis sem JavaScript ou se o renderizador LaTeX falhar.
+CONTAS_ADAPTATIVAS = {
+    'K_k=K(\\rho_k)\\quad\\text{(escalonamento)}':
+        'K<sub>k</sub> = K(ρ<sub>k</sub>) &nbsp; (escalonamento)',
+    '\\hat\\theta_k\\longmapsto K_k\\quad\\text{(autoajuste)}':
+        'θ̂<sub>k</sub> ↦ K<sub>k</sub> &nbsp; (autoajuste)',
+    'A(h)=\\pi(Rh/H)^2,\\quad V(h)=\\frac{\\pi R^2h^3}{3H^2}':
+        'A(h) = π(Rh/H)<sup>2</sup>, &nbsp; V(h) = <span class="inf-fracao"><span>πR<sup>2</sup>h<sup>3</sup></span><span>3H<sup>2</sup></span></span>',
+    '\\frac{dV}{dt}=q_e+d-k\\sqrt h,\\quad \\frac{dh}{dt}=\\frac{q_e+d-k\\sqrt h}{A(h)}':
+        '<span class="inf-fracao"><span>dV</span><span>dt</span></span> = q<sub>e</sub> + d − k√h, &nbsp; <span class="inf-fracao"><span>dh</span><span>dt</span></span> = <span class="inf-fracao"><span>q<sub>e</sub> + d − k√h</span><span>A(h)</span></span>',
+    'q_{e0}=k\\sqrt{h_0}':
+        'q<sub>e0</sub> = k√h<sub>0</sub>',
+    'a=-\\frac{k}{2\\sqrt{h_0}A(h_0)},\\quad b=\\frac{1}{A(h_0)}':
+        'a = −<span class="inf-fracao"><span>k</span><span>2√h<sub>0</sub> A(h<sub>0</sub>)</span></span>, &nbsp; b = <span class="inf-fracao"><span>1</span><span>A(h<sub>0</sub>)</span></span>',
+    '\\Delta\\dot h=a\\Delta h+b\\Delta q_e':
+        'Δḣ = aΔh + bΔq<sub>e</sub>',
+    'G(s)=\\frac{b}{s-a}=\\frac{K}{\\tau s+1},\\quad K=\\frac{2\\sqrt{h_0}}{k},\\quad \\tau=A(h_0)K':
+        'G(s) = <span class="inf-fracao"><span>b</span><span>s − a</span></span> = <span class="inf-fracao"><span>K</span><span>τs + 1</span></span>, &nbsp; K = <span class="inf-fracao"><span>2√h<sub>0</sub></span><span>k</span></span>, &nbsp; τ = A(h<sub>0</sub>)K',
+    'C(s)=K_c+\\frac{K_i}{s},\\quad T_i=\\tau':
+        'C(s) = K<sub>c</sub> + <span class="inf-fracao"><span>K<sub>i</sub></span><span>s</span></span>, &nbsp; T<sub>i</sub> = τ',
+    'K_c=\\frac{\\tau}{K\\lambda}=\\frac{A(h_0)}{\\lambda},\\quad K_i=\\frac{K_c}{\\tau}':
+        'K<sub>c</sub> = <span class="inf-fracao"><span>τ</span><span>Kλ</span></span> = <span class="inf-fracao"><span>A(h<sub>0</sub>)</span><span>λ</span></span>, &nbsp; K<sub>i</sub> = <span class="inf-fracao"><span>K<sub>c</sub></span><span>τ</span></span>',
+    'C(s)G(s)=\\frac{1}{\\lambda s},\\quad T(s)=\\frac{1}{\\lambda s+1}':
+        'C(s)G(s) = <span class="inf-fracao"><span>1</span><span>λs</span></span>, &nbsp; T(s) = <span class="inf-fracao"><span>1</span><span>λs + 1</span></span>',
+    'w=\\frac{h_m-h_i}{h_{i+1}-h_i}':
+        'w = <span class="inf-fracao"><span>h<sub>m</sub> − h<sub>i</sub></span><span>h<sub>i+1</sub> − h<sub>i</sub></span></span>',
+    'K_c(h_m)=(1-w)K_{c,i}+wK_{c,i+1}':
+        'K<sub>c</sub>(h<sub>m</sub>) = (1 − w)K<sub>c,i</sub> + wK<sub>c,i+1</sub>',
+    'K_i(h_m)=(1-w)K_{i,i}+wK_{i,i+1}':
+        'K<sub>i</sub>(h<sub>m</sub>) = (1 − w)K<sub>i,i</sub> + wK<sub>i,i+1</sub>',
+    'e=r-h_m,\\quad q^{*}=q_{e0}+K_c(h_m)e+I':
+        'e = r − h<sub>m</sub>, &nbsp; q<sup>*</sup> = q<sub>e0</sub> + K<sub>c</sub>(h<sub>m</sub>)e + I',
+    'q_e=\\operatorname{sat}(q^{*},0,q_{max})':
+        'q<sub>e</sub> = sat(q<sup>*</sup>, 0, q<sub>max</sub>)',
+    'I_{j+1}=I_j+\\Delta t K_i(h_m)e_j':
+        'I<sub>j+1</sub> = I<sub>j</sub> + Δt K<sub>i</sub>(h<sub>m</sub>)e<sub>j</sub>',
+}
+
+
+def formula_adaptativo(conta, alternativa=None):
+    corpo = CONTAS_ADAPTATIVAS[conta]
+    return f'<div class="formula-assunto inf-equacao" role="math">{corpo}</div>'
+
+
 def estudo_de_caso(dados, formatar=formula, ancora="caso"):
     caso = dados["caso"]
     passos = []
@@ -425,7 +470,7 @@ LABORATORIO_ANTECIPACAO = """<section id="laboratorio-antecipacao">
 CELULAS_DAS_FIGURAS = {
     "override": "restricoes-retomada-ensaio",
     "tempo-morto": "smith-carga-ensaio",
-    "adaptativo": "adaptativo-medicao-ensaio",
+    "adaptativo": "adaptativo-limites",
     "multivariavel": "multivariavel-regimes-ensaio",
     "inferencial": "concentracao-ensaio",
 }
@@ -471,8 +516,9 @@ def roteiro(item, itens):
     if slug == "mpc-visao-geral":
         dados = {**dados, "csv": True}
     perfil, figura = figura_assunto(slug)
+    formatar = formula_adaptativo if slug == "adaptativo" else formula
     equacoes = "".join(
-        formula(eq, item["relacao"] if len(item["latex"]) == 1 else None)
+        formatar(eq, item["relacao"] if len(item["latex"]) == 1 else None)
         for eq in item["latex"]
     )
     tex_copia = escape("\n".join(item["latex"]))
@@ -485,7 +531,7 @@ def roteiro(item, itens):
           </div>
         </section>"""),
         ("projeto", "Projeto", aprofundamento(dados)),
-        ("caso", "Estudo de caso", estudo_de_caso(dados, formula_inferencial if slug == "inferencial" else formula)),
+        ("caso", "Estudo de caso", estudo_de_caso(dados, formula_inferencial if slug == "inferencial" else formatar)),
         ("aplicacao", "Verificação", f"""
         <section id="aplicacao"><h2>Verificação em ensaio</h2>
           <p>{escape(dados["checagem"])}</p>

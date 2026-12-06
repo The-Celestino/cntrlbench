@@ -173,5 +173,70 @@ class TesteInferencial(unittest.TestCase):
                 s=run(m,**c);compare([s,performance(s,c.get('limit',4)),metrics(s)],v)
 
 
+class EnsaiosAdaptativo(unittest.TestCase):
+    def test_linearizacao_em_cinco_niveis(self):
+        from modelagem import ADAPT_NIVEIS, adaptativo_modelo
+        for h in ADAPT_NIVEIS:
+            K, tau, kc, ki = adaptativo_modelo(h)
+            A = lambda x: np.pi*(x/6)**2
+            q = .8*np.sqrt(h)
+            f = lambda x,u: (u-.8*np.sqrt(x))/A(x)
+            eps = 1e-5
+            a = (f(h+eps,q)-f(h-eps,q))/(2*eps)
+            b = (f(h,q+eps)-f(h,q-eps))/(2*eps)
+            np.testing.assert_allclose([a,b],[-1/tau,K/tau],rtol=1e-7)
+            np.testing.assert_allclose([kc,ki],[tau/(K*12),kc/tau])
+
+    def test_equilibrio_e_interpolacao_limitada(self):
+        from modelagem import adaptativo_ensaio, adaptativo_modelo
+        for h in (3,4.5,6,7.5,9):
+            s = adaptativo_ensaio(True,nivel=h,referencia=h,duracao=1.)
+            np.testing.assert_allclose(s['nivel'],h,atol=1e-10)
+            np.testing.assert_allclose(s['kc'],adaptativo_modelo(h)[2])
+        for h,vies,extremo in [(3,-.5,3),(9,.5,9)]:
+            s=adaptativo_ensaio(True,nivel=h,referencia=h,vies=vies,duracao=.01)
+            self.assertAlmostEqual(s['kc'][0],adaptativo_modelo(extremo)[2])
+
+    def test_travessia_balanco_e_convergencia(self):
+        from modelagem import adaptativo_ensaio, adaptativo_metricas, ADAPT_QMAX
+        p=dict(nivel=3,referencia=9,retorno=4,duracao=300)
+        f,a=[adaptativo_ensaio(m,**p) for m in (False,True)]
+        self.assertAlmostEqual(adaptativo_metricas(f)['iae'],145.6339,places=3)
+        self.assertAlmostEqual(adaptativo_metricas(a)['iae'],136.738,places=2)
+        self.assertGreater(np.ptp(a['kc']),.4)
+        for m,s in ((False,f),(True,a)):
+            self.assertLess(abs(s['residuo_volume']),1e-8)
+            self.assertTrue(np.all((s['vazao']>=0)&(s['vazao']<=ADAPT_QMAX)))
+            fino=adaptativo_ensaio(m,**p,passo=.005)
+            self.assertLess(np.max(abs(s['nivel']-fino['nivel'][::2])),.001)
+
+    def test_limite_vies_e_retomada(self):
+        from modelagem import adaptativo_ensaio, adaptativo_metricas
+        s=adaptativo_ensaio(True,nivel=6,referencia=6.6,limite=1.98)
+        self.assertAlmostEqual(s['nivel'][-1],(1.98/.8)**2,places=2)
+        s=adaptativo_ensaio(True,nivel=6,referencia=6.6,vies=.2)
+        self.assertAlmostEqual(s['nivel'][-1],6.4,places=2)
+        p=dict(nivel=3,referencia=9,retorno=4,duracao=300,limite=2.1)
+        a,b=[adaptativo_metricas(adaptativo_ensaio(True,**p,antiwindup=aw)) for aw in (True,False)]
+        self.assertLess(a['iae'],b['iae'])
+        self.assertLess(abs(a['erro_final']),abs(b['erro_final']))
+
+    def test_interface_e_mesmo_nucleo_do_notebook(self):
+        from modelagem import simular_adaptativo, adaptativo_ensaio
+        p=Path(__file__).resolve().parents[2]/'docs/downloads/notebooks/adaptativo.ipynb'
+        if p.exists():
+            n=json.loads(p.read_text()); cell=next(c for c in n['cells'] if c['id']=='adaptativo-03')
+            src=''.join(cell['source']).split('# Caso 10.')[1]
+            fonte=(Path(__file__).resolve().parents[1]/'modelagem.py').read_text().split('# Caso 10.')[1].split('\ndef simular_adaptativo(')[0]
+            self.assertEqual(src.strip(),fonte.strip())
+        r=simular_adaptativo({})
+        s=adaptativo_ensaio(True,nivel=3,referencia=9,retorno=4,duracao=300)
+        np.testing.assert_allclose(r['series'][2]['valores'],s['nivel'][::10])
+        self.assertEqual(r['unidade_tempo'],'min')
+        self.assertEqual(len(r['tempo']),3001)
+        with self.assertRaises(ValueError): simular_adaptativo({'retorno':2})
+        with self.assertRaises(ValueError): simular_adaptativo({'lambda':0})
+
+
 if __name__ == "__main__":
     unittest.main()

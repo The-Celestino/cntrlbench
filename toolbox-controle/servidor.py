@@ -75,6 +75,10 @@ def simular(dados):
         from mpc.lqr_disciplina import simular_lqr_disciplina
 
         return simular_lqr_disciplina(parametros)
+    if ferramenta == "adaptativo":
+        from modelagem import simular_adaptativo
+
+        return simular_adaptativo(parametros)
     if ferramenta == "tanque_conico":
         from modelagem import simular_tanque_conico
 
