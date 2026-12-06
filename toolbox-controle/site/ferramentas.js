@@ -1,6 +1,6 @@
 export const grupos = [
   ["Código e arquivos", ["conversor", "editor", "inventario"]],
-  ["Controle de processos", ["cascata", "limite_cruzado", "faixa_dividida", "feedforward", "smith", "seletivo", "inferencial"]],
+  ["Controle de processos", ["cascata", "limite_cruzado", "faixa_dividida", "feedforward", "smith", "seletivo", "inferencial", "adaptativo"]],
   ["Modelos e análise", ["identificacao", "tanque_conico", "reator_protec", "trocador_protec", "robustez"]],
   ["Controle moderno", ["polos", "observador", "lqr", "lqi", "mpc"]],
   ["Diagramas", ["maker"]],
@@ -28,6 +28,13 @@ export const ferramentas = {
   seletivo: {nome:"Controle seletivo", detalhe:"Compare o rastreamento com a atuação seletiva que protege um limite.", campos:[
     numero("limite","Limite de proteção",.8,.2,2)]},
   inferencial: {nome:"Controle inferencial", detalhe:"Estime a concentração pela temperatura e compare o efeito de laudos atrasados no controle.", tipo:"inferencial"},
+  adaptativo: {nome:"Controle adaptativo", detalhe:"Compare o PI fixo e o PI escalonado enquanto o nível atravessa diferentes regiões do tanque cônico.", campos:[
+    numero("nivel","Nível inicial (m)",3,3,9), numero("referencia","Referência aos 10 min (m)",9,3,10),
+    numero("retorno","Referência aos 160 min (m; 0 mantém a anterior)",4,0,10),
+    numero("duracao","Duração do ensaio (min)",300,100,300,1), numero("lambda","Tempo desejado λ (min)",12,4,40), numero("limite","Vazão máxima (m³/min)",3.9192,.5,3.9192),
+    numero("vies","Desvio da medição (m)",0,-.5,.5), numero("ruido","Desvio padrão do ruído (m)",0,0,.2),
+    numero("descarga","Fator da descarga aos 80 min",1,.7,1.3), numero("carga","Vazão adicional aos 80 min (m³/min)",0,-.3,.3),
+    numero("antiwindup","Proteção integral (1 ligada, 0 desligada)",1,0,1,1)]},
   identificacao: {nome:"Identificação de sistemas", detalhe:"Estime um modelo de primeira ordem a partir dos dados e confira a qualidade do ajuste.", campos:[
     numero("ruido","Amplitude do ruído",.03,0,.3)]},
   tanque_conico: {nome:"Modelar tanque cônico", detalhe:"Parametrize uma planta e compare a simulação não linear com a linearização.", campos:[

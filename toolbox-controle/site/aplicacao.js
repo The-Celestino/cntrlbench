@@ -15,7 +15,7 @@ const telaEstreita = matchMedia("(max-width:720px)");
 const site = "https://the-celestino.github.io/cntrlbench/";
 const assuntos = {
   cascata:"cascata", limite_cruzado:"razao", faixa_dividida:"faixa-dividida", feedforward:"feedforward",
-  smith:"tempo-morto", seletivo:"override", inferencial:"inferencial", tanque_conico:"adaptativo",
+  smith:"tempo-morto", seletivo:"override", inferencial:"inferencial", adaptativo:"adaptativo", tanque_conico:"adaptativo",
   polos:"alocacao-polos", observador:"observadores", lqr:"lqr", lqi:"servomecanismo",
   mpc:"mpc-visao-geral", robustez:"multivariavel",
 };
@@ -826,7 +826,7 @@ function navegar() {
       desmontar=montarEstudo(area,estudosControle[rota],{
         elemento,link,simular:()=>simulacao(rota,dados,true),
       });
-    } else desmontar=simulacao(rota,dados,Object.hasOwn(plantas,rota));
+    } else desmontar=simulacao(rota,dados,Object.hasOwn(plantas,rota)||rota==="adaptativo");
     continuarEstudo(rota);
   }
   document.title=rota==="inicio" ? "CntrlBench — Ferramentas para Controle"
