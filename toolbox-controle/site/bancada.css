@@ -14,8 +14,9 @@ body { --largura-nav: var(--nav); }
 body.lateral-recolhida { --largura-nav: 70px; }
 .icone { width: 1.2rem; height: 1.2rem; flex: 0 0 auto; }
 .cabecalho { background: #fff; gap: .85rem; padding-inline: 1.1rem; }
-.cabecalho .menu { display: inline-grid !important; place-items: center; flex: 0 0 42px; padding: 0; border-color: var(--regua-clara); border-radius: 8px; }
+.cabecalho .menu { display: inline-grid !important; place-items: center; flex: 0 0 42px; margin: 0; padding: 0; border-color: var(--regua-clara); border-radius: 8px; }
 .cabecalho .menu .icone { width: 1.3rem; height: 1.3rem; }
+.cabecalho .menu[aria-expanded="false"] .icone { transform: scaleX(-1); }
 .cabecalho .sessao { font-family: inherit; display: inline-flex; align-items: center; gap: .45rem; white-space: nowrap; }
 .sessao::before { content: ""; width: .44rem; height: .44rem; background: var(--sinal); border-radius: 50%; }
 .navegacao {
