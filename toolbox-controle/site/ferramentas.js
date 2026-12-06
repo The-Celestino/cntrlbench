@@ -1,6 +1,6 @@
 export const grupos = [
   ["Código e arquivos", ["conversor", "editor", "inventario"]],
-  ["Controle de processos", ["cascata", "limite_cruzado", "faixa_dividida", "feedforward", "smith", "seletivo", "inferencial", "adaptativo"]],
+  ["Controle de processos", ["cascata", "limite_cruzado", "controle_razao", "faixa_dividida", "feedforward", "smith", "seletivo", "inferencial", "adaptativo"]],
   ["Modelos e análise", ["identificacao", "tanque_conico", "reator_protec", "trocador_protec", "robustez"]],
   ["Controle moderno", ["polos", "observador", "lqr", "lqi", "mpc"]],
   ["Diagramas", ["maker"]],
@@ -20,6 +20,7 @@ export const ferramentas = {
   limite_cruzado: {nome:"Razão e limite cruzado", detalhe:"Calcule a vazão seguidora e veja como os seletores coordenam ar e combustível quando a carga do forno muda.", campos:[
     numero("degrau","Aumento da demanda (%)",30,5,60),
     numero("tau_ar","Constante de tempo da malha de ar (s)",5,.5,12)]},
+  controle_razao: {nome:"Controle de razão", detalhe:"Exemplo 1 do notebook: forno de reaquecimento com malhas de gás e de ar. Compare as quatro estratégias painel a painel e veja por que só os limites cruzados evitam a falta de ar.", tipo:"razao"},
   feedforward: {nome:"Controle feedforward", detalhe:"Meça a queda da alimentação do compressor e compare só PI, só antecipação e as duas ações juntas.", tipo:"antecipacao"},
   smith: {nome:"Preditor de Smith", detalhe:"Explore o efeito do tempo morto no seguimento da referência.", campos:[
     numero("referencia","Referência",1,.1,10), numero("atraso","Tempo morto (s)",5,0,12)]},

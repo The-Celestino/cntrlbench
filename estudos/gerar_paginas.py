@@ -466,6 +466,23 @@ LABORATORIO_ANTECIPACAO = """<section id="laboratorio-antecipacao">
   <p>O cenário inclui ruído na medição. Atraso do sensor e erro no ganho do caminho da carga afetam a utilidade da antecipação. O notebook mostra a identificação e a sintonia. O laboratório em <a href="../guia-zip.html">Controle feedforward na toolbox local</a> permite variar esses parâmetros.</p>
 </section>"""
 
+LABORATORIO_RAZAO = """<section id="laboratorio-razao" class="laboratorio-razao">
+  <h2>Exemplo 1: forno de reaquecimento</h2>
+  <p>As malhas de gás e de ar de uma zona do forno são identificadas a partir dos ensaios e os PIs são sintonizados por IMC. As quatro estratégias recebem a mesma demanda de gás: 10 mil Nm³/h, 15 a partir de 20 s e de volta a 10 em 110 s, com R = 2,2. O damper de ar tem 1,5 s de dinâmica que o ensaio não mostrou, e as duas medições têm ruído. As séries são as do notebook deste assunto.</p>
+  <ul class="laboratorio-legenda">
+    <li><strong>Vermelho tracejado</strong>: a referência do painel, R, D ou R·D.</li>
+    <li><strong>Azul</strong>: a resposta da estratégia. No painel das válvulas, vermelho é o gás e azul é o ar.</li>
+    <li><strong>Faixa cinza</strong>: falta de ar, quando F<sub>a</sub> &lt; R·F<sub>c</sub>.</li>
+  </ul>
+  <div data-laboratorio-razao></div>
+  <noscript><p>Ative JavaScript para ver os painéis do Exemplo 1.</p></noscript>
+</section>"""
+SCRIPT_RAZAO = """<script type="module">
+  import {montarRazao} from "../razao.js?v=exemplo1";
+  montarRazao(document.querySelector("[data-laboratorio-razao]"),
+    {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-razao"});
+</script>"""
+
 
 CELULAS_DAS_FIGURAS = {
     "override": "restricoes-retomada-ensaio",
@@ -563,6 +580,12 @@ def roteiro(item, itens):
         secoes.insert(2, ("laboratorio-antecipacao", "Ensaio do compressor", LABORATORIO_ANTECIPACAO))
         chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle por antecipação">' + chamada
                    + '<a class="assunto-caso-link" href="#laboratorio-antecipacao">Ver ensaio</a></nav>')
+    if slug == RAZAO:
+        indice_slides = next(i for i, (ancora, _, _) in enumerate(secoes) if ancora == "slides")
+        secoes.insert(indice_slides, ("laboratorio-razao", "Exemplo 1", LABORATORIO_RAZAO))
+        chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle de razão">' + chamada
+                   + '<a class="assunto-caso-link" href="#laboratorio-razao">Ver Exemplo 1</a></nav>')
+        leitor += "\n" + SCRIPT_RAZAO
     if slug != "cascata":
         pratica_local = '<a href="../guia-zip.html">Usar a toolbox local</a>' if ensaio else ""
         chamada += f'<div class="assunto-acoes-leitura">{pratica_local}<a href="../notebooks.html#notebook-{slug}">Ver notebook</a></div>'
@@ -592,6 +615,8 @@ def roteiro(item, itens):
     </div>
     </div>"""
     estilo = f'  <link rel="stylesheet" href="../assuntos.css?v={versao_css}">\n'
+    if slug == RAZAO:
+        estilo += '  <link rel="stylesheet" href="../razao.css?v=exemplo1">\n'
     return pagina(item["titulo"], "../", conteudo, "assuntos", leitor, estilo)
 
 
@@ -1067,7 +1092,8 @@ def main():
         publicar_figura_de_ensaio("protec-reator-trocador", f"protec-{unidade}.png", f"protec-{unidade}-figura")
     copyfile(RAIZ/"toolbox-controle/site/diagramas.js", DOCS/"maker-core.js")
     for nome in ("maker-matematica.js", "maker-matematica.LICENSE.txt",
-                 "antecipacao.js", "antecipacao-dados.js", "antecipacao.css"):
+                 "antecipacao.js", "antecipacao-dados.js", "antecipacao.css",
+                 "razao.js", "razao-dados.js", "razao.css"):
         copyfile(RAIZ/"toolbox-controle/site"/nome, DOCS/nome)
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
     for item in itens:
