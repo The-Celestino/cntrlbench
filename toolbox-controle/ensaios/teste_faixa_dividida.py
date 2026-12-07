@@ -74,6 +74,55 @@ console.log(JSON.stringify({{metrica, serie}}));
         self.assertLess(diferencas["metrica"], 1e-6)
         self.assertLess(diferencas["serie"], 1e-6)
 
+    def test_parametros_iniciais_reproduzem_o_exemplo_1(self):
+        dados = gerador().ler_dados_gravados()
+        inicial = next(caso for caso in dados["referencias"] if caso["parametros"] == dados["padrao"])
+        for nome, ref in dados["exemplo_1"].items():
+            self.assertEqual(inicial["resultados"][nome]["faixas"], ref["faixas"])
+            for chave in ("IAE", "erro_final", "variacao_comando", "trocas"):
+                self.assertAlmostEqual(inicial["resultados"][nome]["metricas"][chave], ref["metricas"][chave], delta=1e-9)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js não encontrado")
+    def test_parametros_da_pagina_reproduzem_executar_exemplo1(self):
+        script = f"""
+import {{simular}} from {json.dumps((SITE / "faixa-dividida.js").as_uri())};
+import {{DADOS}} from {json.dumps((SITE / "faixa-dividida-dados.js").as_uri())};
+const passo = DADOS.amostragem_referencia;
+const saida = DADOS.referencias.map(caso => {{
+  const sim = simular(caso.parametros);
+  let metrica = 0, serie = 0, trocas = 0, avisos = true;
+  for (const [nome, ref] of Object.entries(caso.resultados)) {{
+    const r = sim.resultados[nome];
+    for (const [n, v] of Object.entries(ref.metricas)) {{
+      if (n === "uso") for (const [k, u] of Object.entries(v)) metrica = Math.max(metrica, Math.abs(r.metricas.uso[k] - u));
+      else if (n === "trocas") trocas = Math.max(trocas, Math.abs(r.metricas[n] - v));
+      else metrica = Math.max(metrica, Math.abs(r.metricas[n] - v));
+    }}
+    metrica = Math.max(metrica, Math.abs(r.v0 - ref.v0), ...r.capacidade.map((c, i) => Math.abs(c - ref.capacidade[i])));
+    for (const [k, f] of Object.entries(ref.faixas)) f.forEach((x, i) => {{ metrica = Math.max(metrica, Math.abs(r.faixas[k][i] - x)); }});
+    ref.controlador.trechos.forEach((t, i) => t.forEach((x, j) => {{
+      metrica = Math.max(metrica, Math.abs(r.controlador.trechos[i][j] - x));
+    }}));
+    ref.y.forEach((v, i) => {{ serie = Math.max(serie, Math.abs(r.y[i * passo] - v)); }});
+    ref.v.forEach((v, i) => {{ serie = Math.max(serie, Math.abs(r.v[i * passo] - v)); }});
+    for (const [k, u] of Object.entries(ref.u)) u.forEach((v, i) => {{ serie = Math.max(serie, Math.abs(r.u[k][i * passo] - v)); }});
+    avisos &&= JSON.stringify(sim.avisos[nome]) === JSON.stringify(caso.avisos[nome]);
+  }}
+  return {{parametros: caso.parametros, metrica, serie, trocas, avisos}};
+}});
+console.log(JSON.stringify(saida));
+"""
+        saida = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True,
+                               timeout=300, check=True)
+        casos = json.loads(saida.stdout)
+        self.assertGreaterEqual(len(casos), 5)
+        for caso in casos:
+            with self.subTest(parametros=caso["parametros"]):
+                self.assertLess(caso["metrica"], 1e-6)
+                self.assertLess(caso["serie"], 1e-6)
+                self.assertEqual(caso["trocas"], 0)
+                self.assertTrue(caso["avisos"], "avisos do divisor diferentes dos do notebook")
+
 
 if __name__ == "__main__":
     unittest.main()

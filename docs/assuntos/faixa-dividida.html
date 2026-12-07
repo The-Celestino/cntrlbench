@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="../internas.css?v=nivel1">
   <link rel="stylesheet" href="../revisao.css?v=notebooks1">
   <link rel="stylesheet" href="../assuntos.css?v=figuras1">
-  <link rel="stylesheet" href="../faixa-dividida.css?v=exemplo1">
+  <link rel="stylesheet" href="../faixa-dividida.css?v=parametros">
 </head>
 <body class="pagina-interna">
   <a class="pular" href="#conteudo">Ir ao conteúdo</a>
@@ -63,7 +63,7 @@
           </details>
         </section><section id="laboratorio-faixa-dividida" class="laboratorio-faixa-dividida">
   <h2>Exemplo 1: dois aquecedores</h2>
-  <p>Um ambiente é aquecido por água quente, o recurso barato e usado primeiro, e por um aquecedor elétrico, que entra quando a água não basta. Os dois recursos são identificados a partir dos ensaios e os PIs são sintonizados por IMC com λ = 12 min. Três arranjos recebem a mesma referência: 17 °C, 33 °C a partir de 10 min e 25 °C a partir de 200 min. Em 120 min a temperatura externa cai 3 °C, e a medição tem ruído. A página projeta os divisores e os PIs e simula a mesma malha do notebook deste assunto.</p>
+  <p>Um ambiente é aquecido por água quente, o recurso barato e usado primeiro, e por um aquecedor elétrico, que entra quando a água não basta. Os dois recursos são identificados a partir dos ensaios e os PIs são sintonizados por IMC com λ = 12 min. Três arranjos recebem a mesma referência: 17 °C, 33 °C a partir de 10 min e 25 °C a partir de 200 min. Em 120 min a temperatura externa cai 3 °C, e a medição tem ruído. A página projeta os divisores e os PIs e simula a mesma malha do notebook deste assunto. Os controles deslizantes mudam as referências, a variação da temperatura externa, o λ de cada recurso, o ruído, a abertura máxima e o efeito real do aquecedor, como no Exemplo 1 interativo do notebook; “Restaurar Exemplo 1” volta aos valores iniciais.</p>
   <ul class="laboratorio-legenda">
     <li><strong>Vermelho tracejado</strong>: a referência de temperatura.</li>
     <li><strong>Lime</strong>: só água quente; <strong>azul</strong>: divisão pelos ganhos; <strong>preto</strong>: divisão pelos controladores.</li>
@@ -97,7 +97,7 @@
   <script type="module" src="../busca-rapida.js"></script>
 <script type="module" src="../leitura.js?v=referencia1"></script>
 <script type="module">
-  import {montarFaixaDividida} from "../faixa-dividida.js?v=exemplo1";
+  import {montarFaixaDividida} from "../faixa-dividida.js?v=parametros";
   montarFaixaDividida(document.querySelector("[data-laboratorio-faixa-dividida]"),
     {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-faixa-dividida"});
 </script>

@@ -486,7 +486,7 @@ SCRIPT_RAZAO = """<script type="module">
 </script>"""
 LABORATORIO_FAIXA_DIVIDIDA = """<section id="laboratorio-faixa-dividida" class="laboratorio-faixa-dividida">
   <h2>Exemplo 1: dois aquecedores</h2>
-  <p>Um ambiente é aquecido por água quente, o recurso barato e usado primeiro, e por um aquecedor elétrico, que entra quando a água não basta. Os dois recursos são identificados a partir dos ensaios e os PIs são sintonizados por IMC com λ = 12 min. Três arranjos recebem a mesma referência: 17 °C, 33 °C a partir de 10 min e 25 °C a partir de 200 min. Em 120 min a temperatura externa cai 3 °C, e a medição tem ruído. A página projeta os divisores e os PIs e simula a mesma malha do notebook deste assunto.</p>
+  <p>Um ambiente é aquecido por água quente, o recurso barato e usado primeiro, e por um aquecedor elétrico, que entra quando a água não basta. Os dois recursos são identificados a partir dos ensaios e os PIs são sintonizados por IMC com λ = 12 min. Três arranjos recebem a mesma referência: 17 °C, 33 °C a partir de 10 min e 25 °C a partir de 200 min. Em 120 min a temperatura externa cai 3 °C, e a medição tem ruído. A página projeta os divisores e os PIs e simula a mesma malha do notebook deste assunto. Os controles deslizantes mudam as referências, a variação da temperatura externa, o λ de cada recurso, o ruído, a abertura máxima e o efeito real do aquecedor, como no Exemplo 1 interativo do notebook; “Restaurar Exemplo 1” volta aos valores iniciais.</p>
   <ul class="laboratorio-legenda">
     <li><strong>Vermelho tracejado</strong>: a referência de temperatura.</li>
     <li><strong>Lime</strong>: só água quente; <strong>azul</strong>: divisão pelos ganhos; <strong>preto</strong>: divisão pelos controladores.</li>
@@ -496,7 +496,7 @@ LABORATORIO_FAIXA_DIVIDIDA = """<section id="laboratorio-faixa-dividida" class="
   <noscript><p>Ative JavaScript para ver os painéis do Exemplo 1.</p></noscript>
 </section>"""
 SCRIPT_FAIXA_DIVIDIDA = """<script type="module">
-  import {montarFaixaDividida} from "../faixa-dividida.js?v=exemplo1";
+  import {montarFaixaDividida} from "../faixa-dividida.js?v=parametros";
   montarFaixaDividida(document.querySelector("[data-laboratorio-faixa-dividida]"),
     {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-faixa-dividida"});
 </script>"""
@@ -642,7 +642,7 @@ def roteiro(item, itens):
     if slug == RAZAO:
         estilo += '  <link rel="stylesheet" href="../razao.css?v=exemplo1">\n'
     if slug == FAIXA_DIVIDIDA:
-        estilo += '  <link rel="stylesheet" href="../faixa-dividida.css?v=exemplo1">\n'
+        estilo += '  <link rel="stylesheet" href="../faixa-dividida.css?v=parametros">\n'
     return pagina(item["titulo"], "../", conteudo, "assuntos", leitor, estilo)
 
 

@@ -1,10 +1,24 @@
 // Controle por faixa dividida (split-range) · Exemplo 1 do notebook estrategias/04_split_range/toolbox.ipynb.
-// Plantas, modelos identificados, ruído e o resultado do Exemplo 1 vêm de faixa-dividida-dados.js (gerado por
-// estudos/gerar_faixa_dividida.py). A página projeta os divisores e os PIs como o notebook e percorre a malha
-// amostra a amostra, na mesma ordem de `simular_faixa_dividida`.
+// Reproduz `executar_exemplo1(...)` do notebook (Exemplo 1 interativo): plantas, modelos identificados, ruído e
+// casos de referência vêm de faixa-dividida-dados.js (gerado por estudos/gerar_faixa_dividida.py). A página
+// projeta os divisores e os PIs como o notebook e percorre a malha amostra a amostra, na mesma ordem de
+// `simular_faixa_dividida`.
 import {DADOS} from "./faixa-dividida-dados.js";
 
 export const ARRANJOS = Object.keys(DADOS.arranjos);
+// Faixas e passos dos controles do notebook (widgets da célula "Exemplo 1 interativo").
+export const PARAMETROS = {
+  referencia_alta: {nome: "Referência alta", unidade: "°C", minimo: 26, maximo: 39, passo: 1, casas: 0},
+  referencia_final: {nome: "Referência final", unidade: "°C", minimo: 18, maximo: 36, passo: 1, casas: 0},
+  variacao_externa: {nome: "Temperatura externa", unidade: "°C", minimo: -6, maximo: 3, passo: .5, casas: 1},
+  tempo_imc_agua: {nome: "IMC λ da água", unidade: "min", minimo: 4, maximo: 30, passo: 1, casas: 0},
+  tempo_imc_eletrico: {nome: "IMC λ do aquecedor", unidade: "min", minimo: 4, maximo: 30, passo: 1, casas: 0},
+  ruido: {nome: "Ruído (σ)", unidade: "°C", minimo: 0, maximo: .3, passo: .01, casas: 2},
+  eletrico_max: {nome: "Aquecedor máx.", unidade: "%", minimo: 0, maximo: 100, passo: 5, casas: 0},
+  efeito_eletrico: {nome: "Efeito real do aquecedor", unidade: "× modelo", minimo: .6, maximo: 1.4, passo: .05, casas: 2},
+};
+export const PADRAO = {...DADOS.padrao};
+const [T_ALTA, T_FINAL] = DADOS.referencia.mudancas.map(([t]) => t);
 const RECURSOS = DADOS.ordem;
 const COR = {referencia: "#ff0000", agua: "#ff0000", eletrico: "#0000ff", regime: "#000000"};
 const TRACO_RECURSO = {agua: null, eletrico: "6 4"};
@@ -102,6 +116,29 @@ function comandoDeEquilibrio(alvo, faixas, ganhos, base, limites) {
   return melhor;
 }
 
+// verificar_divisor: avisos de zona morta, sobreposição e mapa não monotônico (ganhos dos modelos de projeto).
+export function verificarDivisor(faixas, ganhos, limites) {
+  const pontos = 2001, inclinacao = [];
+  let anterior = mapaEstatico(0, faixas, ganhos, 0, limites);
+  let uAnterior = aberturas(0, faixas, limites);
+  const mudando = [];
+  for (let i = 1; i < pontos; i++) {
+    const v = i / (pontos - 1), y = mapaEstatico(v, faixas, ganhos, 0, limites), u = aberturas(v, faixas, limites);
+    inclinacao.push(y - anterior);
+    mudando.push(Object.keys(faixas).filter(n => Math.abs(u[n] - uAnterior[n]) > 1e-12).length);
+    anterior = y; uAnterior = u;
+  }
+  const escala = Math.max(...inclinacao.map(Math.abs)) || 1;
+  const avisos = [];
+  if (inclinacao.some(x => x > 1e-9 * escala) && inclinacao.some(x => x < -1e-9 * escala))
+    avisos.push("Mapa não monotônico: a saída sobe numa faixa e desce em outra; um PI só não opera as duas.");
+  const parado = inclinacao.filter(x => Math.abs(x) < 1e-6 * escala).length / inclinacao.length;
+  if (parado > 5e-3) avisos.push(`Zona morta: ${Math.round(100 * parado)}% do comando não move nenhum recurso.`);
+  const juntos = mudando.filter(c => c > 1).length / mudando.length;
+  if (juntos > 5e-3) avisos.push(`Sobreposição: em ${Math.round(100 * juntos)}% do comando dois recursos se movem juntos.`);
+  return avisos;
+}
+
 // Primeira ordem com atraso, discretizada por segurador de ordem zero, com o atraso como z^-n.
 class Primeira {
   constructor({K, tau, theta}) {
@@ -142,33 +179,40 @@ export function avaliar(r) {
     trocas, uso: Object.fromEntries(Object.entries(r.u).map(([n, u]) => [n, integrarTrapezio(u)]))};
 }
 
-function sinalReferencia() {
-  const {inicial, mudancas} = DADOS.referencia;
+function sinalReferencia(p) {
+  const mudancas = [[T_ALTA, p.referencia_alta], [T_FINAL, p.referencia_final]];
   return TEMPO.map(t => {
-    let valor = inicial;
+    let valor = DADOS.referencia.inicial;
     for (const [instante, novo] of mudancas) if (t >= instante) valor = novo;
     return valor;
   });
 }
 
-// simular_faixa_dividida para cada arranjo do Exemplo 1.
-export function simular() {
-  const lambdas = Object.fromEntries(RECURSOS.map(n => [n, DADOS.tempo_imc]));
-  const plantas = DADOS.plantas;
+// executar_exemplo1: mesmos modelos identificados; divisores e PIs reprojetados por IMC com os λ escolhidos;
+// o aquecedor real tem o ganho multiplicado pelo efeito e a abertura limitada ao máximo.
+export function simular(entrada = PADRAO) {
+  const p = {...PADRAO, ...entrada};
+  for (const [id, f] of Object.entries(PARAMETROS))
+    if (!Number.isFinite(p[id]) || p[id] < f.minimo - 1e-9 || p[id] > f.maximo + 1e-9)
+      throw new Error(`${f.nome} deve ficar entre ${f.minimo} e ${f.maximo}.`);
+  const lambdas = {agua: p.tempo_imc_agua, eletrico: p.tempo_imc_eletrico};
+  const plantas = {...DADOS.plantas, eletrico: {...DADOS.plantas.eletrico, K: p.efeito_eletrico * DADOS.plantas.eletrico.K}};
+  const limites = {eletrico: [0, p.eletrico_max / 100]};
   const ganhos = Object.fromEntries(RECURSOS.map(n => [n, plantas[n].K]));
-  const r = sinalReferencia();
-  const d = TEMPO.map(t => (t >= DADOS.perturbacao.inicio ? DADOS.perturbacao.amplitude : 0));
-  const ruido = DADOS.ruido_normal.map(z => (DADOS.ruido ? DADOS.ruido * z : 0));
-  const resultados = {};
+  const r = sinalReferencia(p);
+  const d = TEMPO.map(t => (t >= DADOS.perturbacao.inicio ? p.variacao_externa : 0));
+  const ruido = DADOS.ruido_normal.map(z => (p.ruido ? p.ruido * z : 0));
+  const resultados = {}, avisos = {};
   for (const nome of ARRANJOS) {
     const opcoes = DADOS.arranjos[nome];
     const usados = RECURSOS.filter(n => !opcoes.recursos || opcoes.recursos.includes(n));
     const modelos = Object.fromEntries(usados.map(n => [n, DADOS.modelos[n]]));
     const faixas = projetarDivisor(modelos, usados, opcoes.regra || "ganhos", lambdas);
     const controlador = projetarControlador(modelos, faixas, lambdas, opcoes.sintonia || "unica");
-    const v0 = comandoDeEquilibrio(r[0], faixas, ganhos, DADOS.saida_base, {});
-    const u0 = aberturas(v0, faixas);
-    const y0 = mapaEstatico(v0, faixas, ganhos, DADOS.saida_base, {});
+    avisos[nome] = verificarDivisor(faixas, Object.fromEntries(usados.map(n => [n, modelos[n].K])), limites);
+    const v0 = comandoDeEquilibrio(r[0], faixas, ganhos, DADOS.saida_base, limites);
+    const u0 = aberturas(v0, faixas, limites);
+    const y0 = mapaEstatico(v0, faixas, ganhos, DADOS.saida_base, limites);
     const recurso = Object.fromEntries(usados.map(n => [n, new Primeira(plantas[n])]));
     const externo = new Primeira(DADOS.canal_perturbacao);
     const trechos = controlador.trechos;
@@ -183,7 +227,7 @@ export function simular() {
     const [minimo, maximo] = [0 - v0, 1 - v0];
     let dvAnterior = 0, eAnterior = 0;
     const res = {r, y: new Array(N), v: new Array(N), u: Object.fromEntries(usados.map(n => [n, new Array(N)])),
-      faixas, controlador, v0, y0, capacidade: [mapaEstatico(0, faixas, ganhos, DADOS.saida_base, {}), mapaEstatico(1, faixas, ganhos, DADOS.saida_base, {})]};
+      faixas, controlador, v0, y0, capacidade: [mapaEstatico(0, faixas, ganhos, DADOS.saida_base, limites), mapaEstatico(1, faixas, ganhos, DADOS.saida_base, limites)]};
     for (let k = 0; k < N; k++) {
       let y = 0;
       for (const n of usados) y += recurso[n].saida();
@@ -192,7 +236,7 @@ export function simular() {
       const [, , Kc, Ti] = parametros(v0 + dvAnterior);
       const dv = Math.min(Math.max(dvAnterior + Kc * (erro - eAnterior) + Kc * DT * erro / Ti, minimo), maximo);
       dvAnterior = dv; eAnterior = erro;
-      const u = aberturas(v0 + dv, faixas);
+      const u = aberturas(v0 + dv, faixas, limites);
       res.y[k] = y0 + y; res.v[k] = v0 + dv;
       for (const n of usados) {
         const du = u[n] - u0[n];
@@ -204,7 +248,7 @@ export function simular() {
     res.metricas = avaliar(res);
     resultados[nome] = res;
   }
-  return {r, d, resultados};
+  return {parametros: p, plantas, limites, ganhos, r, d, avisos, resultados};
 }
 
 // ---------------------------------------------------------------- desenho
@@ -377,8 +421,10 @@ function insights(sim) {
   ];
   const lista = criar("div", {classe: "fd-insights-lista"});
   for (const [titulo, texto] of itens) lista.append(criar("article", {}, criar("h4", {texto: titulo}), criar("p", {texto})));
-  return criar("section", {classe: "fd-insights", "aria-label": "Por que esses resultados"},
-    criar("h3", {texto: "Por que esses resultados?"}), lista);
+  const aviso = criar("p", {classe: "fd-aviso", hidden: "",
+    texto: "Os números desta seção são do Exemplo 1 com os valores iniciais. Os painéis e a tabela acima mostram o ensaio com os parâmetros atuais."});
+  return {no: criar("section", {classe: "fd-insights", "aria-label": "Por que esses resultados"},
+    criar("h3", {texto: "Por que esses resultados?"}), aviso, lista), aviso};
 }
 
 function amostra(tipo, cor) {
@@ -387,14 +433,40 @@ function amostra(tipo, cor) {
   return i;
 }
 
+function campoDeslizante(id, f) {
+  const entrada = criar("input", {type: "range", id: `fd-${id}`, min: f.minimo, max: f.maximo, step: f.passo, value: PADRAO[id]});
+  const valor = criar("output", {for: `fd-${id}`, classe: "fd-valor"});
+  const rotulo = criar("label", {for: `fd-${id}`, classe: "fd-rotulo"}, criar("span", {texto: f.nome}), valor);
+  const escrever = () => {
+    valor.textContent = `${casas(entrada.valueAsNumber, f.casas)}${f.unidade ? " " + f.unidade : ""}`;
+  };
+  escrever();
+  entrada.addEventListener("input", escrever);
+  return {no: criar("div", {classe: "fd-campo"}, rotulo, entrada), entrada, escrever};
+}
+
 export function montarFaixaDividida(pai, {endereco_estudo, endereco_toolbox, endereco_notebook} = {}) {
   const raiz = criar("section", {classe: "fd-lab", "aria-label": "Controle split-range, Exemplo 1"});
   const estado = {painel: "todos", comparacao: DADOS.comparacao_inicial};
-  const sim = simular();
+  const padrao = simular();      // Exemplo 1 com os valores iniciais: base da leitura dos resultados
+  let sim = padrao;
 
-  // Coluna lateral: comparação, exportação e projeto.
+  // Coluna lateral: parâmetros, comparação, exportação e projeto.
   const lateral = criar("form", {classe: "fd-controles"});
   lateral.addEventListener("submit", evento => evento.preventDefault());
+  const campos = {};
+  const grade = criar("div", {classe: "fd-parametros"});
+  for (const [id, f] of Object.entries(PARAMETROS)) {
+    campos[id] = campoDeslizante(id, f);
+    campos[id].entrada.addEventListener("change", atualizar);
+    grade.append(campos[id].no);
+  }
+  const restaurar = criar("button", {type: "button", classe: "fd-botao fd-neutro", texto: "Restaurar Exemplo 1"});
+  restaurar.addEventListener("click", () => {
+    for (const [id, campo] of Object.entries(campos)) { campo.entrada.value = PADRAO[id]; campo.escrever(); }
+    atualizar();
+  });
+  const avisos = criar("p", {classe: "fd-aviso", hidden: ""});
   const seletor = criar("select", {id: "fd-comparar"});
   DADOS.comparacoes.forEach((c, i) => seletor.append(criar("option", {value: i, texto: c.join(" + ")})));
   seletor.value = DADOS.comparacoes.findIndex(c => c.join() === estado.comparacao.join());
@@ -402,7 +474,7 @@ export function montarFaixaDividida(pai, {endereco_estudo, endereco_toolbox, end
   const csv = criar("button", {type: "button", classe: "fd-botao", texto: "Baixar CSV"});
   const json = criar("button", {type: "button", classe: "fd-botao fd-neutro", texto: "Baixar JSON"});
   const projeto = criar("dl", {classe: "fd-projeto"});
-  lateral.append(criar("h3", {texto: "Comparar"}),
+  lateral.append(criar("h3", {texto: "Parâmetros do ensaio"}), grade, restaurar, avisos, criar("h4", {texto: "Comparar"}),
     criar("div", {classe: "fd-campo"}, criar("label", {for: "fd-comparar", classe: "fd-rotulo", texto: "Arranjos nos painéis"}), seletor),
     criar("div", {classe: "fd-acoes"}, csv, json), criar("h4", {texto: "Projeto"}), projeto);
 
@@ -439,15 +511,28 @@ export function montarFaixaDividida(pai, {endereco_estudo, endereco_toolbox, end
   const corpo = criar("tbody");
   tabela.append(corpo);
   const resumo = criar("p", {classe: "fd-estado", role: "status"});
+  const leituraResultados = insights(padrao);
+  const experimente = criar("details", {classe: "fd-experimente"}, criar("summary", {texto: "Experimente"}));
+  const perguntas = criar("ol");
+  for (const texto of [
+    "Suba a referência alta para 39 °C. Por que nenhum arranjo chega lá? Compare com a capacidade em “Projeto”.",
+    "Reduza o aquecedor máx. para 50%. O que acontece depois da queda da temperatura externa? Por que aparece o aviso de zona morta?",
+    "Zere o ruído. Quantas trocas de faixa sobram em cada arranjo?",
+    "Baixe o λ do aquecedor para 4 min. Por que a divisão pelos ganhos e o PI único não mudam, e a divisão pelos controladores muda?",
+    "Suba o λ da água para 25 min. Por que a divisão pelos ganhos fica mais lenta também na faixa do aquecedor? Dica: o PI único usa o maior λ.",
+    "Mude o efeito real do aquecedor para 1,4 (modelo errado). O que acontece com as trocas de faixa da divisão pelos ganhos? Compare o comando v perto da divisão.",
+    "Troque a queda da temperatura externa por um aumento de 3 °C. Qual recurso o PI fecha primeiro?",
+  ]) perguntas.append(criar("li", {texto}));
+  experimente.append(perguntas);
 
   const rodape = criar("p", {classe: "fd-origem"});
   const id = DADOS.identificacao;
-  rodape.append(document.createTextNode(`Plantas, modelos identificados (água ${id.agua.escolhido}, FIT ${casas(id.agua.fit_validacao, 1)}%; aquecedor ${id.eletrico.escolhido}, FIT ${casas(id.eletrico.fit_validacao, 1)}%) e ruído vêm do notebook (${DADOS.exemplo}). A página projeta os divisores e os PIs como o notebook e percorre a mesma malha de simular_faixa_dividida, com passo de ${casas(DADOS.passo, 1)} min.`));
+  rodape.append(document.createTextNode(`Plantas, modelos identificados (água ${id.agua.escolhido}, FIT ${casas(id.agua.fit_validacao, 1)}%; aquecedor ${id.eletrico.escolhido}, FIT ${casas(id.eletrico.fit_validacao, 1)}%) e ruído vêm do notebook (${DADOS.exemplo}). A página projeta os divisores e os PIs como o notebook (executar_exemplo1) e percorre a mesma malha de simular_faixa_dividida, com passo de ${casas(DADOS.passo, 1)} min.`));
   for (const [texto, url] of [["Ler o estudo", endereco_estudo], ["Abrir o notebook", endereco_notebook], ["Abrir na toolbox local", endereco_toolbox]])
     if (url) rodape.append(" ", criar("a", {href: url, texto}));
 
   const principal = criar("div", {classe: "fd-resultados"}, abas, figura,
-    criar("div", {classe: "fd-tabela"}, tabela), resumo, insights(sim));
+    criar("div", {classe: "fd-tabela"}, tabela), resumo, experimente, leituraResultados.no);
   raiz.append(criar("div", {classe: "fd-bancada"}, lateral, principal), rodape);
   pai.append(raiz);
 
@@ -456,7 +541,27 @@ export function montarFaixaDividida(pai, {endereco_estudo, endereco_toolbox, end
     const m = sim.resultados[nome].metricas;
     return campo.startsWith("uso_") ? m.uso[campo.slice(4)] : m[campo];
   };
+  function parametros() {
+    return Object.fromEntries(Object.keys(PARAMETROS).map(id => [id, campos[id].entrada.valueAsNumber]));
+  }
   function atualizar() {
+    try {
+      sim = simular(parametros());
+    } catch (erro) {
+      resumo.textContent = erro.message;
+      return;
+    }
+    const alterado = Object.keys(PARAMETROS).some(id => Math.abs(sim.parametros[id] - PADRAO[id]) > 1e-9);
+    leituraResultados.aviso.hidden = !alterado;
+    const mensagens = ARRANJOS.flatMap(n => sim.avisos[n].map(a => `${n}: ${a}`));
+    for (const n of ARRANJOS.slice(1)) {
+      const teto = sim.resultados[n].capacidade[1] + Math.min(0, sim.parametros.variacao_externa);
+      const alvo = Math.max(sim.parametros.referencia_alta, sim.parametros.referencia_final);
+      if (alvo > teto + 1e-9)
+        mensagens.push(`${n}: a referência de ${casas(alvo, 0)} °C passa do que os recursos alcançam (${casas(teto, 1)} °C${sim.parametros.variacao_externa < 0 ? " com a temperatura externa mais baixa" : ""}).`);
+    }
+    avisos.replaceChildren(...mensagens.flatMap((m, i) => i ? [criar("br"), document.createTextNode(m)] : [document.createTextNode(m)]));
+    avisos.hidden = !mensagens.length;
     const nomes = estado.comparacao;
     const melhores = Object.fromEntries(colunas.filter(c => c[4]).map(([campo]) =>
       [campo, Math.min(...nomes.map(n => Math.abs(valor(n, campo))))]));
@@ -470,17 +575,21 @@ export function montarFaixaDividida(pai, {endereco_estudo, endereco_toolbox, end
     resumo.textContent = nomes.length > 1
       ? "Destaque = melhor valor de cada coluna (no erro final, o menor em módulo). O uso de cada recurso é a integral da abertura no tempo."
       : "Escolha uma combinação em “Comparar” para ver os arranjos lado a lado. O uso de cada recurso é a integral da abertura no tempo.";
-    const m = DADOS.modelos;
+    const m = DADOS.modelos, p = sim.parametros;
+    const lambda = p.tempo_imc_agua === p.tempo_imc_eletrico ? `${casas(p.tempo_imc_agua, 0)} min nos dois recursos`
+      : `água ${casas(p.tempo_imc_agua, 0)} min · aquecedor ${casas(p.tempo_imc_eletrico, 0)} min`;
     projeto.replaceChildren(...[
       ["Modelo da água (identificado)", `K ${casas(m.agua.K, 2)} °C · τ ${casas(m.agua.tau, 2)} min · θ ${casas(m.agua.theta, 2)} min`],
       ["Modelo do aquecedor (identificado)", `K ${casas(m.eletrico.K, 2)} °C · τ ${casas(m.eletrico.tau, 2)} min · θ ${casas(m.eletrico.theta, 2)} min`],
-      ["IMC λ", `${casas(DADOS.tempo_imc, 0)} min nos dois recursos`],
+      ...(p.efeito_eletrico !== 1 || p.eletrico_max !== 100 ? [["Aquecedor real",
+        `K ${casas(sim.plantas.eletrico.K, 2)} °C (${casas(p.efeito_eletrico, 2)} × planta) · abertura até ${casas(p.eletrico_max, 0)}%`]] : []),
+      ["IMC λ", lambda],
       ...nomes.flatMap(n => {
         const r = sim.resultados[n];
         const divisao = Object.entries(r.faixas).map(([k, [a, b]]) => `${nomeRecurso(k).split(" ")[0].toLowerCase()} ${casas(100 * a, 0)}–${casas(100 * b, 0)}%`).join(" · ");
-        return [[n, `${divisao}`], ["PI", `${r.controlador.tipo === "compromisso" ? "compromisso" : "único"} · Kc ${casas(r.controlador.Kc, 4)} · Ti ${casas(r.controlador.Ti, 2)} min`]];
+        return [[n, `${divisao} · capacidade ${casas(r.capacidade[1], 1)} °C`], ["PI", `${r.controlador.tipo === "compromisso" ? "compromisso" : "único"} · Kc ${casas(r.controlador.Kc, 4)} · Ti ${casas(r.controlador.Ti, 2)} min`]];
       }),
-      ["Referência e perturbação", `17 → ${casas(DADOS.referencia.mudancas[0][1], 0)} °C (10 min) → ${casas(DADOS.referencia.mudancas[1][1], 0)} °C (200 min) · externa ${casas(DADOS.perturbacao.amplitude, 0)} °C em 120 min · ruído σ ${casas(DADOS.ruido, 2)} °C`],
+      ["Referência e perturbação", `${casas(DADOS.referencia.inicial, 0)} → ${casas(p.referencia_alta, 0)} °C (${casas(T_ALTA, 0)} min) → ${casas(p.referencia_final, 0)} °C (${casas(T_FINAL, 0)} min) · externa ${p.variacao_externa > 0 ? "+" : ""}${casas(p.variacao_externa, 1)} °C em ${casas(DADOS.perturbacao.inicio, 0)} min · ruído σ ${casas(p.ruido, 2)} °C`],
     ].flatMap(([t, v]) => [criar("dt", {texto: t}), criar("dd", {texto: v})]));
     redesenhar();
   }
@@ -491,12 +600,11 @@ export function montarFaixaDividida(pai, {endereco_estudo, endereco_toolbox, end
       const quadros = nomes.map(n => {
         const f = sim.resultados[n].faixas;
         return {titulo: `Divisor · ${n}`, eixo: "Abertura (%)", fixo: [-4, 104],
-          series: Object.keys(f).map(r => ({nome: nomeRecurso(r), valores: v.map(x => 100 * aberturas(x, f)[r]),
+          series: Object.keys(f).map(r => ({nome: nomeRecurso(r), valores: v.map(x => 100 * aberturas(x, f, sim.limites)[r]),
             cor: COR[r], largura: 1.8, traco: TRACO_RECURSO[r]}))};
       });
-      const ganhos = Object.fromEntries(RECURSOS.map(r => [r, DADOS.plantas[r].K]));
       quadros.push({titulo: "Temperatura em regime", eixo: "Temperatura (°C)",
-        series: nomes.map(n => ({nome: n, valores: v.map(x => mapaEstatico(x, sim.resultados[n].faixas, ganhos, DADOS.saida_base, {})),
+        series: nomes.map(n => ({nome: n, valores: v.map(x => mapaEstatico(x, sim.resultados[n].faixas, sim.ganhos, DADOS.saida_base, sim.limites)),
           cor: DADOS.cores[n], largura: 1.8}))});
       return {quadros, eixoX: {nome: "Comando v (%)", xs: v.map(x => 100 * x), min: 0, max: 100, grade: 20}};
     }
@@ -517,9 +625,10 @@ export function montarFaixaDividida(pai, {endereco_estudo, endereco_toolbox, end
          ...estado.comparacao.map(n => ["linha", DADOS.cores[n], `${n} (regime)`])]
       : [["tracejado", COR.referencia, "Referência"], ...estado.comparacao.map(n => ["linha", DADOS.cores[n], n])];
     legenda.replaceChildren(...itens.map(([tipo, cor, texto]) => criar("span", {}, amostra(tipo, cor), document.createTextNode(texto))));
+    const p = sim.parametros, externa = p.variacao_externa;
     nota.textContent = estado.painel === "divisor"
-      ? "Passe o cursor sobre o gráfico para ler as aberturas e a temperatura em regime em cada comando."
-      : "Referência: 17 → 33 °C em 10 min e 25 °C em 200 min; a temperatura externa cai 3 °C em 120 min (linhas pontilhadas). Passe o cursor sobre o gráfico para ler os valores.";
+      ? "Passe o cursor sobre o gráfico para ler as aberturas e a temperatura em regime em cada comando (com o aquecedor real e a abertura máxima atuais)."
+      : `Referência: ${casas(DADOS.referencia.inicial, 0)} → ${casas(p.referencia_alta, 0)} °C em ${casas(T_ALTA, 0)} min e ${casas(p.referencia_final, 0)} °C em ${casas(T_FINAL, 0)} min; ${externa ? `a temperatura externa ${externa < 0 ? "cai" : "sobe"} ${casas(Math.abs(externa), 1)} °C` : "a temperatura externa não muda"} em ${casas(DADOS.perturbacao.inicio, 0)} min (linhas pontilhadas). Passe o cursor sobre o gráfico para ler os valores.`;
     const {quadros, eixoX} = quadrosAtuais();
     desenho = desenhar(grafico, quadros, eixoX);
     soltar();
@@ -568,12 +677,12 @@ export function montarFaixaDividida(pai, {endereco_estudo, endereco_toolbox, end
   });
   json.addEventListener("click", () => {
     const nomes = estado.comparacao;
-    const saida = {ensaio: DADOS.exemplo, origem: DADOS.origem, semente: DADOS.semente, modelos: DADOS.modelos,
-      identificacao: DADOS.identificacao, tempo_imc: DADOS.tempo_imc, ruido: DADOS.ruido,
+    const saida = {ensaio: DADOS.exemplo, origem: DADOS.origem, semente: DADOS.semente, parametros: sim.parametros,
+      modelos: DADOS.modelos, identificacao: DADOS.identificacao, avisos: sim.avisos,
       arranjos: Object.fromEntries(nomes.map(n => {
         const r = sim.resultados[n];
         return [n, {faixas: r.faixas, controlador: {tipo: r.controlador.tipo, Kc: r.controlador.Kc, Ti: r.controlador.Ti},
-          comando_inicial: r.v0, metricas: r.metricas}];
+          comando_inicial: r.v0, capacidade: r.capacidade, metricas: r.metricas}];
       }))};
     baixar("faixa-dividida-exemplo-1.json", [JSON.stringify(saida, null, 2)], "application/json");
   });
