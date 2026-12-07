@@ -10,12 +10,12 @@ export const ARRANJOS = Object.keys(DADOS.arranjos);
 export const PARAMETROS = {
   referencia_alta: {nome: "Referência alta", unidade: "°C", minimo: 26, maximo: 39, passo: 1, casas: 0},
   referencia_final: {nome: "Referência final", unidade: "°C", minimo: 18, maximo: 36, passo: 1, casas: 0},
-  variacao_externa: {nome: "Temperatura externa", unidade: "°C", minimo: -6, maximo: 3, passo: .5, casas: 1},
+  variacao_externa: {nome: "Variação da temperatura externa", unidade: "°C", minimo: -6, maximo: 3, passo: .5, casas: 1},
   tempo_imc_agua: {nome: "IMC λ da água", unidade: "min", minimo: 4, maximo: 30, passo: 1, casas: 0},
   tempo_imc_eletrico: {nome: "IMC λ do aquecedor", unidade: "min", minimo: 4, maximo: 30, passo: 1, casas: 0},
   ruido: {nome: "Ruído (σ)", unidade: "°C", minimo: 0, maximo: .3, passo: .01, casas: 2},
-  eletrico_max: {nome: "Aquecedor máx.", unidade: "%", minimo: 0, maximo: 100, passo: 5, casas: 0},
-  efeito_eletrico: {nome: "Efeito real do aquecedor", unidade: "× modelo", minimo: .6, maximo: 1.4, passo: .05, casas: 2},
+  eletrico_max: {nome: "Limite de abertura do aquecedor", unidade: "%", minimo: 0, maximo: 100, passo: 5, casas: 0},
+  efeito_eletrico: {nome: "Ganho real do aquecedor", unidade: "× modelo", minimo: .6, maximo: 1.4, passo: .05, casas: 2},
 };
 export const PADRAO = {...DADOS.padrao};
 const [T_ALTA, T_FINAL] = DADOS.referencia.mudancas.map(([t]) => t);
@@ -29,13 +29,13 @@ export const PAINEIS = {
   temperatura: {rotulo: "Temperatura",
     pergunta: "A temperatura alcançou a referência? A área entre a referência (vermelho tracejado) e cada curva é o IAE."},
   comando: {rotulo: "Comando v",
-    pergunta: "Em que faixa o PI trabalhou? As linhas pontilhadas são as divisões entre água e aquecedor de cada arranjo: abaixo dela atua a água; acima, o aquecedor."},
+    pergunta: "As linhas pontilhadas marcam o ponto de divisão de cada arranjo. Na primeira faixa, o comando modula a água quente. Na segunda, modula o aquecedor elétrico."},
   agua: {rotulo: "Água quente",
-    pergunta: "A água (recurso barato) é usada primeiro. Quando ela chega a 100%, o divisor passa o resto do comando ao aquecedor."},
+    pergunta: "A água quente recebe o comando primeiro. Quando a válvula de água atinge o limite, a faixa seguinte permite aumentar a potência elétrica."},
   eletrico: {rotulo: "Aquecedor elétrico",
     pergunta: "O aquecedor só entra quando a água satura e sai primeiro na descida. Quanto ele é usado depende da divisão e do PI."},
   divisor: {rotulo: "Divisor",
-    pergunta: "Como cada arranjo reparte o comando v: aberturas de cada recurso (vermelho: água; azul tracejado: aquecedor) e a temperatura em regime que resulta."},
+    pergunta: "Compare como cada arranjo distribui o comando v. As curvas mostram a abertura da água em vermelho, a do aquecedor em azul tracejado e a temperatura prevista em regime permanente."},
 };
 const PAINEIS_TEMPO = ["temperatura", "comando", "agua", "eletrico"];
 
@@ -446,7 +446,7 @@ function campoDeslizante(id, f) {
 }
 
 export function montarFaixaDividida(pai, {endereco_estudo, endereco_toolbox, endereco_notebook} = {}) {
-  const raiz = criar("section", {classe: "fd-lab", "aria-label": "Controle por faixa dividida, Exemplo 1"});
+  const raiz = criar("section", {classe: "fd-lab", "aria-label": "Exemplo 1 de controle por faixa dividida"});
   const estado = {painel: "todos", comparacao: DADOS.comparacao_inicial};
   const padrao = simular();      // Exemplo 1 com os valores iniciais: base da leitura dos resultados
   let sim = padrao;
@@ -502,7 +502,7 @@ export function montarFaixaDividida(pai, {endereco_estudo, endereco_toolbox, end
   const figura = criar("figure", {classe: "fd-figura", id: "fd-figura", role: "tabpanel"},
     pergunta, legenda, criar("div", {classe: "fd-tela"}, grafico, leitura), nota);
 
-  const tabela = criar("table", {}, criar("caption", {texto: "Métricas do ensaio (tabela_metricas do notebook)"}));
+  const tabela = criar("table", {}, criar("caption", {texto: "Métricas do ensaio atual"}));
   const colunas = [["IAE", "IAE", "°C·min", 1, true], ["erro_final", "Erro final", "°C", 3, true],
     ["variacao_comando", "Var. comando", "%", 0, true], ["trocas", "Trocas de faixa", "passagens", 0, true],
     ...RECURSOS.map(n => [`uso_${n}`, `Uso ${nomeRecurso(n).toLowerCase()}`, "abertura·min", 1, false])];
@@ -516,11 +516,11 @@ export function montarFaixaDividida(pai, {endereco_estudo, endereco_toolbox, end
   const perguntas = criar("ol");
   for (const texto of [
     "Suba a referência alta para 39 °C. Por que nenhum arranjo chega lá? Compare com a capacidade em “Projeto”.",
-    "Reduza o aquecedor máx. para 50%. O que acontece depois da queda da temperatura externa? Por que aparece o aviso de zona morta?",
+    "Limite a abertura do aquecedor a 50% e compare o erro após a queda da temperatura externa. Confira o aviso de zona morta.",
     "Zere o ruído. Quantas trocas de faixa sobram em cada arranjo?",
     "Baixe o λ do aquecedor para 4 min. Por que a divisão pelos ganhos e o PI único não mudam, e a divisão pelos controladores muda?",
     "Suba o λ da água para 25 min. Por que a divisão pelos ganhos fica mais lenta também na faixa do aquecedor? Dica: o PI único usa o maior λ.",
-    "Mude o efeito real do aquecedor para 1,4 (modelo errado). O que acontece com as trocas de faixa da divisão pelos ganhos? Compare o comando v perto da divisão.",
+    "Ajuste o ganho real do aquecedor para 1,4 vez o ganho do modelo e compare as trocas de faixa. Observe o comando v perto do ponto de divisão.",
     "Troque a queda da temperatura externa por um aumento de 3 °C. Qual recurso o PI fecha primeiro?",
   ]) perguntas.append(criar("li", {texto}));
   experimente.append(perguntas);

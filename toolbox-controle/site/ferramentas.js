@@ -24,7 +24,7 @@ export const ferramentas = {
   feedforward: {nome:"Controle feedforward", detalhe:"Meça a queda da alimentação do compressor e compare só PI, só antecipação e as duas ações juntas.", tipo:"antecipacao"},
   smith: {nome:"Preditor de Smith", detalhe:"Explore o efeito do tempo morto no seguimento da referência.", campos:[
     numero("referencia","Referência",1,.1,10), numero("atraso","Tempo morto (s)",5,0,12)]},
-  faixa_dividida: {nome:"Controle de faixa dividida", detalhe:"Use um único PI para alternar entre aquecimento e resfriamento ao redor de um ponto de operação. Depois, no Exemplo 1 do notebook (água quente e aquecedor elétrico), mude os parâmetros e compare só água, divisão pelos ganhos e divisão pelos controladores.", campos:[
+  faixa_dividida: {nome:"Controle de faixa dividida", detalhe:"Compare aquecimento e resfriamento no primeiro ensaio. No Exemplo 1, ajuste a carga térmica e compare a água quente sozinha com dois critérios de divisão entre os aquecedores.", campos:[
     numero("referencia","Referência positiva (u.t.)",1,.1,3)]},
   seletivo: {nome:"Controle seletivo", detalhe:"Compare o rastreamento com a atuação seletiva que protege um limite.", campos:[
     numero("limite","Limite de proteção",.8,.2,2)]},

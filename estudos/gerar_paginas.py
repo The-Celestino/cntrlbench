@@ -35,6 +35,30 @@ ESTADOS = ("Åström e Murray · State Feedback",
            "https://www.cds.caltech.edu/~murray/FBS/State_Feedback.html")
 OBSERVACAO = ("Åström e Murray · Output Feedback e estimação",
               "https://www.cds.caltech.edu/~murray/FBS/Output_Feedback.html")
+LIVRO_PROCESSOS = "https://www.wiley.com/en-us/process-dynamics-and-control-4th-edition-p-9781119285953"
+LIVRO_REALIMENTACAO = "https://press.princeton.edu/books/hardcover/9780691193984/feedback-systems"
+FONTES_VISUAIS = {
+    "feedforward": ("Diagrama do CntrlBench com base nos slides da Parte III", "#slides"),
+    "razao": ("Balanço do misturador no estudo de caso", "#caso"),
+    "limite-cruzado": ("Esquema do CntrlBench com base no ensaio do forno", "#caso-limite-cruzado"),
+    "faixa-dividida": ("Partição do sinal nos slides da Parte III, pp. 35–36", "#slides"),
+    "seletivo": ("Valores do exercício do CntrlBench", "#caso"),
+    "override": ("Esquema do seletor do estudo de nível", "#caso"),
+    "tempo-morto": ("Degrau calculado com o modelo de primeira ordem e atraso", "#caso"),
+    "inferencial": ("Linha do tempo do ensaio de concentração", "#laboratorio-inferencial"),
+    "adaptativo": ("Linearização do tanque cônico no notebook", "#resultado-notebook"),
+    "multivariavel": ("Ganhos calculados para o tanque aquecido", "#caso"),
+    "alocacao-polos": ("Ilustração do CntrlBench no plano complexo", "#fundamento"),
+    "servomecanismo": ("Curvas ilustrativas do erro em regime", "#fundamento"),
+    "observadores": ("Diagrama do observador de Luenberger", "#fundamento"),
+    "otimizacao": ("Ilustração do CntrlBench para um problema linear", "#fundamento"),
+    "lqr": ("Amostras calculadas para o integrador discreto", "#caso"),
+    "mpc-visao-geral": ("Sequência de horizonte móvel descrita por Rawlings, Mayne e Diehl", LIVRO_MPC[1]),
+    "mpc-predicoes": ("Exemplo escalar calculado a partir da recorrência", "#fundamento"),
+    "mpc-lei": ("Custo calculado para o exemplo com limite de atuação", "#caso"),
+    "mpc-sintonia": ("Resposta ao degrau calculada no estudo de sintonia", "#caso"),
+    "mpc-economico": ("Consumo e custo calculados para as duas tarifas", "#caso"),
+}
 REFERENCIAS = {
     "tempo-morto": ("MathWorks · Projeto com preditor de Smith",
                    "https://www.mathworks.com/help/control/ug/control-of-processes-with-long-dead-time-the-smith-predictor.html"),
@@ -74,6 +98,27 @@ NOTEBOOKS_COMPLEMENTARES = {
     "planta-protec": ("Tanque de carga da planta PROTEC", "Simule como o tanque filtra mudanças de temperatura e composição no reciclo."),
     "protec-reator-trocador": ("Reator e trocador da PROTEC", "Simule a reação e a troca térmica em Python e confira os balanços das duas unidades."),
 }
+REFERENCIAS_NOTEBOOKS = {
+    "alocacao-polos": (ESTADOS, ("Exercícios e scripts de alocação do acervo", BLOB+"toolbox-controle/piloto/polos/LEIA-ME.md")),
+    "identificacao-sistemas": (("Tanque e procedimento de identificação", BLOB+"toolbox-controle/ensaios/identificacao/LEIA-ME.md"),
+                             ("MathWorks · Modelos de processo", "https://www.mathworks.com/help/ident/ref/idproc.html")),
+    "inferencial": (OBSERVACAO, ("Ensaio de concentração e fonte do circuito RC", "https://the-celestino.github.io/cntrlbench/assuntos/inferencial.html#fontes")),
+    "lqr": (REFERENCIAS["lqr"], ("Tanque aquecido e LQR discreto em Python", BLOB+"toolbox-controle/mpc/lqr_disciplina.py")),
+    "mpc-economico": (LIVRO_MPC, REFERENCIAS["mpc-economico"]),
+    "mpc-lei": (LIVRO_MPC, REFERENCIAS["mpc-lei"]),
+    "mpc-predicoes": (LIVRO_MPC, ("Balanços e matrizes do tanque aquecido", BLOB+"toolbox-controle/mpc/tanque_disciplina.py")),
+    "mpc-sintonia": (LIVRO_MPC, ("Parâmetros dos ensaios de MPC", BLOB+"toolbox-controle/mpc/interface.py")),
+    "mpc-visao-geral": (LIVRO_MPC, ("Código do tanque e do ensaio de MPC", BLOB+"toolbox-controle/mpc/tanque_disciplina.py")),
+    "multivariavel": (REFERENCIAS["multivariavel"], ("Balanços do tanque aquecido", BLOB+"toolbox-controle/mpc/tanque_disciplina.py")),
+    "observadores": (OBSERVACAO, ("Exercícios de observação do acervo", BLOB+"toolbox-controle/piloto/polos/LEIA-ME.md")),
+    "otimizacao": (("Boyd e Vandenberghe · Convex Optimization", "https://web.stanford.edu/~boyd/cvxbook/"),),
+    "override": (("Modelo de partida do misturador", BLOB+"estrategias/05_controle_seletivo/materiais_aula/arquivos_originais/Override/tank_mixer.m"),
+                 ("Seborg et al. · Process Dynamics and Control, seção 16.4", LIVRO_PROCESSOS)),
+    "planta-protec": (("Mapa dos arquivos e modelos da PROTEC", BLOB+"estudos/origem-notebooks.md"),
+                     ("Plantas da PROTEC e verificação em Python", "https://the-celestino.github.io/cntrlbench/plantas.html")),
+    "servomecanismo": (ESTADOS, ("Modelo e código do circuito RLC", BLOB+"toolbox-controle/piloto/circuito_rlc_lqi.py")),
+    "tempo-morto": (REFERENCIAS["tempo-morto"], ("Ensaio reduzido do preditor de Smith em Python", BLOB+"toolbox-controle/controle.py")),
+}
 ENSAIOS = {
     "cascata": "Na Toolbox, abra Controle em cascata. Aplique a mesma carga à malha simples e à cascata e compare o IAE.",
     "feedforward": "Na Toolbox, abra Controle feedforward. Varie a queda, o atraso da medida, o efeito real, o compensador e λ e compare os três arranjos.",
@@ -99,7 +144,9 @@ OUTROS_MATERIAIS = {
     "razao": [("Forno de reaquecimento, Fig. 2 de Teixeira, Jota e Teixeira (2007)",
                BLOB+"estrategias/03_razao_limites_cruzados/assets/processo.png")],
     "faixa-dividida": [("Recursos de aquecimento, Fig. 1 de Luna et al. (2024)",
-                       BLOB+"estrategias/04_split_range/assets/divisor.png")],
+                       BLOB+"estrategias/04_split_range/assets/divisor.png"),
+                      ("Reyes-Lúa et al. · Systematic Design of Split Range Controllers",
+                       "https://skoge.folk.ntnu.no/publications/2019/reyes-lua_dycops2019_split_range/DYCOPS19_0024_FI.PDF")],
     "override": [("Módulo de vazão e nível, Fig. 2 de Silva e Jesus (2019)",
                   BLOB+"estrategias/05_controle_seletivo/imagens/processo.png")],
     "otimizacao": [("Convex Optimization, de Boyd e Vandenberghe", "https://web.stanford.edu/~boyd/cvxbook/")],
@@ -198,6 +245,15 @@ def publicar_notebooks(slugs):
     faltam = [arquivo.name for arquivo in arquivos if not arquivo.is_file()]
     if faltam:
         raise ValueError(f"Faltam cadernos para publicar: {', '.join(faltam)}")
+    for arquivo in arquivos:
+        if fontes := REFERENCIAS_NOTEBOOKS.get(arquivo.stem):
+            caderno = json.loads(arquivo.read_text(encoding="utf-8"))
+            id_celula = "cntrlbench-referencias"
+            fonte = "## Referências e origem do modelo\n\n" + "\n".join(f"- [{nome}]({url})" for nome, url in fontes)
+            celula = {"cell_type": "markdown", "id": id_celula, "metadata": {}, "source": fonte.splitlines(keepends=True)}
+            caderno["cells"] = [c for c in caderno["cells"] if c.get("id") != id_celula]
+            caderno["cells"].append(celula)
+            arquivo.write_text(json.dumps(caderno, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     dados = BytesIO()
     with ZipFile(dados, "w") as pacote:
         for arquivo in arquivos:
@@ -219,8 +275,12 @@ def materiais(item):
     resultado.extend(OUTROS_MATERIAIS.get(slug, []))
     if item["grupo"] == "2":
         resultado.append(REGULATORIO)
+        if slug != "cascata":
+            resultado.append(("Seborg et al. · Process Dynamics and Control, 4ª ed.", LIVRO_PROCESSOS))
     elif item["grupo"] == "3" and slug in {"alocacao-polos", "servomecanismo"}:
         resultado.append(ESTADOS)
+    if item["grupo"] == "3" and slug != "otimizacao":
+        resultado.append(("Åström e Murray · Feedback Systems, 2ª ed.", LIVRO_REALIMENTACAO))
     if slug in REFERENCIAS:
         resultado.append(REFERENCIAS[slug])
     if item["grupo"] == "4":
@@ -343,7 +403,7 @@ def formula_adaptativo(conta, alternativa=None):
     return f'<div class="formula-assunto inf-equacao" role="math">{corpo}</div>'
 
 
-def estudo_de_caso(dados, formatar=formula, ancora="caso"):
+def estudo_de_caso(dados, formatar=formula, ancora="caso", notebook=None):
     caso = dados["caso"]
     passos = []
     for passo in caso["passos"]:
@@ -355,6 +415,8 @@ def estudo_de_caso(dados, formatar=formula, ancora="caso"):
     fontes = []
     if caso.get("fonte") and caso.get("caminho_repo"):
         fontes.append((caso["fonte"], BLOB + caso["caminho_repo"]))
+    elif notebook:
+        fontes.append(("Base do modelo e experimentos no notebook", f"../notebooks.html#notebook-{notebook}"))
     if dados.get("csv"):
         fontes.append(("Dados do ensaio (CSV)", "../downloads/exemplos/tanque-mpc.csv"))
     nota = f'<ul class="fontes-caso">{links(fontes)}</ul>' if fontes else ""
@@ -365,7 +427,7 @@ def estudo_de_caso(dados, formatar=formula, ancora="caso"):
 
 
 def sessoes_limite_cruzado(limite):
-    _, figura = figura_assunto(LIMITE_CRUZADO, "figura-limite-cruzado")
+    _, figura = figura_assunto(LIMITE_CRUZADO, "figura-limite-cruzado", FONTES_VISUAIS[LIMITE_CRUZADO])
     relacoes = "".join(formula(conta, rotulo) for conta, rotulo in zip(
         limite["latex"], ("Referência de ar: máximo entre R vezes a demanda e R vezes o combustível medido",
                           "Referência de combustível: mínimo entre a demanda e o ar medido dividido por R")
@@ -469,8 +531,8 @@ LABORATORIO_ANTECIPACAO = """<section id="laboratorio-antecipacao">
 
 LABORATORIO_RAZAO = """<section id="laboratorio-razao" class="laboratorio-razao">
   <h2>Exemplo 1: forno de reaquecimento</h2>
-  <p>As malhas de gás e de ar de uma zona do forno são identificadas a partir dos ensaios e os PIs são sintonizados por IMC. As quatro estratégias recebem a mesma demanda de gás: 10 mil Nm³/h, 15 a partir de 20 s e de volta a 10 em 110 s, com R = 2,2. O damper de ar tem 1,5 s de dinâmica que o ensaio não mostrou, e as duas medições têm ruído.</p>
-  <p>Os controles mudam a demanda final, a razão-alvo, o λ de cada malha, o damper, o ruído, a abertura máxima e o efeito real do ar e a folga do duplo limite, como na célula “Exemplo 1 interativo” do notebook. A página simula a mesma malha do notebook; os valores iniciais reproduzem o Exemplo 1.</p>
+  <p>Os ensaios de identificação fornecem os modelos das malhas de ar e gás. Cada PI é sintonizado pelo método IMC. As quatro estratégias recebem a mesma demanda de gás: 10 mil Nm³/h no início, 15 mil Nm³/h aos 20 s e 10 mil Nm³/h novamente aos 110 s. A razão-alvo é 2,2. No cenário inicial, o atuador do ar tem uma constante de tempo adicional de 1,5 s e ambas as medições têm ruído.</p>
+  <p>Ajuste a demanda, a razão-alvo, a sintonia e os parâmetros do atuador para comparar as estratégias. Os valores iniciais reproduzem a célula “Exemplo 1 interativo” do <a href="../notebooks.html#notebook-razao">notebook de razão e limite cruzado</a>.</p>
   <ul class="laboratorio-legenda">
     <li><strong>Vermelho tracejado</strong>: a referência do painel, R, D ou R·D.</li>
     <li><strong>Azul</strong>: a resposta da estratégia. No painel das válvulas, vermelho é o gás e azul é o ar.</li>
@@ -480,23 +542,25 @@ LABORATORIO_RAZAO = """<section id="laboratorio-razao" class="laboratorio-razao"
   <noscript><p>Ative JavaScript para ver os painéis do Exemplo 1.</p></noscript>
 </section>"""
 SCRIPT_RAZAO = """<script type="module">
-  import {montarRazao} from "../razao.js?v=exemplo1";
+  import {montarRazao} from "../razao.js?v=editorial1";
   montarRazao(document.querySelector("[data-laboratorio-razao]"),
     {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-razao"});
 </script>"""
 LABORATORIO_FAIXA_DIVIDIDA = """<section id="laboratorio-faixa-dividida" class="laboratorio-faixa-dividida">
-  <h2>Exemplo 1: dois aquecedores</h2>
-  <p>Um ambiente é aquecido por água quente, o recurso barato e usado primeiro, e por um aquecedor elétrico, que entra quando a água não basta. Os dois recursos são identificados a partir dos ensaios e os PIs são sintonizados por IMC com λ = 12 min. Três arranjos recebem a mesma referência: 17 °C, 33 °C a partir de 10 min e 25 °C a partir de 200 min. Em 120 min a temperatura externa cai 3 °C, e a medição tem ruído. A página projeta os divisores e os PIs e simula a mesma malha do notebook deste assunto. Os controles deslizantes mudam as referências, a variação da temperatura externa, o λ de cada recurso, o ruído, a abertura máxima e o efeito real do aquecedor, como no Exemplo 1 interativo do notebook; “Restaurar Exemplo 1” volta aos valores iniciais.</p>
+  <h2>Exemplo 1 de faixa dividida com dois aquecedores</h2>
+  <p>A água quente é o recurso prioritário. O aquecedor elétrico complementa o aquecimento quando a água atinge o limite. O ensaio compara o uso exclusivo de água quente com dois critérios de divisão: pelos ganhos dos modelos e pelos ganhos dos controladores.</p>
+  <p>No cenário inicial, a referência passa de 17 para 33 °C aos 10 min e cai para 25 °C aos 200 min. A temperatura externa cai 3 °C aos 120 min. Os modelos identificados são os do <a href="../notebooks.html#notebook-faixa-dividida">notebook de faixa dividida</a> e a sintonia IMC inicial usa λ = 12 min para os dois recursos.</p>
+  <p>Ajuste as referências, a sintonia ou o limite do aquecedor e compare as curvas. Use <strong>Restaurar Exemplo 1</strong> para voltar ao caso nominal.</p>
   <ul class="laboratorio-legenda">
     <li><strong>Vermelho tracejado</strong>: a referência de temperatura.</li>
-    <li><strong>Lime</strong>: só água quente; <strong>azul</strong>: divisão pelos ganhos; <strong>preto</strong>: divisão pelos controladores.</li>
+    <li><strong>Verde-claro</strong>: só água quente. <strong>Azul</strong>: divisão pelos ganhos. <strong>Preto</strong>: divisão pelos controladores.</li>
     <li><strong>Linhas pontilhadas no comando</strong>: a divisão entre água e aquecedor de cada arranjo.</li>
   </ul>
   <div data-laboratorio-faixa-dividida></div>
   <noscript><p>Ative JavaScript para ver os painéis do Exemplo 1.</p></noscript>
 </section>"""
 SCRIPT_FAIXA_DIVIDIDA = """<script type="module">
-  import {montarFaixaDividida} from "../faixa-dividida.js?v=parametros";
+  import {montarFaixaDividida} from "../faixa-dividida.js?v=editorial1";
   montarFaixaDividida(document.querySelector("[data-laboratorio-faixa-dividida]"),
     {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-faixa-dividida"});
 </script>"""
@@ -520,12 +584,13 @@ def publicar_figura_de_ensaio(slug, imagem, celula_id):
     (pasta / imagem).write_bytes(b64decode("".join(png)))
 
 
-def mostrar_ensaio(ensaio):
+def mostrar_ensaio(slug, ensaio):
     imagem, alt, legenda = (escape(ensaio[chave]) for chave in ("imagem", "alt", "legenda"))
     return f"""<section id="resultado-notebook" class="estudo-ampliado" data-formato="{escape(ensaio['formato'])}">
         <div><h2>{escape(ensaio['titulo'])}</h2><p>{escape(ensaio['descricao'])}</p></div>
         <figure><img src="figuras/{imagem}" alt="{alt}" loading="lazy">
-          <figcaption>{legenda} <a href="figuras/{imagem}">Ampliar gráfico</a></figcaption>
+          <figcaption>{legenda} <a href="../notebooks.html#notebook-{slug}">Notebook de origem</a> ·
+            <a href="figuras/{imagem}">Ampliar gráfico</a></figcaption>
         </figure>
     </section>"""
 
@@ -550,7 +615,7 @@ def roteiro(item, itens):
     dados = item["conteudo"]
     if slug == "mpc-visao-geral":
         dados = {**dados, "csv": True}
-    perfil, figura = figura_assunto(slug)
+    perfil, figura = figura_assunto(slug, fonte=FONTES_VISUAIS.get(slug))
     formatar = formula_adaptativo if slug == "adaptativo" else formula
     equacoes = "".join(
         formatar(eq, item["relacao"] if len(item["latex"]) == 1 else None)
@@ -566,7 +631,8 @@ def roteiro(item, itens):
           </div>
         </section>"""),
         ("projeto", "Projeto", aprofundamento(dados)),
-        ("caso", "Estudo de caso", estudo_de_caso(dados, formula_inferencial if slug == "inferencial" else formatar)),
+        ("caso", "Estudo de caso", estudo_de_caso(dados, formula_inferencial if slug == "inferencial" else formatar,
+                                               notebook=None if slug == "cascata" else slug)),
         ("aplicacao", "Verificação", f"""
         <section id="aplicacao"><h2>Verificação em ensaio</h2>
           <p>{escape(dados["checagem"])}</p>
@@ -587,7 +653,7 @@ def roteiro(item, itens):
     if limite := item.get("limite"):
         secoes[4:4] = sessoes_limite_cruzado(limite)
     if ensaio_notebook := dados.get("ensaio_publico"):
-        secoes.insert(3, ("resultado-notebook", "Resultados do notebook", mostrar_ensaio(ensaio_notebook)))
+        secoes.insert(3, ("resultado-notebook", "Resultados do notebook", mostrar_ensaio(slug, ensaio_notebook)))
         versao_css = "ensaios2"
     if slug == "inferencial":
         secoes.insert(2, ("laboratorio-inferencial", "Atraso e viés", RESULTADOS_INFERENCIAIS))
@@ -611,6 +677,7 @@ def roteiro(item, itens):
                    + '<a class="assunto-caso-link" href="#laboratorio-faixa-dividida">Ver Exemplo 1</a></nav>')
         leitor += "\n" + SCRIPT_FAIXA_DIVIDIDA
     if slug != "cascata":
+        versao_css = "editorial1"
         pratica_local = '<a href="../guia-zip.html">Usar a toolbox local</a>' if ensaio else ""
         chamada += f'<div class="assunto-acoes-leitura">{pratica_local}<a href="../notebooks.html#notebook-{slug}">Ver notebook</a></div>'
     atalhos = "".join(f'<a href="#{ancora}">{escape(rotulo)}</a>' for ancora, rotulo, _ in secoes)
@@ -640,9 +707,9 @@ def roteiro(item, itens):
     </div>"""
     estilo = f'  <link rel="stylesheet" href="../assuntos.css?v={versao_css}">\n'
     if slug == RAZAO:
-        estilo += '  <link rel="stylesheet" href="../razao.css?v=exemplo1">\n'
+        estilo += '  <link rel="stylesheet" href="../razao.css?v=editorial1">\n'
     if slug == FAIXA_DIVIDIDA:
-        estilo += '  <link rel="stylesheet" href="../faixa-dividida.css?v=parametros">\n'
+        estilo += '  <link rel="stylesheet" href="../faixa-dividida.css?v=editorial1">\n'
     return pagina(item["titulo"], "../", conteudo, "assuntos", leitor, estilo)
 
 

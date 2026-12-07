@@ -65,12 +65,12 @@ def antecipacao():
 
 def inferencia():
     return diagrama(
-        caixa(18, 32, 136, "Termômetro", "leitura a cada min")
+        caixa(18, 32, 136, "Termômetro", "a cada 1 min")
         + caixa(191, 32, 138, "Estimativa", "concentração ĉ", "bloco-forte")
         + caixa(367, 32, 135, "Regulador", "usa ĉ atual")
         + seta("M154 59H188") + seta("M329 59H364")
         + caixa(18, 150, 136, "Coleta", "aos 10 min")
-        + caixa(191, 150, 138, "Laudo", "liberado aos 18 min")
+        + caixa(191, 150, 138, "Laudo", "aos 18 min")
         + caixa(367, 150, 135, "Comparação", "ĉ aos 10 min")
         + seta("M154 177H188", "sinal") + seta("M329 177H364", "sinal")
         + seta("M260 86V113H435V147")
@@ -301,7 +301,7 @@ FIGURAS = {
     "tempo-morto": ("plot-atraso", "O que o atraso faz ao degrau",
                     "Na malha do estudo, a resposta interna (tracejada) tem constante de 5 s. A saída física (contínua) aparece 12 s depois e atinge 63,2% aos 17 s.", resposta_atraso),
     "inferencial": ("instrumento", "O horário da coleta importa",
-                    "No exemplo com atraso de 8 min, o laudo liberado aos 18 min é comparado com a estimativa dos 10 min. Esquema do CntrlBench para o modelo do PR #1.", inferencia),
+                    "Com atraso de 8 min, o laudo liberado aos 18 min é comparado com a estimativa calculada na coleta, aos 10 min.", inferencia),
     "adaptativo": ("calibracao", "O mesmo tanque reage em escalas diferentes",
                    "No cone do notebook, a constante de tempo cresce de 3,40 min a 3 m para 53,01 min a 9 m. A região azul delimita a faixa usada para o escalonamento.", adaptacao),
     "multivariavel": ("matriz", "Ganhos de regime do tanque aquecido",
@@ -332,8 +332,12 @@ FIGURAS = {
 }
 
 
-def figura_assunto(slug, identificador="titulo-figura"):
+def figura_assunto(slug, identificador="titulo-figura", fonte=None):
     perfil, titulo, legenda, renderizar = FIGURAS[slug]
+    credito = ""
+    if fonte:
+        rotulo, url = fonte
+        credito = f'<small class="credito-figura"><a href="{escape(url, quote=True)}">{escape(rotulo)}</a></small>'
     return perfil, (f'<figure class="assunto-figura" aria-labelledby="{identificador}">'
                     f'<h2 id="{identificador}">{escape(titulo)}</h2><div class="assunto-visual">{renderizar()}</div>'
-                    f'<figcaption>{escape(legenda)}</figcaption></figure>')
+                    f'<figcaption>{escape(legenda)}{credito}</figcaption></figure>')

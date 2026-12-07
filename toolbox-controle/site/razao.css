@@ -35,6 +35,7 @@
 .rz-parametros { display: grid; gap: .75rem; }
 .rz-campo { display: grid; gap: .25rem; min-width: 0; font-size: .9rem; }
 .rz-rotulo { display: flex; justify-content: space-between; gap: .6rem; align-items: baseline; font-weight: 650; font-size: .88rem; }
+.rz-rotulo > :first-child { min-width: 0; }
 .rz-valor { color: var(--rz-azul); font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 700; font-size: .84rem; }
 .rz-lab input[type=range] { width: 100%; min-height: 0; margin: 0; padding: 0; border: 0; background: none; accent-color: var(--rz-azul); cursor: pointer; }
 .rz-aviso { max-width: none; margin: 0; padding: .55rem .7rem; font-size: .82rem; line-height: 1.45; background: #fff6e8; border-left: 3px solid #b36b12; }
@@ -111,6 +112,7 @@
 .rz-insights h4 { margin: 0 0 .35rem; color: var(--rz-azul); font: 700 .95rem var(--rz-titulo); }
 .rz-insights p { max-width: none; margin: 0; font-size: .88rem; line-height: 1.5; }
 .rz-origem { margin: 1rem 0 0; color: var(--rz-suave); font-size: .82rem; line-height: 1.5; }
+.rz-origem a { display: inline-block; margin: .24rem .6rem 0 0; }
 .rz-lab :focus-visible { outline: 3px solid #0d6da7; outline-offset: 2px; }
 /* Página do assunto no GitHub Pages */
 .laboratorio-razao .laboratorio-legenda { margin: .6rem 0 1.2rem; padding-left: 1.2rem; display: grid; gap: .2rem; }

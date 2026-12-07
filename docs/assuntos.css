@@ -239,19 +239,22 @@
   /* Instrumentação com leitura do diagrama e justificativa em colunas distintas. */
   [data-assunto="inferencial"] .assunto-composicao {
     grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
-    grid-template-areas: "titulo titulo" "figura resumo" "figura atalho";
-    gap: 1.15rem clamp(2rem, 6vw, 6rem);
+    grid-template-areas: "titulo titulo" "figura resumo" "figura atalho" "figura acoes";
+    grid-template-rows: auto 1fr auto 1fr;
+    gap: .85rem clamp(2rem, 6vw, 6rem);
   }
   [data-assunto="inferencial"] .assunto-chamada { display: contents; }
   [data-assunto="inferencial"] .assunto-chamada h1 { grid-area: titulo; max-width: none; }
   [data-assunto="inferencial"] .assunto-chamada p { grid-area: resumo; align-self: end; }
   [data-assunto="inferencial"] .assunto-caso-link { grid-area: atalho; align-self: start; justify-self: start; margin: 0; }
   [data-assunto="inferencial"] .assunto-figura { grid-area: figura; }
+  [data-assunto="inferencial"] .assunto-acoes-leitura { grid-area: acoes; align-self: start; margin: 0; }
 
   /* A tabela de operação tem prioridade visual sobre a descrição do MPC econômico. */
   [data-perfil="economia"] .assunto-composicao {
     grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr);
-    grid-template-areas: "titulo titulo" "resumo figura" "atalho figura";
+    grid-template-areas: "titulo titulo" "resumo figura" "atalho figura" "acoes figura";
+    grid-template-rows: auto 1fr auto 1fr;
     gap: .75rem clamp(2rem, 6vw, 6rem);
   }
   [data-perfil="economia"] .assunto-chamada { display: contents; }
@@ -259,6 +262,7 @@
   [data-perfil="economia"] .assunto-chamada p { grid-area: resumo; align-self: end; }
   [data-perfil="economia"] .assunto-caso-link { grid-area: atalho; align-self: start; justify-self: start; margin: 0; }
   [data-perfil="economia"] .assunto-figura { grid-area: figura; }
+  [data-perfil="economia"] .assunto-acoes-leitura { grid-area: acoes; align-self: start; margin: 0; }
 
   /* Vista vertical compacta para comparar durações a partir da mesma origem. */
   [data-perfil="janela"] .assunto-abertura > div { padding-bottom: 0; }
@@ -313,6 +317,7 @@
   display:flex;flex-wrap:wrap;gap:.45rem 1.2rem;grid-column:1;
   align-items:center;margin-top:.55rem;font-size:.91rem;
 }
+[data-perfil="balanco"] .assunto-acoes-leitura {justify-content:center}
 .pagina-assunto:not([data-assunto="cascata"]) .assunto-chamada h1 {
   font-size:clamp(2.1rem,4.65vw,4.35rem);
 }
@@ -321,6 +326,17 @@
   font-size:.91rem;text-decoration:underline;text-underline-offset:.15em;cursor:pointer;
 }
 .assunto-chamada > .assunto-imprimir {margin-block:.8rem;justify-self:start}
+.credito-figura {
+  display:block;
+  margin-block-start:.45rem;
+  font-size:.82rem;
+  line-height:1.4;
+}
+.credito-figura a {color:inherit}
+.pagina-assunto:not([data-assunto="cascata"]) .assunto-leitura article p {text-wrap:pretty}
+.pagina-assunto:not([data-assunto="cascata"]) .assunto-leitura article section {scroll-margin-top:5.25rem}
+.pagina-assunto:not([data-assunto="cascata"]) .assunto-leitura article summary {line-height:1.4}
+.estudo-ampliado figure img {object-fit:contain}
 .faixa-interna.faixa-plantas > div {padding-block:clamp(1.5rem,4vw,3.5rem)}
 .faixa-interna.faixa-plantas h1 {font-size:clamp(2rem,4.35vw,3.8rem);max-width:25ch}
 .plantas-leitura {display:grid;gap:2.3rem}

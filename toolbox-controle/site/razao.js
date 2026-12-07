@@ -11,7 +11,7 @@ export const PARAMETROS = {
   razao: {nome: "Razão-alvo R", minimo: 1.8, maximo: 2.6, passo: .1, casas: 1},
   tempo_imc_combustivel: {nome: "IMC λ do gás", unidade: "s", minimo: 2, maximo: 20, passo: 1, casas: 0},
   tempo_imc_ar: {nome: "IMC λ do ar", unidade: "s", minimo: 4, maximo: 20, passo: 1, casas: 0},
-  damper_ar: {nome: "Damper do ar", unidade: "s", minimo: 0, maximo: 4, passo: .5, casas: 1},
+  damper_ar: {nome: "Constante de tempo do atuador de ar", unidade: "s", minimo: 0, maximo: 4, passo: .5, casas: 1},
   ruido: {nome: "Ruído (σ)", unidade: "mil Nm³/h", minimo: 0, maximo: .2, passo: .01, casas: 2},
   abertura_max_ar: {nome: "Abertura máx. do ar", unidade: "%", minimo: 60, maximo: 100, passo: 5, casas: 0},
   efeito_ar: {nome: "Efeito real do ar", unidade: "× modelo", minimo: .8, maximo: 1.2, passo: .05, casas: 2},
@@ -23,7 +23,7 @@ const COR = {referencia: "#ff0000", estrategia: "#0000ff", combustivel: "#ff0000
 
 export const PAINEIS = {
   razao: {rotulo: "Razão ar/combustível", eixo: "Ar / combustível",
-    pergunta: "A combustão esteve segura o tempo todo? A faixa cinza é a região abaixo de R: curva azul ali é falta de ar. Acima de R há excesso de ar.",
+    pergunta: "Em que instantes a razão ar/combustível cai abaixo de R? A faixa cinza marca os intervalos que ultrapassam a tolerância de déficit de ar do ensaio.",
     legenda: [["faixa", COR.falta, "Falta de ar"], ["tracejado", COR.referencia, "Razão-alvo R"], ["linha", COR.estrategia, "Estratégia"]]},
   combustivel: {rotulo: "Combustível", eixo: "Gás (mil Nm³/h)",
     pergunta: "O forno recebeu o gás que o controle de temperatura pediu, e com que rapidez? A área entre D e a curva azul é o IAE. A faixa cinza marca os instantes com falta de ar.",
@@ -32,7 +32,7 @@ export const PAINEIS = {
     pergunta: "O ar chegou antes do gás na subida e saiu depois do gás na descida? Vermelho é o ar necessário para a demanda, R·D.",
     legenda: [["faixa", COR.falta, "Falta de ar"], ["tracejado", COR.referencia, "R · D"], ["linha", COR.estrategia, "F_a"]]},
   aberturas: {rotulo: "Válvulas", eixo: "Abertura (%)",
-    pergunta: "O que os atuadores tiveram que fazer? A franja nas curvas é o ruído das medições passando pelos PIs.",
+    pergunta: "Como as aberturas se comportam durante o degrau? As oscilações rápidas refletem o ruído de medição que chega aos controladores PI.",
     legenda: [["faixa", COR.falta, "Falta de ar"], ["linha", COR.combustivel, "Gás (u_c)"], ["linha", COR.ar, "Ar (u_a)"]]},
   sequencia: {rotulo: "Quem avança primeiro", eixo: "Combustível equivalente (mil Nm³/h)",
     pergunta: "O ar aparece como combustível equivalente (F_a/R): preto acima do azul é ar sobrando; a área cinza é falta de ar. Nos limites cruzados o ar lidera na subida e o gás lidera na descida.",
@@ -335,8 +335,8 @@ function insights() {
     ["Razão simples: os dois atrasos em série",
       `Com r_a = R·F_c medido, o ar só começa a subir depois que o gás já subiu, e o atraso da malha de gás se soma ao da malha de ar. É o pior caso: ${casas(m(rs, "falta_ar_max"), 1)}% de falta de ar por ${casas(m(rs, "tempo_falta_ar"), 1)} s. Na descida acontece o inverso: o ar demora a cair e sobra ${casas(m(rs, "excesso_ar_max"), 1)}% de ar.`],
     ["Limites cruzados: a proteção vem da medição, não do modelo",
-      `r_c = min(D, F_a/R) faz o gás esperar o ar medido na subida, e r_a = max(R·D, R·F_c) faz o ar esperar o gás na descida. O damper fora do modelo não quebra essa ordem, porque os seletores usam vazões medidas. A falta máxima de ${casas(m(lc, "falta_ar_max"), 2)}% fica abaixo da tolerância de ${casas(100 * DADOS.tolerancia_falta, 1)}%: é só o ruído de medição (σ = ${casas(p.ruido, 2)} mil Nm³/h), e o tempo com falta é zero.`],
-    ["O preço da segurança: gás mais lento e excesso de ar",
+      `r_c = min(D, F_a/R) faz o gás esperar o ar medido na subida, e r_a = max(R·D, R·F_c) faz o ar esperar o gás na descida. Neste cenário, os seletores preservam a sequência apesar da dinâmica adicional do atuador de ar, pois usam as vazões medidas. A falta máxima de ${casas(m(lc, "falta_ar_max"), 2)}% fica abaixo da tolerância de ${casas(100 * DADOS.tolerancia_falta, 1)}%. Com ruído de medição de σ = ${casas(p.ruido, 2)} mil Nm³/h, o tempo acumulado acima da tolerância de déficit é zero.`],
+    ["Gás mais lento e maior excesso de ar",
       `O IAE do combustível sobe de ${casas(m(par, "IAE_combustivel"), 1)} para ${casas(m(lc, "IAE_combustivel"), 1)} (+${casas(100 * (m(lc, "IAE_combustivel") / m(par, "IAE_combustivel") - 1), 0)}%): é o tempo em que o gás espera o ar. O excesso transitório chega a ${casas(m(lc, "excesso_ar_max"), 1)}%. Ar a mais é aquecido e sai pela chaminé: custa eficiência e aumenta NOx, mas não é perigoso como a falta de ar.`],
     ["Duplo limite: menos excesso, muito mais lento",
       `As folgas k2 = k3 = ${casas(100 * p.folga, 0)}% prendem gás e ar um ao outro: o excesso cai para ${casas(m(dl, "excesso_ar_max"), 1)}%, mas as vazões sobem em rampa e o IAE vai a ${casas(m(dl, "IAE_combustivel"), 1)} (${casas(m(dl, "IAE_combustivel") / m(par, "IAE_combustivel"), 1)}× o dos pedidos em paralelo). O gás mal chega à demanda antes de ela voltar a 10. Folgas maiores ou malhas mais rápidas aceleram.`],
@@ -444,11 +444,11 @@ export function montarRazao(pai, {endereco_estudo, endereco_toolbox, endereco_no
   const experimente = criar("details", {classe: "rz-experimente"}, criar("summary", {texto: "Experimente"}));
   const perguntas = criar("ol");
   for (const texto of [
-    "Zere o damper e o ruído. Quanto diminui a falta de ar dos pedidos em paralelo?",
-    "Aumente o damper do ar para 3 s. Os limites cruzados continuam sem falta de ar? E os pedidos em paralelo?",
+    "Zere a constante de tempo adicional do atuador de ar e o ruído. Quanto diminui o déficit de ar no controle em paralelo?",
+    "Aumente a constante de tempo adicional do atuador de ar para 3 s. Compare o déficit de ar com limite cruzado e com controle em paralelo.",
     "Baixe o λ do ar para 4 s. O que muda na razão simples e no IAE dos limites cruzados?",
     "Reduza a abertura máxima do ar para 65% e suba a demanda final. Até onde o gás chega em cada estratégia?",
-    "Mude o efeito real do ar para 0,8. Por que os limites cruzados continuam protegendo? Dica: os seletores usam vazões medidas.",
+    "Reduza o ganho real do canal de ar a 0,8 do ganho identificado. Compare a razão mínima e verifique o efeito de os seletores usarem vazões medidas.",
     "Aumente a folga do duplo limite. O que acontece com o IAE e com o excesso de ar?",
     "Aumente o ruído para 0,2 e compare a variação das aberturas.",
   ]) perguntas.append(criar("li", {texto}));

@@ -177,8 +177,10 @@ function continuarEstudo(rota) {
     secao.append(link("Equações, parâmetros e fonte", site + "plantas.html#" + planta[0]),
       link("Executar no Jupyter ou Colab", site + "notebooks.html#notebook-protec-reator-trocador"));
   } else {
-    secao.append(link("Ler o estudo na biblioteca", identificacao ? site + "plantas.html#identificacao" : site + "assuntos/" + slug + ".html"),
+    const paginaEstudo = identificacao ? site + "plantas.html#identificacao" : site + "assuntos/" + slug + ".html";
+    secao.append(link("Ler o estudo na biblioteca", paginaEstudo),
       link("Abrir o notebook", site + "notebooks.html#notebook-" + (identificacao ? "identificacao-sistemas" : slug)));
+    if (!identificacao) secao.append(link("Referências do assunto", paginaEstudo + "#fontes"));
   }
   area.append(secao);
 }
@@ -834,7 +836,7 @@ function navegar() {
       if(rota==="faixa_dividida") {
         // Exemplo 1 do notebook (antes na aba "Controle split-range"), entre o ensaio de referência e a interpretação.
         const exemplo=elemento("section","","exemplo-faixa-dividida");
-        exemplo.append(elemento("h2","Exemplo 1 do notebook: dois aquecedores","titulo-etapa"));
+        exemplo.append(elemento("h2","Exemplo 1 com dois aquecedores","titulo-etapa"));
         area.insertBefore(exemplo,area.querySelector(".estudo-rodape"));
         const fecharEstudo=desmontar;
         const fecharExemplo=montarFaixaDividida(exemplo,{
