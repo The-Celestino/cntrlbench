@@ -264,13 +264,18 @@ function listarDados(registros,colunas) {
 
 function estado(texto) {
   const classe=texto.toLowerCase().includes("bloqueado") ? " bloqueado"
-    : texto.toLowerCase().includes("pendente") ? " pendente" : "";
+    : ["Parcial", "Vazio"].includes(texto) || texto.toLowerCase().includes("pendente") ? " pendente" : "";
   return elemento("span",texto,`estado${classe}`);
 }
 
 function diagnosticoInventario(item) {
-  const no=elemento("div",item.motivo);
-  if(!item.detalhes) return no;
+  const no=elemento("div",item.motivo,"inventario-diagnostico");
+  if(item.proximo_passo) {
+    const acao=elemento("p");
+    acao.append(elemento("strong","Próximo passo"), document.createTextNode(" · " + item.proximo_passo));
+    no.append(acao);
+  }
+  if(!item.detalhes?.formato) return no;
   const dados=item.detalhes;
   const grupo=elemento("details");
   grupo.append(elemento("summary",`${dados.formato || "Modelo"} · ${dados.blocos_catalogados ?? 0} bloco(s)`));
@@ -287,6 +292,7 @@ function diagnosticoInventario(item) {
 }
 
 let conversaoRecente = null;
+let arquivoDoInventario = null;
 
 function montarConversor() {
   const codigoExemplo = "% Resposta ao degrau de uma planta de primeira ordem\nnum = [2];\nden = [3, 1];\nplanta = tf(num, den);\nstep(planta);";
@@ -522,7 +528,7 @@ function montarConversor() {
     } catch (erro) {
       if (erro.name !== "AbortError") {
         status(mensagem, erro.message, true);
-        if (conversaoRecente) faixaResultado(conversaoRecente);
+        if (conversaoRecente?.item === item) faixaResultado(conversaoRecente);
         else mostrarExemplo();
       }
     } finally {
@@ -557,11 +563,75 @@ function montarConversor() {
     processar(selecionado);
   });
 
-  if (conversaoRecente) {
+  if (arquivoDoInventario) {
+    const item = arquivoDoInventario;
+    arquivoDoInventario = null;
+    selecionar(item);
+    if (conversaoRecente?.item === item) faixaResultado(conversaoRecente);
+    else destino.append(elemento("p", "O arquivo do inventário está selecionado. Clique em “Converter arquivo” para gerar o relatório.", "conversor-nota"));
+  } else if (conversaoRecente) {
     selecionar(conversaoRecente.item);
     faixaResultado(conversaoRecente);
   } else mostrarExemplo();
   return () => controle.abort();
+}
+
+function mostrarInventario(saida, inventario, arquivo) {
+  const fontes = inventario.filter(item => item.estado === "Identificado" && item.tipo.startsWith("Código MATLAB"));
+  const modelos = inventario.filter(item => item.tipo === "Modelo Simulink" && item.detalhes?.formato);
+  const estadosComAviso = new Set(["Bloqueado", "Parcial", "Cobertura pendente", "Vazio"]);
+  const pendencias = inventario.filter(item => estadosComAviso.has(item.estado));
+  const catalogados = inventario.filter(item => !estadosComAviso.has(item.estado));
+  const painel = elemento("section", "", "painel inventario-resultado");
+  const titulo = elemento("h2", "Resultado do inventário");
+  titulo.tabIndex = -1;
+  const cabecalho = elemento("header", "", "conversor-resultado-cabecalho");
+  const rotulo = elemento("div");
+  rotulo.append(titulo, elemento("p", arquivo.name));
+  cabecalho.append(rotulo);
+  if (fontes.length || modelos.length) {
+    const abrir = botao("Abrir este projeto no conversor");
+    abrir.addEventListener("click", () => {
+      arquivoDoInventario = arquivo;
+      location.hash = "conversor";
+    });
+    cabecalho.append(abrir);
+  }
+  const resumo = elemento("dl", "", "conversor-resumo");
+  for (const [rotulo, total] of [
+    ["Fontes .m identificadas", fontes.length], ["Modelos lidos", modelos.length], ["Avisos para revisar", pendencias.length],
+  ]) {
+    const medida = elemento("div");
+    medida.append(elemento("dt", rotulo), elemento("dd", String(total)));
+    resumo.append(medida);
+  }
+  painel.append(cabecalho, resumo);
+  const orientacao = fontes.length || modelos.length
+    ? "A conversão tenta traduzir as fontes e os modelos reconhecidos. Consulte o relatório para conferir a cobertura."
+    : "Para converter, inclua uma fonte .m ou um modelo Simulink que possa ser lido.";
+  painel.append(elemento("p", orientacao, "conversor-nota"));
+
+  const colunas = [
+    ["Arquivo", item => item.caminho], ["Tipo", item => item.tipo],
+    ["Estado", item => estado(item.estado)], ["Diagnóstico e próximo passo", diagnosticoInventario],
+  ];
+  if (pendencias.length) {
+    painel.append(elemento("h3", "O que precisa de atenção"), listarDados(pendencias, colunas));
+  }
+  if (catalogados.length) {
+    const lista = elemento("details", "", "inventario-catalogados");
+    lista.append(elemento("summary", `Arquivos catalogados (${catalogados.length})`));
+    if (!pendencias.length) {
+      lista.open = true;
+      lista.append(listarDados(catalogados, colunas));
+    }
+    lista.addEventListener("toggle", () => {
+      if (lista.open && lista.childElementCount === 1) lista.append(listarDados(catalogados, colunas));
+    });
+    painel.append(lista);
+  }
+  saida.replaceChildren(painel);
+  titulo.focus();
 }
 
 function projeto(id) {
@@ -592,42 +662,51 @@ function projeto(id) {
   const passos=elemento("ul");
   for(const passo of [
     "Arquivos encontrados, inclusive dentro de pacotes aninhados.",
-    "Modelos Simulink, scripts MATLAB e dependências identificadas.",
-    "Motivo de cada item ignorado ou bloqueado.",
+    "Fontes MATLAB, modelos Simulink e referências declaradas nos modelos.",
+    "Problemas de leitura e o próximo passo para cada aviso.",
   ]) passos.append(elemento("li",passo));
   guia.append(passos);
   entrada.append(guia);
   area.append(entrada,saida);
   const controle=new AbortController();
-  arquivo.addEventListener("change",()=>status(nomeArquivo,arquivo.files[0]?.name || ""));
+  function atualizarArquivo() {
+    saida.replaceChildren();
+    status(nomeArquivo, arquivo.files[0]?.name || "");
+    status(mensagem, "");
+  }
+  arquivo.addEventListener("change", atualizarArquivo);
   campo.addEventListener("dragover",evento=>{
     if(!evento.dataTransfer.types.includes("Files")) return;
     evento.preventDefault();
-    campo.classList.add("recebendo");
+    campo.classList.toggle("recebendo", !executar.disabled);
   });
   campo.addEventListener("dragleave",()=>campo.classList.remove("recebendo"));
   campo.addEventListener("drop",evento=>{
     evento.preventDefault();
     campo.classList.remove("recebendo");
+    if (executar.disabled) return;
     if(evento.dataTransfer.files.length!==1) {
       status(mensagem,"Para enviar vários arquivos, coloque todos em um único ZIP.",true);
       return;
     }
     arquivo.files=evento.dataTransfer.files;
-    status(nomeArquivo,arquivo.files[0].name);
-    status(mensagem,"");
+    atualizarArquivo();
   });
 
   form.addEventListener("submit",async evento=>{
     evento.preventDefault();
     const item=arquivo.files[0];
     if(!item || executar.disabled) return;
+    if(!item.size) {
+      status(mensagem,"O arquivo está vazio. Selecione uma cópia com conteúdo.",true);
+      return;
+    }
     if(item.size>32*1024*1024) {
       status(mensagem,"O arquivo excede o limite de 32 MiB.",true);
       return;
     }
     saida.replaceChildren();
-    executar.disabled=true;
+    executar.disabled=arquivo.disabled=true;
     status(mensagem,"Lendo o arquivo neste computador…");
     try {
       const dados=await enviar(`/api/${id}`,{
@@ -635,20 +714,13 @@ function projeto(id) {
         headers:{"Content-Type":"application/octet-stream","X-Nome-Arquivo":encodeURIComponent(item.name)},
       });
       if(!painel.isConnected) return;
-      const secao=elemento("section","","painel");
       const inventario=dados.inventario;
-      secao.append(elemento("h2","Inventário"));
-      if(inventario.length) secao.append(listarDados(inventario,[
-        ["Arquivo",item=>item.caminho],["Tipo",item=>item.tipo],
-        ["Estado",item=>estado(item.estado)],["Motivo",diagnosticoInventario],
-      ]));
-      else secao.append(elemento("p","Nenhum arquivo no pacote."));
-      saida.append(secao);
-      status(mensagem,`${inventario.length} registro(s) no inventário.`);
+      mostrarInventario(saida, inventario, item);
+      status(mensagem,"Leitura concluída.");
     } catch(erro) {
       if(erro.name!=="AbortError") status(mensagem,erro.message,true);
     } finally {
-      executar.disabled=false;
+      executar.disabled=arquivo.disabled=false;
     }
   });
   return ()=>controle.abort();

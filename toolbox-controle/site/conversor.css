@@ -55,6 +55,14 @@
 .conversor-diagnostico + .conversor-par-codigo { margin-block-start: .15rem; }
 .conversor-inventario { margin-block-start: .85rem; }
 .conversor-inventario .tabela { margin-block-start: .55rem; }
+.inventario-resultado { min-width: 0; }
+.inventario-resultado .conversor-resultado-cabecalho .botao { white-space: normal; }
+.inventario-resultado .tabela td { overflow-wrap: anywhere; }
+.inventario-diagnostico p { margin-block: .4rem 0; }
+.inventario-diagnostico details { margin-block-start: .4rem; }
+.inventario-catalogados { margin-block-start: 1rem; }
+.inventario-catalogados summary { color: var(--azul-escuro); cursor: pointer; font-weight: 650; }
+.inventario-catalogados .tabela { margin-block-start: .55rem; }
 
 @media (max-width: 860px) {
   .conversor-bancada { grid-template-columns: minmax(0, 1fr); }

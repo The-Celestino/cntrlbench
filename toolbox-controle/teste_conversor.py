@@ -112,6 +112,25 @@ class ConversorTest(unittest.TestCase):
         self.assertIn("Bloqueado", [item["estado"] for item in inventario])
         self.assertIn("Cache Simulink", [item["tipo"] for item in inventario])
 
+    def test_inventario_orienta_correcao_e_preserva_os_itens_legiveis(self):
+        entrada = zip_memoria({
+            "principal.m": "x = 1;",
+            "rascunho.m": "% Sem instruções",
+            "ajuda.mlx": b"formato Live Script",
+            "modelo.slx": "modelo ilegível",
+            "interno.zip": "pacote ilegível",
+            "vazio.zip": zip_memoria({}),
+        })
+        itens = {item["caminho"].split("!/")[-1]: item for item in inspecionar("projeto.zip", entrada)}
+        self.assertEqual(itens["principal.m"]["estado"], "Identificado")
+        self.assertEqual(itens["rascunho.m"]["estado"], "Vazio")
+        self.assertIn(".m", itens["ajuda.mlx"]["proximo_passo"])
+        self.assertIn("Simulink", itens["modelo.slx"]["proximo_passo"])
+        self.assertIn("nova cópia", itens["interno.zip"]["proximo_passo"])
+        self.assertIn("não contém arquivos", itens["vazio.zip"]["motivo"])
+        self.assertTrue(all(item["proximo_passo"] for item in itens.values()
+                            if item["estado"] in {"Bloqueado", "Parcial", "Vazio", "Cobertura pendente"}))
+
     def test_zip_de_projeto_com_auxiliar_gerado_e_requirements(self):
         entrada = zip_memoria({
             "auxiliar.m": "function d=auxiliar(t,x)\nd=-2*x;\nend",
