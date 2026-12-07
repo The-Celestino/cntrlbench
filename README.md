@@ -1,6 +1,6 @@
 # CntrlBench · Ferramentas para Controle
 
-Traga um projeto MATLAB ou Simulink para Python, confira o código gerado e use as plantas da toolbox para estudar como um processo responde a mudanças de carga, atuação e sintonia.
+Traga um projeto MATLAB para Python, confira o código gerado e use as plantas da toolbox para estudar como um processo responde a mudanças de carga, atuação e sintonia.
 
 [Baixar para Windows](https://the-celestino.github.io/cntrlbench/downloads/Toolbox-Controle-Avancado.zip) · [Site do CntrlBench](https://the-celestino.github.io/cntrlbench/) · [Notebooks e Colab](https://the-celestino.github.io/cntrlbench/notebooks.html)
 
