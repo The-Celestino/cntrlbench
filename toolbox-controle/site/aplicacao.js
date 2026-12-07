@@ -7,6 +7,7 @@ import {montarEditor} from "./editor-python.js";
 import {montarInferencial} from "./inferencial.js";
 import {montarAntecipacao} from "./antecipacao.js";
 import {montarRazao} from "./razao.js";
+import {montarFaixaDividida} from "./faixa-dividida.js";
 
 const area = document.querySelector("#conteudo");
 const lateral = document.querySelector("#navegacao");
@@ -15,7 +16,7 @@ const atalhos = document.querySelector("#atalhos");
 const telaEstreita = matchMedia("(max-width:720px)");
 const site = "https://the-celestino.github.io/cntrlbench/";
 const assuntos = {
-  cascata:"cascata", limite_cruzado:"razao", controle_razao:"razao", faixa_dividida:"faixa-dividida", feedforward:"feedforward",
+  cascata:"cascata", limite_cruzado:"razao", controle_razao:"razao", faixa_dividida:"faixa-dividida", controle_faixa:"faixa-dividida", feedforward:"feedforward",
   smith:"tempo-morto", seletivo:"override", inferencial:"inferencial", adaptativo:"adaptativo", tanque_conico:"adaptativo",
   polos:"alocacao-polos", observador:"observadores", lqr:"lqr", lqi:"servomecanismo",
   mpc:"mpc-visao-geral", robustez:"multivariavel",
@@ -820,6 +821,9 @@ function navegar() {
     });
     else if(dados.tipo==="razao") desmontar=montarRazao(area,{
       endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/razao.html#laboratorio-razao",
+    });
+    else if(dados.tipo==="faixa") desmontar=montarFaixaDividida(area,{
+      endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/faixa-dividida.html#laboratorio-faixa-dividida",
     });
     else if(dados.tipo==="maker") {
       const oficina=elemento("section");

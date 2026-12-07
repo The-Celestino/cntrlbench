@@ -1,6 +1,6 @@
 export const grupos = [
   ["Código e arquivos", ["conversor", "editor", "inventario"]],
-  ["Controle de processos", ["cascata", "limite_cruzado", "controle_razao", "faixa_dividida", "feedforward", "smith", "seletivo", "inferencial", "adaptativo"]],
+  ["Controle de processos", ["cascata", "limite_cruzado", "controle_razao", "faixa_dividida", "controle_faixa", "feedforward", "smith", "seletivo", "inferencial", "adaptativo"]],
   ["Modelos e análise", ["identificacao", "tanque_conico", "reator_protec", "trocador_protec", "robustez"]],
   ["Controle moderno", ["polos", "observador", "lqr", "lqi", "mpc"]],
   ["Diagramas", ["maker"]],
@@ -26,6 +26,7 @@ export const ferramentas = {
     numero("referencia","Referência",1,.1,10), numero("atraso","Tempo morto (s)",5,0,12)]},
   faixa_dividida: {nome:"Controle de faixa dividida", detalhe:"Use um único PI para alternar entre aquecimento e resfriamento ao redor de um ponto de operação.", campos:[
     numero("referencia","Referência positiva (u.t.)",1,.1,3)]},
+  controle_faixa: {nome:"Controle split-range", detalhe:"Exemplo 1 do notebook: ambiente aquecido por água quente e aquecedor elétrico. Compare só água, divisão pelos ganhos e divisão pelos controladores painel a painel e veja por que cada arranjo responde como responde.", tipo:"faixa"},
   seletivo: {nome:"Controle seletivo", detalhe:"Compare o rastreamento com a atuação seletiva que protege um limite.", campos:[
     numero("limite","Limite de proteção",.8,.2,2)]},
   inferencial: {nome:"Controle inferencial", detalhe:"Estime a concentração pela temperatura e compare o efeito de laudos atrasados no controle.", tipo:"inferencial"},

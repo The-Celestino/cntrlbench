@@ -20,6 +20,7 @@ COLAB = "https://colab.research.google.com/github/The-Celestino/cntrlbench/blob/
 PASTA_NOTEBOOKS = "downloads/notebooks"
 ZIP_NOTEBOOKS = "downloads/CntrlBench-Notebooks.zip"
 RAZAO = "razao"
+FAIXA_DIVIDIDA = "faixa-dividida"
 LIMITE_CRUZADO = "limite-cruzado"
 ESCOLA = "https://eng.ufba.br/"
 UFBA = "https://www.ufba.br/"
@@ -483,6 +484,22 @@ SCRIPT_RAZAO = """<script type="module">
   montarRazao(document.querySelector("[data-laboratorio-razao]"),
     {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-razao"});
 </script>"""
+LABORATORIO_FAIXA_DIVIDIDA = """<section id="laboratorio-faixa-dividida" class="laboratorio-faixa-dividida">
+  <h2>Exemplo 1: dois aquecedores</h2>
+  <p>Um ambiente é aquecido por água quente, o recurso barato e usado primeiro, e por um aquecedor elétrico, que entra quando a água não basta. Os dois recursos são identificados a partir dos ensaios e os PIs são sintonizados por IMC com λ = 12 min. Três arranjos recebem a mesma referência: 17 °C, 33 °C a partir de 10 min e 25 °C a partir de 200 min. Em 120 min a temperatura externa cai 3 °C, e a medição tem ruído. A página projeta os divisores e os PIs e simula a mesma malha do notebook deste assunto.</p>
+  <ul class="laboratorio-legenda">
+    <li><strong>Vermelho tracejado</strong>: a referência de temperatura.</li>
+    <li><strong>Lime</strong>: só água quente; <strong>azul</strong>: divisão pelos ganhos; <strong>preto</strong>: divisão pelos controladores.</li>
+    <li><strong>Linhas pontilhadas no comando</strong>: a divisão entre água e aquecedor de cada arranjo.</li>
+  </ul>
+  <div data-laboratorio-faixa-dividida></div>
+  <noscript><p>Ative JavaScript para ver os painéis do Exemplo 1.</p></noscript>
+</section>"""
+SCRIPT_FAIXA_DIVIDIDA = """<script type="module">
+  import {montarFaixaDividida} from "../faixa-dividida.js?v=exemplo1";
+  montarFaixaDividida(document.querySelector("[data-laboratorio-faixa-dividida]"),
+    {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-faixa-dividida"});
+</script>"""
 
 
 CELULAS_DAS_FIGURAS = {
@@ -587,6 +604,12 @@ def roteiro(item, itens):
         chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle de razão">' + chamada
                    + '<a class="assunto-caso-link" href="#laboratorio-razao">Ver Exemplo 1</a></nav>')
         leitor += "\n" + SCRIPT_RAZAO
+    if slug == FAIXA_DIVIDIDA:
+        indice_slides = next(i for i, (ancora, _, _) in enumerate(secoes) if ancora == "slides")
+        secoes.insert(indice_slides, ("laboratorio-faixa-dividida", "Exemplo 1", LABORATORIO_FAIXA_DIVIDIDA))
+        chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle por faixa dividida">' + chamada
+                   + '<a class="assunto-caso-link" href="#laboratorio-faixa-dividida">Ver Exemplo 1</a></nav>')
+        leitor += "\n" + SCRIPT_FAIXA_DIVIDIDA
     if slug != "cascata":
         pratica_local = '<a href="../guia-zip.html">Usar a toolbox local</a>' if ensaio else ""
         chamada += f'<div class="assunto-acoes-leitura">{pratica_local}<a href="../notebooks.html#notebook-{slug}">Ver notebook</a></div>'
@@ -618,6 +641,8 @@ def roteiro(item, itens):
     estilo = f'  <link rel="stylesheet" href="../assuntos.css?v={versao_css}">\n'
     if slug == RAZAO:
         estilo += '  <link rel="stylesheet" href="../razao.css?v=exemplo1">\n'
+    if slug == FAIXA_DIVIDIDA:
+        estilo += '  <link rel="stylesheet" href="../faixa-dividida.css?v=exemplo1">\n'
     return pagina(item["titulo"], "../", conteudo, "assuntos", leitor, estilo)
 
 
@@ -1094,7 +1119,8 @@ def main():
     copyfile(RAIZ/"toolbox-controle/site/diagramas.js", DOCS/"maker-core.js")
     for nome in ("maker-matematica.js", "maker-matematica.LICENSE.txt",
                  "antecipacao.js", "antecipacao-dados.js", "antecipacao.css",
-                 "razao.js", "razao-dados.js", "razao.css"):
+                 "razao.js", "razao-dados.js", "razao.css",
+                 "faixa-dividida.js", "faixa-dividida-dados.js", "faixa-dividida.css"):
         copyfile(RAIZ/"toolbox-controle/site"/nome, DOCS/nome)
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
     for item in itens:
