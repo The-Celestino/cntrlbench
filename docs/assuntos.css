@@ -383,4 +383,13 @@
   main img {max-height:105mm;object-fit:contain}
   .assunto-figura {max-width:125mm}
   .planta-tabela {overflow:visible}
+  .pagina-assunto :is(.rz-bancada,.fd-bancada,.rz-controles,.fd-controles,.rz-resultados,.fd-resultados) {display:block}
+  .pagina-assunto :is(.rz-controles,.fd-controles) {margin-block:.6rem;break-inside:avoid}
+  .pagina-assunto :is(.rz-parametros,.fd-parametros) {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1rem}
+  .pagina-assunto :is(.rz-controles,.fd-controles) :is(input,fieldset,select,label[for="fd-comparar"],label[for="rz-sequencia"],h4,dl),
+  .pagina-assunto :is(.rz-abas,.fd-abas,.rz-experimente,.fd-experimente,.rz-leitura,.fd-leitura) {display:none}
+  .pagina-assunto :is(.rz-grafico,.fd-grafico) svg {max-height:135mm}
+  .pagina-assunto :is(.rz-tabela,.fd-tabela) {overflow:visible;margin-block:.6rem}
+  .pagina-assunto :is(.rz-tabela,.fd-tabela) :is(th,td) {padding:.35rem;white-space:normal;min-width:0}
+  .pagina-assunto :is(.rz-tabela,.fd-tabela) th:first-child {position:static}
 }

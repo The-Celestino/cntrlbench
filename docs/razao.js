@@ -23,8 +23,8 @@ const COR = {referencia: "#ff0000", estrategia: "#0000ff", combustivel: "#ff0000
 
 export const PAINEIS = {
   razao: {rotulo: "Razão ar/combustível", eixo: "Ar / combustível",
-    pergunta: "Em que instantes a razão ar/combustível cai abaixo de R? A faixa cinza marca os intervalos que ultrapassam a tolerância de déficit de ar do ensaio.",
-    legenda: [["faixa", COR.falta, "Falta de ar"], ["tracejado", COR.referencia, "Razão-alvo R"], ["linha", COR.estrategia, "Estratégia"]]},
+    pergunta: "A faixa cinza indica valores abaixo da razão-alvo R. A métrica de tempo com déficit conta apenas os instantes em que o desvio ultrapassa a tolerância do ensaio.",
+    legenda: [["faixa", COR.falta, "Razão abaixo de R"], ["tracejado", COR.referencia, "Razão-alvo R"], ["linha", COR.estrategia, "Estratégia"]]},
   combustivel: {rotulo: "Combustível", eixo: "Gás (mil Nm³/h)",
     pergunta: "O forno recebeu o gás que o controle de temperatura pediu, e com que rapidez? A área entre D e a curva azul é o IAE. A faixa cinza marca os instantes com falta de ar.",
     legenda: [["faixa", COR.falta, "Falta de ar"], ["tracejado", COR.referencia, "Demanda D"], ["linha", COR.estrategia, "F_c"]]},
@@ -431,9 +431,9 @@ export function montarRazao(pai, {endereco_estudo, endereco_toolbox, endereco_no
   const figura = criar("figure", {classe: "rz-figura", id: "rz-figura", role: "tabpanel"},
     pergunta, legenda, criar("div", {classe: "rz-tela"}, grafico, leitura), nota);
 
-  const tabela = criar("table", {}, criar("caption", {texto: "Métricas do ensaio (tabela_metricas do notebook)"}));
-  const colunas = [["IAE_combustivel", "IAE comb.", "vazão·s", 2], ["falta_ar_max", "Falta de ar máx.", "%", 2],
-    ["tempo_falta_ar", "Tempo c/ falta", "s", 1], ["excesso_ar_max", "Excesso de ar máx.", "%", 2],
+  const tabela = criar("table", {}, criar("caption", {texto: "Métricas do ensaio atual"}));
+  const colunas = [["IAE_combustivel", "IAE do gás", "(mil Nm³/h)·s", 2], ["falta_ar_max", "Déficit máximo", "%", 2],
+    ["tempo_falta_ar", "Tempo com déficit", "s", 1], ["excesso_ar_max", "Excesso máximo", "%", 2],
     ["variacao_comandos", "Var. aberturas", "%", 1]];
   tabela.append(criar("thead", {}, criar("tr", {}, criar("th", {scope: "col", texto: "Estratégia"}),
     ...colunas.map(([, t, u]) => criar("th", {scope: "col"}, document.createTextNode(t), criar("small", {texto: u}))))));
@@ -456,11 +456,12 @@ export function montarRazao(pai, {endereco_estudo, endereco_toolbox, endereco_no
 
   const rodape = criar("p", {classe: "rz-origem"});
   rodape.append(document.createTextNode(`Plantas, modelos identificados (gás ${DADOS.identificacao.combustivel.escolhido}, FIT ${casas(DADOS.identificacao.combustivel.fit_validacao, 1)}%; ar ${DADOS.identificacao.ar.escolhido}, FIT ${casas(DADOS.identificacao.ar.fit_validacao, 1)}%) e ruído vêm do notebook (${DADOS.exemplo}). A simulação percorre a mesma malha de executar_exemplo1, com passo de ${casas(DADOS.passo, 1)} s.`));
-  for (const [texto, url] of [["Ler o estudo", endereco_estudo], ["Abrir o notebook", endereco_notebook], ["Abrir na toolbox local", endereco_toolbox]])
+  for (const [texto, url] of [["Ler o estudo", endereco_estudo], ["Abrir o notebook", endereco_notebook], ["Guia da toolbox local", endereco_toolbox]])
     if (url) rodape.append(" ", criar("a", {href: url, texto}));
 
   const principal = criar("div", {classe: "rz-resultados"}, abas, figura,
-    criar("div", {classe: "rz-tabela"}, tabela), resumo, experimente, leituraResultados.no);
+    criar("div", {classe: "rz-tabela", role: "region", tabindex: "0", "aria-label": "Métricas por estratégia"}, tabela),
+    resumo, experimente, leituraResultados.no);
   raiz.append(criar("div", {classe: "rz-bancada"}, lateral, principal), rodape);
   pai.append(raiz);
 
@@ -491,7 +492,7 @@ export function montarRazao(pai, {endereco_estudo, endereco_toolbox, endereco_no
       }))));
     const semFalta = ORDEM.filter(ch => atual.resultados[ch].metricas.tempo_falta_ar === 0).map(nome);
     resumo.textContent = `Sem tempo com falta de ar: ${semFalta.join(", ") || "nenhuma estratégia"}. `
-      + "Destaque = melhor valor de cada coluna. A falta de ar e o excesso são relativos ao ar necessário R·F_c.";
+      + "As células destacadas mostram o menor valor de cada métrica. O déficit e o excesso de ar são calculados em relação ao ar necessário R·F_c.";
     const {pis, u0} = atual;
     projeto.replaceChildren(...[
       ["Modelo do gás", `K ${casas(DADOS.modelos.combustivel.K, 3)} · τ ${casas(DADOS.modelos.combustivel.tau, 2)} s · θ ${casas(DADOS.modelos.combustivel.theta, 2)} s`],
@@ -516,7 +517,7 @@ export function montarRazao(pai, {endereco_estudo, endereco_toolbox, endereco_no
     pergunta.textContent = info.pergunta;
     nota.textContent = `A demanda de gás sobe de 10 para ${casas(atual.parametros.demanda_final, 0)} mil Nm³/h em 20 s e volta a 10 em 110 s (linhas pontilhadas). `
       + (estado.painel === "sequencia" ? "Escolha a estratégia na coluna ao lado. " : "Mesma escala em todos os quadros. ")
-      + "Passe o cursor sobre o gráfico para ler os valores.";
+      + "Toque no gráfico ou passe o cursor sobre ele para ler os valores.";
     legenda.replaceChildren(...info.legenda.map(([tipo, cor, texto]) =>
       criar("span", {}, amostra(tipo, cor), document.createTextNode(texto))));
     desenho = desenhar(grafico, atual, estado.painel, quadros());
@@ -556,8 +557,9 @@ export function montarRazao(pai, {endereco_estudo, endereco_toolbox, endereco_no
     redesenhar();
   });
   observador.observe(grafico);
+  grafico.addEventListener("pointerdown", ler);
   grafico.addEventListener("pointermove", ler);
-  grafico.addEventListener("pointerleave", soltar);
+  grafico.addEventListener("pointerleave", evento => { if (evento.pointerType !== "touch") soltar(); });
   for (const campo of Object.values(campos)) campo.entrada.addEventListener("input", atualizar);
   restaurar.addEventListener("click", () => {
     for (const [id, campo] of Object.entries(campos)) { campo.entrada.value = PADRAO[id]; campo.escrever(); }

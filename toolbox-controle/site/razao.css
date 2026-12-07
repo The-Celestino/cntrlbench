@@ -98,7 +98,7 @@
 .rz-tabela caption { padding: .7rem .85rem .2rem; text-align: left; color: var(--rz-azul); font-weight: 700; }
 .rz-tabela :is(th, td) { padding: .5rem .7rem; text-align: right; border-bottom: 1px solid #e1e9f0; white-space: nowrap; }
 .rz-tabela thead th { white-space: normal; line-height: 1.25; min-width: 4.6rem; }
-.rz-tabela th:first-child { text-align: left; }
+.rz-tabela th:first-child { position: sticky; inset-inline-start: 0; text-align: left; max-width: 9.5rem; white-space: normal; }
 .rz-tabela thead th { color: var(--rz-azul); background: var(--rz-lavagem); font-weight: 650; vertical-align: bottom; }
 .rz-tabela thead small { display: block; color: var(--rz-suave); font-weight: 500; font-size: .74rem; }
 .rz-tabela tbody th { font-weight: 600; background: #fff; color: var(--rz-texto); }

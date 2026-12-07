@@ -504,7 +504,7 @@ export function montarFaixaDividida(pai, {endereco_estudo, endereco_toolbox, end
 
   const tabela = criar("table", {}, criar("caption", {texto: "Métricas do ensaio atual"}));
   const colunas = [["IAE", "IAE", "°C·min", 1, true], ["erro_final", "Erro final", "°C", 3, true],
-    ["variacao_comando", "Var. comando", "%", 0, true], ["trocas", "Trocas de faixa", "passagens", 0, true],
+    ["variacao_comando", "Variação do comando", "%", 0, true], ["trocas", "Trocas de faixa", "passagens", 0, true],
     ...RECURSOS.map(n => [`uso_${n}`, `Uso ${nomeRecurso(n).toLowerCase()}`, "abertura·min", 1, false])];
   tabela.append(criar("thead", {}, criar("tr", {}, criar("th", {scope: "col", texto: "Arranjo"}),
     ...colunas.map(([, t, u]) => criar("th", {scope: "col"}, document.createTextNode(t), criar("small", {texto: u}))))));
@@ -528,11 +528,12 @@ export function montarFaixaDividida(pai, {endereco_estudo, endereco_toolbox, end
   const rodape = criar("p", {classe: "fd-origem"});
   const id = DADOS.identificacao;
   rodape.append(document.createTextNode(`Plantas, modelos identificados (água ${id.agua.escolhido}, FIT ${casas(id.agua.fit_validacao, 1)}%; aquecedor ${id.eletrico.escolhido}, FIT ${casas(id.eletrico.fit_validacao, 1)}%) e ruído vêm do notebook (${DADOS.exemplo}). A página projeta os divisores e os PIs como o notebook (executar_exemplo1) e percorre a mesma malha de simular_faixa_dividida, com passo de ${casas(DADOS.passo, 1)} min.`));
-  for (const [texto, url] of [["Ler o estudo", endereco_estudo], ["Abrir o notebook", endereco_notebook], ["Abrir na toolbox local", endereco_toolbox]])
+  for (const [texto, url] of [["Ler o estudo", endereco_estudo], ["Abrir o notebook", endereco_notebook], ["Guia da toolbox local", endereco_toolbox]])
     if (url) rodape.append(" ", criar("a", {href: url, texto}));
 
   const principal = criar("div", {classe: "fd-resultados"}, abas, figura,
-    criar("div", {classe: "fd-tabela"}, tabela), resumo, experimente, leituraResultados.no);
+    criar("div", {classe: "fd-tabela", role: "region", tabindex: "0", "aria-label": "Métricas por arranjo"}, tabela),
+    resumo, experimente, leituraResultados.no);
   raiz.append(criar("div", {classe: "fd-bancada"}, lateral, principal), rodape);
   pai.append(raiz);
 
@@ -573,8 +574,8 @@ export function montarFaixaDividida(pai, {endereco_estudo, endereco_toolbox, end
         return criar("td", {classe: melhor ? "fd-melhor" : "", texto: casas(v, c)});
       }))));
     resumo.textContent = nomes.length > 1
-      ? "Destaque = melhor valor de cada coluna (no erro final, o menor em módulo). O uso de cada recurso é a integral da abertura no tempo."
-      : "Escolha uma combinação em “Comparar” para ver os arranjos lado a lado. O uso de cada recurso é a integral da abertura no tempo.";
+      ? "As células destacadas mostram o melhor resultado nas métricas de desempenho. Para o erro final, vale o menor valor absoluto. O uso de cada recurso é a integral da abertura no tempo."
+      : "Em “Arranjos nos painéis”, selecione uma combinação para comparar os resultados. O uso de cada recurso é a integral da abertura no tempo.";
     const m = DADOS.modelos, p = sim.parametros;
     const lambda = p.tempo_imc_agua === p.tempo_imc_eletrico ? `${casas(p.tempo_imc_agua, 0)} min nos dois recursos`
       : `água ${casas(p.tempo_imc_agua, 0)} min · aquecedor ${casas(p.tempo_imc_eletrico, 0)} min`;
@@ -627,8 +628,8 @@ export function montarFaixaDividida(pai, {endereco_estudo, endereco_toolbox, end
     legenda.replaceChildren(...itens.map(([tipo, cor, texto]) => criar("span", {}, amostra(tipo, cor), document.createTextNode(texto))));
     const p = sim.parametros, externa = p.variacao_externa;
     nota.textContent = estado.painel === "divisor"
-      ? "Passe o cursor sobre o gráfico para ler as aberturas e a temperatura em regime em cada comando (com o aquecedor real e a abertura máxima atuais)."
-      : `Referência: ${casas(DADOS.referencia.inicial, 0)} → ${casas(p.referencia_alta, 0)} °C em ${casas(T_ALTA, 0)} min e ${casas(p.referencia_final, 0)} °C em ${casas(T_FINAL, 0)} min; ${externa ? `a temperatura externa ${externa < 0 ? "cai" : "sobe"} ${casas(Math.abs(externa), 1)} °C` : "a temperatura externa não muda"} em ${casas(DADOS.perturbacao.inicio, 0)} min (linhas pontilhadas). Passe o cursor sobre o gráfico para ler os valores.`;
+      ? "Toque no gráfico ou passe o cursor sobre ele para ler as aberturas e a temperatura em regime para cada comando."
+      : `Referência: ${casas(DADOS.referencia.inicial, 0)} → ${casas(p.referencia_alta, 0)} °C em ${casas(T_ALTA, 0)} min e ${casas(p.referencia_final, 0)} °C em ${casas(T_FINAL, 0)} min; ${externa ? `a temperatura externa ${externa < 0 ? "cai" : "sobe"} ${casas(Math.abs(externa), 1)} °C` : "a temperatura externa não muda"} em ${casas(DADOS.perturbacao.inicio, 0)} min (linhas pontilhadas). Toque no gráfico ou passe o cursor sobre ele para ler os valores.`;
     const {quadros, eixoX} = quadrosAtuais();
     desenho = desenhar(grafico, quadros, eixoX);
     soltar();
@@ -664,8 +665,9 @@ export function montarFaixaDividida(pai, {endereco_estudo, endereco_toolbox, end
     redesenhar();
   });
   observador.observe(grafico);
+  grafico.addEventListener("pointerdown", ler);
   grafico.addEventListener("pointermove", ler);
-  grafico.addEventListener("pointerleave", soltar);
+  grafico.addEventListener("pointerleave", evento => { if (evento.pointerType !== "touch") soltar(); });
   csv.addEventListener("click", () => {
     const nomes = estado.comparacao;
     const cab = ["tempo (min)", "referência (°C)", ...nomes.flatMap(n => ["y (°C)", "v (%)", ...RECURSOS.map(r => `${nomeRecurso(r)} (%)`)].map(s => `${s} ${n}`))];

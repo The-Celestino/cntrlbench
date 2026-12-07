@@ -92,7 +92,7 @@
 .fd-tabela caption { padding: .7rem .85rem .2rem; text-align: left; color: var(--fd-azul); font-weight: 700; }
 .fd-tabela :is(th, td) { padding: .5rem .7rem; text-align: right; border-bottom: 1px solid #e1e9f0; white-space: nowrap; }
 .fd-tabela thead th { white-space: normal; line-height: 1.25; min-width: 4.6rem; }
-.fd-tabela th:first-child { text-align: left; }
+.fd-tabela th:first-child { position: sticky; inset-inline-start: 0; text-align: left; max-width: 9.5rem; white-space: normal; }
 .fd-tabela thead th { color: var(--fd-azul); background: var(--fd-lavagem); font-weight: 650; vertical-align: bottom; }
 .fd-tabela thead small { display: block; color: var(--fd-suave); font-weight: 500; font-size: .74rem; }
 .fd-tabela tbody th { font-weight: 600; background: #fff; color: var(--fd-texto); }

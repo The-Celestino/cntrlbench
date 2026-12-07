@@ -542,7 +542,7 @@ LABORATORIO_RAZAO = """<section id="laboratorio-razao" class="laboratorio-razao"
   <noscript><p>Ative JavaScript para ver os painéis do Exemplo 1.</p></noscript>
 </section>"""
 SCRIPT_RAZAO = """<script type="module">
-  import {montarRazao} from "../razao.js?v=editorial1";
+  import {montarRazao} from "../razao.js?v=resultados2";
   montarRazao(document.querySelector("[data-laboratorio-razao]"),
     {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-razao"});
 </script>"""
@@ -560,7 +560,7 @@ LABORATORIO_FAIXA_DIVIDIDA = """<section id="laboratorio-faixa-dividida" class="
   <noscript><p>Ative JavaScript para ver os painéis do Exemplo 1.</p></noscript>
 </section>"""
 SCRIPT_FAIXA_DIVIDIDA = """<script type="module">
-  import {montarFaixaDividida} from "../faixa-dividida.js?v=editorial1";
+  import {montarFaixaDividida} from "../faixa-dividida.js?v=resultados2";
   montarFaixaDividida(document.querySelector("[data-laboratorio-faixa-dividida]"),
     {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-faixa-dividida"});
 </script>"""
@@ -677,7 +677,7 @@ def roteiro(item, itens):
                    + '<a class="assunto-caso-link" href="#laboratorio-faixa-dividida">Ver Exemplo 1</a></nav>')
         leitor += "\n" + SCRIPT_FAIXA_DIVIDIDA
     if slug != "cascata":
-        versao_css = "editorial1"
+        versao_css = "impressao2" if slug in {RAZAO, FAIXA_DIVIDIDA} else "editorial1"
         pratica_local = '<a href="../guia-zip.html">Usar a toolbox local</a>' if ensaio else ""
         chamada += f'<div class="assunto-acoes-leitura">{pratica_local}<a href="../notebooks.html#notebook-{slug}">Ver notebook</a></div>'
     atalhos = "".join(f'<a href="#{ancora}">{escape(rotulo)}</a>' for ancora, rotulo, _ in secoes)
@@ -707,9 +707,9 @@ def roteiro(item, itens):
     </div>"""
     estilo = f'  <link rel="stylesheet" href="../assuntos.css?v={versao_css}">\n'
     if slug == RAZAO:
-        estilo += '  <link rel="stylesheet" href="../razao.css?v=editorial1">\n'
+        estilo += '  <link rel="stylesheet" href="../razao.css?v=resultados2">\n'
     if slug == FAIXA_DIVIDIDA:
-        estilo += '  <link rel="stylesheet" href="../faixa-dividida.css?v=editorial1">\n'
+        estilo += '  <link rel="stylesheet" href="../faixa-dividida.css?v=resultados2">\n'
     return pagina(item["titulo"], "../", conteudo, "assuntos", leitor, estilo)
 
 
