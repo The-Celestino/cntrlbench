@@ -446,7 +446,7 @@ function campoDeslizante(id, f) {
 }
 
 export function montarFaixaDividida(pai, {endereco_estudo, endereco_toolbox, endereco_notebook} = {}) {
-  const raiz = criar("section", {classe: "fd-lab", "aria-label": "Controle split-range, Exemplo 1"});
+  const raiz = criar("section", {classe: "fd-lab", "aria-label": "Controle por faixa dividida, Exemplo 1"});
   const estado = {painel: "todos", comparacao: DADOS.comparacao_inicial};
   const padrao = simular();      // Exemplo 1 com os valores iniciais: base da leitura dos resultados
   let sim = padrao;

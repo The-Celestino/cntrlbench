@@ -16,7 +16,7 @@ const atalhos = document.querySelector("#atalhos");
 const telaEstreita = matchMedia("(max-width:720px)");
 const site = "https://the-celestino.github.io/cntrlbench/";
 const assuntos = {
-  cascata:"cascata", limite_cruzado:"razao", controle_razao:"razao", faixa_dividida:"faixa-dividida", controle_faixa:"faixa-dividida", feedforward:"feedforward",
+  cascata:"cascata", limite_cruzado:"razao", controle_razao:"razao", faixa_dividida:"faixa-dividida", feedforward:"feedforward",
   smith:"tempo-morto", seletivo:"override", inferencial:"inferencial", adaptativo:"adaptativo", tanque_conico:"adaptativo",
   polos:"alocacao-polos", observador:"observadores", lqr:"lqr", lqi:"servomecanismo",
   mpc:"mpc-visao-geral", robustez:"multivariavel",
@@ -789,7 +789,7 @@ function navegar() {
   desmontar();
   desmontar=()=>{};
   const pedido=location.hash.slice(1);
-  const rota=pedido==="razao" ? "limite_cruzado" : Object.hasOwn(ferramentas,pedido) || pedido==="guia" ? pedido : "inicio";
+  const rota=pedido==="razao" ? "limite_cruzado" : pedido==="controle_faixa" ? "faixa_dividida" : Object.hasOwn(ferramentas,pedido) || pedido==="guia" ? pedido : "inicio";
   area.replaceChildren();
   area.dataset.pagina=rota;
   fecharMenu();
@@ -822,9 +822,6 @@ function navegar() {
     else if(dados.tipo==="razao") desmontar=montarRazao(area,{
       endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/razao.html#laboratorio-razao",
     });
-    else if(dados.tipo==="faixa") desmontar=montarFaixaDividida(area,{
-      endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/faixa-dividida.html#laboratorio-faixa-dividida",
-    });
     else if(dados.tipo==="maker") {
       const oficina=elemento("section");
       area.append(oficina);
@@ -834,6 +831,17 @@ function navegar() {
       desmontar=montarEstudo(area,estudosControle[rota],{
         elemento,link,simular:()=>simulacao(rota,dados,true),
       });
+      if(rota==="faixa_dividida") {
+        // Exemplo 1 do notebook (antes na aba "Controle split-range"), entre o ensaio de referência e a interpretação.
+        const exemplo=elemento("section","","exemplo-faixa-dividida");
+        exemplo.append(elemento("h2","Exemplo 1 do notebook: dois aquecedores","titulo-etapa"));
+        area.insertBefore(exemplo,area.querySelector(".estudo-rodape"));
+        const fecharEstudo=desmontar;
+        const fecharExemplo=montarFaixaDividida(exemplo,{
+          endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/faixa-dividida.html#laboratorio-faixa-dividida",
+        });
+        desmontar=()=>{ fecharExemplo(); if(typeof fecharEstudo==="function") fecharEstudo(); };
+      }
     } else desmontar=simulacao(rota,dados,Object.hasOwn(plantas,rota)||rota==="adaptativo");
     continuarEstudo(rota);
   }

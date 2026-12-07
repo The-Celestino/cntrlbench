@@ -9,7 +9,6 @@ const icones = {
   limite_cruzado: "M4 6h6l5 12h5M4 18h6l5-12h5",
   controle_razao: "M4 8h7M13 16h7M6 20 18 4",
   faixa_dividida: "M3 19h18M4 17l8-12m0 12 7-12",
-  controle_faixa: "M3 12h6l6-6h6M9 12l6 6h6",
   feedforward: "M3 16h18M7 16V5h9v6m-3-3 3 3 3-3",
   smith: "M12 4a8 8 0 1 1-8 8m8-4v4l3 2M3 5v5h5",
   seletivo: "M3 5l10 7-10 7m10-7h8",
