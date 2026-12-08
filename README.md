@@ -29,10 +29,10 @@ Abra o Jupyter a partir da tabela. Para usar o Colab ou baixar apenas um arquivo
 
 | Assunto | Biblioteca | Notebook |
 | --- | --- | --- |
-| Controle em cascata | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/cascata.html) | [Jupyter](docs/downloads/notebooks/cascata.ipynb) |
-| Controle por antecipação | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/feedforward.html) | [Jupyter](docs/downloads/notebooks/feedforward.ipynb) |
-| Razão e limite cruzado | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/razao.html) | [Jupyter](docs/downloads/notebooks/razao.ipynb) |
-| Controle por faixa dividida | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/faixa-dividida.html) | [Jupyter](docs/downloads/notebooks/faixa-dividida.ipynb) |
+| Controle em cascata | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/cascata.html) | [Jupyter](https://colab.research.google.com/drive/1IRIXmfTEHY7pENGPcrriiyMsA-s1QdNV?usp=sharing) |
+| Controle por antecipação | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/feedforward.html) | [Jupyter](https://colab.research.google.com/drive/1OSgaS5oqs5oMoAcEoVdJBusCfVctIN_M?usp=sharing) |
+| Razão e limite cruzado | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/razao.html) | [Jupyter](https://colab.research.google.com/drive/10n0uVTn5Ut-QeZcDL3-xAuHlwpInwKGu?usp=sharing) |
+| Controle por faixa dividida | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/faixa-dividida.html) | [Jupyter](https://colab.research.google.com/drive/1OiVavtv8fsr-0tb0vVfrerqfLr4gXF35?usp=sharing) |
 | Controle seletivo | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/seletivo.html) | [Jupyter](docs/downloads/notebooks/seletivo.ipynb) |
 | Controle por restrições | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/override.html) | [Jupyter](docs/downloads/notebooks/override.ipynb) |
 | Tempo morto e preditor de Smith | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/tempo-morto.html) | [Jupyter](docs/downloads/notebooks/tempo-morto.ipynb) |
