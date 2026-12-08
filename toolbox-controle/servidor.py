@@ -73,6 +73,13 @@ def simular(dados):
            for valor in parametros.values()):
         raise ValueError("Informe números finitos nos campos da simulação.")
     ferramenta = dados["ferramenta"]
+    modo = dados.get("modo", "original")
+    if modo == "comparacao":
+        from mpc.comparacao import simular_comparacao
+
+        return simular_comparacao(ferramenta, parametros)
+    if modo != "original":
+        raise ValueError("Escolha um modo de simulação conhecido.")
     if ferramenta == "mpc":
         from mpc.interface import simular_mpc
 

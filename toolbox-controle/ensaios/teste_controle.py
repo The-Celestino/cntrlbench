@@ -154,7 +154,7 @@ class TesteInferencial(unittest.TestCase):
     @unittest.skipUnless(shutil.which('node'),'Node.js necessário para paridade JS')
     def test_paridade_python_js(self):
         # Compara todas as trajetórias, laudos e indicadores, não apenas IAE.
-        cases=[{},dict(delay=0,drift=6),dict(delay=40,drift=-6,noise_scale=3,lab_noise=.5,slope_scale=.7,plant_rate=.08,limit=1,q=.01,r=4,alpha=.8,ki=.1),dict(adjust=False)]
+        cases=[{},dict(delay=0,drift=6),dict(delay=40,drift=-6,noise_scale=3,lab_noise=.5,slope_scale=.7,plant_rate=.08,limit=1,q=.01,r=4,alpha=.8,ki=.1),dict(adjust=False),dict(noise_scale=0,white_sigma=.6,white_seed=42)]
         modes=['aberta','laboratorio','inferencial','temperatura']
         js=Path(__file__).resolve().parents[1]/'site/inferencial.js'
         src=f"import {{run,performance,metrics,sweep}} from {json.dumps(js.as_uri())}; const cases={json.dumps(cases)}, modes={json.dumps(modes)};console.log(JSON.stringify(cases.map(c=>modes.map(m=>{{const s=run(m,c);return [s,performance(s,c.limit),metrics(s)];}}))));"

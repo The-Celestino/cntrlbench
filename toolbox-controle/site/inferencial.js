@@ -1,7 +1,7 @@
 // Laboratório de controle inferencial a partir do PR #1 de rafaelott.
 const N = 121, SP = 10, sample = 10;
 const clip = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
-export const DEFAULT = {delay:8,drift:2,adjust:true,noise_scale:1,lab_noise:0,slope_scale:1,plant_rate:.15,disturbance:1.8,q:.12,r:.25,alpha:.5,ki:.065,limit:4};
+export const DEFAULT = {delay:8,drift:2,adjust:true,noise_scale:1,lab_noise:0,slope_scale:1,plant_rate:.15,disturbance:1.8,q:.12,r:.25,alpha:.5,ki:.065,limit:4,white_sigma:0,white_seed:96};
 export function correct(t,r,prior=10,p=4) {
   if (![t,r,prior,p].every(Number.isFinite)||r<=0||p<0) throw new RangeError("Temperatura e variâncias inválidas.");
   const s=4*p+r,k=2*p/s,innovation=t-20-2*prior;
@@ -9,12 +9,18 @@ export function correct(t,r,prior=10,p=4) {
 }
 export function run(mode,options={}) {
   const c={...DEFAULT,...options};
-  const ranges={delay:[0,40],drift:[-6,6],noise_scale:[0,5],lab_noise:[0,1],slope_scale:[.7,1.3],plant_rate:[.08,.25],disturbance:[0,4],q:[.001,2],r:[.01,10],alpha:[0,1],ki:[.005,.15],limit:[.5,4]};
-  if(!["aberta","laboratorio","inferencial","temperatura"].includes(mode)||Object.keys(c).some(k=>!(k in DEFAULT))||!Number.isInteger(c.delay)||Object.entries(ranges).some(([k,[lo,hi]])=>!Number.isFinite(c[k])||c[k]<lo||c[k]>hi)) throw new RangeError("Cenário inválido");
+  const ranges={delay:[0,40],drift:[-6,6],noise_scale:[0,5],lab_noise:[0,1],slope_scale:[.7,1.3],plant_rate:[.08,.25],disturbance:[0,4],q:[.001,2],r:[.01,10],alpha:[0,1],ki:[.005,.15],limit:[.5,4],white_sigma:[0,2],white_seed:[0,2**32-1]};
+  if(!["aberta","laboratorio","inferencial","temperatura"].includes(mode)||Object.keys(c).some(k=>!(k in DEFAULT))||![c.delay,c.white_seed].every(Number.isInteger)||Object.entries(ranges).some(([k,[lo,hi]])=>!Number.isFinite(c[k])||c[k]<lo||c[k]>hi)) throw new RangeError("Cenário inválido");
   const data=[],labs=[],queue=new Map();
   let real=SP,prior=SP,p=4,u=0,offset=0,lastLab=SP;
+  let estadoRuido=c.white_seed;
+  const uniforme=()=>{
+    estadoRuido=(Math.imul(1664525,estadoRuido)+1013904223)>>>0;
+    return (estadoRuido+.5)/2**32;
+  };
   for(let t=0;t<N;t++) {
-    const noise=c.noise_scale*(.35*Math.sin(1.7*t)+.18*Math.sin(.63*t));
+    const branco=c.white_sigma*Math.sqrt(-2*Math.log(uniforme()))*Math.cos(2*Math.PI*uniforme());
+    const noise=c.noise_scale*(.35*Math.sin(1.7*t)+.18*Math.sin(.63*t))+branco;
     const temperature=40+2*c.slope_scale*(real-SP)+noise+(t>=60?c.drift:0);
     const current=correct(temperature,c.r,prior,p);
     if(t%sample===0){
@@ -100,7 +106,8 @@ export function montarInferencial(pai) {
   pai.append(painel);
   const el = id => painel.querySelector("#inf-" + id);
   const fields=[
-    ["noise_scale","Escala do ruído térmico",0,5,.1],["lab_noise","Erro do laudo (pp, amplitude)",0,1,.1],
+    ["noise_scale","Escala da variação térmica periódica",0,5,.1],["lab_noise","Erro do laudo (pp, amplitude)",0,1,.1],
+    ["white_sigma","Ruído branco do termômetro, σ (°C)",0,2,.05],["white_seed","Semente do ruído branco",0,2**32-1,1],
     ["slope_scale","Sensibilidade real / nominal",.7,1.3,.05],["plant_rate","Fração da resposta por minuto",.08,.25,.01],
     ["disturbance","Carga (pp)",0,4,.1],["q","Q (pp²)",.001,2,.001],["r","R (°C²)",.01,10,.01],
     ["alpha","Peso da correção por laudo",0,1,.05],["ki","Ganho integral por minuto",.005,.15,.005],["limit","Limite simétrico do comando",.5,4,.1]];
@@ -179,7 +186,7 @@ export function montarInferencial(pai) {
   ["delay","drift","adjust",...fields.map(f=>f[0])].forEach(id=>el(id).addEventListener("input",()=>{
     el("state").textContent="Parâmetros alterados. Clique em Simular cenário para atualizar.";el("results").hidden=true;
   }));
-  const presets={nominal:{},imediato:{delay:0,drift:6},ruido:{noise_scale:3,lab_noise:.5},modelo:{slope_scale:.7,plant_rate:.08},saturacao:{limit:1},sem:{adjust:false}};
+  const presets={nominal:{},imediato:{delay:0,drift:6},ruido:{noise_scale:0,white_sigma:.6,lab_noise:.5},modelo:{slope_scale:.7,plant_rate:.08},saturacao:{limit:1},sem:{adjust:false}};
   el("apply").addEventListener("click",()=>{
     const c={...DEFAULT,...presets[el("preset").value]};
     for(const k of ["delay","drift",...fields.map(f=>f[0])])el(k).value=c[k];
