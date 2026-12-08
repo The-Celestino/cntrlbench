@@ -15,6 +15,7 @@ export const PARAMETROS = {
   queda: {nome: "Queda da alimentação", inicial: .2, minimo: .1, maximo: .4, passo: .05, casas: 2},
   atraso_medida: {nome: "Atraso da medida", unidade: "u.t.", inicial: 0, minimo: 0, maximo: 8, passo: .5, casas: 1},
   fator_ganho: {nome: "Efeito real da alimentação", unidade: "× modelo", inicial: 1, minimo: .7, maximo: 1.3, passo: .1, casas: 1},
+  fator_ruido: {nome: "Ruído branco da medição", unidade: "× nominal", inicial: 1, minimo: 0, maximo: 4, passo: .25, casas: 2},
   tempo_imc: {nome: "IMC λ", unidade: "u.t.", inicial: 4, minimo: 1, maximo: 12, passo: 1, casas: 0},
 };
 export const COMPENSADOR_INICIAL = "Dinâmico (identificado)";
@@ -48,12 +49,13 @@ export function sintonizar(tempoImc) {
 }
 
 export function simular(p) {
+  p = {fator_ruido: 1, ...p};
   conferir(p);
   const dt = DADOS.passo, n = Math.round(DADOS.tempo_final / dt) + 1;
   const tempo = Array.from({length: n}, (_, k) => k * dt);
   const d = tempo.map(t => (t >= INICIO_QUEDA && t < FIM_QUEDA ? -p.queda : 0));
   const atrasoMedida = Math.round(p.atraso_medida / dt);
-  const dm = tempo.map((_, k) => (k >= atrasoMedida ? d[k - atrasoMedida] : 0) + DADOS.ruido_d[k]);
+  const dm = tempo.map((_, k) => (k >= atrasoMedida ? d[k - atrasoMedida] : 0) + p.fator_ruido * DADOS.ruido_d[k]);
   const pi = sintonizar(p.tempo_imc);
   const compensador = DADOS.compensadores[p.compensador];
   const resultados = {};
@@ -277,7 +279,7 @@ export function montarAntecipacao(pai, {endereco_estudo, endereco_toolbox} = {})
   experimente.append(perguntas);
   resultados.append(experimente);
   const rodape = criar("p", {classe: "ff-origem"});
-  rodape.append(document.createTextNode(`Modelos identificados e compensadores calculados pelo notebook de antecipação (canal da válvula: ${DADOS.identificacao.escolhido}, FIT de validação ${formatar(DADOS.identificacao.fit_validacao, 1)}%; canal da alimentação: ${DADOS.identificacao.perturbacao}, FIT ${formatar(DADOS.identificacao.fit_validacao_perturbacao, 1)}%). Ruído de medida com desvio-padrão ${formatar(DADOS.ruido_medida, 3)}.`));
+  rodape.append(document.createTextNode(`Modelos identificados e compensadores calculados pelo notebook de antecipação (canal da válvula: ${DADOS.identificacao.escolhido}, FIT de validação ${formatar(DADOS.identificacao.fit_validacao, 1)}%; canal da alimentação: ${DADOS.identificacao.perturbacao}, FIT ${formatar(DADOS.identificacao.fit_validacao_perturbacao, 1)}%). O campo de ruído escala a mesma sequência branca do notebook, com σ nominal ${formatar(DADOS.ruido_medida, 3)} e semente ${DADOS.semente}.`));
   for (const [texto, url] of [["Ler o estudo", endereco_estudo], ["Abrir na toolbox local", endereco_toolbox]])
     if (url) rodape.append(" ", criar("a", {href: url, texto}));
   painel.append(criar("div", {classe: "ff-bancada"}, controles, resultados), rodape);
@@ -287,7 +289,7 @@ export function montarAntecipacao(pai, {endereco_estudo, endereco_toolbox} = {})
   function parametros() {
     return {queda: campos.queda.entrada.valueAsNumber, atraso_medida: campos.atraso_medida.entrada.valueAsNumber,
       fator_ganho: campos.fator_ganho.entrada.valueAsNumber, compensador: seletor.value,
-      tempo_imc: campos.tempo_imc.entrada.valueAsNumber};
+      tempo_imc: campos.tempo_imc.entrada.valueAsNumber, fator_ruido: campos.fator_ruido.entrada.valueAsNumber};
   }
   function atualizar() {
     try {
@@ -367,7 +369,7 @@ export function montarAntecipacao(pai, {endereco_estudo, endereco_toolbox} = {})
   json.addEventListener("click", () => {
     if (!atual) return;
     const saida = {ensaio: "Antecipação + PI · compressor com reciclo", origem: DADOS.origem,
-      parametros: atual.parametros, ruido_medida: DADOS.ruido_medida, semente: DADOS.semente,
+      parametros: atual.parametros, ruido_medida: DADOS.ruido_medida * atual.parametros.fator_ruido, semente: DADOS.semente,
       pi: atual.pi, compensador: {F0: atual.compensador.F0, Finf: atual.compensador.Finf, atraso: atual.compensador.atraso_ut},
       metricas: Object.fromEntries(CENARIOS.map(n => [n, atual.resultados[n].metricas]))};
     baixar("antecipacao.json", [JSON.stringify(saida, null, 2)], "application/json");

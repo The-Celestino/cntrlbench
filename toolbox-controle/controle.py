@@ -1,6 +1,6 @@
 """Ensaios numéricos didáticos de controle. Unidades e parâmetros aparecem nas saídas."""
 
-from math import sin, sqrt, isfinite
+from math import cos, log, pi, sin, sqrt, isfinite
 
 import numpy as np
 from scipy.linalg import solve_continuous_are
@@ -45,20 +45,33 @@ def _integral_erro(referencia, sinal, tempo, inicio=0):
     return _integral(np.abs(referencia - sinal[selecao]), tempo[selecao])
 
 
-def _processo_tanque(referencia, carga, comparar_cascata, tau_atuador=2):
+def _ruido_medicao(parametros, tempo, canais=1):
+    sigma = _valor(parametros, "ruido", 0, 0, 0.3)
+    semente = _valor(parametros, "semente", 96, 0, 2**32 - 1)
+    if not semente.is_integer():
+        raise ValueError("A semente do ruído branco deve ser um número inteiro.")
+    dimensao = len(tempo) if canais == 1 else (canais, len(tempo))
+    ruido = np.random.default_rng(int(semente)).normal(0, sigma, dimensao)
+    nota = (f" Ruído branco de medição com σ = {sigma:g} e semente {int(semente)}."
+            if sigma else "")
+    return ruido, nota
+
+
+def _processo_tanque(referencia, carga, comparar_cascata, tau_atuador=2, parametros=None):
     """Tanque didático com estágio interno e atualização de primeira ordem."""
     tempo = np.linspace(0, 90, 901)
     passo = tempo[1] - tempo[0]
     atraso_termico = 1 - np.exp(-passo / 8)
     atraso_atuador = 1 - np.exp(-passo / tau_atuador)
     perturbacao = np.where(tempo >= 30, carga, 0.0)
+    ruido, nota_ruido = _ruido_medicao(parametros or {}, tempo)
     dados = []
     for compensar in (False, True):
         temperatura = np.zeros_like(tempo)
         atuacao = np.zeros_like(tempo)
         estado_atuador = integral_externa = integral_interna = 0.0
         for i in range(tempo.size - 1):
-            erro = referencia - temperatura[i]
+            erro = referencia - (temperatura[i] + ruido[i])
             integral_externa += erro * passo
             if comparar_cascata:
                 pedido = 1.0 * erro + 0.13 * integral_externa
@@ -80,14 +93,14 @@ def _processo_tanque(referencia, carga, comparar_cascata, tau_atuador=2):
             temperatura[i + 1] = temperatura[i] + atraso_termico * (alvo_tanque - temperatura[i])
         atuacao[-1] = atuacao[-2]
         dados.append((temperatura, atuacao))
-    return tempo, perturbacao, dados
+    return tempo, perturbacao, dados, ruido, nota_ruido
 
 
 def _tanque(parametros, comparar_cascata):
     referencia = _valor(parametros, "referencia", 1, 0.1, 10)
     carga = _valor(parametros, "perturbacao", 0.5, -5, 5)
     tau = _valor(parametros, "tau_atuador", 2, 0.5, 8) if comparar_cascata else 2
-    tempo, perturbacao, dados = _processo_tanque(referencia, carga, comparar_cascata, tau)
+    tempo, perturbacao, dados, ruido, nota_ruido = _processo_tanque(referencia, carga, comparar_cascata, tau, parametros)
     (saida_base, atuacao_base), (saida, atuacao) = dados
     estrategia = "Cascata" if comparar_cascata else "Feedforward + PI"
     titulo = "Controle em cascata" if comparar_cascata else "Compensação feedforward"
@@ -106,12 +119,14 @@ def _tanque(parametros, comparar_cascata):
             (f"Saída {estrategia}", saida, "u.t."),
             ("Comando PI", atuacao_base, "u.c."),
             (f"Comando {estrategia}", atuacao, "u.c."),
+            *([("Ruído no sensor de temperatura", ruido, "u.t.")] if nota_ruido else []),
         ],
         [
             ("IAE PI após a carga", _integral_erro(referencia, saida_base, tempo, 30), "u.t.·s"),
             (f"IAE {estrategia} após a carga", _integral_erro(referencia, saida, tempo, 30), "u.t.·s"),
         ],
-        explicacao + " u.t. indica unidade de temperatura; u.c., unidade de comando. A faixa do atuador é idealizada.",
+        explicacao + " u.t. indica unidade de temperatura; u.c., unidade de comando. A faixa do atuador é idealizada."
+        + nota_ruido,
     )
 
 
@@ -122,6 +137,7 @@ def _smith(parametros):
     passo = tempo[1] - tempo[0]
     atraso_amostras = round(atraso / passo)
     alpha = 1 - np.exp(-passo / 6)
+    ruido, nota_ruido = _ruido_medicao(parametros, tempo)
     dados = []
     for preditor in (False, True):
         saida = np.zeros_like(tempo)
@@ -129,7 +145,7 @@ def _smith(parametros):
         comando = np.zeros_like(tempo)
         integral = 0.0
         for i in range(tempo.size - 1):
-            realimentacao = saida[i]
+            realimentacao = saida[i] + ruido[i]
             if preditor:
                 modelo_atrasado = modelo[max(0, i - atraso_amostras)]
                 realimentacao += modelo[i] - modelo_atrasado
@@ -146,13 +162,16 @@ def _smith(parametros):
             ("Referência", np.full_like(tempo, referencia), "u."),
             ("PI convencional", dados[0], "u."),
             ("PI com Smith", dados[1], "u."),
+            *([("Ruído no sensor da saída", ruido, "u.")] if nota_ruido else []),
         ],
         [
             ("IAE PI", _integral_erro(referencia, dados[0], tempo), "u.·s"),
             ("IAE Smith", _integral_erro(referencia, dados[1], tempo), "u.·s"),
             ("Atraso simulado", atraso_amostras * passo, "s"),
         ],
-        "O preditor realimenta a saída calculada para um modelo sem atraso, corrigida pela diferença entre a planta e o modelo atrasado. Os dois casos usam o mesmo PI, sintonizado para o modelo sem atraso. O ensaio supõe modelo nominal exato.",
+        "O preditor estima a saída sem atraso e a corrige com a diferença entre a saída medida e o modelo atrasado. "
+        "Os dois casos usam o mesmo PI, sintonizado para o modelo sem atraso. O ensaio supõe modelo nominal exato."
+        + nota_ruido,
     )
 
 
@@ -335,9 +354,10 @@ def _faixa_dividida(parametros):
     alvo = np.where((tempo >= 10) & (tempo < 45), referencia, -referencia / 2)
     y = np.zeros_like(tempo)
     calor, frio = np.zeros_like(tempo), np.zeros_like(tempo)
+    ruido, nota_ruido = _ruido_medicao(parametros, tempo)
     integral = 0.0
     for i in range(tempo.size):
-        erro = alvo[i] - y[i]
+        erro = alvo[i] - (y[i] + ruido[i])
         calculado = 0.6 * erro + 0.2 * integral
         comando = np.clip(calculado, -1, 1)
         # Integra se há margem ou se o erro ajuda o comando a sair da saturação.
@@ -349,10 +369,12 @@ def _faixa_dividida(parametros):
     return _resultado(
         "Controle de faixa dividida", "Divida o comando de um PI entre aquecimento e resfriamento.", tempo,
         [("Referência", alvo, "u.t."), ("Temperatura", y, "u.t."),
-         ("Válvula de aquecimento", calor, "fração"), ("Válvula de resfriamento", frio, "fração")],
+         ("Válvula de aquecimento", calor, "fração"), ("Válvula de resfriamento", frio, "fração"),
+         *([("Ruído no sensor de temperatura", ruido, "u.t.")] if nota_ruido else [])],
         [("IAE", _integral(np.abs(alvo - y), tempo), "u.t.·s"),
          ("Tempo com atuador saturado", _integral((np.maximum(calor, frio) >= 1).astype(float), tempo), "s")],
-        "A parcela positiva abre o aquecimento e a negativa abre o resfriamento. Na saturação, a integral só é atualizada se o erro ajudar o comando a voltar à faixa útil.",
+        "A parcela positiva abre o aquecimento e a negativa abre o resfriamento. Na saturação, a integral só é "
+        "atualizada se o erro ajudar o comando a voltar à faixa útil." + nota_ruido,
     )
 
 
@@ -363,6 +385,7 @@ def _limite_cruzado(parametros):
     tempo = np.linspace(0, 95, 951)
     demanda = np.select([tempo < 15, tempo < 50], [1.0, 1 + degrau / 100], default=0.75)
     alfa_ar, alfa_combustivel = -np.expm1(-0.1 / np.array([tau_ar, 1.2]))
+    (ruido_ar, ruido_combustivel), nota_ruido = _ruido_medicao(parametros, tempo, canais=2)
 
     def calcular(limitar):
         ar = np.ones_like(tempo)
@@ -370,8 +393,8 @@ def _limite_cruzado(parametros):
         for k, alvo in enumerate(demanda[:-1]):
             # Ar representado como vazão disponível dividida pela razão mínima.
             # Ao subir a carga, aguarde a medição de ar antes de liberar combustível.
-            referencia_ar = max(alvo, combustivel[k]) if limitar else alvo
-            referencia_combustivel = min(alvo, ar[k]) if limitar else alvo
+            referencia_ar = max(alvo, combustivel[k] + ruido_combustivel[k]) if limitar else alvo
+            referencia_combustivel = max(0, min(alvo, ar[k] + ruido_ar[k])) if limitar else alvo
             ar[k + 1] = ar[k] + alfa_ar * (referencia_ar - ar[k])
             combustivel[k + 1] = combustivel[k] + alfa_combustivel * (referencia_combustivel - combustivel[k])
         return ar - combustivel, combustivel
@@ -386,10 +409,13 @@ def _limite_cruzado(parametros):
          ("Margem com limite", margem_limitada, "vazão normalizada"),
          ("Demanda", demanda, "vazão normalizada"),
          ("Combustível sem limite", combustivel_livre, "vazão normalizada"),
-         ("Combustível com limite", combustivel_limitado, "vazão normalizada")],
+         ("Combustível com limite", combustivel_limitado, "vazão normalizada"),
+         *([("Ruído da medição de ar", ruido_ar, "vazão normalizada"),
+            ("Ruído da medição de combustível", ruido_combustivel, "vazão normalizada")] if nota_ruido else [])],
         [("Déficit integrado sem limite", _integral(np.maximum(-margem_livre, 0), tempo), "vazão norm.·s"),
          ("Déficit integrado com limite", _integral(np.maximum(-margem_limitada, 0), tempo), "vazão norm.·s")],
-        "A margem é expressa na mesma base do combustível. Leia a margem junto com o atraso no atendimento da demanda.",
+        "A margem real é expressa na mesma base do combustível. Leia a margem junto com o atraso no atendimento "
+        "da demanda." + nota_ruido,
     )
 
 
@@ -402,9 +428,10 @@ def _seletivo(parametros):
     protegido = np.zeros_like(tempo)
     sem_selecao = np.zeros_like(tempo)
     comando = np.zeros_like(tempo)
+    ruido, nota_ruido = _ruido_medicao(parametros, tempo)
     for i in range(tempo.size):
         # A variável limitada segue dz/dt = (-z + u + carga) / 4.
-        teto = limite - carga[i] + 1.5 * (limite - protegido[i])
+        teto = limite - carga[i] + 1.5 * (limite - protegido[i] - ruido[i])
         comando[i] = np.clip(min(pedido[i], teto), 0, 1.5)
         if i < tempo.size - 1:
             protegido[i + 1] = protegido[i] + passo * (-protegido[i] + comando[i] + carga[i]) / 4
@@ -412,12 +439,14 @@ def _seletivo(parametros):
     return _resultado(
         "Controle seletivo de limite", "Um seletor de mínimo arbitra entre o pedido e o limitador.", tempo,
         [("Limite", np.full_like(tempo, limite), "u."), ("Com seleção", protegido, "u."),
-         ("Sem seleção", sem_selecao, "u."), ("Comando selecionado", comando, "u.c.")],
+         ("Sem seleção", sem_selecao, "u."), ("Comando selecionado", comando, "u.c."),
+         *([("Ruído da medição de limite", ruido, "u.")] if nota_ruido else [])],
         [
             ("Maior violação sem seleção", max(0, np.max(sem_selecao) - limite), "u."),
             ("Maior violação com seleção", max(0, np.max(protegido) - limite), "u."),
         ],
-        "O pedido exige aumento de atuação. O controlador de limite propõe um teto proporcional à folga, corrigido pela carga medida. O seletor aplica o menor comando.",
+        "O pedido exige aumento de atuação. O controlador de limite propõe um teto proporcional à folga, "
+        "corrigido pela carga medida. O seletor aplica o menor comando." + nota_ruido,
     )
 
 
@@ -455,7 +484,7 @@ def simular(ferramenta: str, parametros: dict) -> dict:
 _INF_N, _INF_SP, _INF_SAMPLE = 121, 10., 10
 _INF_DEFAULT = dict(delay=8, drift=2., adjust=True, noise_scale=1., lab_noise=0.,
                slope_scale=1., plant_rate=.15, disturbance=1.8, q=.12, r=.25,
-               alpha=.5, ki=.065, limit=4.)
+               alpha=.5, ki=.065, limit=4., white_sigma=0., white_seed=96)
 
 
 def inferencial_corrigir(t, r, prior=10., p=4.):
@@ -469,21 +498,35 @@ def inferencial_corrigir(t, r, prior=10., p=4.):
                 p=(1-2*k)**2*p+k*k*r, innovation=nu, s=s)
 
 
+def _inferencial_ruido(sigma, semente):
+    # LCG e Box–Muller com as mesmas operações de 32 bits do ensaio JavaScript.
+    escala = 2**32
+    estado = int(semente)
+    for _ in range(_INF_N):
+        estado = (1664525 * estado + 1013904223) % escala
+        u1 = (estado + .5) / escala
+        estado = (1664525 * estado + 1013904223) % escala
+        u2 = (estado + .5) / escala
+        yield sigma * sqrt(-2 * log(u1)) * cos(2 * pi * u2)
+
+
 def inferencial_simular(mode, **options):
     cfg = {**_INF_DEFAULT, **options}
     if set(cfg) != set(_INF_DEFAULT) or mode not in ('aberta','laboratorio','inferencial','temperatura'):
         raise ValueError('Modo ou parâmetro desconhecido')
     ranges = dict(delay=(0,40), drift=(-6,6), noise_scale=(0,5), lab_noise=(0,1),
                   slope_scale=(.7,1.3), plant_rate=(.08,.25), disturbance=(0,4),
-                  q=(.001,2), r=(.01,10), alpha=(0,1), ki=(.005,.15), limit=(.5,4))
-    if any(not isfinite(cfg[k]) or not lo <= cfg[k] <= hi for k,(lo,hi) in ranges.items()) or int(cfg['delay']) != cfg['delay']:
+                  q=(.001,2), r=(.01,10), alpha=(0,1), ki=(.005,.15), limit=(.5,4),
+                  white_sigma=(0,2), white_seed=(0,2**32-1))
+    if (any(not isfinite(cfg[k]) or not lo <= cfg[k] <= hi for k,(lo,hi) in ranges.items())
+            or any(int(cfg[k]) != cfg[k] for k in ('delay', 'white_seed'))):
         raise ValueError('Parâmetros fora das faixas didáticas')
     delay, drift, adjust = cfg['delay'], cfg['drift'], cfg['adjust']
     data, labs, queue = [], [], {}
     real = prior = last_lab = _INF_SP
     p, u, offset = 4., 0., 0.
-    for t in range(_INF_N):
-        noise = cfg['noise_scale']*(.35*sin(1.7*t)+.18*sin(.63*t))
+    for t, branco in enumerate(_inferencial_ruido(cfg['white_sigma'], cfg['white_seed'])):
+        noise = cfg['noise_scale']*(.35*sin(1.7*t)+.18*sin(.63*t)) + branco
         # Erro de sensibilidade em torno do ponto nominal (10%, 40 °C).
         temp = 40+2*cfg['slope_scale']*(real-_INF_SP)+noise+(drift if t>=60 else 0)
         current = inferencial_corrigir(temp, cfg['r'], prior, p)

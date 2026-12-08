@@ -12,7 +12,6 @@ import os
 from pathlib import Path
 import queue
 import re
-import shutil
 import subprocess
 import sys
 import threading
@@ -57,23 +56,6 @@ def python_de_console() -> str:
         if irmao.exists():
             return str(irmao)
     return str(atual)
-
-
-def criador_de_venv() -> list[str]:
-    """Prefere Python 3.12 ou 3.11 para criar o .venv, como o Abrir-Toolbox.cmd da Toolbox.
-
-    Sem eles, usa o Python que abriu este arquivo (3.11 ou mais novo).
-    """
-    if NO_WINDOWS and shutil.which("py"):
-        for versao in ("3.12", "3.11"):
-            try:
-                teste = subprocess.run(["py", f"-{versao}", "--version"], capture_output=True,
-                                       creationflags=SEM_JANELA, timeout=20)
-            except (OSError, subprocess.TimeoutExpired):
-                continue
-            if teste.returncode == 0:
-                return ["py", f"-{versao}"]
-    return [python_de_console()]
 
 
 def assinatura() -> str:
@@ -152,7 +134,7 @@ def preparar(avisar) -> None:
     with REGISTRO_INSTALACAO.open("w", encoding="utf-8") as registro:
         if not PY.exists():
             avisar("etapa", "Criando o ambiente Python da Toolbox")
-            rodar([*criador_de_venv(), "-m", "venv", str(VENV)], avisar, registro)
+            rodar([python_de_console(), "-m", "venv", str(VENV)], avisar, registro)
         avisar("etapa", "Instalando as dependências (só na primeira vez)")
         comando = [str(PY), "-m", "pip", "install", "--disable-pip-version-check", "--progress-bar", "off"]
         for arquivo in REQUISITOS:

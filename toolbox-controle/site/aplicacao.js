@@ -731,23 +731,43 @@ function simulacao(id,dados,reproduzir=false) {
   const form=elemento("form");
   const campos=elemento("div","","linhas");
   const entradas=new Map();
-  for(const campo of dados.campos){
-    const label=elemento("label",campo.nome,"campo");
-    const entrada=elemento("input");
-    entrada.type="number"; entrada.required=true;
-    entrada.min=campo.minimo; entrada.max=campo.maximo;
-    entrada.step=campo.passo; entrada.value=campo.inicial;
-    entradas.set(campo.id,entrada);
-    label.append(entrada); campos.append(label);
+  let modo = "original";
+  const seletor = dados.comparacao ? elemento("select") : null;
+  function prepararCampos() {
+    campos.replaceChildren();
+    entradas.clear();
+    for(const campo of modo === "comparacao" ? dados.comparacao : dados.campos){
+      const label=elemento("label",campo.nome,"campo");
+      const entrada=elemento("input");
+      entrada.type="number"; entrada.required=true;
+      entrada.min=campo.minimo; entrada.max=campo.maximo;
+      entrada.step=campo.passo; entrada.value=campo.inicial;
+      entradas.set(campo.id,entrada);
+      label.append(entrada); campos.append(label);
+    }
   }
+  prepararCampos();
   const titulo=elemento("h2","Parâmetros do ensaio");
   const acoes=elemento("div","","acoes");
   const executar=botao("Simular","botao");
   executar.type="submit";
   acoes.append(executar);
-  if(dados.link) acoes.append(link(...dados.link,"botao neutro"));
+  const secundario = dados.link ? link(...dados.link,"botao neutro") : null;
+  if (secundario) acoes.append(secundario);
   const mensagem=elemento("p","","status");
   mensagem.setAttribute("role","status");
+  if (seletor) {
+    for (const [valor, texto] of [
+      ["original", "Ensaio original"], ["comparacao", "Tanque aquecido: plantas linear e não linear"],
+    ]) {
+      const opcao = elemento("option", texto);
+      opcao.value = valor;
+      seletor.append(opcao);
+    }
+    const escolha = elemento("label", "Escolher ensaio", "campo");
+    escolha.append(seletor);
+    form.append(escolha);
+  }
   form.append(campos,acoes,mensagem);
   painel.append(titulo,form);
   const saida=elemento("section","","resultado");
@@ -762,17 +782,28 @@ function simulacao(id,dados,reproduzir=false) {
   area.append(bancada);
   let fecharGraficos=()=>{};
   const controle=new AbortController();
+  seletor?.addEventListener("change", () => {
+    modo = seletor.value;
+    prepararCampos();
+    if (secundario) secundario.hidden = modo === "comparacao";
+    fecharGraficos();
+    fecharGraficos = () => {};
+    saida.classList.remove("calculado");
+    saida.replaceChildren(elemento("h2", "Resultados"), elemento("p", "Execute o ensaio para atualizar as curvas.", "subtitulo"));
+    status(mensagem, "");
+  });
 
   form.addEventListener("submit",async evento=>{
     evento.preventDefault();
     if(executar.disabled) return;
     executar.disabled=true;
+    if (seletor) seletor.disabled = true;
     status(mensagem,"Simulando…");
     try{
       const parametros=Object.fromEntries(Array.from(entradas,([id,campo])=>[id,campo.valueAsNumber]));
       const resposta=await enviar("/api/simular",{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({ferramenta:id,parametros}),signal:controle.signal,
+        body:JSON.stringify({ferramenta:id,modo,parametros}),signal:controle.signal,
       });
       if(!painel.isConnected) return;
       fecharGraficos();
@@ -791,7 +822,7 @@ function simulacao(id,dados,reproduzir=false) {
       const json=botao("Baixar ensaio JSON");
       csv.addEventListener("click",()=>exportarCSV(resposta));
       json.addEventListener("click",()=>baixar("ensaio.json",new Blob([
-        JSON.stringify({ferramenta:id,parametros,...resposta},null,2)
+        JSON.stringify({ferramenta:id,modo,parametros,...resposta},null,2)
       ],{type:"application/json"})));
       acoesSaida.append(csv,json);
       saida.append(acoesSaida);
@@ -803,6 +834,7 @@ function simulacao(id,dados,reproduzir=false) {
       if(erro.name!=="AbortError") status(mensagem,erro.message,true);
     } finally {
       executar.disabled=false;
+      if (seletor) seletor.disabled = false;
     }
   });
   return ()=>{controle.abort(); fecharGraficos();};

@@ -4,6 +4,8 @@ Traga um projeto MATLAB para Python, confira o código gerado e use as plantas d
 
 [Baixar para Windows](https://the-celestino.github.io/cntrlbench/downloads/Toolbox-Controle-Avancado.zip) · [Site do CntrlBench](https://the-celestino.github.io/cntrlbench/) · [Notebooks e Colab](https://the-celestino.github.io/cntrlbench/notebooks.html)
 
+**Créditos.** Desenvolvida no componente Engenharia Final por Breno Conceição, Maurício Vicente e Rafael Araújo, sob orientação de Márcio Martins e Fernando Calhau.
+
 ## Por onde começar
 
 | O que você quer fazer | Onde abrir |
@@ -16,7 +18,7 @@ Traga um projeto MATLAB para Python, confira o código gerado e use as plantas d
 
 ### Primeiro projeto na toolbox
 
-1. Instale Python 3.11 ou 3.12, extraia o ZIP inteiro e abra **1 - Abrir CntrlBench.cmd**. Na primeira execução, o iniciador instala as dependências. [Guia de instalação e solução de problemas](https://the-celestino.github.io/cntrlbench/guia-zip.html).
+1. Extraia o ZIP inteiro e abra **1 - Abrir CntrlBench.cmd**. O iniciador reutiliza Python 3.11, 3.12 ou 3.13. Se faltar uma versão compatível no Windows x64, instala o Python incluso para a conta atual. A primeira execução precisa de internet para instalar as dependências. [Guia de instalação e solução de problemas](https://the-celestino.github.io/cntrlbench/guia-zip.html).
 2. Em **Converter MATLAB**, envie o arquivo ou o pacote da planta. Confira os arquivos gerados e abra **Como estas operações foram convertidas** para inspecionar funções de apoio, como o equivalente de **step**.
 3. Clique em **Abrir no Editor Python** para rodar o arquivo e ver a saída e os gráficos. Para conferir equivalência, execute com as mesmas entradas, condições iniciais e instantes de amostragem do MATLAB ou Simulink e compare os resultados.
 4. Para estudar o efeito de uma mudança antes de aplicá-la, use um ensaio em **Controle de processos**, **Modelos e análise** ou **Controle moderno**. Cada ensaio inclui um caminho para o estudo público ou notebook correspondente.

@@ -1,59 +1,84 @@
 @echo off
-setlocal
+setlocal DisableDelayedExpansion
 pushd "%~dp0"
 if errorlevel 1 goto erro_pasta
 if not exist "requirements.txt" goto erro_arquivos
 if not exist "servidor.py" goto erro_arquivos
 
-rem Sem argumentos: abre o launcher sem console e esta janela fecha em seguida.
-rem Modo classico (console + navegador): Abrir-Toolbox.cmd /classico
-rem Com argumentos do servidor, como --porta 8766, tambem usa o modo classico.
 set "ARGS=%*"
-if "%~1"=="" goto launcher
-call set "ARGS=%%ARGS:/classico=%%"
-goto classico
+set "CLASSICO="
+if not "%~1"=="" set "CLASSICO=sim"
+if /i "%~1"=="/classico" call set "ARGS=%%ARGS:/classico=%%"
+set "DADOS=%LOCALAPPDATA%\CntrlBench"
+set "PYTHON_LOCAL=%DADOS%\Python313\python.exe"
+set "POWERSHELL=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
+set "BASE_PY="
 
-:launcher
-if not exist "Abrir-Toolbox.pyw" goto classico
-where pyw >nul 2>&1
-if errorlevel 1 goto tentar_pythonw
-start "" pyw -3 "%~dp0Abrir-Toolbox.pyw"
-popd
-exit /b 0
+if exist ".venv\Scripts\python.exe" (
+    call :aceitar_python "%CD%\.venv\Scripts\python.exe"
+    if not defined BASE_PY goto erro_venv
+    goto abrir
+)
 
-:tentar_pythonw
-where pythonw >nul 2>&1
-if errorlevel 1 goto sem_pythonw
-start "" pythonw "%~dp0Abrir-Toolbox.pyw"
-popd
-exit /b 0
+call :aceitar_python "%PYTHON_LOCAL%"
+if defined BASE_PY goto abrir
 
-:sem_pythonw
-echo Nao encontrei o pythonw. Abrindo a Toolbox no modo classico, no navegador...
-
-:classico
-if exist ".venv\Scripts\python.exe" goto preparar
-
-where py >nul 2>&1
+where.exe py.exe >nul 2>&1
 if not errorlevel 1 (
-    for %%V in (3.12 3.11) do (
-        py -%%V --version >nul 2>&1
-        if not errorlevel 1 (
-            py -%%V -m venv ".venv"
-            if errorlevel 1 goto erro_criar
-            goto preparar
+    for %%V in (3.13 3.12 3.11) do (
+        for /f "usebackq delims=" %%P in (
+            `py -%%V -c "import sys; print(sys.executable)" 2^>nul`
+        ) do (
+            call :aceitar_python "%%P"
+            if defined BASE_PY goto abrir
         )
     )
 )
 
-python -c "import sys; raise SystemExit(sys.version_info[:2] not in ((3, 11), (3, 12)))" >nul 2>&1
-if errorlevel 1 goto erro_python
-python -m venv ".venv"
-if errorlevel 1 goto erro_criar
+for /f "delims=" %%P in ('where.exe python.exe 2^>nul') do (
+    if /i not "%%~dpP"=="%LOCALAPPDATA%\Microsoft\WindowsApps\" (
+        call :aceitar_python "%%P"
+        if defined BASE_PY goto abrir
+    )
+)
 
-:preparar
-".venv\Scripts\python.exe" -c "import sys; raise SystemExit(sys.version_info[:2] not in ((3, 11), (3, 12)))" >nul 2>&1
-if errorlevel 1 goto erro_venv
+:instalar_python
+if /i not "%PROCESSOR_ARCHITECTURE%"=="AMD64" if /i not "%PROCESSOR_ARCHITEW6432%"=="AMD64" goto erro_arquitetura
+if not exist "instalador-python.sha256" goto erro_python
+set "HASH_INSTALADOR="
+set "NOME_INSTALADOR="
+for /f "usebackq tokens=1,2" %%H in ("instalador-python.sha256") do (
+    set "HASH_INSTALADOR=%%H"
+    set "NOME_INSTALADOR=%%I"
+)
+if not defined NOME_INSTALADOR goto erro_python
+set "INSTALADOR=%~dp0..\instaladores\%NOME_INSTALADOR%"
+if not exist "%INSTALADOR%" goto erro_python
+"%POWERSHELL%" -NoProfile -NonInteractive -Command "try { $sha=[Security.Cryptography.SHA256]::Create(); $hash=[BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes($env:INSTALADOR))).Replace('-',''); if ($hash -ne $env:HASH_INSTALADOR) { exit 1 } } catch { exit 1 }"
+if errorlevel 1 goto erro_integridade
+if not exist "%DADOS%\" mkdir "%DADOS%"
+if not exist "%DADOS%\" goto erro_instalacao
+echo Instalando o Python para a conta atual. Aguarde...
+start "" /wait "%INSTALADOR%" /quiet /log "%DADOS%\instalador-python.log" InstallAllUsers=0 TargetDir="%DADOS%\Python313" PrependPath=0 Include_launcher=0 Include_test=0 Include_doc=0 Shortcuts=0
+call :aceitar_python "%PYTHON_LOCAL%"
+if not defined BASE_PY goto erro_instalacao
+
+:abrir
+if defined CLASSICO goto classico
+if not exist "Abrir-Toolbox.pyw" goto classico
+for %%P in ("%BASE_PY%") do set "BASE_PYW=%%~dpPpythonw.exe"
+if not exist "%BASE_PYW%" goto classico
+start "" "%BASE_PYW%" "%~dp0Abrir-Toolbox.pyw"
+if errorlevel 1 goto classico
+popd
+exit /b 0
+
+:classico
+if not exist ".venv\Scripts\python.exe" (
+    echo Criando o ambiente Python do CntrlBench...
+    "%BASE_PY%" -m venv ".venv"
+    if errorlevel 1 goto erro_criar
+)
 ".venv\Scripts\python.exe" -c "from pathlib import Path; from hashlib import sha256; from importlib.util import find_spec; p = Path('.venv/cntrlbench-requirements.sha256'); instalado = p.is_file() and p.read_text(encoding='ascii').strip() == sha256(Path('requirements.txt').read_bytes()).hexdigest(); raise SystemExit(not (instalado and all(find_spec(n) for n in ('numpy', 'scipy', 'control', 'plotly', 'rarfile', 'sympy'))))" >nul 2>&1
 if not errorlevel 1 goto executar
 
@@ -69,25 +94,42 @@ if errorlevel 1 goto erro_servidor
 popd
 exit /b 0
 
+:aceitar_python
+if not exist "%~1" exit /b 1
+"%~1" -I -c "import sys, venv; raise SystemExit(sys.version_info[:2] not in ((3, 11), (3, 12), (3, 13)))" >nul 2>&1
+if errorlevel 1 exit /b 1
+set "BASE_PY=%~1"
+exit /b 0
+
 :erro_arquivos
 echo Extraia todo o ZIP para uma pasta gravavel antes de abrir o inicializador.
 goto falha
 :erro_python
-echo Instale o Python 3.11 ou 3.12 e abra o inicializador novamente.
+echo Nenhum Python compativel encontrado. Extraia o ZIP completo do CntrlBench, que inclui o instalador, ou instale Python 3.11, 3.12 ou 3.13.
+goto falha
+:erro_arquitetura
+echo O instalador incluido e para Windows x64. Instale Python 3.11, 3.12 ou 3.13 compativel com este computador.
+goto falha
+:erro_integridade
+echo O instalador do Python nao passou na verificacao. Obtenha e extraia uma nova copia do ZIP oficial.
+goto falha
+:erro_instalacao
+echo O Python nao foi instalado. Confira o registro em "%DADOS%\instalador-python.log".
 goto falha
 :erro_criar
 echo O ambiente virtual nao pode ser criado. Verifique a instalacao do Python e a permissao de escrita na pasta.
 goto falha
 :erro_venv
-echo O ambiente .venv nao abriu com Python 3.11 ou 3.12. Renomeie essa pasta e execute novamente para recriar o ambiente.
+echo O ambiente .venv nao abriu. Renomeie essa pasta e execute novamente para recriar o ambiente.
 goto falha
 :erro_dependencias
-echo A instalacao das dependencias falhou. Verifique a conexao e os detalhes acima.
+echo A instalacao das dependencias falhou. Confira a conexao e os detalhes acima.
 goto falha
 :erro_servidor
 echo O servidor nao iniciou. Se a porta estiver ocupada, use Abrir-Toolbox.cmd --porta 8766.
 :falha
 popd
 :erro_pasta
+if not "%~1"=="" exit /b 1
 pause
 exit /b 1

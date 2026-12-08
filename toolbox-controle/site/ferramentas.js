@@ -9,6 +9,24 @@ export const grupos = [
 const numero = (id, nome, inicial, minimo, maximo, passo = "any") =>
   ({id, nome, inicial, minimo, maximo, passo});
 
+const ruidoBranco = unidade => [
+  numero("ruido", `Ruído branco da medição, σ (${unidade})`, 0, 0, .3),
+  numero("semente", "Semente do ruído", 96, 0, 4294967295, 1),
+];
+
+const compararTanque = [
+  numero("duracao", "Duração do ensaio (min)", 10, 1, 40),
+  numero("perturbacao_c", "Variação na temperatura de alimentação (°C)", 3, -15, 15),
+  numero("ruido_nivel", "Ruído branco do nível, σ (m)", .005, 0, .2),
+  numero("ruido_temperatura", "Ruído branco da temperatura, σ (°C)", .05, 0, 2),
+  numero("semente", "Semente do ruído", 96, 0, 4294967295, 1),
+];
+
+const degrausTanque = [
+  numero("degrau_nivel", "Degrau de referência de nível (m)", .2, -.8, 1.2),
+  numero("degrau_temperatura", "Degrau de referência de temperatura (°C)", 2, -10, 25),
+];
+
 export const ferramentas = {
   conversor: {nome:"Converter MATLAB", detalhe:"Gere código Python e veja até onde seu projeto pôde ser convertido.", tipo:"arquivo"},
   editor: {nome:"Editor Python", detalhe:"Abra, edite e teste os scripts no Python da toolbox.", tipo:"editor"},
@@ -16,18 +34,18 @@ export const ferramentas = {
   cascata: {nome:"Controle em cascata", detalhe:"Veja o que muda ao medir e corrigir a vazão de aquecimento antes que a temperatura do tanque varie.", campos:[
     numero("referencia","Referência de temperatura (u.t.)",1,.1,10),
     numero("perturbacao","Perturbação no atuador (u.c.)",.5,-5,5),
-    numero("tau_atuador","Constante de tempo do atuador (s)",2,.5,8)]},
+    numero("tau_atuador","Constante de tempo do atuador (s)",2,.5,8), ...ruidoBranco("u.t.")]},
   limite_cruzado: {nome:"Razão e limite cruzado", detalhe:"Calcule a vazão seguidora e veja como os seletores coordenam ar e combustível quando a carga do forno muda.", campos:[
     numero("degrau","Aumento da demanda (%)",30,5,60),
-    numero("tau_ar","Constante de tempo da malha de ar (s)",5,.5,12)]},
+    numero("tau_ar","Constante de tempo da malha de ar (s)",5,.5,12), ...ruidoBranco("vazão normalizada")]},
   controle_razao: {nome:"Controle de razão", detalhe:"Exemplo 1 do notebook: forno de reaquecimento com malhas de gás e de ar. Mude demanda, razão, λ, damper, ruído e limites do ar e compare as quatro estratégias painel a painel.", tipo:"razao"},
   feedforward: {nome:"Controle feedforward", detalhe:"Meça a queda da alimentação do compressor e compare só PI, só antecipação e as duas ações juntas.", tipo:"antecipacao"},
   smith: {nome:"Preditor de Smith", detalhe:"Explore o efeito do tempo morto no seguimento da referência.", campos:[
-    numero("referencia","Referência",1,.1,10), numero("atraso","Tempo morto (s)",5,0,12)]},
+    numero("referencia","Referência",1,.1,10), numero("atraso","Tempo morto (s)",5,0,12), ...ruidoBranco("u.")]},
   faixa_dividida: {nome:"Controle de faixa dividida", detalhe:"Compare aquecimento e resfriamento no primeiro ensaio. No Exemplo 1, ajuste a carga térmica e compare a água quente sozinha com dois critérios de divisão entre os aquecedores.", campos:[
-    numero("referencia","Referência positiva (u.t.)",1,.1,3)]},
+    numero("referencia","Referência positiva (u.t.)",1,.1,3), ...ruidoBranco("u.t.")]},
   seletivo: {nome:"Controle seletivo", detalhe:"Compare o rastreamento com a atuação seletiva que protege um limite.", campos:[
-    numero("limite","Limite de proteção",.8,.2,2)]},
+    numero("limite","Limite de proteção",.8,.2,2), ...ruidoBranco("u.")]},
   inferencial: {nome:"Controle inferencial", detalhe:"Estime a concentração pela temperatura e compare o efeito de laudos atrasados no controle.", tipo:"inferencial"},
   adaptativo: {nome:"Controle adaptativo", detalhe:"Compare o PI fixo e o PI escalonado enquanto o nível atravessa diferentes regiões do tanque cônico.", campos:[
     numero("nivel","Nível inicial (m)",3,3,9), numero("referencia","Referência aos 10 min (m)",9,3,10),
@@ -51,12 +69,15 @@ export const ferramentas = {
     numero("velocidade","Fator de velocidade",1,.25,3)]},
   observador: {nome:"Observador de estados", detalhe:"Veja como o erro inicial de estimação evolui.", campos:[
     numero("erro_inicial","Erro inicial de estimação",1,0,10)]},
-  lqr: {nome:"Controle LQR discreto", detalhe:"Regule nível e temperatura no modelo linear do tanque da disciplina.", campos:[
+  lqr: {nome:"Controle LQR discreto", detalhe:"Regule nível e temperatura no tanque da disciplina e compare as duas plantas.", campos:[
     numero("nivel_inicial","Nível inicial (m)",3,.05,10),
     numero("temperatura_inicial","Temperatura inicial (°C)",30,5,90),
-    numero("duracao","Duração (min)",5,.1,40,.1)]},
-  lqi: {nome:"Controle LQI", detalhe:"Rastreie uma referência no circuito RLC com ação integral.", campos:[
+    numero("duracao","Duração (min)",5,.1,40,.1)], comparacao:[
+    numero("nivel_inicial","Nível inicial (m)",2.5,.5,5),
+    numero("temperatura_inicial","Temperatura inicial (°C)",43,20,70), ...compararTanque]},
+  lqi: {nome:"Controle LQI", detalhe:"Rastreie uma referência no circuito RLC ou compare o efeito da integral no tanque aquecido.", campos:[
     numero("referencia","Referência (V)",10,-25,25), numero("resistencia","Resistência (Ω)",2,.2,8)],
+    comparacao:[...degrausTanque, ...compararTanque],
     link:["Abrir painel RLC com varredura", "/exemplos/rlc.html"]},
   mpc: {nome:"Controle preditivo MPC", detalhe:"Explore o horizonte móvel no tanque aquecido sob limites de atuação.", campos:[
     numero("referencia_c","Temperatura de referência (°C)",59.02,35,65),
@@ -64,7 +85,10 @@ export const ferramentas = {
     numero("horizonte","Horizonte de previsão (passos)",15,2,50,1),
     numero("passos","Duração (passos)",1001,20,1501,1),
     numero("peso_variacao","Peso da variação de comando",1,.001,100),
-    numero("passo_perturbacao","Início da perturbação (passo)",800,0,1500,1)]},
+    numero("passo_perturbacao","Início da perturbação (passo)",800,0,1500,1)], comparacao:[
+    ...degrausTanque, ...compararTanque,
+    numero("horizonte","Horizonte de previsão (passos)",15,2,60,1),
+    numero("peso_variacao","Peso da variação do comando",1,.001,100)]},
   robustez: {nome:"Comparar robustez", detalhe:"Mantenha o controlador fixo e varie parâmetros da planta.", campos:[
     numero("referencia","Referência (V)",10,-25,25),
     numero("resistencia_minima","Resistência mínima (Ω)",1,.2,8),

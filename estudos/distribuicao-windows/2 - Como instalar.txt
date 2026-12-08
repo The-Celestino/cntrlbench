@@ -2,7 +2,12 @@ CntrlBench para Windows
 
 1. Extraia todos os arquivos do ZIP.
 2. Na pasta extraída, abra "1 - Abrir CntrlBench.cmd".
-3. Na primeira abertura, tenha Python 3.11 ou 3.12 e conexão para instalar as dependências.
+3. O iniciador procura Python 3.11, 3.12 ou 3.13. No Windows x64, quando falta
+   uma versão compatível, o instalador incluído prepara o Python para a conta
+   atual. Use conexão com a internet na primeira abertura para baixar as dependências.
+
+Se a instalação do Python falhar, consulte o registro em
+%LOCALAPPDATA%\CntrlBench\instalador-python.log.
 
 O iniciador abre a toolbox em uma janela. Para usar o navegador, execute
 "1 - Abrir CntrlBench.cmd" /classico no terminal da pasta extraída.
