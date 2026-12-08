@@ -46,6 +46,18 @@ button { cursor: pointer; }
 .marca img { display:block; width: min(209px, 49vw); height:auto; }
 .marca-nome { padding-left: .75rem; border-left: 1px solid var(--regua); font: 600 .91rem var(--titulos); }
 .sessao { margin-left: auto; color: var(--suave); font: .81rem/1.3 var(--mono); }
+.creditos-local summary { color: var(--azul-escuro); cursor: pointer; font-size: .85rem; font-weight: 650; }
+.creditos-local p {
+  position: absolute;
+  inset: calc(100% + .25rem) 1rem auto auto;
+  width: min(24rem, calc(100vw - 2rem));
+  padding: .9rem 1rem;
+  border: 1px solid var(--regua);
+  border-radius: .45rem;
+  background: var(--papel);
+  font-size: .85rem;
+}
+@media (max-width: 720px) { .creditos-local { margin-inline-start: auto; } }
 main:focus { outline: none; }
 .abertura { display: grid; grid-template-columns: minmax(0, 1fr) minmax(205px, .62fr); gap: clamp(1.2rem, 5vw, 4.1rem); align-items: end; margin-bottom: clamp(2rem, 5vw, 3.65rem); }
 .abertura h1 { max-width: 15ch; font: 700 clamp(2.25rem, 4.2vw, 3.6rem)/1.08 var(--titulos); letter-spacing: -.025em; margin-bottom: .9rem; }

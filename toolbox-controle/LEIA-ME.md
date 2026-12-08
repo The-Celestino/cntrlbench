@@ -2,12 +2,16 @@
 
 Aplicativo local com interface no navegador. Use **Converter MATLAB** para processar uma fonte ou um pacote da disciplina e receber código Python, relatório de cobertura e dependências. As ferramentas numéricas permitem ajustar parâmetros, interagir com curvas e baixar CSV e JSON dos ensaios.
 
+**Créditos.** Desenvolvida no componente Engenharia Final por Breno Conceição, Maurício Vicente e Rafael Araújo, sob orientação de Márcio Martins e Fernando Calhau.
+
 ## Abrir no Windows
 
 1. Extraia todo o ZIP de distribuição para uma pasta gravável.
-2. Na pasta extraída, abra `1 - Abrir CntrlBench.cmd`. Tenha Python 3.11 ou 3.12 instalado. Na primeira execução, o iniciador precisa de internet para baixar as dependências e preparar o ambiente virtual `.venv`.
+2. Na pasta extraída, abra `1 - Abrir CntrlBench.cmd`. O iniciador reutiliza Python 3.11, 3.12 ou 3.13 quando disponível. No Windows x64, se faltar uma versão compatível, usa o instalador oficial incluído no ZIP e instala para a conta atual, sem alterar o PATH. A primeira execução precisa de internet para baixar as dependências e preparar o ambiente virtual `.venv`.
 3. Para abrir no navegador, execute `"1 - Abrir CntrlBench.cmd" /classico` no Prompt de Comando e use o endereço exibido. Para escolher outra porta, use `--porta 8766`. No modo clássico, pressione Ctrl+C para encerrar.
 4. Para ler RARs, use um leitor compatível. A Toolbox procura o UnRAR do WinRAR na instalação padrão do Windows ou um leitor disponível no PATH. O inventário explica a limitação quando o leitor não estiver disponível.
+
+Os registros de preparo e do launcher ficam em `%LOCALAPPDATA%\CntrlBench`. O pacote inclui o instalador x64 do [Python 3.13.17](https://www.python.org/downloads/release/python-31317/), conferido pelo manifesto SHA-256 do repositório.
 
 Em outro sistema operacional, ou para escolher uma porta diferente:
 
