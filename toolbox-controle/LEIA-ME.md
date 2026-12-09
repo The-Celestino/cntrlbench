@@ -2,7 +2,7 @@
 
 Aplicativo local com interface no navegador. Use **Converter MATLAB** para processar uma fonte ou um pacote da disciplina e receber código Python, relatório de cobertura e dependências. As ferramentas numéricas permitem ajustar parâmetros, interagir com curvas e baixar CSV e JSON dos ensaios.
 
-**Créditos.** Desenvolvida no componente Engenharia Final por Breno Conceição, Maurício Vicente e Rafael Araújo, sob orientação de Márcio Martins e Fernando Calhau.
+**Créditos.** Desenvolvida no componente ENGF96 - Controle Avançado e Multivariável por Breno Conceição, Maurício Vicente e Rafael Araújo, sob orientação de Márcio Martins e Fernando Calhau.
 
 ## Abrir no Windows
 

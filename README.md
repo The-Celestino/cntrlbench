@@ -4,7 +4,7 @@ Traga um projeto MATLAB para Python, confira o código gerado e use as plantas d
 
 [Baixar para Windows](https://the-celestino.github.io/cntrlbench/downloads/Toolbox-Controle-Avancado.zip) · [Site do CntrlBench](https://the-celestino.github.io/cntrlbench/) · [Notebooks e Colab](https://the-celestino.github.io/cntrlbench/notebooks.html)
 
-**Créditos.** Desenvolvida no componente Engenharia Final por Breno Conceição, Maurício Vicente e Rafael Araújo, sob orientação de Márcio Martins e Fernando Calhau.
+**Créditos.** Desenvolvida no componente ENGF96 - Controle Avançado e Multivariável por Breno Conceição, Maurício Vicente e Rafael Araújo, sob orientação de Márcio Martins e Fernando Calhau.
 
 ## Por onde começar
 

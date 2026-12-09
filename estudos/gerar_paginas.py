@@ -26,6 +26,8 @@ ESCOLA = "https://eng.ufba.br/"
 UFBA = "https://www.ufba.br/"
 PROGRAMA = ("Componente ENGF96 no projeto pedagógico da UFBA",
             "https://www.eng.ufba.br/sites/eng.ufba.br/files/p_proj_curso_grad_controle_automacao.pdf#page=66")
+CREDITOS = ("O CntrlBench foi desenvolvido no componente <strong>ENGF96 - Controle Avançado e Multivariável</strong> por Breno Conceição, Maurício Vicente e Rafael Araújo, "
+            "sob orientação de Márcio Martins e Fernando Calhau.")
 LIVRO_MPC = ("Livro de MPC de Rawlings, Mayne e Diehl",
              "https://sites.engineering.ucsb.edu/~jbraw/mpc/")
 
@@ -205,7 +207,8 @@ def pagina(titulo, prefixo, conteudo, atual, scripts="", estilo_extra=""):
     <a href="{prefixo}guia-zip.html">Guia do ZIP</a>
     <a href="{REPO}">GitHub</a>
     <a href="{ESCOLA}">Site da Escola Politécnica</a>
-  </div></footer>
+  </div>
+  <div class="largura rodape rodape-creditos"><p>{CREDITOS}</p></div></footer>
   <dialog class="busca-rapida" aria-labelledby="titulo-busca" data-raiz="{prefixo}">
     <form method="dialog" class="busca-rapida-cabecalho">
       <h2 id="titulo-busca">Buscar no CntrlBench</h2>
