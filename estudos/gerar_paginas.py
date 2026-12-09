@@ -1054,9 +1054,9 @@ def guia_zip():
       <nav class="guia-indice" aria-label="Nesta página"><a href="#instalar">Instalação</a><a href="#converter">Primeira conversão</a><a href="#cobertura">Cobertura</a><a href="#problemas">Solução de problemas</a><a href="#conferencia">Conferência</a></nav>
       <article>
         <section id="instalar"><h2>Instalar e abrir</h2>
-          <ol><li>Instale Python <strong>3.11 ou 3.12</strong>. O Windows precisa conseguir localizar uma dessas versões pelo executável <code>py</code> ou <code>python</code>.</li>
-          <li>Extraia <strong>todo</strong> o ZIP para uma pasta gravável. Na pasta extraída, abra <code>1 - Abrir CntrlBench.cmd</code>.</li>
-          <li>O iniciador abre uma janela própria e prepara <code>.venv</code> e as dependências na primeira execução.</li>
+          <ol><li>Extraia <strong>todo</strong> o ZIP para uma pasta gravável. Na pasta extraída, abra <code>1 - Abrir CntrlBench.cmd</code>.</li>
+          <li>O iniciador reutiliza o Python <strong>3.11, 3.12 ou 3.13</strong> que encontrar no computador. No Windows x64, se não houver uma versão compatível, ele instala para a conta atual o Python 3.13 incluído no ZIP, sem alterar o PATH, depois de conferir o SHA-256 do instalador.</li>
+          <li>O iniciador abre uma janela própria e prepara <code>.venv</code> e as dependências na primeira execução. Essa etapa precisa de internet.</li>
           <li>Para usar o navegador, execute <code>"1 - Abrir CntrlBench.cmd" /classico</code> e acesse o endereço exibido no console. Nesse modo, pressione <kbd>Ctrl</kbd> + <kbd>C</kbd> no console para encerrar.</li></ol>
         </section>
         <section id="converter"><h2>Fazer a primeira conversão</h2>
@@ -1078,6 +1078,7 @@ def guia_zip():
         </section>
         <section id="problemas"><h2>Resolver problemas</h2>
           <dl class="guia-formatos"><div><dt>A interface não abriu</dt><dd>Tente <code>"1 - Abrir CntrlBench.cmd" /classico</code> e abra o endereço exibido no console. Se a porta padrão estiver ocupada, rode <code>"1 - Abrir CntrlBench.cmd" --porta 8766</code> na pasta extraída.</dd></div>
+          <div><dt>O Python não foi instalado</dt><dd>Confira o registro <code>%LOCALAPPDATA%\\CntrlBench\\instalador-python.log</code>. Se o iniciador acusar falha na verificação do instalador, baixe e extraia de novo o ZIP oficial. Em Windows ARM ou 32 bits, instale manualmente o Python 3.11, 3.12 ou 3.13.</dd></div>
           <div><dt>Erro ao preparar o ambiente</dt><dd>Confira a versão do Python, a conexão e a permissão de escrita. Se o lançador informar que o ambiente é incompatível, renomeie a pasta <code>.venv</code> e execute o inicializador novamente.</dd></div>
           <div><dt>Arquivo bloqueado</dt><dd>Veja o caminho, a linha e o motivo no relatório. Quando o relatório indicar função auxiliar ausente, envie também a dependência no mesmo pacote. Se o arquivo exceder um limite, divida o conjunto em lotes menores.</dd></div></dl>
         </section>
@@ -1128,13 +1129,13 @@ def inicio(itens):
       <div class="largura largura-inicio recursos-layout">
         <div>
           <h2 id="titulo-recursos">Instale o CntrlBench</h2>
-          <p>Use o conversor, os ensaios e o Maker no seu computador com Python 3.11 ou 3.12.</p>
+          <p>Use o conversor, os ensaios e o Maker no seu computador. O ZIP inclui o instalador do Python para Windows x64.</p>
           <div class="guia-download-acoes">{baixar} class="botao">Baixar para Windows</a><a href="guia-zip.html">Ler o guia do ZIP</a></div>
           <details class="instalacao-inicio">
             <summary>Como instalar</summary>
-            <ol id="instalacao"><li>Instale o Python 3.11 ou 3.12 e extraia o ZIP do CntrlBench.</li>
-              <li>Abra <code>1 - Abrir CntrlBench.cmd</code>.</li>
-              <li>Aguarde a instalação das dependências e abra a toolbox pelo iniciador.</li></ol>
+            <ol id="instalacao"><li>Extraia todo o ZIP do CntrlBench.</li>
+              <li>Abra <code>1 - Abrir CntrlBench.cmd</code>. Sem Python 3.11, 3.12 ou 3.13, o iniciador instala o Python incluído para a conta atual.</li>
+              <li>Na primeira abertura, aguarde a instalação das dependências, que precisa de internet.</li></ol>
           </details>
         </div>
         <div class="recursos-links" id="materiais">

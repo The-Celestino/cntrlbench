@@ -36,9 +36,9 @@
       <nav class="guia-indice" aria-label="Nesta página"><a href="#instalar">Instalação</a><a href="#converter">Primeira conversão</a><a href="#cobertura">Cobertura</a><a href="#problemas">Solução de problemas</a><a href="#conferencia">Conferência</a></nav>
       <article>
         <section id="instalar"><h2>Instalar e abrir</h2>
-          <ol><li>Instale Python <strong>3.11 ou 3.12</strong>. O Windows precisa conseguir localizar uma dessas versões pelo executável <code>py</code> ou <code>python</code>.</li>
-          <li>Extraia <strong>todo</strong> o ZIP para uma pasta gravável. Na pasta extraída, abra <code>1 - Abrir CntrlBench.cmd</code>.</li>
-          <li>O iniciador abre uma janela própria e prepara <code>.venv</code> e as dependências na primeira execução.</li>
+          <ol><li>Extraia <strong>todo</strong> o ZIP para uma pasta gravável. Na pasta extraída, abra <code>1 - Abrir CntrlBench.cmd</code>.</li>
+          <li>O iniciador reutiliza o Python <strong>3.11, 3.12 ou 3.13</strong> que encontrar no computador. No Windows x64, se não houver uma versão compatível, ele instala para a conta atual o Python 3.13 incluído no ZIP, sem alterar o PATH, depois de conferir o SHA-256 do instalador.</li>
+          <li>O iniciador abre uma janela própria e prepara <code>.venv</code> e as dependências na primeira execução. Essa etapa precisa de internet.</li>
           <li>Para usar o navegador, execute <code>"1 - Abrir CntrlBench.cmd" /classico</code> e acesse o endereço exibido no console. Nesse modo, pressione <kbd>Ctrl</kbd> + <kbd>C</kbd> no console para encerrar.</li></ol>
         </section>
         <section id="converter"><h2>Fazer a primeira conversão</h2>
@@ -60,6 +60,7 @@
         </section>
         <section id="problemas"><h2>Resolver problemas</h2>
           <dl class="guia-formatos"><div><dt>A interface não abriu</dt><dd>Tente <code>"1 - Abrir CntrlBench.cmd" /classico</code> e abra o endereço exibido no console. Se a porta padrão estiver ocupada, rode <code>"1 - Abrir CntrlBench.cmd" --porta 8766</code> na pasta extraída.</dd></div>
+          <div><dt>O Python não foi instalado</dt><dd>Confira o registro <code>%LOCALAPPDATA%\CntrlBench\instalador-python.log</code>. Se o iniciador acusar falha na verificação do instalador, baixe e extraia de novo o ZIP oficial. Em Windows ARM ou 32 bits, instale manualmente o Python 3.11, 3.12 ou 3.13.</dd></div>
           <div><dt>Erro ao preparar o ambiente</dt><dd>Confira a versão do Python, a conexão e a permissão de escrita. Se o lançador informar que o ambiente é incompatível, renomeie a pasta <code>.venv</code> e execute o inicializador novamente.</dd></div>
           <div><dt>Arquivo bloqueado</dt><dd>Veja o caminho, a linha e o motivo no relatório. Quando o relatório indicar função auxiliar ausente, envie também a dependência no mesmo pacote. Se o arquivo exceder um limite, divida o conjunto em lotes menores.</dd></div></dl>
         </section>
