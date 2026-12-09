@@ -226,8 +226,16 @@ def pagina(titulo, prefixo, conteudo, atual, scripts="", estilo_extra=""):
 """
 
 
+ARQUIVOS_PARA_BAIXAR = (".ipynb", ".zip", ".csv", ".json", ".m", ".py")
+
+
 def links(itens):
-    return "".join(f'<li><a href="{escape(url, quote=True)}">{escape(nome)}</a></li>' for nome, url in itens)
+    def atributos(url):
+        # Arquivos do próprio site baixam ao clicar, em vez de abrir em outra aba.
+        local = not url.startswith(("http://", "https://", "#"))
+        return " download" if local and url.split("#")[0].lower().endswith(ARQUIVOS_PARA_BAIXAR) else ""
+    return "".join(f'<li><a href="{escape(url, quote=True)}"{atributos(url)}>{escape(nome)}</a></li>'
+                   for nome, url in itens)
 
 
 def acoes_notebook(slug, prefixo):
