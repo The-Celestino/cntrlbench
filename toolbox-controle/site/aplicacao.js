@@ -9,6 +9,7 @@ import {montarAntecipacao} from "./antecipacao.js";
 import {montarRazao} from "./razao.js";
 import {montarFaixaDividida} from "./faixa-dividida.js";
 import {montarTempoMorto} from "./tempo-morto.js";
+import {montarSeletivo} from "./seletivo.js";
 
 const area = document.querySelector("#conteudo");
 const lateral = document.querySelector("#navegacao");
@@ -18,7 +19,7 @@ const telaEstreita = matchMedia("(max-width:720px)");
 const site = "https://the-celestino.github.io/cntrlbench/";
 const assuntos = {
   cascata:"cascata", limite_cruzado:"razao", controle_razao:"razao", faixa_dividida:"faixa-dividida", feedforward:"feedforward",
-  smith:"tempo-morto", seletivo:"override", inferencial:"inferencial", adaptativo:"adaptativo", tanque_conico:"adaptativo",
+  smith:"tempo-morto", seletivo:"seletivo", inferencial:"inferencial", adaptativo:"adaptativo", tanque_conico:"adaptativo",
   polos:"alocacao-polos", observador:"observadores", lqr:"lqr", lqi:"servomecanismo",
   mpc:"mpc-visao-geral", robustez:"multivariavel",
 };
@@ -932,6 +933,10 @@ function navegar() {
     else if(dados.tipo==="tempo_morto") desmontar=montarTempoMorto(area,{
       endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/tempo-morto.html#laboratorio-tempo-morto",
       endereco_notebook:"https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-tempo-morto",
+    });
+    else if(dados.tipo==="seletivo") desmontar=montarSeletivo(area,{
+      endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/seletivo.html#laboratorio-seletivo",
+      endereco_notebook:"https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-seletivo",
     });
     else if(dados.tipo==="maker") {
       const oficina=elemento("section");

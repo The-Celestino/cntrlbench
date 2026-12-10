@@ -43,8 +43,7 @@ export const ferramentas = {
   smith: {nome:"Preditor de Smith", detalhe:"Malha de temperatura da PD3 (Santa Clara, 2015): compare o PI com e sem preditor e varie planta, modelo, sintonia, filtro, referência, cargas, ruído e limites do aquecedor.", tipo:"tempo_morto"},
   faixa_dividida: {nome:"Controle de faixa dividida", detalhe:"Compare aquecimento e resfriamento no primeiro ensaio. No Exemplo 1, ajuste a carga térmica e compare a água quente sozinha com dois critérios de divisão entre os aquecedores.", campos:[
     numero("referencia","Referência positiva (u.t.)",1,.1,3), ...ruidoBranco("u.t.")]},
-  seletivo: {nome:"Controle seletivo", detalhe:"Compare o rastreamento com a atuação seletiva que protege um limite.", campos:[
-    numero("limite","Limite de proteção",.8,.2,2), ...ruidoBranco("u.")]},
+  seletivo: {nome:"Controle seletivo", detalhe:"Módulo de vazão e nível (Silva e Jesus, 2019): os PI de vazão e de nível disputam a mesma bomba pelo seletor MAX. Varie planta, ponto de operação, sintonia e rastreamento, referências, nível mínimo, ruído e limite do comando.", tipo:"seletivo"},
   inferencial: {nome:"Controle inferencial", detalhe:"Estime a concentração pela temperatura e compare o efeito de laudos atrasados no controle.", tipo:"inferencial"},
   adaptativo: {nome:"Controle adaptativo", detalhe:"Compare o PI fixo e o PI escalonado enquanto o nível atravessa diferentes regiões do tanque cônico.", campos:[
     numero("nivel","Nível inicial (m)",3,3,9), numero("referencia","Referência aos 10 min (m)",9,3,10),

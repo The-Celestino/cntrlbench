@@ -59,6 +59,7 @@ Esta variante inclui $\theta/2$ no tempo integral. Usar segundos nos parâmetros
 2. Reduzir a referência de vazão de 2,5 para 1,8 L/min e observar a queda de nível.
 3. Alterar o nível mínimo; observar quando o PI de nível assume e a vazão se afasta da referência.
 4. Aumentar o ruído e observar as trocas de controlador no trecho destacado.
+5. Repetir os ensaios no [laboratório da biblioteca](https://the-celestino.github.io/cntrlbench/assuntos/seletivo.html#laboratorio-seletivo) ou na ferramenta **Controle seletivo** da toolbox local. Os campos são as entradas de `simular`, e os dados vêm de `estudos/gerar_seletivo.py`.
 
 Quando os objetivos competem, o nível recebe prioridade e a vazão pode deixar de acompanhar sua referência. Atrasos, transientes e capacidade do atuador limitam o atendimento da restrição; a seleção não garante que o nível mínimo seja respeitado a todo instante.
 

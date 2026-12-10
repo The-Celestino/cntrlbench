@@ -22,6 +22,7 @@ ZIP_NOTEBOOKS = "downloads/CntrlBench-Notebooks.zip"
 RAZAO = "razao"
 FAIXA_DIVIDIDA = "faixa-dividida"
 TEMPO_MORTO = "tempo-morto"
+SELETIVO = "seletivo"
 LIMITE_CRUZADO = "limite-cruzado"
 ESCOLA = "https://eng.ufba.br/"
 UFBA = "https://www.ufba.br/"
@@ -126,7 +127,7 @@ ENSAIOS = {
     "cascata": "Na Toolbox, abra Controle em cascata. Aplique a mesma carga à malha simples e à cascata e compare o IAE.",
     "feedforward": "Na Toolbox, abra Controle feedforward. Varie a queda, o atraso da medida, o efeito real, o compensador e λ e compare os três arranjos.",
     "faixa-dividida": "Na Toolbox, abra Controle de faixa dividida e observe quando cada válvula é acionada.",
-    "seletivo": "Para praticar a seleção antes do controlador, compare as três medições do exercício. O ensaio local Controle seletivo aplica seleção entre comandos e é discutido em Override.",
+    "seletivo": "Para praticar a seleção antes do controlador, compare as três medições do exercício. Na Toolbox, abra Controle seletivo: o laboratório repete o notebook, com o seletor MAX entre os comandos de vazão e de nível.",
     "override": "Na Toolbox, abra Controle seletivo. Altere o limite de proteção e compare o rastreamento.",
     "tempo-morto": "Na Toolbox, abra Preditor de Smith. Comece pelo Exemplo 1 e varie o tempo morto da planta, o modelo do preditor e a sintonia.",
     "inferencial": "Na Toolbox, abra Controle inferencial. Varie o atraso do laudo e o desvio do termômetro para medir o efeito sobre a estimativa e a malha.",
@@ -150,6 +151,9 @@ OUTROS_MATERIAIS = {
                        BLOB+"estrategias/04_split_range/assets/divisor.png"),
                       ("Reyes-Lúa et al. · Systematic Design of Split Range Controllers",
                        "https://skoge.folk.ntnu.no/publications/2019/reyes-lua_dycops2019_split_range/DYCOPS19_0024_FI.PDF")],
+    "seletivo": [("Módulo de vazão e nível, Fig. 2 de Silva e Jesus (2019)",
+                  BLOB+"estrategias/05_controle_seletivo/imagens/processo.png"),
+                 ("Código do laboratório em JavaScript", BLOB+"toolbox-controle/site/seletivo.js")],
     "override": [("Módulo de vazão e nível, Fig. 2 de Silva e Jesus (2019)",
                   BLOB+"estrategias/05_controle_seletivo/imagens/processo.png")],
     "otimizacao": [("Convex Optimization, de Boyd e Vandenberghe", "https://web.stanford.edu/~boyd/cvxbook/")],
@@ -595,6 +599,23 @@ SCRIPT_TEMPO_MORTO = """<script type="module">
   montarTempoMorto(document.querySelector("[data-laboratorio-tempo-morto]"),
     {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-tempo-morto"});
 </script>"""
+LABORATORIO_SELETIVO = """<section id="laboratorio-seletivo" class="laboratorio-seletivo">
+  <h2>Laboratório: seletor MAX no módulo de vazão e nível</h2>
+  <p>O estudo de caso acima seleciona medições. O laboratório aplica o seletor a comandos, como no <a href="../notebooks.html#notebook-seletivo">notebook de controle seletivo</a>: no módulo didático de Silva e Jesus (2019), o PI de vazão e o PI de nível disputam a mesma bomba, e o seletor MAX aplica o maior comando. Aumentar o comando eleva a vazão e o nível; por isso, o PI de nível vence quando o nível se aproxima do mínimo.</p>
+  <p>O laboratório repete a função <code>simular</code> do notebook. Cada campo corresponde a uma entrada da simulação: planta, ponto de operação, limite do comando, sintonia e rastreamento de cada PI, referências, nível mínimo, ruído, duração e passo. O ponto de partida é o painel do notebook: a referência de vazão cai de 2,6 para 1,8 L/min aos 400 s, o nível mínimo é 5 cm, o ruído dos instrumentos tem σ de 0,04 cm e 0,01 L/min, e os PI seguem o IMC com os modelos P1D identificados e λ = τeq.</p>
+  <ul class="laboratorio-legenda">
+    <li><strong>Azul</strong>: só o PI de vazão. <strong>Verde-limão tracejado</strong>: seletor MAX.</li>
+    <li><strong>Vermelho</strong>: trechos em que o PI de nível assumiu a bomba. <strong>Pontilhados no comando</strong>: propostas dos PI de vazão (cinza) e de nível (vermelho).</li>
+    <li><strong>Preto pontilhado</strong>: nível mínimo. <strong>Preto tracejado</strong>: referência de vazão. <strong>Cinza tracejado</strong>: limites do comando.</li>
+  </ul>
+  <div data-laboratorio-seletivo></div>
+  <noscript><p>Ative JavaScript para usar o laboratório.</p></noscript>
+</section>"""
+SCRIPT_SELETIVO = """<script type="module">
+  import {montarSeletivo} from "../seletivo.js?v=laboratorio1";
+  montarSeletivo(document.querySelector("[data-laboratorio-seletivo]"),
+    {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-seletivo"});
+</script>"""
 
 
 CELULAS_DAS_FIGURAS = {
@@ -713,6 +734,12 @@ def roteiro(item, itens):
         chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do tempo morto e preditor de Smith">' + chamada
                    + '<a class="assunto-caso-link" href="#laboratorio-tempo-morto">Ver laboratório</a></nav>')
         leitor += "\n" + SCRIPT_TEMPO_MORTO
+    if slug == SELETIVO:
+        indice_slides = next(i for i, (ancora, _, _) in enumerate(secoes) if ancora == "slides")
+        secoes.insert(indice_slides, ("laboratorio-seletivo", "Laboratório", LABORATORIO_SELETIVO))
+        chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle seletivo">' + chamada
+                   + '<a class="assunto-caso-link" href="#laboratorio-seletivo">Ver laboratório</a></nav>')
+        leitor += "\n" + SCRIPT_SELETIVO
     if slug != "cascata":
         versao_css = "impressao2" if slug in {RAZAO, FAIXA_DIVIDIDA} else "editorial1"
         pratica_local = '<a href="../guia-zip.html">Usar a toolbox local</a>' if ensaio else ""
@@ -749,6 +776,8 @@ def roteiro(item, itens):
         estilo += '  <link rel="stylesheet" href="../faixa-dividida.css?v=resultados2">\n'
     if slug == TEMPO_MORTO:
         estilo += '  <link rel="stylesheet" href="../tempo-morto.css?v=laboratorio1">\n'
+    if slug == SELETIVO:
+        estilo += '  <link rel="stylesheet" href="../seletivo.css?v=laboratorio1">\n'
     return pagina(item["titulo"], "../", conteudo, "assuntos", leitor, estilo)
 
 
@@ -1228,7 +1257,8 @@ def main():
                  "antecipacao.js", "antecipacao-dados.js", "antecipacao.css",
                  "razao.js", "razao-dados.js", "razao.css",
                  "faixa-dividida.js", "faixa-dividida-dados.js", "faixa-dividida.css",
-                 "tempo-morto.js", "tempo-morto-dados.js", "tempo-morto.css"):
+                 "tempo-morto.js", "tempo-morto-dados.js", "tempo-morto.css",
+                 "seletivo.js", "seletivo-dados.js", "seletivo.css"):
         copyfile(RAIZ/"toolbox-controle/site"/nome, DOCS/nome)
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
     for item in itens:
