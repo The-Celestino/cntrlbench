@@ -1,27 +1,6 @@
 const biblioteca = "https://the-celestino.github.io/cntrlbench/assuntos/";
 
 export const estudosControle = {
-  cascata: {
-    aplicacao: "Em um tanque aquecido, uma mudança na linha de alimentação pode alterar a vazão de aquecimento antes de afetar a temperatura. A cascata é indicada quando essa vazão pode ser medida e corrigida mais rapidamente que a temperatura.",
-    diagrama: [
-      ["Temperatura desejada", "PI de temperatura", "Referência de vazão", "PI de vazão", "Atuador e tanque"],
-    ],
-    sinais: "A temperatura realimenta o PI externo. A vazão medida realimenta o PI interno. No ensaio, a perturbação entra no atuador aos 30 s.",
-    modelo: "Modelo em desvios, com ganho unitário nas duas etapas, constante térmica de 8 s e constante do atuador ajustável. A temperatura inicial e a vazão inicial valem zero na escala de desvios. O passo é de 0,1 s, sem saturação. A malha de referência usa o mesmo PI externo ligado diretamente ao atuador.",
-    equacao: "τₓ dx/dt = −x + u + d\n8 dy/dt = −y + x\nrₓ = 1,0 eₜ + 0,13 ∫eₜ dt   ·   u = 2,4 eₓ + 1,2 ∫eₓ dt",
-    codigo: [
-      "# O PI externo pede a vazão que corrige o erro de temperatura.",
-      "pedido = erro + 0.13 * integral_externa",
-      "# O PI interno usa a vazão medida e comanda o atuador.",
-      "erro_interno = pedido - estado_atuador",
-      "integral_interna += erro_interno * passo",
-      "comando = 2.4 * erro_interno + 1.2 * integral_interna",
-    ],
-    resultado: "Com referência 1, perturbação 0,5 e constante do atuador de 2 s, o erro absoluto integrado a partir dos 30 s cai de 3,875 para 0,273 u.t.·s.",
-    leitura: "Aumente a constante de tempo do atuador e compare os dois IAE e os picos de comando. A vantagem depende da rapidez da malha interna e do ponto por onde entra a perturbação. A referência usa ganhos fixos para mostrar o efeito de acrescentar a malha interna a esse ajuste.",
-    limites: "O acervo contém tanque_cascata.mdl. O estudo do projeto inclui dinâmica externa de ordem superior e atrasos. O ensaio instalado usa o modelo reduzido acima e foi verificado em Python quanto ao IAE nominal e à resposta a mudanças de parâmetros. Equivalência de trajetória com o Simulink ainda pendente.",
-    pagina: "cascata.html",
-  },
   faixa_dividida: {
     aplicacao: "Um reator com água fria e vapor precisa aquecer ou resfriar conforme a temperatura se afasta da referência. Um PI pode comandar ambas as válvulas usando trechos diferentes de um único sinal.",
     diagrama: [

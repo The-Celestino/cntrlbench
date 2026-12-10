@@ -36,9 +36,9 @@ Depois de converter um projeto, escolha **Abrir no Editor Python**. Você també
 
 ### Ensaios de controle de processos
 
-No menu **Controle de processos**, abra **Controle em cascata** ou **Controle de faixa dividida**. Ajuste os parâmetros e clique em **Simular**. Use **Reproduzir** ou a barra de tempo para percorrer as curvas. O CSV contém os pontos calculados. O JSON também guarda os parâmetros e as métricas.
+No menu **Controle de processos**, abra **Controle de faixa dividida**. Ajuste os parâmetros e clique em **Simular**. Use **Reproduzir** ou a barra de tempo para percorrer as curvas. O CSV contém os pontos calculados. O JSON também guarda os parâmetros e as métricas.
 
-- **Cascata** compara dois arranjos para o mesmo tanque. Mude a perturbação ou a constante de tempo do atuador.
+- **Controle em cascata** abre o laboratório do notebook de cascata: varie os blocos da planta, o modelo de projeto, os controladores, a referência e os distúrbios, e compare a cascata com a malha simples.
 - O ensaio **Controle seletivo** mostra a proteção com um atuador compartilhado (override).
 - **Faixa dividida** mostra a passagem entre aquecimento e resfriamento e o efeito de uma referência que excede a capacidade do atuador.
 

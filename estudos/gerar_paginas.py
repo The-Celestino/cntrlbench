@@ -23,6 +23,7 @@ RAZAO = "razao"
 FAIXA_DIVIDIDA = "faixa-dividida"
 TEMPO_MORTO = "tempo-morto"
 SELETIVO = "seletivo"
+CASCATA = "cascata"
 LIMITE_CRUZADO = "limite-cruzado"
 ESCOLA = "https://eng.ufba.br/"
 UFBA = "https://www.ufba.br/"
@@ -143,6 +144,7 @@ ENSAIOS = {
     "mpc-economico": "Use o ensaio MPC como referência regulatória. Proponha um custo econômico adicional e justifique suas unidades.",
 }
 OUTROS_MATERIAIS = {
+    "cascata": [("Código do laboratório em JavaScript", BLOB+"toolbox-controle/site/cascata.js")],
     "feedforward": [("Compressor e válvula de reciclo, Fig. 2 de Yang et al. (2018)",
                      BLOB+"estrategias/02_antecipacao/assets/processo.png")],
     "razao": [("Forno de reaquecimento, Fig. 2 de Teixeira, Jota e Teixeira (2007)",
@@ -611,6 +613,23 @@ LABORATORIO_SELETIVO = """<section id="laboratorio-seletivo" class="laboratorio-
   <div data-laboratorio-seletivo></div>
   <noscript><p>Ative JavaScript para usar o laboratório.</p></noscript>
 </section>"""
+LABORATORIO_CASCATA = """<section id="laboratorio-cascata" class="laboratorio-cascata">
+  <h2>Laboratório: cascata contra malha simples</h2>
+  <p>O laboratório repete o painel do <a href="../notebooks.html#notebook-cascata">notebook de controle em cascata</a>. A planta é o caso numérico de Franklin, Santos e Araújo (2020): a etapa rápida G<sub>p2</sub> leva o comando P à variável secundária x, e a etapa lenta G<sub>p1</sub>, com resposta inversa, leva x à primária y. O projeto não enxerga a planta: usa os modelos identificados nos ensaios dos dois canais, sintoniza G<sub>c2</sub> e depois G<sub>c1</sub> com a malha secundária fechada e confere se a secundária é mais rápida.</p>
+  <p>Cada campo corresponde a uma entrada do notebook: blocos do diagrama (G<sub>p2</sub>, G<sub>p1</sub>, G<sub>v</sub>, G<sub>m2</sub>, G<sub>m1</sub>, K<sub>m1</sub>, G<sub>d2</sub> e G<sub>d1</sub>), modelo de projeto de cada canal, tipo e λ de cada controlador, filtro da derivada, ordem de Padé, forma e tempo da referência e dos distúrbios, duração, passo e critérios do teste de velocidade. O ponto de partida é o painel do notebook: degrau de 0,1 em Y<sub>sp1</sub> aos 100 s, PI nas duas malhas, λ secundário de 10 s e λ primário de 120 s.</p>
+  <ul class="laboratorio-legenda">
+    <li><strong>Preto</strong>: malha simples. <strong>Azul</strong>: cascata.</li>
+    <li><strong>Vermelho tracejado</strong>: Y<sub>sp1</sub>. <strong>Vermelho pontilhado</strong>: Y<sub>sp2</sub>, a referência que G<sub>c1</sub> calcula para a malha secundária.</li>
+    <li><strong>Vermelho</strong> e <strong>roxo</strong> no painel de distúrbios: D2 e D1.</li>
+  </ul>
+  <div data-laboratorio-cascata></div>
+  <noscript><p>Ative JavaScript para usar o laboratório.</p></noscript>
+</section>"""
+SCRIPT_CASCATA = """<script type="module">
+  import {montarCascata} from "../cascata.js?v=laboratorio1";
+  montarCascata(document.querySelector("[data-laboratorio-cascata]"),
+    {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-cascata"});
+</script>"""
 SCRIPT_SELETIVO = """<script type="module">
   import {montarSeletivo} from "../seletivo.js?v=laboratorio1";
   montarSeletivo(document.querySelector("[data-laboratorio-seletivo]"),
@@ -740,6 +759,12 @@ def roteiro(item, itens):
         chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle seletivo">' + chamada
                    + '<a class="assunto-caso-link" href="#laboratorio-seletivo">Ver laboratório</a></nav>')
         leitor += "\n" + SCRIPT_SELETIVO
+    if slug == CASCATA:
+        indice_slides = next(i for i, (ancora, _, _) in enumerate(secoes) if ancora == "slides")
+        secoes.insert(indice_slides, ("laboratorio-cascata", "Laboratório", LABORATORIO_CASCATA))
+        chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle em cascata">' + chamada
+                   + '<a class="assunto-caso-link" href="#laboratorio-cascata">Ver laboratório</a></nav>')
+        leitor += "\n" + SCRIPT_CASCATA
     if slug != "cascata":
         versao_css = "impressao2" if slug in {RAZAO, FAIXA_DIVIDIDA} else "editorial1"
         pratica_local = '<a href="../guia-zip.html">Usar a toolbox local</a>' if ensaio else ""
@@ -778,6 +803,8 @@ def roteiro(item, itens):
         estilo += '  <link rel="stylesheet" href="../tempo-morto.css?v=laboratorio1">\n'
     if slug == SELETIVO:
         estilo += '  <link rel="stylesheet" href="../seletivo.css?v=laboratorio1">\n'
+    if slug == CASCATA:
+        estilo += '  <link rel="stylesheet" href="../cascata.css?v=laboratorio1">\n'
     return pagina(item["titulo"], "../", conteudo, "assuntos", leitor, estilo)
 
 
@@ -1258,7 +1285,8 @@ def main():
                  "razao.js", "razao-dados.js", "razao.css",
                  "faixa-dividida.js", "faixa-dividida-dados.js", "faixa-dividida.css",
                  "tempo-morto.js", "tempo-morto-dados.js", "tempo-morto.css",
-                 "seletivo.js", "seletivo-dados.js", "seletivo.css"):
+                 "seletivo.js", "seletivo-dados.js", "seletivo.css",
+                 "cascata.js", "cascata-dados.js", "cascata.css"):
         copyfile(RAIZ/"toolbox-controle/site"/nome, DOCS/nome)
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
     for item in itens:

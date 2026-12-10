@@ -10,6 +10,7 @@ import {montarRazao} from "./razao.js";
 import {montarFaixaDividida} from "./faixa-dividida.js";
 import {montarTempoMorto} from "./tempo-morto.js";
 import {montarSeletivo} from "./seletivo.js";
+import {montarCascata} from "./cascata.js";
 
 const area = document.querySelector("#conteudo");
 const lateral = document.querySelector("#navegacao");
@@ -933,6 +934,10 @@ function navegar() {
     else if(dados.tipo==="tempo_morto") desmontar=montarTempoMorto(area,{
       endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/tempo-morto.html#laboratorio-tempo-morto",
       endereco_notebook:"https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-tempo-morto",
+    });
+    else if(dados.tipo==="cascata") desmontar=montarCascata(area,{
+      endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/cascata.html#laboratorio-cascata",
+      endereco_notebook:"https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-cascata",
     });
     else if(dados.tipo==="seletivo") desmontar=montarSeletivo(area,{
       endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/seletivo.html#laboratorio-seletivo",

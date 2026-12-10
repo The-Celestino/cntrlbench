@@ -31,10 +31,7 @@ export const ferramentas = {
   conversor: {nome:"Converter MATLAB", detalhe:"Gere código Python e veja até onde seu projeto pôde ser convertido.", tipo:"arquivo"},
   editor: {nome:"Editor Python", detalhe:"Abra, edite e teste os scripts no Python da toolbox.", tipo:"editor"},
   inventario: {nome:"Inventariar projeto", detalhe:"Localize scripts, modelos Simulink e dependências em arquivos compactados.", tipo:"arquivo"},
-  cascata: {nome:"Controle em cascata", detalhe:"Veja o que muda ao medir e corrigir a vazão de aquecimento antes que a temperatura do tanque varie.", campos:[
-    numero("referencia","Referência de temperatura (u.t.)",1,.1,10),
-    numero("perturbacao","Perturbação no atuador (u.c.)",.5,-5,5),
-    numero("tau_atuador","Constante de tempo do atuador (s)",2,.5,8), ...ruidoBranco("u.t.")]},
+  cascata: {nome:"Controle em cascata", detalhe:"Planta de Franklin, Santos e Araújo (2020) com modelos identificados por ensaio: sintonize as duas malhas por IMC, teste se a secundária é mais rápida e compare a cascata com a malha simples. Varie blocos, modelo de projeto, controladores, referência e distúrbios.", tipo:"cascata"},
   controle_razao: {nome:"Controle de razão", detalhe:"Exemplo 1 do notebook: forno de reaquecimento com malhas de gás e de ar. Mude demanda, razão, λ, damper, ruído e limites do ar e compare as quatro estratégias painel a painel.", tipo:"razao"},
   feedforward: {nome:"Controle feedforward", detalhe:"Meça a queda da alimentação do compressor e compare só PI, só antecipação e as duas ações juntas.", tipo:"antecipacao"},
   smith: {nome:"Preditor de Smith", detalhe:"Malha de temperatura da PD3 (Santa Clara, 2015): compare o PI com e sem preditor e varie planta, modelo, sintonia, filtro, referência, cargas, ruído e limites do aquecedor.", tipo:"tempo_morto"},
