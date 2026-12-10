@@ -52,7 +52,7 @@ FONTES_VISUAIS = {
     "tempo-morto": ("Degrau calculado com o PI-IMC da PD3 e λ = 25 s", "#caso"),
     "inferencial": ("Linha do tempo do ensaio de concentração", "#laboratorio-inferencial"),
     "adaptativo": ("Linearização do tanque cônico no notebook", "#resultado-notebook"),
-    "multivariavel": ("Ganhos calculados para o tanque aquecido", "#caso"),
+    "multivariavel": ("Ganhos identificados no notebook Wood–Berry", "#caso"),
     "alocacao-polos": ("Ilustração do CntrlBench no plano complexo", "#fundamento"),
     "servomecanismo": ("Curvas ilustrativas do erro em regime", "#fundamento"),
     "observadores": ("Diagrama do observador de Luenberger", "#fundamento"),
@@ -97,8 +97,9 @@ CLASSICOS = {
     "seletivo": "05_controle_seletivo",
     "override": "05_controle_seletivo",
     "tempo-morto": "06_tempo_morto_smith",
+    "multivariavel": "07_controle_multivariavel",
 }
-NOTEBOOKS_EXISTENTES = ("cascata", "feedforward", "razao", "faixa-dividida", "seletivo", "tempo-morto")
+NOTEBOOKS_EXISTENTES = ("cascata", "feedforward", "razao", "faixa-dividida", "seletivo", "tempo-morto", "multivariavel")
 NOTEBOOKS_COMPLEMENTARES = {
     "identificacao-sistemas": ("Identificação de sistemas", "Estime um modelo P1 do tanque aquecido e meça o erro em dados reservados."),
     "planta-protec": ("Tanque de carga da planta PROTEC", "Simule como o tanque filtra mudanças de temperatura e composição no reciclo."),
@@ -115,7 +116,7 @@ REFERENCIAS_NOTEBOOKS = {
     "mpc-predicoes": (LIVRO_MPC, ("Balanços e matrizes do tanque aquecido", BLOB+"toolbox-controle/mpc/tanque_disciplina.py")),
     "mpc-sintonia": (LIVRO_MPC, ("Parâmetros dos ensaios de MPC", BLOB+"toolbox-controle/mpc/interface.py")),
     "mpc-visao-geral": (LIVRO_MPC, ("Código do tanque e do ensaio de MPC", BLOB+"toolbox-controle/mpc/tanque_disciplina.py")),
-    "multivariavel": (REFERENCIAS["multivariavel"], ("Balanços do tanque aquecido", BLOB+"toolbox-controle/mpc/tanque_disciplina.py")),
+    "multivariavel": (("Wood e Berry (1973) · Terminal composition control of a binary distillation column", "https://doi.org/10.1016/0009-2509(73)80025-9"), REFERENCIAS["multivariavel"], ("Balanços do tanque aquecido", BLOB+"toolbox-controle/mpc/tanque_disciplina.py")),
     "observadores": (OBSERVACAO, ("Exercícios de observação do acervo", BLOB+"toolbox-controle/piloto/polos/LEIA-ME.md")),
     "otimizacao": (("Boyd e Vandenberghe · Convex Optimization", "https://web.stanford.edu/~boyd/cvxbook/"),),
     "override": (("Modelo de partida do misturador", BLOB+"estrategias/05_controle_seletivo/materiais_aula/arquivos_originais/Override/tank_mixer.m"),
@@ -164,7 +165,7 @@ OUTROS_MATERIAIS = {
                     ("Código do laboratório em JavaScript", BLOB+"toolbox-controle/site/tempo-morto.js")],
     "inferencial": [("Núcleo do ensaio de concentração em Python", BLOB+"toolbox-controle/controle.py"), ("Welch e Bishop · An Introduction to the Kalman Filter", "https://homepages.inf.ed.ac.uk/rbf/CVonline/LOCAL_COPIES/WELCH/kalman.html")],
     "adaptativo": [("Simulação e linearização do tanque cônico", BLOB+"toolbox-controle/modelagem.py")],
-    "multivariavel": [("Modelo multivariável do tanque aquecido", BLOB+"toolbox-controle/mpc/tanque_disciplina.py")],
+    "multivariavel": [("Wood e Berry (1973) · artigo original", "https://doi.org/10.1016/0009-2509(73)80025-9"), ("Dossiê do estudo", TREE+"estrategias/07_controle_multivariavel"), ("Modelo multivariável do tanque aquecido", BLOB+"toolbox-controle/mpc/tanque_disciplina.py")],
     "alocacao-polos": [("Guia dos exercícios de alocação", BLOB+"toolbox-controle/piloto/polos/LEIA-ME.md")],
     "servomecanismo": [("Circuito RLC com LQI", BLOB+"toolbox-controle/piloto/circuito_rlc_lqi.py")],
     "observadores": [("Exercícios de regulador, observador e servo", BLOB+"toolbox-controle/piloto/polos/LEIA-ME.md")],
@@ -641,7 +642,7 @@ CELULAS_DAS_FIGURAS = {
     "override": "restricoes-retomada-ensaio",
     "tempo-morto": "smith-monografia-ensaio",
     "adaptativo": "adaptativo-limites",
-    "multivariavel": "multivariavel-regimes-ensaio",
+    "multivariavel": "9d040a60",
     "inferencial": "concentracao-ensaio",
 }
 
@@ -726,6 +727,9 @@ def roteiro(item, itens):
     if ensaio_notebook := dados.get("ensaio_publico"):
         secoes.insert(3, ("resultado-notebook", "Resultados do notebook", mostrar_ensaio(slug, ensaio_notebook)))
         versao_css = "ensaios2"
+    if slug == "multivariavel":
+        secoes.insert(4, ("laboratorio-multivariavel", "Ensaios", "<section id=\"laboratorio-multivariavel\" class=\"estudo-ampliado\"><h2>Ensaios da coluna Wood–Berry</h2><p>Compare os dois projetos do notebook para referências individuais e carga, com ou sem mismatch, saturação e ruído. O notebook permite alterar os parâmetros e executar novos ensaios.</p><figure><img src=\"figuras/multivariavel-coluna.svg\" alt=\"Esquema da coluna com alimentação, refluxo, condensador e refervedor\" loading=\"lazy\"><figcaption>Esquema didático original CntrlBench, baseado no processo descrito por <a href=\"https://doi.org/10.1016/0009-2509(73)80025-9\">Wood e Berry (1973)</a>.</figcaption></figure><div data-laboratorio-multivariavel></div><figure><img src=\"figuras/multivariavel-validacao.png\" alt=\"Validação independente dos quatro canais identificados\" loading=\"lazy\"><figcaption>Identificação P1D/P2D: dados sintéticos de validação.</figcaption></figure><figure><img src=\"figuras/multivariavel-resposta-fundo.png\" alt=\"Resposta ao degrau da referência do fundo\" loading=\"lazy\"><figcaption>Degrau de fundo.</figcaption></figure><figure><img src=\"figuras/multivariavel-resposta-carga.png\" alt=\"Resposta a uma perturbação na alimentação\" loading=\"lazy\"><figcaption>Degrau de carga.</figcaption></figure><figure><img src=\"figuras/multivariavel-robustez.png\" alt=\"Comparação com saturação dos atuadores\" loading=\"lazy\"><figcaption>Limite de ±0,12 lb/min: o desacoplamento pode piorar o IAE.</figcaption></figure></section><section id=\"tanque-aquecido\" class=\"estudo-ampliado\"><h2>Exemplo complementar — tanque aquecido ENGF96</h2><p>O modelo triangular tem RGA identidade; ainda há interação térmica. A mudança do ponto de operação exige recalcular a compensação. O exemplo original e os balanços não lineares permanecem no notebook.</p><figure><img src=\"figuras/multivariavel-regimes.png\" alt=\"Compensação nominal e recalculada no tanque aquecido\" loading=\"lazy\"><figcaption>Ensaio não linear do tanque: compensação nominal e recalculada.</figcaption></figure></section>"))
+        chamada += '<a class="assunto-caso-link" href="#laboratorio-multivariavel">Ver ensaios</a>'
     if slug == "inferencial":
         secoes.insert(2, ("laboratorio-inferencial", "Atraso e viés", RESULTADOS_INFERENCIAIS))
         chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle inferencial">'
@@ -1289,6 +1293,10 @@ def main():
                  "cascata.js", "cascata-dados.js", "cascata.css"):
         copyfile(RAIZ/"toolbox-controle/site"/nome, DOCS/nome)
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
+    # Figuras adicionais do dossiê multivariável são versionadas junto ao estudo.
+    for nome in ("coluna.svg", "validacao.png", "resposta-fundo.png", "resposta-carga.png", "robustez.png"):
+        copyfile(RAIZ/"estrategias/07_controle_multivariavel/assets"/nome, pasta/"figuras"/f"multivariavel-{nome}")
+    publicar_figura_de_ensaio("multivariavel", "multivariavel-regimes.png", "c52ce3ac")
     for item in itens:
         if ensaio := item["conteudo"].get("ensaio_publico"):
             publicar_figura_de_ensaio(item["slug"], ensaio["imagem"], CELULAS_DAS_FIGURAS[item["slug"]])

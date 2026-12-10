@@ -923,55 +923,60 @@
       ]
     ],
     "caso": {
-      "titulo": "Desacoplar nível e temperatura no tanque aquecido",
-      "dados": "As saídas são nível em m e temperatura em °C. As atuações são vazão de alimentação em m³/min e vapor em kg/min. No equilíbrio, T = 45,40 °C para alimentação a 40 °C. Um degrau de 1 m³/min na alimentação reduz a temperatura quando o vapor fica fixo.",
+      "titulo": "Coluna de destilação de Wood–Berry (1973)",
+      "dados": "Coluna piloto binária de metanol e água: refluxo R e vapor S (lb/min) manipulam as composições de topo xD e fundo xB (p.p. de massa). A alimentação é a carga. A planta de referência gera ensaios sintéticos independentes; não são dados experimentais brutos do artigo.",
       "passos": [
         {
-          "titulo": "Obter os ganhos no ponto de operação",
-          "texto": "No modelo linear, a entrada de vapor não altera o nível. O termo fora da diagonal na segunda linha mostra a redução de temperatura causada pela alimentação fria.",
+          "titulo": "Identificar os quatro canais",
+          "texto": "Comparar P1D e P2D em ensaios separados de ajuste, escolha e validação. O FIT de validação ficou entre 96,00% e 98,53%.",
           "contas": [
-            "G(0)=-A^{-1}B_m=\\begin{bmatrix}0{,}40816&0\\\\-0{,}53995&0{,}53995\\end{bmatrix}"
+            "G(0)=\\begin{bmatrix}12.776&-18.887\\\\6.600&-19.405\\end{bmatrix}"
           ]
         },
         {
-          "titulo": "Interpretar o pareamento e coordenar a atuação",
-          "texto": "A RGA é a identidade porque o ganho de regime é triangular. A alimentação ainda afeta a temperatura. No ponto nominal, adicionar 1 kg/min de vapor para cada 1 m³/min extra de alimentação cancela o desvio térmico no modelo.",
+          "titulo": "Escolher o pareamento e reduzir a interação",
+          "texto": "A RGA favorece refluxo–topo e vapor–fundo. O desacoplador estático cancela a interação em regime; a dinâmica e a saturação devem ser verificadas. Os dois PIs são sintonizados por IMC.",
           "contas": [
-            "\\Lambda=G(0)\\circ G(0)^{-\\mathsf{T}},\\quad \\frac{\\Delta F_v}{\\Delta q_i}=\\frac{\\rho c_p(T_e-T_i)}{\\lambda}"
+            "\\Lambda=\\begin{bmatrix}2.011&-1.011\\\\-1.011&2.011\\end{bmatrix}",
+            "D=K^{-1}\\operatorname{diag}(K_{11},K_{22})"
           ]
         }
       ],
       "comparacao": {
         "colunas": [
-          "Ensaio",
-          "Pico térmico"
+          "Indicador (degrau de topo)",
+          "PI descentralizado",
+          "PI + desacoplador"
         ],
         "linhas": [
           [
-            "Degrau sem coordenação",
-            "0,540 °C"
+            "IAE topo (p.p.·min)",
+            "68,695",
+            "35,443"
           ],
           [
-            "Coordenação nominal",
-            "≈ 0 °C"
+            "IAE fundo (p.p.·min)",
+            "36,751",
+            "1,452"
           ],
           [
-            "Perda de 15% no ganho térmico do vapor",
-            "0,081 °C"
+            "Pico de interação no fundo (p.p.)",
+            "0,233",
+            "0,090"
           ]
         ]
       },
-      "resultado": "A RGA orienta a escolha dos pares. A coordenação dos atuadores exige verificar os ganhos e a dinâmica dos caminhos cruzados no ponto de operação.",
-      "caminho_repo": "docs/downloads/notebooks/multivariavel.ipynb",
-      "fonte": "Caderno com Jacobianas, RGA e validação não linear"
+      "resultado": "A interação no fundo (IAE) cai 96,05% no caso nominal. Com mismatch e saturação a vantagem pode desaparecer. Não é uma reprodução experimental das curvas do artigo.",
+      "caminho_repo": "estrategias/07_controle_multivariavel/toolbox.ipynb",
+      "fonte": "Notebook com identificação, RGA, projeto e simulação"
     },
-    "checagem": "Compare as Jacobianas analíticas e as calculadas por diferenças centrais. Para avaliar o desacoplador, use a planta não linear e teste alterações em ganho, ponto de operação ou capacidade. Os ensaios publicados usam o coeficiente térmico efetivo do acervo e foram conferidos em Python.",
+    "checagem": "Verifique os quatro FITs em dados independentes, a escolha do pareamento, KD diagonal, degraus de referência e carga, mismatch, ruído, saturação e convergência com passo reduzido. O tanque aquecido é o exemplo complementar da disciplina.",
     "ensaio_publico": {
-      "titulo": "O novo ponto pede menos vapor por unidade de alimentação",
-      "descricao": "A 45 °C de alimentação, a vazão de vapor de equilíbrio cai. Mantendo a proporção do regime nominal, a temperatura desvia 0,455 °C após o degrau. Recalculando o ganho de compensação para 0,074 kg/m³, o desvio cai a aproximadamente zero neste balanço ideal.",
-      "imagem": "multivariavel-regimes.png",
-      "alt": "A compensação nominal produz pico de 0,455 grau, e a razão recalculada deixa a saída perto de zero.",
-      "legenda": "Ensaio não linear do CntrlBench. A correção pressupõe atuação simultânea pela alimentação e pelo vapor.",
+      "titulo": "Comparação nominal das duas arquiteturas",
+      "descricao": "No degrau de referência do topo, o desacoplador reduz o IAE da saída não solicitada de 36,751 para 1,452 p.p.·min. O resultado é de simulação própria.",
+      "imagem": "multivariavel-resposta-topo.png",
+      "alt": "Composição do topo e fundo e comandos de refluxo e vapor, com e sem desacoplamento.",
+      "legenda": "Simulação CntrlBench, coluna Wood–Berry; parâmetros identificados nos ensaios sintéticos.",
       "formato": "lado"
     }
   }
