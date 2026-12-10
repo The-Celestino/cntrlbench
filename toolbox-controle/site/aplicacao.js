@@ -18,7 +18,7 @@ const atalhos = document.querySelector("#atalhos");
 const telaEstreita = matchMedia("(max-width:720px)");
 const site = "https://the-celestino.github.io/cntrlbench/";
 const assuntos = {
-  cascata:"cascata", limite_cruzado:"razao", controle_razao:"razao", faixa_dividida:"faixa-dividida", feedforward:"feedforward",
+  cascata:"cascata", controle_razao:"razao", faixa_dividida:"faixa-dividida", feedforward:"feedforward",
   smith:"tempo-morto", seletivo:"seletivo", inferencial:"inferencial", adaptativo:"adaptativo", tanque_conico:"adaptativo",
   polos:"alocacao-polos", observador:"observadores", lqr:"lqr", lqi:"servomecanismo",
   mpc:"mpc-visao-geral", robustez:"multivariavel",
@@ -847,7 +847,7 @@ function guia() {
   const corpo=elemento("div","","guia");
   const secoes=[
     ["Controle de processos","Comece comparando uma perturbação em cascata e feedforward. Depois avalie o que muda quando o processo tem tempo morto ou dois atuadores.",[
-      ["Cascata","#cascata"],["Razão e limite cruzado","#limite_cruzado"],["Feedforward","#feedforward"],["Preditor de Smith","#smith"],["Faixa dividida","#faixa_dividida"],["Controle seletivo","#seletivo"]]],
+      ["Cascata","#cascata"],["Controle de razão","#controle_razao"],["Feedforward","#feedforward"],["Preditor de Smith","#smith"],["Faixa dividida","#faixa_dividida"],["Controle seletivo","#seletivo"]]],
     ["Controle moderno","Declare o modelo, a origem dos estados e o parâmetro de sintonia. Compare a ação de controle junto à resposta, especialmente quando houver limites.",[
       ["Alocação de polos","#polos"],["Observador","#observador"],["LQR discreto","#lqr"],["LQI","#lqi"],["MPC no tanque aquecido","#mpc"]]],
     ["Reprodutibilidade","Registre equações, unidades, parâmetros e condições iniciais. Exporte o CSV e o JSON do ensaio. Nos casos traduzidos, cite o arquivo original e associe as tolerâncias a sinais de referência que possam ser conferidos.",[
@@ -897,7 +897,7 @@ function navegar() {
   desmontar();
   desmontar=()=>{};
   const pedido=location.hash.slice(1);
-  const rota=pedido==="razao" ? "limite_cruzado" : pedido==="controle_faixa" ? "faixa_dividida" : Object.hasOwn(ferramentas,pedido) || pedido==="guia" ? pedido : "inicio";
+  const rota=pedido==="razao"||pedido==="limite_cruzado" ? "controle_razao" : pedido==="controle_faixa" ? "faixa_dividida" : Object.hasOwn(ferramentas,pedido) || pedido==="guia" ? pedido : "inicio";
   area.replaceChildren();
   area.dataset.pagina=rota;
   fecharMenu();

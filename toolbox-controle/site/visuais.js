@@ -6,7 +6,6 @@ const icones = {
   inventario: "M3 6h7l2 2h9v12H3z M7 12h9m-9 4h6",
   editor: "m5 6 5 5-5 5m7 1h7",
   cascata: "M5 5h13v11H5z M8 8h7v5H8z M18 11h3v9H3",
-  limite_cruzado: "M4 6h6l5 12h5M4 18h6l5-12h5",
   controle_razao: "M4 8h7M13 16h7M6 20 18 4",
   faixa_dividida: "M3 19h18M4 17l8-12m0 12 7-12",
   feedforward: "M3 16h18M7 16V5h9v6m-3-3 3 3 3-3",
@@ -45,7 +44,6 @@ export function icone(nome) {
 
 const sinais = {
   cascata: ["M28 73h54v-31h165v31h100", "M90 98v21h143V83 M139 83v19h44V83", "Malha externa", "Malha interna"],
-  limite_cruzado: ["M30 105h84V40h90l69 65h72", "M30 40h84v65h90l69-65h72", "Ar disponível", "Combustível"],
   faixa_dividida: ["M31 43l132 61h178", "M31 104h132l178-61", "Água fria", "Vapor"],
   feedforward: ["M28 82h310 M68 82v-36h151v36", "M80 46h128", "Carga medida", "Comando combinado"],
   smith: ["M35 99h78V47h211", "M35 99h143V47h146", "Modelo sem atraso", "Saída medida"],

@@ -151,10 +151,6 @@ body.lateral-recolhida { --largura-nav: 70px; }
 .simulacao .resultado:not(.calculado) { min-height: 175px; background: #edf4fa; }
 .simulacao .resultado:not(.calculado) .icone { width: 2rem; height: 2rem; color: var(--azul); margin-bottom: .44rem; }
 .estudo-rodape { margin-top: 1rem; border-top: 1px solid var(--regua-clara); }
-.razao-calculo { margin-block: 1rem; padding: 1.05rem; border: 1px solid var(--regua); border-inline-start: 4px solid var(--sinal); border-radius: 8px; background: #fff; }
-.razao-calculo h2 { font: 700 1.27rem var(--titulos); }
-.razao-calculo p { margin: .42rem 0 .72rem; }
-.razao-calculo output { display: block; margin-top: .65rem; font-weight: 700; color: #1c5952; }
 .titulo-etapa { margin-top: 1.45rem; font: 700 1.36rem var(--titulos); }
 
 @media (min-width:721px) {

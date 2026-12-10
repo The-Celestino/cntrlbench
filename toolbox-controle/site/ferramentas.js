@@ -1,6 +1,6 @@
 export const grupos = [
   ["Código e arquivos", ["conversor", "editor", "inventario"]],
-  ["Controle de processos", ["cascata", "limite_cruzado", "controle_razao", "faixa_dividida", "feedforward", "smith", "seletivo", "inferencial", "adaptativo"]],
+  ["Controle de processos", ["cascata", "controle_razao", "faixa_dividida", "feedforward", "smith", "seletivo", "inferencial", "adaptativo"]],
   ["Modelos e análise", ["identificacao", "tanque_conico", "reator_protec", "trocador_protec", "robustez"]],
   ["Controle moderno", ["polos", "observador", "lqr", "lqi", "mpc"]],
   ["Diagramas", ["maker"]],
@@ -35,9 +35,6 @@ export const ferramentas = {
     numero("referencia","Referência de temperatura (u.t.)",1,.1,10),
     numero("perturbacao","Perturbação no atuador (u.c.)",.5,-5,5),
     numero("tau_atuador","Constante de tempo do atuador (s)",2,.5,8), ...ruidoBranco("u.t.")]},
-  limite_cruzado: {nome:"Razão e limite cruzado", detalhe:"Calcule a vazão seguidora e veja como os seletores coordenam ar e combustível quando a carga do forno muda.", campos:[
-    numero("degrau","Aumento da demanda (%)",30,5,60),
-    numero("tau_ar","Constante de tempo da malha de ar (s)",5,.5,12), ...ruidoBranco("vazão normalizada")]},
   controle_razao: {nome:"Controle de razão", detalhe:"Exemplo 1 do notebook: forno de reaquecimento com malhas de gás e de ar. Mude demanda, razão, λ, damper, ruído e limites do ar e compare as quatro estratégias painel a painel.", tipo:"razao"},
   feedforward: {nome:"Controle feedforward", detalhe:"Meça a queda da alimentação do compressor e compare só PI, só antecipação e as duas ações juntas.", tipo:"antecipacao"},
   smith: {nome:"Preditor de Smith", detalhe:"Malha de temperatura da PD3 (Santa Clara, 2015): compare o PI com e sem preditor e varie planta, modelo, sintonia, filtro, referência, cargas, ruído e limites do aquecedor.", tipo:"tempo_morto"},
