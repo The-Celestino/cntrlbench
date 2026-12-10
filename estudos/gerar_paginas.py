@@ -21,6 +21,7 @@ PASTA_NOTEBOOKS = "downloads/notebooks"
 ZIP_NOTEBOOKS = "downloads/CntrlBench-Notebooks.zip"
 RAZAO = "razao"
 FAIXA_DIVIDIDA = "faixa-dividida"
+TEMPO_MORTO = "tempo-morto"
 LIMITE_CRUZADO = "limite-cruzado"
 ESCOLA = "https://eng.ufba.br/"
 UFBA = "https://www.ufba.br/"
@@ -46,7 +47,7 @@ FONTES_VISUAIS = {
     "faixa-dividida": ("Partição do sinal nos slides da Parte III, pp. 35–36", "#slides"),
     "seletivo": ("Valores do exercício do CntrlBench", "#caso"),
     "override": ("Esquema do seletor do estudo de nível", "#caso"),
-    "tempo-morto": ("Degrau calculado com o modelo de primeira ordem e atraso", "#caso"),
+    "tempo-morto": ("Degrau calculado com o PI-IMC da PD3 e λ = 25 s", "#caso"),
     "inferencial": ("Linha do tempo do ensaio de concentração", "#laboratorio-inferencial"),
     "adaptativo": ("Linearização do tanque cônico no notebook", "#resultado-notebook"),
     "multivariavel": ("Ganhos calculados para o tanque aquecido", "#caso"),
@@ -93,8 +94,9 @@ CLASSICOS = {
     "faixa-dividida": "04_split_range",
     "seletivo": "05_controle_seletivo",
     "override": "05_controle_seletivo",
+    "tempo-morto": "06_tempo_morto_smith",
 }
-NOTEBOOKS_EXISTENTES = ("cascata", "feedforward", "razao", "faixa-dividida", "seletivo")
+NOTEBOOKS_EXISTENTES = ("cascata", "feedforward", "razao", "faixa-dividida", "seletivo", "tempo-morto")
 NOTEBOOKS_COMPLEMENTARES = {
     "identificacao-sistemas": ("Identificação de sistemas", "Estime um modelo P1 do tanque aquecido e meça o erro em dados reservados."),
     "planta-protec": ("Tanque de carga da planta PROTEC", "Simule como o tanque filtra mudanças de temperatura e composição no reciclo."),
@@ -119,7 +121,6 @@ REFERENCIAS_NOTEBOOKS = {
     "planta-protec": (("Mapa dos arquivos e modelos da PROTEC", BLOB+"estudos/origem-notebooks.md"),
                      ("Plantas da PROTEC e verificação em Python", "https://the-celestino.github.io/cntrlbench/plantas.html")),
     "servomecanismo": (ESTADOS, ("Modelo e código do circuito RLC", BLOB+"toolbox-controle/piloto/circuito_rlc_lqi.py")),
-    "tempo-morto": (REFERENCIAS["tempo-morto"], ("Ensaio reduzido do preditor de Smith em Python", BLOB+"toolbox-controle/controle.py")),
 }
 ENSAIOS = {
     "cascata": "Na Toolbox, abra Controle em cascata. Aplique a mesma carga à malha simples e à cascata e compare o IAE.",
@@ -127,7 +128,7 @@ ENSAIOS = {
     "faixa-dividida": "Na Toolbox, abra Controle de faixa dividida e observe quando cada válvula é acionada.",
     "seletivo": "Para praticar a seleção antes do controlador, compare as três medições do exercício. O ensaio local Controle seletivo aplica seleção entre comandos e é discutido em Override.",
     "override": "Na Toolbox, abra Controle seletivo. Altere o limite de proteção e compare o rastreamento.",
-    "tempo-morto": "Na Toolbox, abra Preditor de Smith e repita o ensaio com atrasos diferentes.",
+    "tempo-morto": "Na Toolbox, abra Preditor de Smith. Comece pelo Exemplo 1 e varie o tempo morto da planta, o modelo do preditor e a sintonia.",
     "inferencial": "Na Toolbox, abra Controle inferencial. Varie o atraso do laudo e o desvio do termômetro para medir o efeito sobre a estimativa e a malha.",
     "adaptativo": "Na toolbox local, abra Controle adaptativo para comparar os PIs. Use Modelar tanque cônico para explorar a linearização em malha aberta.",
     "alocacao-polos": "Na Toolbox, abra Alocação de polos e varie a velocidade desejada.",
@@ -152,7 +153,9 @@ OUTROS_MATERIAIS = {
     "override": [("Módulo de vazão e nível, Fig. 2 de Silva e Jesus (2019)",
                   BLOB+"estrategias/05_controle_seletivo/imagens/processo.png")],
     "otimizacao": [("Convex Optimization, de Boyd e Vandenberghe", "https://web.stanford.edu/~boyd/cvxbook/")],
-    "tempo-morto": [("Ensaios de controle em Python", BLOB+"toolbox-controle/controle.py")],
+    "tempo-morto": [("Santa Clara (2015) · Compensador de tempo morto na malha de temperatura da PD3",
+                     BLOB+"estrategias/06_tempo_morto_smith/materiais_aula/Santa_Clara_2015_preditor_Smith_PD3.pdf"),
+                    ("Código do laboratório em JavaScript", BLOB+"toolbox-controle/site/tempo-morto.js")],
     "inferencial": [("Núcleo do ensaio de concentração em Python", BLOB+"toolbox-controle/controle.py"), ("Welch e Bishop · An Introduction to the Kalman Filter", "https://homepages.inf.ed.ac.uk/rbf/CVonline/LOCAL_COPIES/WELCH/kalman.html")],
     "adaptativo": [("Simulação e linearização do tanque cônico", BLOB+"toolbox-controle/modelagem.py")],
     "multivariavel": [("Modelo multivariável do tanque aquecido", BLOB+"toolbox-controle/mpc/tanque_disciplina.py")],
@@ -575,11 +578,28 @@ SCRIPT_FAIXA_DIVIDIDA = """<script type="module">
   montarFaixaDividida(document.querySelector("[data-laboratorio-faixa-dividida]"),
     {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-faixa-dividida"});
 </script>"""
+LABORATORIO_TEMPO_MORTO = """<section id="laboratorio-tempo-morto" class="laboratorio-tempo-morto">
+  <h2>Laboratório: preditor de Smith na PD3</h2>
+  <p>O laboratório repete a função <code>estudo_preditor_smith</code> do notebook. Cada campo corresponde a um argumento: planta simulada, modelo do preditor, sintonia do PI, filtro F(s), referência, cargas, ruído, limites do comando, duração e passo.</p>
+  <p>O ponto de partida é o Exemplo 1 do <a href="../notebooks.html#notebook-tempo-morto">notebook de tempo morto</a>. A planta a 400 l/h tem atraso real de 29 s e o modelo identificado, de 25 s. O PI segue a regra SIMC com λ = 25 s. A referência sobe 5 °C aos 20 s, a potência útil cai 1 kW aos 700 s e o aquecedor fica entre 0 e 6 kW. Os outros pontos de partida reproduzem os PIDs da monografia e o exemplo da MathWorks.</p>
+  <ul class="laboratorio-legenda">
+    <li><strong>Vermelho tracejado</strong>: a referência.</li>
+    <li><strong>Preto</strong>: PI sem preditor. <strong>Azul</strong>: PI com preditor. <strong>Cinza tracejado</strong>: caso ideal, sem atraso.</li>
+    <li><strong>Cinza tracejado no comando</strong>: limites do atuador. <strong>Preto tracejado vertical</strong>: instante da carga.</li>
+  </ul>
+  <div data-laboratorio-tempo-morto></div>
+  <noscript><p>Ative JavaScript para usar o laboratório.</p></noscript>
+</section>"""
+SCRIPT_TEMPO_MORTO = """<script type="module">
+  import {montarTempoMorto} from "../tempo-morto.js?v=laboratorio1";
+  montarTempoMorto(document.querySelector("[data-laboratorio-tempo-morto]"),
+    {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-tempo-morto"});
+</script>"""
 
 
 CELULAS_DAS_FIGURAS = {
     "override": "restricoes-retomada-ensaio",
-    "tempo-morto": "smith-carga-ensaio",
+    "tempo-morto": "smith-monografia-ensaio",
     "adaptativo": "adaptativo-limites",
     "multivariavel": "multivariavel-regimes-ensaio",
     "inferencial": "concentracao-ensaio",
@@ -687,6 +707,12 @@ def roteiro(item, itens):
         chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle por faixa dividida">' + chamada
                    + '<a class="assunto-caso-link" href="#laboratorio-faixa-dividida">Ver Exemplo 1</a></nav>')
         leitor += "\n" + SCRIPT_FAIXA_DIVIDIDA
+    if slug == TEMPO_MORTO:
+        indice_slides = next(i for i, (ancora, _, _) in enumerate(secoes) if ancora == "slides")
+        secoes.insert(indice_slides, ("laboratorio-tempo-morto", "Laboratório", LABORATORIO_TEMPO_MORTO))
+        chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do tempo morto e preditor de Smith">' + chamada
+                   + '<a class="assunto-caso-link" href="#laboratorio-tempo-morto">Ver laboratório</a></nav>')
+        leitor += "\n" + SCRIPT_TEMPO_MORTO
     if slug != "cascata":
         versao_css = "impressao2" if slug in {RAZAO, FAIXA_DIVIDIDA} else "editorial1"
         pratica_local = '<a href="../guia-zip.html">Usar a toolbox local</a>' if ensaio else ""
@@ -721,6 +747,8 @@ def roteiro(item, itens):
         estilo += '  <link rel="stylesheet" href="../razao.css?v=resultados2">\n'
     if slug == FAIXA_DIVIDIDA:
         estilo += '  <link rel="stylesheet" href="../faixa-dividida.css?v=resultados2">\n'
+    if slug == TEMPO_MORTO:
+        estilo += '  <link rel="stylesheet" href="../tempo-morto.css?v=laboratorio1">\n'
     return pagina(item["titulo"], "../", conteudo, "assuntos", leitor, estilo)
 
 
@@ -812,7 +840,7 @@ def plantas_em_python():
     cobertura = [
         ("tanque_cascata.mdl", "Cascata", "assuntos/cascata.html", "Estudo da estratégia com modelo próprio. O diagrama do acervo permanece como referência."),
         ("tanque_feedforward.mdl", "Antecipação", "assuntos/feedforward.html", "Estudo da estratégia com o compressor. Para o tanque aquecido, veja a comparação MPC com e sem carga medida."),
-        ("Preditor_Smith.mdl", "Tempo morto", "assuntos/tempo-morto.html", "Modelo reduzido com atraso e ensaio de erro de predição."),
+        ("Preditor_Smith.mdl", "Tempo morto", "assuntos/tempo-morto.html", "Estrutura do preditor reimplementada em Python e no laboratório da página. O estudo usa a planta de temperatura da PD3, não os parâmetros do diagrama."),
         ("tanque.slx", "Controle por restrições", "assuntos/override.html", "Reimplementação do misturador e dos seletores no estudo de nível."),
         ("conico.slx", "Tanque cônico", "assuntos/adaptativo.html", "Equação hidráulica, linearização local e ensaio de ganho escalonado."),
         ("FK_circuitoRC.slx", "Circuito RC", "assuntos/inferencial.html", "Circuito RC e filtro de Kalman no notebook. O aplicativo inclui um ensaio de estimativa de concentração."),
@@ -1199,7 +1227,8 @@ def main():
     for nome in ("maker-matematica.js", "maker-matematica.LICENSE.txt",
                  "antecipacao.js", "antecipacao-dados.js", "antecipacao.css",
                  "razao.js", "razao-dados.js", "razao.css",
-                 "faixa-dividida.js", "faixa-dividida-dados.js", "faixa-dividida.css"):
+                 "faixa-dividida.js", "faixa-dividida-dados.js", "faixa-dividida.css",
+                 "tempo-morto.js", "tempo-morto-dados.js", "tempo-morto.css"):
         copyfile(RAIZ/"toolbox-controle/site"/nome, DOCS/nome)
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
     for item in itens:

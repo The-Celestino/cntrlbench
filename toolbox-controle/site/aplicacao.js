@@ -8,6 +8,7 @@ import {montarInferencial} from "./inferencial.js";
 import {montarAntecipacao} from "./antecipacao.js";
 import {montarRazao} from "./razao.js";
 import {montarFaixaDividida} from "./faixa-dividida.js";
+import {montarTempoMorto} from "./tempo-morto.js";
 
 const area = document.querySelector("#conteudo");
 const lateral = document.querySelector("#navegacao");
@@ -927,6 +928,10 @@ function navegar() {
     });
     else if(dados.tipo==="razao") desmontar=montarRazao(area,{
       endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/razao.html#laboratorio-razao",
+    });
+    else if(dados.tipo==="tempo_morto") desmontar=montarTempoMorto(area,{
+      endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/tempo-morto.html#laboratorio-tempo-morto",
+      endereco_notebook:"https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-tempo-morto",
     });
     else if(dados.tipo==="maker") {
       const oficina=elemento("section");

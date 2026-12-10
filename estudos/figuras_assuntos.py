@@ -129,14 +129,15 @@ def grafico(series, *, xmax, ymax, xnome, ynome, xticks, yticks, ymin=0, fundo=(
 
 
 def resposta_atraso():
-    amostras = [i / 2 for i in range(73)]
+    # PD3 a 400 l/h com PI-IMC e preditor: malha interna 1/(25s+1) e temperatura atrasada de θ = 25 s.
+    amostras = [i for i in range(151)]
     return grafico(
-        [("referencia", [(0, 1), (36, 1)]),
-         ("sinal", [(t, 1 - exp(-t / 5)) for t in amostras]),
-         ("curva", [(t, 1 - exp(-max(0, t - 12) / 5)) for t in amostras])],
-        xmax=36, ymax=1.1, xnome="Tempo (s)", ynome="Saída normalizada",
-        xticks=[(0, "0"), (12, "12"), (24, "24"), (36, "36")],
-        yticks=[(0, "0"), (.5, "0,5"), (1, "1")], fundo=[(0, 12)])
+        [("referencia", [(0, 1), (150, 1)]),
+         ("sinal", [(t, 1 - exp(-t / 25)) for t in amostras]),
+         ("curva", [(t, 1 - exp(-max(0, t - 25) / 25)) for t in amostras])],
+        xmax=150, ymax=1.1, xnome="Tempo (s)", ynome="Temperatura normalizada",
+        xticks=[(0, "0"), (25, "25"), (50, "50"), (100, "100"), (150, "150")],
+        yticks=[(0, "0"), (.5, "0,5"), (1, "1")], fundo=[(0, 25)])
 
 
 def faixa():
@@ -299,7 +300,7 @@ FIGURAS = {
     "override": ("instrumento", "Qual controlador comanda a válvula",
                  "Linha escura: comando aplicado. Em cada instante, ele é o menor valor entre a solicitação normal (pontilhada) e a de proteção (tracejada).", override),
     "tempo-morto": ("plot-atraso", "O que o atraso faz ao degrau",
-                    "Na malha do estudo, a resposta interna (tracejada) tem constante de 5 s. A saída física (contínua) aparece 12 s depois e atinge 63,2% aos 17 s.", resposta_atraso),
+                    "Na PD3 a 400 l/h, com PI-IMC, preditor e λ = 25 s, a resposta interna (tracejada) tem constante de 25 s. A temperatura (contínua) começa 25 s depois e atinge 63,2% aos 50 s.", resposta_atraso),
     "inferencial": ("instrumento", "O horário da coleta importa",
                     "Com atraso de 8 min, o laudo liberado aos 18 min é comparado com a estimativa calculada na coleta, aos 10 min.", inferencia),
     "adaptativo": ("calibracao", "O mesmo tanque reage em escalas diferentes",

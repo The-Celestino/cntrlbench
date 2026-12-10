@@ -620,32 +620,34 @@
       ]
     ],
     "caso": {
-      "titulo": "Resposta nominal com 12 segundos de atraso",
-      "dados": "Este cálculo contínuo complementar usa ganho unitário, constante de 20 s e atraso de 12 s. Ele ilustra o deslocamento da resposta. Os parâmetros do ensaio numérico do notebook são apresentados na verificação.",
+      "titulo": "PI-IMC com preditor na PD3 a 400 l/h",
+      "dados": "Modelo da Equação 3 de Santa Clara (2015): K = 0,0022 °C/W, τ = RC = 195,8 s e θ = 25 s, a média das Tabelas 2 a 8. A entrada é a potência no aquecedor e a saída é a temperatura da água, em desvios do ponto de operação.",
       "passos": [
         {
           "titulo": "Modelo sem atraso e PI",
-          "texto": "O cancelamento nominal da constante de 20 s reduz o modelo virtual de malha fechada a uma primeira ordem.",
+          "texto": "Com o preditor, o PI-IMC é projetado para G₀(s). Com λ = 25 s, Ti = τ cancela a constante do tanque e a malha interna vira uma primeira ordem de 25 s.",
           "contas": [
-            "G_0(s)=\\frac{1}{20s+1},\\quad C(s)=\\frac{20s+1}{5s}",
-            "\\frac{C(s)G_0(s)}{1+C(s)G_0(s)}=\\frac{1}{5s+1}"
+            "G_0(s)=\\frac{0{,}0022}{195{,}8s+1},\\quad K_c=\\frac{195{,}8}{0{,}0022\\cdot 25}\\approx 3560\\ \\mathrm{W}/{}^\\circ\\mathrm{C},\\quad T_i=195{,}8\\ \\mathrm{s}",
+            "\\frac{C(s)G_0(s)}{1+C(s)G_0(s)}=\\frac{1}{25s+1}"
           ]
         },
         {
-          "titulo": "Saída física nominal",
-          "texto": "A saída fica em zero até 12 s e depois segue a resposta de primeira ordem deslocada.",
+          "titulo": "Temperatura nominal",
+          "texto": "A temperatura fica parada durante o tempo morto e depois segue a primeira ordem de 25 s.",
           "contas": [
-            "y(t)=1-\\exp[-(t-12)/5]\\quad (t\\ge 12\\,\\mathrm{s})",
-            "y(17)\\approx0{,}632,\\quad y(27)\\approx0{,}950"
+            "y(t)=1-\\exp[-(t-25)/25]\\quad (t\\ge 25\\,\\mathrm{s})",
+            "y(50)\\approx0{,}632,\\quad y(100)\\approx0{,}950"
           ]
         },
         {
-          "titulo": "Aumento do atraso real",
-          "texto": "Com atraso real de 16 s e nominal de 12 s, a previsão atrasada já mudou entre 12 e 16 s. A medição ainda não respondeu e a diferença corrige o comando.",
-          "contas": []
+          "titulo": "O mesmo λ sem preditor",
+          "texto": "Sem o preditor, o PI precisa considerar o atraso: o ganho cai à metade.",
+          "contas": [
+            "K_c=\\frac{195{,}8}{0{,}0022\\,(25+25)}\\approx 1780\\ \\mathrm{W}/{}^\\circ\\mathrm{C}"
+          ]
         }
       ],
-      "resultado": "A saída física nominal alcança 63,2% do degrau aos 17 s. A previsão sem atraso alcança o mesmo valor aos 5 s.",
+      "resultado": "Para um degrau de 1 °C, a temperatura alcança 63,2% aos 50 s e o IAE nominal vale θ + λ = 50 °C·s. No notebook, a malha sem preditor com o mesmo λ fica em 54,6 °C·s, com 4,4% de sobressinal.",
       "parametros": {
         "colunas": [
           "Parâmetro",
@@ -653,31 +655,31 @@
         ],
         "linhas": [
           [
-            "Ganho nominal",
-            "1"
+            "Ganho K",
+            "0,0022 °C/W"
           ],
           [
-            "Constante de tempo",
-            "20 s"
+            "Constante de tempo τ",
+            "195,8 s"
           ],
           [
-            "Atraso nominal",
-            "12 s"
+            "Tempo morto θ",
+            "25 s (medido: 19 a 45 s)"
           ],
           [
-            "Atraso no teste de desajuste",
-            "16 s"
+            "IMC λ",
+            "25 s"
           ]
         ]
       }
     },
-    "checagem": "No notebook, a planta nominal tem τ = 5 s e θ = 10 s. O IAE de seguimento é 41,11 u.n.·s no PI direto e 18,33 u.n.·s com Smith. Um teste fora da faixa usada para escolher a sintonia, com atraso de 16 s e alterações em ganho e constante de tempo, chega a 43,3% de sobressinal. Os valores são de simulação Python.",
+    "checagem": "No notebook, a identificação recupera K = 0,0022 °C/W, τ = 195,9 s e θ = 25,0 s, com FIT de validação de 94,9%. As simulações da monografia são reproduzidas, e o PID B é instável sem preditor nas três vazões. Com o modelo identificado no preditor, o PID B só se mantém estável até 38 s de atraso real, abaixo dos 45 s medidos. O PI-IMC com λ = 25 s suporta de 75 a 89 s. O laboratório desta página repete as simulações do notebook com diferença menor que 10⁻⁸.",
     "ensaio_publico": {
-      "titulo": "Um modelo exato ainda tem atraso na rejeição da carga",
-      "descricao": "O estudo soma 0,20 diretamente à medição aos 80 s. No caso exato, o resíduo entre a medição e a previsão atrasada é igual à carga. A compensação começa pelo controlador. Seu efeito físico chega à saída depois do tempo de transporte.",
-      "imagem": "smith-carga.png",
-      "alt": "Saídas do preditor de Smith após uma carga de 0,2, para atraso real de 10 ou 16 segundos.",
-      "legenda": "Ensaio Python do CntrlBench. No intervalo após a carga, o IAE é 3,653 u.n.·s com atraso de 10 s e 4,357 u.n.·s com 16 s.",
+      "titulo": "PID A e PID B da monografia, sem e com preditor",
+      "descricao": "A referência sobe 10 °C em rampa por cerca de 300 s, como na Figura 26 da monografia. Com modelo igual à planta, o preditor só desloca a resposta ideal em 25 s. Sem o preditor, o PID B é instável nas três vazões e sua curva não é desenhada.",
+      "imagem": "smith-monografia.png",
+      "alt": "Seis gráficos de temperatura: PID A e PID B nas vazões de 200, 400 e 600 l/h, com e sem preditor, e a rampa de referência.",
+      "legenda": "Notebook do CntrlBench. A 200 l/h, o PID A chega a 12,5 °C com preditor e a 13,8 °C sem preditor; a Figura 25 da monografia mostra cerca de 12,4 e 13,7 °C.",
       "formato": "largura"
     }
   },

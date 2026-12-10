@@ -40,8 +40,7 @@ export const ferramentas = {
     numero("tau_ar","Constante de tempo da malha de ar (s)",5,.5,12), ...ruidoBranco("vazão normalizada")]},
   controle_razao: {nome:"Controle de razão", detalhe:"Exemplo 1 do notebook: forno de reaquecimento com malhas de gás e de ar. Mude demanda, razão, λ, damper, ruído e limites do ar e compare as quatro estratégias painel a painel.", tipo:"razao"},
   feedforward: {nome:"Controle feedforward", detalhe:"Meça a queda da alimentação do compressor e compare só PI, só antecipação e as duas ações juntas.", tipo:"antecipacao"},
-  smith: {nome:"Preditor de Smith", detalhe:"Explore o efeito do tempo morto no seguimento da referência.", campos:[
-    numero("referencia","Referência",1,.1,10), numero("atraso","Tempo morto (s)",5,0,12), ...ruidoBranco("u.")]},
+  smith: {nome:"Preditor de Smith", detalhe:"Malha de temperatura da PD3 (Santa Clara, 2015): compare o PI com e sem preditor e varie planta, modelo, sintonia, filtro, referência, cargas, ruído e limites do aquecedor.", tipo:"tempo_morto"},
   faixa_dividida: {nome:"Controle de faixa dividida", detalhe:"Compare aquecimento e resfriamento no primeiro ensaio. No Exemplo 1, ajuste a carga térmica e compare a água quente sozinha com dois critérios de divisão entre os aquecedores.", campos:[
     numero("referencia","Referência positiva (u.t.)",1,.1,3), ...ruidoBranco("u.t.")]},
   seletivo: {nome:"Controle seletivo", detalhe:"Compare o rastreamento com a atuação seletiva que protege um limite.", campos:[

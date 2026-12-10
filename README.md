@@ -57,13 +57,14 @@ Abra o Jupyter a partir da tabela. Para usar o Colab ou baixar apenas um arquivo
 
 ### Dossiês e materiais de referência
 
-Os cinco dossiês de controle clássico guardam ensaios, figuras de referência, bibliografia e os dados dos casos originais.
+Os seis dossiês de controle clássico guardam ensaios, figuras de referência, bibliografia e os dados dos casos originais.
 
 - [Cascata e refervedor](estrategias/01_controle_cascata/)
 - [Antecipação no compressor](estrategias/02_antecipacao/)
 - [Razão e limite cruzado no forno](estrategias/03_razao_limites_cruzados/)
 - [Faixa dividida no aquecimento](estrategias/04_split_range/)
 - [Controle seletivo e proteção de nível](estrategias/05_controle_seletivo/)
+- [Tempo morto e preditor de Smith na PD3](estrategias/06_tempo_morto_smith/)
 - [Materiais de identificação](materiais_comuns/) e [origem dos modelos e notebooks](estudos/origem-notebooks.md)
 
 ## Organização do repositório
