@@ -5,6 +5,7 @@ import {estudosControle,montarEstudo} from "./estudos-controle.js";
 import {desenhoSinal,icone} from "./visuais.js";
 import {montarEditor} from "./editor-python.js";
 import {montarRestricoes} from "./restricoes.js";
+import {montarAdaptativoPiloto} from "./adaptativo-piloto.js";
 import {montarInferencialFlash} from "./inferencial-flash.js";
 import {montarInferencial} from "./inferencial.js";
 import {montarAntecipacao} from "./antecipacao.js";
@@ -928,6 +929,7 @@ function navegar() {
       arquivoParaEditor=null;
     }
     else if(dados.tipo==="restricoes") desmontar=montarRestricoes(area);
+    else if(dados.tipo==="adaptativo_piloto") desmontar=montarAdaptativoPiloto(area);
     else if(dados.tipo==="inferencial") desmontar=montarInferencialFlash(area);
     else if(dados.tipo==="antecipacao") desmontar=montarAntecipacao(area,{
       endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/feedforward.html#laboratorio-antecipacao",
