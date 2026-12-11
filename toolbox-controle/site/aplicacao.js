@@ -4,6 +4,7 @@ import {montarMaker} from "./diagramas.js";
 import {estudosControle,montarEstudo} from "./estudos-controle.js";
 import {desenhoSinal,icone} from "./visuais.js";
 import {montarEditor} from "./editor-python.js";
+import {montarRestricoes} from "./restricoes.js";
 import {montarInferencial} from "./inferencial.js";
 import {montarAntecipacao} from "./antecipacao.js";
 import {montarRazao} from "./razao.js";
@@ -21,7 +22,7 @@ const telaEstreita = matchMedia("(max-width:720px)");
 const site = "https://the-celestino.github.io/cntrlbench/";
 const assuntos = {
   cascata:"cascata", controle_razao:"razao", faixa_dividida:"faixa-dividida", feedforward:"feedforward",
-  smith:"tempo-morto", seletivo:"seletivo", inferencial:"inferencial", adaptativo:"adaptativo", tanque_conico:"adaptativo",
+  smith:"tempo-morto", seletivo:"seletivo", restricoes:"override", inferencial:"inferencial", adaptativo:"adaptativo", tanque_conico:"adaptativo",
   polos:"alocacao-polos", observador:"observadores", lqr:"lqr", lqi:"servomecanismo",
   mpc:"mpc-visao-geral", robustez:"multivariavel", multivariavel:"multivariavel",
 };
@@ -925,6 +926,7 @@ function navegar() {
       });
       arquivoParaEditor=null;
     }
+    else if(dados.tipo==="restricoes") desmontar=montarRestricoes(area);
     else if(dados.tipo==="inferencial") montarInferencial(area);
     else if(dados.tipo==="antecipacao") desmontar=montarAntecipacao(area,{
       endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/feedforward.html#laboratorio-antecipacao",

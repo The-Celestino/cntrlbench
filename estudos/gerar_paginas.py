@@ -96,11 +96,11 @@ CLASSICOS = {
     "limite-cruzado": "03_razao_limites_cruzados",
     "faixa-dividida": "04_split_range",
     "seletivo": "05_controle_seletivo",
-    "override": "05_controle_seletivo",
+    "override": "08_controle_restricoes",
     "tempo-morto": "06_tempo_morto_smith",
     "multivariavel": "07_controle_multivariavel",
 }
-NOTEBOOKS_EXISTENTES = ("cascata", "feedforward", "razao", "faixa-dividida", "seletivo", "tempo-morto", "multivariavel")
+NOTEBOOKS_EXISTENTES = ("cascata", "feedforward", "razao", "faixa-dividida", "seletivo", "tempo-morto", "multivariavel", "override")
 NOTEBOOKS_COMPLEMENTARES = {
     "identificacao-sistemas": ("Identificação de sistemas", "Estime um modelo P1 do tanque aquecido e meça o erro em dados reservados."),
     "planta-protec": ("Tanque de carga da planta PROTEC", "Simule como o tanque filtra mudanças de temperatura e composição no reciclo."),
@@ -262,8 +262,8 @@ def publicar_notebooks(slugs):
     for slug in NOTEBOOKS_EXISTENTES:
         origem = RAIZ / "estrategias" / CLASSICOS[slug] / "toolbox.ipynb"
         (pasta / f"{slug}.ipynb").write_bytes(origem.read_bytes().replace(b"\r\n", b"\n"))
-        if slug == "multivariavel":
-            local = RAIZ / "toolbox-controle" / "notebooks" / "multivariavel.ipynb"
+        if slug in {"multivariavel", "override"}:
+            local = RAIZ / "toolbox-controle" / "notebooks" / f"{slug}.ipynb"
             local.parent.mkdir(parents=True, exist_ok=True)
             copyfile(pasta / f"{slug}.ipynb", local)
     # Mantém downloads antigos operacionais. O catálogo e o ZIP usam o caderno canônico.
@@ -273,7 +273,7 @@ def publicar_notebooks(slugs):
     if faltam:
         raise ValueError(f"Faltam cadernos para publicar: {', '.join(faltam)}")
     for arquivo in arquivos:
-        if fontes := REFERENCIAS_NOTEBOOKS.get(arquivo.stem):
+        if arquivo.stem != "override" and (fontes := REFERENCIAS_NOTEBOOKS.get(arquivo.stem)):
             caderno = json.loads(arquivo.read_text(encoding="utf-8"))
             id_celula = "cntrlbench-referencias"
             fonte = "## Referências e origem do modelo\n\n" + "\n".join(f"- [{nome}]({url})" for nome, url in fontes)
@@ -745,6 +745,10 @@ def roteiro(item, itens):
     if ensaio_notebook := dados.get("ensaio_publico"):
         secoes.insert(3, ("resultado-notebook", "Resultados do notebook", mostrar_ensaio(slug, ensaio_notebook)))
         versao_css = "ensaios2"
+    if slug == "override":
+        secao = (RAIZ/"estudos"/"restricoes-secao.html").read_text(encoding="utf-8")
+        secoes.insert(0, ("laboratorio-restricoes", "Bancada piloto", secao))
+        leitor += '\n<script type="module">import {montarRestricoes} from "../restricoes.js"; montarRestricoes(document.querySelector("[data-laboratorio-restricoes]"));</script>'
     if slug == "multivariavel":
         secoes.insert(4, ("laboratorio-multivariavel", "Ensaios", "<section id=\"laboratorio-multivariavel\" class=\"estudo-ampliado\"><h2>Ensaios da coluna piloto de destilação binária</h2><p>Compare os dois projetos do notebook para referências individuais e carga, com ou sem mismatch, saturação e ruído. Altere os parâmetros no laboratório ou execute o notebook para repetir os ensaios e a identificação.</p><figure><img src=\"figuras/multivariavel-fig-a1-original.webp\" alt=\"Figura A.1 do artigo: coluna piloto de destilação, instrumentação, condensador, refluxo, refervedor, alimentação, produtos e computador IBM 1800\" loading=\"lazy\"><figcaption>Figura A.1 — Diagrama original da coluna piloto de destilação binária e sua instrumentação (Wood e Berry, 1973, p. 1715). <a href=\"https://doi.org/10.1016/0009-2509(73)80025-9\">Consultar o artigo original (DOI)</a>. O diagrama inclui as malhas auxiliares e o computador IBM 1800. Figura fornecida pelo usuário, convertida para WebP monocromático sem redesenho.</figcaption></figure><div data-laboratorio-multivariavel></div><figure><img src=\"figuras/multivariavel-validacao.png\" alt=\"Validação independente dos quatro canais identificados\" loading=\"lazy\"><figcaption>Identificação P1D/P2D: dados sintéticos de validação.</figcaption></figure><figure><img src=\"figuras/multivariavel-resposta-fundo.png\" alt=\"Resposta ao degrau da referência do fundo\" loading=\"lazy\"><figcaption>Degrau de fundo.</figcaption></figure><figure><img src=\"figuras/multivariavel-resposta-carga.png\" alt=\"Resposta a uma perturbação na alimentação\" loading=\"lazy\"><figcaption>Degrau de carga.</figcaption></figure><figure><img src=\"figuras/multivariavel-robustez.png\" alt=\"Comparação com saturação dos atuadores\" loading=\"lazy\"><figcaption>Limite de ±0,12 lb/min: o desacoplamento pode piorar o IAE.</figcaption></figure></section><section id=\"tanque-aquecido\" class=\"estudo-ampliado\"><h2>Exemplo complementar — tanque aquecido ENGF96</h2><p>O modelo triangular tem RGA igual à identidade, mas ainda apresenta acoplamento térmico. A mudança do ponto de operação exige recalcular a compensação. O exemplo original e os balanços não lineares permanecem no notebook.</p><figure><img src=\"figuras/multivariavel-regimes.png\" alt=\"Compensação nominal e recalculada no tanque aquecido\" loading=\"lazy\"><figcaption>Ensaio não linear do tanque: compensação nominal e recalculada.</figcaption></figure></section>"))
         chamada += '<a class="assunto-caso-link" href="#laboratorio-multivariavel">Ver ensaios</a>'
@@ -1313,9 +1317,11 @@ def main():
                  "faixa-dividida.js", "faixa-dividida-dados.js", "faixa-dividida.css",
                  "tempo-morto.js", "tempo-morto-dados.js", "tempo-morto.css",
                  "seletivo.js", "seletivo-dados.js", "seletivo.css",
-                 "cascata.js", "cascata-dados.js", "cascata.css", "multivariavel.js", "multivariavel-fig-a1-original.webp"):
+                 "cascata.js", "cascata-dados.js", "cascata.css", "multivariavel.js", "multivariavel-fig-a1-original.webp", "restricoes.js"):
         copyfile(RAIZ/"toolbox-controle/site"/nome, DOCS/nome)
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
+    for nome in ("bancada.svg", "nominal.svg"):
+        copyfile(RAIZ/"estrategias/08_controle_restricoes/assets"/nome, pasta/"figuras"/f"restricoes-{nome}")
     # Figuras adicionais do dossiê multivariável são versionadas junto ao estudo.
     for nome in ("fig-a1-original.webp", "validacao.png", "resposta-fundo.png", "resposta-carga.png", "robustez.png"):
         copyfile(RAIZ/"estrategias/07_controle_multivariavel/assets"/nome, pasta/"figuras"/f"multivariavel-{nome}")
