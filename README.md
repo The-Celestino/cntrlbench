@@ -46,6 +46,7 @@ Abra o Jupyter a partir da tabela. Para usar o Colab ou baixar apenas um arquivo
 | Observadores de estado | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/observadores.html) | [Jupyter](docs/downloads/notebooks/observadores.ipynb) |
 | Otimização de processos | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/otimizacao.html) | [Jupyter](docs/downloads/notebooks/otimizacao.ipynb) |
 | Regulador linear quadrático | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/lqr.html) | [Jupyter](docs/downloads/notebooks/lqr.ipynb) |
+| MPC — estudo integrado | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/mpc-visao-geral.html) | [Jupyter](docs/downloads/notebooks/mpc-integrado.ipynb) |
 | MPC e horizonte móvel | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/mpc-visao-geral.html) | [Jupyter](docs/downloads/notebooks/mpc-visao-geral.ipynb) |
 | Predições SISO e MIMO | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/mpc-predicoes.html) | [Jupyter](docs/downloads/notebooks/mpc-predicoes.ipynb) |
 | Lei de controle preditivo | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/mpc-lei.html) | [Jupyter](docs/downloads/notebooks/mpc-lei.ipynb) |
