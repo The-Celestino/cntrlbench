@@ -11,7 +11,7 @@ LOCAL = ROOT / "toolbox-controle/notebooks"
 CLASSICOS = ("cascata", "feedforward", "razao", "faixa-dividida", "seletivo",
              "tempo-morto", "override", "inferencial", "adaptativo", "multivariavel")
 ESTADOS = ("projeto-estados", "otimizacao-estacionaria")
-MPC = ("mpc-visao-geral", "mpc-predicoes", "mpc-lei", "mpc-sintonia", "mpc-economico")
+MPC = ("mpc-integrado", "mpc-visao-geral", "mpc-predicoes", "mpc-lei", "mpc-sintonia", "mpc-economico")
 TODOS = CLASSICOS + ESTADOS + MPC
 
 def verificar_pacotes():
