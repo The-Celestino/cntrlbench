@@ -71,10 +71,14 @@ def executar(nomes):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--notebooks", nargs="+", choices=TODOS, default=TODOS)
+    parser.add_argument("--todos-publicados", action="store_true", help="Executa todos os arquivos .ipynb publicados, inclusive complementares e LQR/LQI, sem alterar os originais.")
     parser.add_argument("--pacotes", action="store_true")
     parser.add_argument("--somente-pacotes", action="store_true")
     args = parser.parse_args()
-    falhas = [] if args.somente_pacotes else executar(args.notebooks)
+    nomes = sorted(p.stem for p in WEB.glob("*.ipynb")) if args.todos_publicados else args.notebooks
+    if not nomes and not args.somente_pacotes:
+        parser.error("Nenhum notebook encontrado.")
+    falhas = [] if args.somente_pacotes else executar(nomes)
     if args.pacotes or args.somente_pacotes:
         falhas.extend(verificar_pacotes())
     for falha in falhas:
