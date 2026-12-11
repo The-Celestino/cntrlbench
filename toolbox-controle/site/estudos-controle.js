@@ -6,7 +6,7 @@ export const estudosControle = {
     diagrama: [
       ["Erro de temperatura", "PI e saturação", "Divisor de faixa", "Aquecimento ou resfriamento", "Reator"],
     ],
-    sinais: "Na faixa central, as aberturas chegam a zero no ponto de divisão. A água fria atua abaixo desse ponto. O aquecimento atua acima. No esquema da aula, o ponto de divisão corresponde a 12 mA em um sinal de 4 a 20 mA.",
+    sinais: "Na faixa central, as aberturas chegam a zero no ponto de divisão. A água fria atua abaixo desse ponto. O aquecimento atua acima. Nesse esquema, o ponto de divisão corresponde a 12 mA em um sinal de 4 a 20 mA.",
     modelo: "Temperatura em desvios, constante térmica de 5 s e passo de 0,1 s. Aquecer tem ganho de 2,0 u.t. por unidade de abertura e resfriar tem ganho de −1,25 u.t. O comando do PI é limitado a [−1, 1]. A referência começa em −r/2, muda para r aos 10 s e retorna aos 45 s.",
     equacao: "u = saturar(0,6 e + 0,2 ∫e dt, −1, 1)\nabertura quente = máx(u, 0)   ·   abertura fria = máx(−u, 0)\n5 dy/dt = −y + 2,0 abertura quente − 1,25 abertura fria",
     codigo: [

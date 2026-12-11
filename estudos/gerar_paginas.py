@@ -31,7 +31,7 @@ UFBA = "https://www.ufba.br/"
 PROGRAMA = ("Componente ENGF96 no projeto pedagógico da UFBA",
             "https://www.eng.ufba.br/sites/eng.ufba.br/files/p_proj_curso_grad_controle_automacao.pdf#page=66")
 CREDITOS = ("O CntrlBench foi desenvolvido no componente <strong>ENGF96 - Controle Avançado e Multivariável</strong> por Breno Conceição, Maurício Vicente e Rafael Araújo, "
-            "sob orientação de Márcio Martins e Fernando Calhau.")
+            "com <a href='https://github.com/The-Celestino/cntrlbench#readme'>créditos completos no repositório</a>.")
 LIVRO_MPC = ("Livro de MPC de Rawlings, Mayne e Diehl",
              "https://sites.engineering.ucsb.edu/~jbraw/mpc/")
 
@@ -339,8 +339,8 @@ def base_nos_slides(item):
         equacao = f'<code>{escape(bloco["equacao"])}</code>' if bloco.get("equacao") else ""
         partes.append(f'<div class="bloco-slide"><h3>{escape(bloco["titulo"])}</h3>'
                       f'<p>{escape(bloco["texto"])}</p>{equacao}</div>')
-    return (f'<section id="slides" class="base-slides"><h2>Slides de aula</h2>'
-            f'<p>{escape(item["slide"])}</p><details><summary>Ver resumo dos slides</summary>'
+    return (f'<section id="slides" class="base-slides"><h2>Fundamentação complementar</h2>'
+            f'<p>{escape(item["slide"])}</p><details><summary>Ver síntese conceitual</summary>'
             f'{"".join(partes)}</details></section>')
 
 
@@ -531,7 +531,7 @@ def combinar_razao_e_limite(itens):
         {**item,
          "titulo": "Controle de razão e limite cruzado",
          "resumo": "Use a vazão líder para determinar a referência da seguidora e veja como o limite cruzado coordena ar e combustível quando a carga do forno muda.",
-         "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 18–29 do PDF. Razão nas páginas 18–27 e limite cruzado nas páginas 28–29.",
+         "slide": "Material de referência de controle avançado e multivariável (ENGF96, UFBA, 2026); créditos e procedência no repositório. Parte III, páginas 18–29 do PDF. Razão nas páginas 18–27 e limite cruzado nas páginas 28–29.",
          "blocos": [*item["blocos"], *limite["blocos"]],
          "itens": [*item.get("itens", ()),
                    ("Universidade de Brasília · Controle de razão em mistura e combustão",

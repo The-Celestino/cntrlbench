@@ -1,6 +1,6 @@
 {
   "cascata": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 4–10 do PDF, em especial o refervedor da página 7.",
+    "slide": "Material de referência de controle avançado e multivariável (ENGF96, UFBA, 2026); créditos e procedência no repositório. Parte III, páginas 4–10 do PDF, em especial o refervedor da página 7.",
     "blocos": [
       {
         "titulo": "Malha única e malhas aninhadas",
@@ -25,7 +25,7 @@
     ]
   },
   "feedforward": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 12–16 do PDF.",
+    "slide": "Material de referência de controle avançado e multivariável (ENGF96, UFBA, 2026); créditos e procedência no repositório. Parte III, páginas 12–16 do PDF.",
     "blocos": [
       {
         "titulo": "A carga medida vira uma ação",
@@ -49,7 +49,7 @@
     ]
   },
   "razao": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 18–27 do PDF. A sequência de três métodos está nas páginas 21–25.",
+    "slide": "Material de referência de controle avançado e multivariável (ENGF96, UFBA, 2026); créditos e procedência no repositório. Parte III, páginas 18–27 do PDF. A sequência de três métodos está nas páginas 21–25.",
     "blocos": [
       {
         "titulo": "Método 1 · referências independentes",
@@ -69,7 +69,7 @@
     ]
   },
   "limite-cruzado": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 28–29 do PDF. A página 29 contém o esquema de forno com seletores.",
+    "slide": "Material de referência de controle avançado e multivariável (ENGF96, UFBA, 2026); créditos e procedência no repositório. Parte III, páginas 28–29 do PDF. A página 29 contém o esquema de forno com seletores.",
     "blocos": [
       {
         "titulo": "Seleção baixa do combustível",
@@ -94,7 +94,7 @@
     ]
   },
   "faixa-dividida": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 31–37 do PDF. As páginas 35–36 mostram água de resfriamento e vapor no reator.",
+    "slide": "Material de referência de controle avançado e multivariável (ENGF96, UFBA, 2026); créditos e procedência no repositório. Parte III, páginas 31–37 do PDF. As páginas 35–36 mostram água de resfriamento e vapor no reator.",
     "blocos": [
       {
         "titulo": "Dois recursos com um único sinal",
@@ -103,7 +103,7 @@
       },
       {
         "titulo": "Sentido da ação e posição em falha",
-        "texto": "A aula apresenta falha-abre e falha-fecha. Distinga a posição adotada pela válvula ao perder energia ou ar de sua curva abertura versus corrente durante o funcionamento. No mapa ideal em que m maior eleva o efeito líquido de aquecimento, temperatura medida acima do alvo pede diminuição de m."
+        "texto": "A formulação apresenta falha-abre e falha-fecha. Distinga a posição adotada pela válvula ao perder energia ou ar de sua curva abertura versus corrente durante o funcionamento. No mapa ideal em que m maior eleva o efeito líquido de aquecimento, temperatura medida acima do alvo pede diminuição de m."
       },
       {
         "titulo": "O notebook usa dois aquecedores",
@@ -119,7 +119,7 @@
     ]
   },
   "seletivo": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 39–41 do PDF. A página 41 mostra as medições ao longo do reator.",
+    "slide": "Material de referência de controle avançado e multivariável (ENGF96, UFBA, 2026); créditos e procedência no repositório. Parte III, páginas 39–41 do PDF. A página 41 mostra as medições ao longo do reator.",
     "blocos": [
       {
         "titulo": "A grandeza selecionada vem antes do controlador",
@@ -137,7 +137,7 @@
     ]
   },
   "override": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 43–50 do PDF. Forno nas páginas 44–45 e proteção por nível baixo nas páginas 46–47.",
+    "slide": "Material de referência de controle avançado e multivariável (ENGF96, UFBA, 2026); créditos e procedência no repositório. Parte III, páginas 43–50 do PDF. Forno nas páginas 44–45 e proteção por nível baixo nas páginas 46–47.",
     "blocos": [
       {
         "titulo": "Dois controladores disputam o mesmo atuador",
@@ -161,11 +161,11 @@
     ]
   },
   "tempo-morto": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 52–56 do PDF. O esquema de Smith aparece nas páginas 55–56.",
+    "slide": "Material de referência de controle avançado e multivariável (ENGF96, UFBA, 2026); créditos e procedência no repositório. Parte III, páginas 52–56 do PDF. O esquema de Smith aparece nas páginas 55–56.",
     "blocos": [
       {
         "titulo": "De onde vem o atraso",
-        "texto": "A aula usa transporte de fluidos e amostragem ou análise como origens de tempo morto. No modelo, a saída permanece sem resposta a uma mudança de entrada durante θ. A dinâmica inercial define a evolução que acontece após esse intervalo.",
+        "texto": "O exemplo considera transporte de fluidos e amostragem ou análise como origens de tempo morto. No modelo, a saída permanece sem resposta a uma mudança de entrada durante θ. A dinâmica inercial define a evolução que acontece após esse intervalo.",
         "equacao": "Gₚ(s) = G₀(s)e^(−θs)"
       },
       {
@@ -186,7 +186,7 @@
     ]
   },
   "inferencial": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 58–93 do PDF. Flash nas páginas 68–72, filtro de Kalman nas páginas 75–88 e EKF nas páginas 89–93.",
+    "slide": "Material de referência de controle avançado e multivariável (ENGF96, UFBA, 2026); créditos e procedência no repositório. Parte III, páginas 58–93 do PDF. Flash nas páginas 68–72, filtro de Kalman nas páginas 75–88 e EKF nas páginas 89–93.",
     "blocos": [
       {
         "titulo": "Inferência determinística · tambor de flash",
@@ -211,11 +211,11 @@
     ]
   },
   "adaptativo": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 95–129 do PDF. Tanque cônico na página 107, MRAC nas páginas 108–121 e PI adaptativo nas páginas 128–129.",
+    "slide": "Material de referência de controle avançado e multivariável (ENGF96, UFBA, 2026); créditos e procedência no repositório. Parte III, páginas 95–129 do PDF. Tanque cônico na página 107, MRAC nas páginas 108–121 e PI adaptativo nas páginas 128–129.",
     "blocos": [
       {
         "titulo": "Escalonamento de ganhos",
-        "texto": "A aula propõe modelar o tanque cônico, linearizar em cinco níveis e obter cinco sintonias PID. A seção transversal varia com o nível. Partindo da geometria de cone ideal, r=Rh/H, o balanço de volume mostra por que o mesmo desbalanço de vazão produz velocidades diferentes. Planeje a transição dos ganhos entre regimes.",
+        "texto": "A aplicação considera modelar o tanque cônico, linearizar em cinco níveis e obter cinco sintonias PID. A seção transversal varia com o nível. Partindo da geometria de cone ideal, r=Rh/H, o balanço de volume mostra por que o mesmo desbalanço de vazão produz velocidades diferentes. Planeje a transição dos ganhos entre regimes.",
         "equacao": "π(Rh/H)²·dh/dt = q_entrada−q_saída"
       },
       {
@@ -229,11 +229,11 @@
     ]
   },
   "multivariavel": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte III, páginas 131–153 do PDF. Índices nas páginas 136–140, RGA nas páginas 141–147 e desacoplamento nas páginas 148–153.",
+    "slide": "Material de referência de controle avançado e multivariável (ENGF96, UFBA, 2026); créditos e procedência no repositório. Parte III, páginas 131–153 do PDF. Índices nas páginas 136–140, RGA nas páginas 141–147 e desacoplamento nas páginas 148–153.",
     "blocos": [
       {
         "titulo": "Seleção de variáveis vem antes da sintonia",
-        "texto": "O roteiro da aula primeiro identifica objetivos, variáveis controladas e atuadores. Compare autoridade, atraso, qualidade da medição e acoplamento. Os slides colocam RGA, número de condição e índice de resiliência como diagnósticos que respondem a perguntas diferentes."
+        "texto": "O procedimento de projeto primeiro identifica objetivos, variáveis controladas e atuadores. Compare autoridade, atraso, qualidade da medição e acoplamento. Os slides colocam RGA, número de condição e índice de resiliência como diagnósticos que respondem a perguntas diferentes."
       },
       {
         "titulo": "Como ler a RGA",
@@ -248,7 +248,7 @@
     ]
   },
   "alocacao-polos": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, slides 3 e 5–7 (páginas 3–4 e 6–13 do PDF).",
+    "slide": "Material de referência de controle avançado e multivariável (ENGF96, UFBA, 2026); créditos e procedência no repositório. Parte IV, slides 3 e 5–7 (páginas 3–4 e 6–13 do PDF).",
     "blocos": [
       {
         "titulo": "Regulador em torno do ponto de operação",
@@ -272,11 +272,11 @@
     ]
   },
   "servomecanismo": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, slides 8–12 (páginas 14–18 do PDF), com o servo LQR no slide 24 (página 48).",
+    "slide": "Material de referência de controle avançado e multivariável (ENGF96, UFBA, 2026); créditos e procedência no repositório. Parte IV, slides 8–12 (páginas 14–18 do PDF), com o servo LQR no slide 24 (página 48).",
     "blocos": [
       {
         "titulo": "Método 1 · entrada pela primeira variável de estado",
-        "texto": "Na realização escolhida na aula, y=x₁ e D=0. O primeiro ganho multiplica o erro de referência, enquanto os outros ganhos realimentam os demais estados. Nessa hipótese, a lei equivale a u=−Kx+k₁r. Para outra escolha de saída ou realização, confira o ganho estático e calcule a alimentação de referência correspondente.",
+        "texto": "Na realização escolhida para o modelo, y=x₁ e D=0. O primeiro ganho multiplica o erro de referência, enquanto os outros ganhos realimentam os demais estados. Nessa hipótese, a lei equivale a u=−Kx+k₁r. Para outra escolha de saída ou realização, confira o ganho estático e calcule a alimentação de referência correspondente.",
         "equacao": "u = k₁(r−x₁) − k₂x₂ − ⋯ − kₙxₙ"
       },
       {
@@ -297,7 +297,7 @@
     ]
   },
   "observadores": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, slides 13–14 (páginas 19–28 do PDF). Princípio da inovação também na Parte III, página 67.",
+    "slide": "Material de referência de controle avançado e multivariável (ENGF96, UFBA, 2026); créditos e procedência no repositório. Parte IV, slides 13–14 (páginas 19–28 do PDF). Princípio da inovação também na Parte III, página 67.",
     "blocos": [
       {
         "titulo": "Estimador e inovação",
@@ -315,7 +315,7 @@
     ]
   },
   "otimizacao": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Tema transversal. Parte II, páginas 4–10 e 23–24 do PDF. Parte IV, slides 17, 24, 34–35 e 44–45.",
+    "slide": "Material de referência de controle avançado e multivariável (ENGF96, UFBA, 2026); créditos e procedência no repositório. Tema transversal. Parte II, páginas 4–10 e 23–24 do PDF. Parte IV, slides 17, 24, 34–35 e 44–45.",
     "blocos": [
       {
         "titulo": "Decisão, objetivo e região viável",
@@ -363,7 +363,7 @@
     ]
   },
   "mpc-visao-geral": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, slides 27–31, 37–38 e 46–48 (páginas 58–73, 91–97 e 121–129 do PDF).",
+    "slide": "Material de referência de controle avançado e multivariável (ENGF96, UFBA, 2026); créditos e procedência no repositório. Parte IV, slides 27–31, 37–38 e 46–48 (páginas 58–73, 91–97 e 121–129 do PDF).",
     "blocos": [
       {
         "titulo": "Passado medido e futuro previsto",
@@ -381,11 +381,11 @@
     ]
   },
   "mpc-predicoes": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, slides 31–34 (páginas 64–81 do PDF), com exemplo 2×2 no slide 33.",
+    "slide": "Material de referência de controle avançado e multivariável (ENGF96, UFBA, 2026); créditos e procedência no repositório. Parte IV, slides 31–34 (páginas 64–81 do PDF), com exemplo 2×2 no slide 33.",
     "blocos": [
       {
         "titulo": "Da função de transferência ao modelo discreto",
-        "texto": "A aula apresenta função de transferência, resposta ao impulso e espaço de estados como representações possíveis. O exemplo 2×2 do slide 33 escreve G(s), discretiza com retenção de ordem zero a cada minuto e obtém A, B, C e D de uma realização. Preserve o período e os canais ao trocar a representação."
+        "texto": "A formulação apresenta função de transferência, resposta ao impulso e espaço de estados como representações possíveis. O exemplo 2×2 do slide 33 escreve G(s), discretiza com retenção de ordem zero a cada minuto e obtém A, B, C e D de uma realização. Preserve o período e os canais ao trocar a representação."
       },
       {
         "titulo": "Empilhamento para o caso D=0",
@@ -399,10 +399,10 @@
     ]
   },
   "mpc-lei": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, slides 34–35, 39 e 41–45 (páginas 79–87, 98–101 e 107–120 do PDF).",
+    "slide": "Material de referência de controle avançado e multivariável (ENGF96, UFBA, 2026); créditos e procedência no repositório. Parte IV, slides 34–35, 39 e 41–45 (páginas 79–87, 98–101 e 107–120 do PDF).",
     "blocos": [
       {
-        "titulo": "Função de custo da aula",
+        "titulo": "Função de custo do MPC",
         "texto": "A formulação usa p previsões e m movimentos livres. Q pesa desvios das saídas e R pesa incrementos de entrada. A primeira diferença é entre o comando proposto e o último comando aplicado. Depois do horizonte de controle, na formulação convencional, adota-se Δu=0 e mantém-se a última ação prevista.",
         "equacao": "J = Σⱼ₌₁ᵖ ‖y(k+j|k)−y_sp‖²_Q + Σⱼ₌₀ᵐ⁻¹ ‖Δu(k+j|k)‖²_R"
       },
@@ -417,7 +417,7 @@
     ]
   },
   "mpc-sintonia": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, slides 36–40 e 48 (páginas 88–106 e 126–129 do PDF).",
+    "slide": "Material de referência de controle avançado e multivariável (ENGF96, UFBA, 2026); créditos e procedência no repositório. Parte IV, slides 36–40 e 48 (páginas 88–106 e 126–129 do PDF).",
     "blocos": [
       {
         "titulo": "Amostragem e dois horizontes",
@@ -435,7 +435,7 @@
     ]
   },
   "mpc-economico": {
-    "slide": "Márcio André Fernandes Martins, Controle Avançado e Multivariável (ENGF96), UFBA, 2026. Parte IV, slides 44–45 e 49–51 (páginas 117–120 e 130–138 do PDF). Hierarquia também na Parte II, páginas 23–24.",
+    "slide": "Material de referência de controle avançado e multivariável (ENGF96, UFBA, 2026); créditos e procedência no repositório. Parte IV, slides 44–45 e 49–51 (páginas 117–120 e 130–138 do PDF). Hierarquia também na Parte II, páginas 23–24.",
     "blocos": [
       {
         "titulo": "Hierarquia, faixas e metas",

@@ -1,0 +1,3 @@
+# Procedência e créditos do material de referência
+
+Os materiais de referência identificados como ENGF96, Controle Avançado e Multivariável, UFBA, 2026 (Partes II–IV), são atribuídos a Márcio André Fernandes Martins. Os créditos de orientação e desenvolvimento do CntrlBench encontram-se no [README principal](../README.md). Os arquivos MATLAB e os materiais originais mantêm suas atribuições e licenças. A apresentação técnica utiliza linguagem universal; a origem acadêmica não implica que as simulações sejam dados experimentais, nem que a reprodução seja validada em MATLAB. Consulte `fontes_aulas.json` para as páginas e os tópicos correspondentes e as referências abertas de cada estudo.
