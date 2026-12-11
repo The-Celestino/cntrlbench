@@ -41,3 +41,7 @@ python -m unittest mpc.teste_lqr_disciplina
 ```
 
 Os testes conferem as Jacobianas contra diferenças finitas, a condição de Riccati, os polos, a ordem dos registros e o custo acumulado. A conferência dos próprios sinais contra traços exportados pelo MATLAB depende de uma execução de referência.
+
+## Estudo integrado e regressão incremental
+
+O notebook `../notebooks/mpc-integrado.ipynb` está disponível para execução local e reúne predição, restrições, sintonia, tanque e economia. Execute `python validar_predicao_incremental.py` para conferir as dimensões e 30 trajetórias independentes, além de cinco cenários de sensibilidade. O coeficiente térmico legado do tanque (22.570 kJ/kg) precisa de revisão de unidade/escala antes de uso físico; não foi alterado para preservar os resultados existentes.

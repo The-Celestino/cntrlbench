@@ -940,6 +940,8 @@ def catalogo_notebooks(itens):
                 entradas.append(linha("otimizacao-estacionaria", "Otimização de processos e estados estacionários", "Equilíbrio viável do pêndulo e mistura de duas correntes; solução explícita e validação independente.", "assuntos/otimizacao.html"))
             else:
                 entradas.append(linha(slug, item["titulo"], item["resumo"], f'assuntos/{slug}.html'))
+        if any(item["slug"] == "mpc-visao-geral" and item["grupo"] == grupo for item in itens):
+            entradas.insert(0, linha("mpc-integrado", "MPC — estudo integrado", "Predições, lei de controle, sintonia, tanque aquecido, mismatch, economia e testes de regressão.", "assuntos/mpc-visao-geral.html"))
         linhas = "".join(entradas)
         secoes.append(f'<section class="modulo" id="modulo-{grupo}"><div>'
                       f'<h2>{escape(nome)}</h2><p>{escape(descricao)}</p></div><ul>{linhas}</ul></section>')
