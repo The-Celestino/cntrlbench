@@ -1,6 +1,8 @@
 name: Homologação de notebooks e distribuição
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
     paths:
@@ -33,7 +35,13 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt -r toolbox-controle/requirements.txt
-      - run: python -m unittest mpc.teste_mpc mpc.teste_tanque_disciplina -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m unittest mpc.teste_mpc mpc.teste_tanque_disciplina ensaios.teste_comparacao_plantas -v
+        working-directory: toolbox-controle
+      - name: Conferir laboratório LQR com o notebook e a interface
+        run: python -m unittest ensaios.teste_lqr -v
         working-directory: toolbox-controle
       - run: python -m compileall -q toolbox-controle
   distribuicao:
