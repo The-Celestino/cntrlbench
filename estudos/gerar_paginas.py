@@ -97,10 +97,11 @@ CLASSICOS = {
     "faixa-dividida": "04_split_range",
     "seletivo": "05_controle_seletivo",
     "override": "08_controle_restricoes",
+    "inferencial": "09_controle_inferencial",
     "tempo-morto": "06_tempo_morto_smith",
     "multivariavel": "07_controle_multivariavel",
 }
-NOTEBOOKS_EXISTENTES = ("cascata", "feedforward", "razao", "faixa-dividida", "seletivo", "tempo-morto", "multivariavel", "override")
+NOTEBOOKS_EXISTENTES = ("cascata", "feedforward", "razao", "faixa-dividida", "seletivo", "tempo-morto", "multivariavel", "override", "inferencial")
 NOTEBOOKS_COMPLEMENTARES = {
     "identificacao-sistemas": ("Identificação de sistemas", "Estime um modelo P1 do tanque aquecido e meça o erro em dados reservados."),
     "planta-protec": ("Tanque de carga da planta PROTEC", "Simule como o tanque filtra mudanças de temperatura e composição no reciclo."),
@@ -262,7 +263,7 @@ def publicar_notebooks(slugs):
     for slug in NOTEBOOKS_EXISTENTES:
         origem = RAIZ / "estrategias" / CLASSICOS[slug] / "toolbox.ipynb"
         (pasta / f"{slug}.ipynb").write_bytes(origem.read_bytes().replace(b"\r\n", b"\n"))
-        if slug in {"multivariavel", "override"}:
+        if slug in {"multivariavel", "override", "inferencial"}:
             local = RAIZ / "toolbox-controle" / "notebooks" / f"{slug}.ipynb"
             local.parent.mkdir(parents=True, exist_ok=True)
             copyfile(pasta / f"{slug}.ipynb", local)
@@ -273,7 +274,7 @@ def publicar_notebooks(slugs):
     if faltam:
         raise ValueError(f"Faltam cadernos para publicar: {', '.join(faltam)}")
     for arquivo in arquivos:
-        if arquivo.stem != "override" and (fontes := REFERENCIAS_NOTEBOOKS.get(arquivo.stem)):
+        if arquivo.stem not in {"override", "inferencial"} and (fontes := REFERENCIAS_NOTEBOOKS.get(arquivo.stem)):
             caderno = json.loads(arquivo.read_text(encoding="utf-8"))
             id_celula = "cntrlbench-referencias"
             fonte = "## Referências e origem do modelo\n\n" + "\n".join(f"- [{nome}]({url})" for nome, url in fontes)
@@ -754,7 +755,10 @@ def roteiro(item, itens):
         chamada += '<a class="assunto-caso-link" href="#laboratorio-multivariavel">Ver ensaios</a>'
         leitor += "\n<script type=\"module\">import {montarMultivariavel} from \"../multivariavel.js\"; montarMultivariavel(document.querySelector(\"[data-laboratorio-multivariavel]\"));</script>"
     if slug == "inferencial":
-        secoes.insert(2, ("laboratorio-inferencial", "Atraso e viés", RESULTADOS_INFERENCIAIS))
+        secoes.insert(2, ("laboratorio-inferencial", "Atraso e viés (complementar)", RESULTADOS_INFERENCIAIS))
+        secao = (RAIZ/"estudos"/"inferencial-flash-secao.html").read_text(encoding="utf-8")
+        secoes.insert(0, ("laboratorio-flash", "Estágio de equilíbrio", secao))
+        leitor += '\n<script type="module">import {montarInferencialFlash} from "../inferencial-flash.js"; montarInferencialFlash(document.querySelector("[data-laboratorio-flash]"));</script>'
         chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle inferencial">'
                    + chamada + '<a class="assunto-caso-link" href="#laboratorio-inferencial">'
                    'Ver resultados</a></nav>')
@@ -1317,11 +1321,13 @@ def main():
                  "faixa-dividida.js", "faixa-dividida-dados.js", "faixa-dividida.css",
                  "tempo-morto.js", "tempo-morto-dados.js", "tempo-morto.css",
                  "seletivo.js", "seletivo-dados.js", "seletivo.css",
-                 "cascata.js", "cascata-dados.js", "cascata.css", "multivariavel.js", "multivariavel-fig-a1-original.webp", "restricoes.js"):
+                 "cascata.js", "cascata-dados.js", "cascata.css", "multivariavel.js", "multivariavel-fig-a1-original.webp", "restricoes.js", "inferencial-flash.js"):
         copyfile(RAIZ/"toolbox-controle/site"/nome, DOCS/nome)
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
     for nome in ("bancada.svg", "nominal.svg"):
         copyfile(RAIZ/"estrategias/08_controle_restricoes/assets"/nome, pasta/"figuras"/f"restricoes-{nome}")
+    for origem, destino in (("flash.svg", "inferencial-flash.svg"), ("nominal.svg", "inferencial-flash-nominal.svg")):
+        copyfile(RAIZ/"estrategias/09_controle_inferencial/assets"/origem, pasta/"figuras"/destino)
     # Figuras adicionais do dossiê multivariável são versionadas junto ao estudo.
     for nome in ("fig-a1-original.webp", "validacao.png", "resposta-fundo.png", "resposta-carga.png", "robustez.png"):
         copyfile(RAIZ/"estrategias/07_controle_multivariavel/assets"/nome, pasta/"figuras"/f"multivariavel-{nome}")

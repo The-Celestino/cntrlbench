@@ -49,6 +49,8 @@ PAGINAS = {
     "/seletivo.js": ("site/seletivo.js", "text/javascript; charset=utf-8"),
     "/seletivo-dados.js": ("site/seletivo-dados.js", "text/javascript; charset=utf-8"),
     "/seletivo.css": ("site/seletivo.css", "text/css; charset=utf-8"),
+    "/inferencial-flash.js": ("site/inferencial-flash.js", "text/javascript; charset=utf-8"),
+    "/notebooks/inferencial.ipynb": ("notebooks/inferencial.ipynb", "application/x-ipynb+json"),
     "/restricoes.js": ("site/restricoes.js", "text/javascript; charset=utf-8"),
     "/notebooks/override.ipynb": ("notebooks/override.ipynb", "application/x-ipynb+json"),
     "/multivariavel.js": ("site/multivariavel.js", "text/javascript; charset=utf-8"),
