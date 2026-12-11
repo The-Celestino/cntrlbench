@@ -187,7 +187,7 @@ function continuarEstudo(rota) {
   } else {
     const paginaEstudo = identificacao ? site + "plantas.html#identificacao" : site + "assuntos/" + slug + ".html";
     secao.append(link("Ler o estudo na biblioteca", paginaEstudo),
-      link("Abrir o notebook", site + "notebooks.html#notebook-" + (identificacao ? "identificacao-sistemas" : slug)));
+      link("Abrir o notebook", site + "notebooks.html#notebook-" + (identificacao ? "identificacao-sistemas" : rota === "mpc" ? "mpc-integrado" : slug)));
     if (!identificacao) secao.append(link("Referências do assunto", paginaEstudo + "#fontes"));
   }
   area.append(secao);
