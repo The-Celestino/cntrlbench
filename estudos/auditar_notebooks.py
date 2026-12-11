@@ -44,7 +44,9 @@ def verificar_pacotes():
 def executar(nomes):
     import nbformat
     from nbclient import NotebookClient
-    os.environ.setdefault("MPLBACKEND", "Agg")
+    # O backend Agg executa os cálculos, mas plt.show() não produz image/png.
+    # A auditoria precisa reproduzir a saída visível em Jupyter/Colab.
+    os.environ["MPLBACKEND"] = "module://matplotlib_inline.backend_inline"
     os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
     falhas = []
     for nome in nomes:
@@ -66,6 +68,16 @@ def executar(nomes):
             with TemporaryDirectory(prefix=f"cntrlbench-{nome}-") as trabalho:
                 NotebookClient(nb, timeout=300, kernel_name="python3",
                                resources={"metadata": {"path": trabalho}}).execute()
+            if nome in {"cascata", "tempo-morto"}:
+                figuras = [celula for celula in nb.cells if celula.cell_type == "code"
+                           and any("image/png" in saida.get("data", {})
+                                   for saida in celula.get("outputs", []))]
+                if not figuras:
+                    raise RuntimeError("nenhum PNG produzido pelas células de gráficos")
+                if nome == "tempo-morto" and not any(
+                    celula.get("id") == "smith-monografia-ensaio" for celula in figuras
+                ):
+                    raise RuntimeError("a célula smith-monografia-ensaio não produziu PNG")
             print(f"OK {nome}", flush=True)
         except Exception as erro:
             falhas.append(f"{nome}: {erro}")
