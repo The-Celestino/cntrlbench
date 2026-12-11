@@ -920,6 +920,10 @@ def catalogo_notebooks(itens):
         nome = escape(titulo)
         cabecalho = f'<a href="{assunto}">{nome}</a>' if assunto else f'<strong>{nome}</strong>'
         legado = '<span id="notebook-limite-cruzado"></span>' if slug == RAZAO else ""
+        if slug == "projeto-estados":
+            legado = '<span id="notebook-alocacao-polos"></span><span id="notebook-observadores"></span><span id="notebook-servomecanismo"></span>'
+        elif slug == "otimizacao-estacionaria":
+            legado = '<span id="notebook-otimizacao"></span>'
         return (f'<li id="notebook-{slug}">{legado}{cabecalho}<p>{escape(resumo)}</p>'
                 f'{acoes_notebook(slug, "./")}</li>')
 

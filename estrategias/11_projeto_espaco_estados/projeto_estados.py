@@ -13,7 +13,7 @@ def ackermann(A,B,polos):
     if np.iscomplexobj(coef):
         raise ValueError('Polos complexos precisam de pares conjugados')
     phi=coef[0]*I
-    for a in coef[1]:
+    for a in coef[1:]:
         phi=A@phi+a*I
     return (np.linalg.solve(W.T,I[-1])@phi)[None,:]
 def rk4(f,z0,t):
