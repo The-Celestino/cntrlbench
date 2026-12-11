@@ -41,6 +41,38 @@ nos três primeiros; seus cadernos de estados e otimização também geram figur
 quando executados. Os modelos, a narrativa e as fontes das duas versões
 diferem. A execução confirma que o código roda no ambiente testado, mas não
 prova equivalência dos resultados nem valida as referências em fonte primária.
-Por isso, a decisão deste lote é **preservar os cinco cadernos da `main`** e
-avaliar a incorporação seletiva das notas e demonstrações do ZIP em uma revisão
-de conteúdo. Nenhuma mudança de caderno, site, Toolbox ou pacote foi publicada.
+Essa foi a conclusão provisória do primeiro checkpoint. A revisão seguinte
+comparou a estrutura e executou os candidatos integrados. A decisão final está
+registrada abaixo. Nenhuma dessas execuções prova equivalência com MATLAB.
+
+## Decisão após a revisão dos cinco estudos
+
+| Assunto | Decisão | Execução do candidato em kernel limpo |
+| --- | --- | --- |
+| Multivariável | Estudo do ZIP como eixo principal, com o caso complementar do tanque aquecido da `main` ao final | 51 células, 13 PNGs, sem erro |
+| Inferencial | Estudo do ZIP como eixo principal, com o exemplo anterior de Kalman ao final; demais ensaios anteriores preservados em `estudo_complementar.ipynb` | 33 células, 6 PNGs, sem erro |
+| Adaptativo | Estudo do ZIP como principal; versão anterior de cinco pontos de operação preservada em `estudo_complementar.ipynb` | 21 células, 5 PNGs, sem erro |
+| Projeto em espaço de estados | Estudo do ZIP substituiu o principal nas três cópias | 30 células, 5 PNGs, sem erro |
+| Otimização estacionária | Estudo do ZIP substituiu o principal nas três cópias | 26 células, 3 PNGs, sem erro |
+
+Os candidatos dos três primeiros foram criados em pasta temporária, validados
+com `nbformat` e executados com `nbclient`. As linhas `%pip` foram omitidas
+somente da cópia em memória, pois as dependências já estavam instaladas. Os
+dois últimos foram também executados a partir dos caminhos canônicos após a
+cópia. A execução confirma integridade e reprodução local dos exemplos, mas
+não valida comparações com MATLAB nem todos os cenários físicos possíveis.
+
+As três cópias distribuídas de cada notebook principal (fonte, download do site
+e Toolbox local) receberam o mesmo arquivo. Os estudos complementares ficam
+em `estrategias/` e são ligados nos READMEs dos respectivos assuntos. O site e
+as simulações da Toolbox não foram alterados neste lote: eles continuam a
+descrever os modelos já existentes.
+
+Os dois ZIPs foram reconstruídos após as substituições. `auditar_notebooks.py
+--somente-pacotes` passou; `ZipFile.testzip()` não encontrou corrupção e os
+cinco notebooks de cada pacote têm os mesmos bytes das cópias para download.
+Na primeira repetição do Multivariável a partir da pasta canônica, a execução
+demorou após abrir o painel de `ipywidgets` e foi interrompida. A segunda
+repetição, com registro das células, concluiu até a última célula sem erro,
+incluindo o painel e o estudo do tanque aquecido. Os arquivos CSV gerados pelo
+teste foram retirados do worktree. Commit local não significa deploy.
