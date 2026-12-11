@@ -1,0 +1,43 @@
+<section id="mpc-integrado" class="assunto-projeto">
+  <h2>MPC incremental e ação integral</h2>
+  <p>O preditor usa o estado medido, o comando anterior e a temperatura de alimentação. O otimizador calcula incrementos de comando e penaliza o erro acumulado, além do erro instantâneo e do esforço de controle. Os limites são aplicados aos comandos absolutos reconstruídos, não somente aos incrementos.</p>
+  <figure>
+    <svg viewBox="0 0 760 350" width="100%" role="img" aria-labelledby="mpc-int-title mpc-int-desc" xmlns="http://www.w3.org/2000/svg">
+      <title id="mpc-int-title">Arquitetura do MPC incremental com integral e perturbação medida</title>
+      <desc id="mpc-int-desc">Referência, estado medido, integral do erro e comando anterior alimentam o MPC. A primeira ação calculada atua na planta. A temperatura de alimentação é medida pelo preditor e atua na planta. Os estados medidos fecham a realimentação.</desc>
+      <defs><marker id="mpc-int-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#52647a"/></marker></defs>
+      <rect x="1" y="1" width="758" height="348" rx="14" fill="#f8fafc" stroke="#dbe3ed"/>
+      <g fill="#fff" stroke="#57718b" stroke-width="1.6">
+        <rect x="28" y="123" width="126" height="62" rx="7"/>
+        <rect x="214" y="102" width="194" height="104" rx="7" fill="#e8f0f9"/>
+        <rect x="484" y="123" width="122" height="62" rx="7"/>
+        <rect x="214" y="253" width="194" height="64" rx="7"/>
+        <rect x="486" y="30" width="122" height="53" rx="7"/>
+      </g>
+      <g font-family="system-ui,sans-serif" font-size="14" text-anchor="middle" fill="#20364d">
+        <text x="91" y="148" font-weight="600">Referência</text><text x="91" y="169">r(k)</text>
+        <text x="311" y="132" font-weight="600">MPC incremental</text><text x="311" y="154">predição + QP</text><text x="311" y="176">limites absolutos</text>
+        <text x="545" y="148" font-weight="600">Tanque</text><text x="545" y="169">h, T</text>
+        <text x="311" y="277" font-weight="600">Integral do erro</text><text x="311" y="299">η(k) + anti-windup</text>
+        <text x="547" y="51" font-weight="600">Carga medida</text><text x="547" y="71">Tᵢ(k)</text>
+        <text x="447" y="139" font-size="12">u(k)</text><text x="681" y="139" font-size="12">y(k)</text>
+        <text x="450" y="224" font-size="12">u(k−1)</text>
+      </g>
+      <g fill="none" stroke="#52647a" stroke-width="1.8" marker-end="url(#mpc-int-arrow)">
+        <path d="M154 154H214"/>
+        <path d="M408 154H484"/>
+        <path d="M606 154H711"/>
+        <path d="M547 83V123"/>
+        <path d="M486 56H311V102"/>
+        <path d="M311 253V206"/>
+        <path d="M91 185V285H214"/>
+        <path d="M666 154V238H408V266"/>
+        <path d="M666 238H172V192H214"/>
+        <path d="M447 154V216H386V206"/>
+      </g>
+    </svg>
+    <figcaption>Diagrama conceitual elaborado para este estudo; não reproduz instrumentação de uma planta real. O sinal u(k−1) representa a memória do comando aplicado na amostra anterior, e a realimentação atualiza o estado e o erro integral.</figcaption>
+  </figure>
+  <p>No <strong>estudo integrado</strong>, o ponto de operação é recalculado com calor latente de referência de 2.257 kJ/kg. A ação integral é comparada sob desajuste térmico e saturação. O ensaio histórico abaixo preserva o coeficiente legado de 22.570 kJ/kg: seus resultados demonstram a arquitetura de controle, não uma parametrização termodinâmica validada.</p>
+  <p><a href="https://colab.research.google.com/github/The-Celestino/cntrlbench/blob/main/docs/downloads/notebooks/mpc-integrado.ipynb">Executar o estudo integrado no Colab</a> · <a href="https://doi.org/10.1002/aic.690490213">Pannocchia e Rawlings (2003): modelos de perturbação para MPC sem erro estacionário</a>.</p>
+</section>

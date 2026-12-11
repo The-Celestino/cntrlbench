@@ -1,8 +1,8 @@
 export const grupos = [
   ["Código e arquivos", ["conversor", "editor", "inventario"]],
-  ["Controle de processos", ["cascata", "limite_cruzado", "controle_razao", "faixa_dividida", "feedforward", "smith", "seletivo", "inferencial", "adaptativo"]],
+  ["Controle de processos", ["cascata", "controle_razao", "faixa_dividida", "feedforward", "smith", "seletivo", "restricoes", "inferencial", "adaptativo", "multivariavel"]],
   ["Modelos e análise", ["identificacao", "tanque_conico", "reator_protec", "trocador_protec", "robustez"]],
-  ["Controle moderno", ["polos", "observador", "lqr", "lqi", "mpc"]],
+  ["Controle moderno", ["polos", "otimizacao_estacionaria", "lqr", "lqi", "mpc"]],
   ["Diagramas", ["maker"]],
 ];
 
@@ -31,29 +31,17 @@ export const ferramentas = {
   conversor: {nome:"Converter MATLAB", detalhe:"Gere código Python e veja até onde seu projeto pôde ser convertido.", tipo:"arquivo"},
   editor: {nome:"Editor Python", detalhe:"Abra, edite e teste os scripts no Python da toolbox.", tipo:"editor"},
   inventario: {nome:"Inventariar projeto", detalhe:"Localize scripts, modelos Simulink e dependências em arquivos compactados.", tipo:"arquivo"},
-  cascata: {nome:"Controle em cascata", detalhe:"Veja o que muda ao medir e corrigir a vazão de aquecimento antes que a temperatura do tanque varie.", campos:[
-    numero("referencia","Referência de temperatura (u.t.)",1,.1,10),
-    numero("perturbacao","Perturbação no atuador (u.c.)",.5,-5,5),
-    numero("tau_atuador","Constante de tempo do atuador (s)",2,.5,8), ...ruidoBranco("u.t.")]},
-  limite_cruzado: {nome:"Razão e limite cruzado", detalhe:"Calcule a vazão seguidora e veja como os seletores coordenam ar e combustível quando a carga do forno muda.", campos:[
-    numero("degrau","Aumento da demanda (%)",30,5,60),
-    numero("tau_ar","Constante de tempo da malha de ar (s)",5,.5,12), ...ruidoBranco("vazão normalizada")]},
+  cascata: {nome:"Controle em cascata", detalhe:"Planta de Franklin, Santos e Araújo (2020) com modelos identificados por ensaio: sintonize as duas malhas por IMC, teste se a secundária é mais rápida e compare a cascata com a malha simples. Varie blocos, modelo de projeto, controladores, referência e distúrbios.", tipo:"cascata"},
   controle_razao: {nome:"Controle de razão", detalhe:"Exemplo 1 do notebook: forno de reaquecimento com malhas de gás e de ar. Mude demanda, razão, λ, damper, ruído e limites do ar e compare as quatro estratégias painel a painel.", tipo:"razao"},
   feedforward: {nome:"Controle feedforward", detalhe:"Meça a queda da alimentação do compressor e compare só PI, só antecipação e as duas ações juntas.", tipo:"antecipacao"},
-  smith: {nome:"Preditor de Smith", detalhe:"Explore o efeito do tempo morto no seguimento da referência.", campos:[
-    numero("referencia","Referência",1,.1,10), numero("atraso","Tempo morto (s)",5,0,12), ...ruidoBranco("u.")]},
+  smith: {nome:"Preditor de Smith", detalhe:"Malha de temperatura da PD3 (Santa Clara, 2015): compare o PI com e sem preditor e varie planta, modelo, sintonia, filtro, referência, cargas, ruído e limites do aquecedor.", tipo:"tempo_morto"},
   faixa_dividida: {nome:"Controle de faixa dividida", detalhe:"Compare aquecimento e resfriamento no primeiro ensaio. No Exemplo 1, ajuste a carga térmica e compare a água quente sozinha com dois critérios de divisão entre os aquecedores.", campos:[
     numero("referencia","Referência positiva (u.t.)",1,.1,3), ...ruidoBranco("u.t.")]},
-  seletivo: {nome:"Controle seletivo", detalhe:"Compare o rastreamento com a atuação seletiva que protege um limite.", campos:[
-    numero("limite","Limite de proteção",.8,.2,2), ...ruidoBranco("u.")]},
-  inferencial: {nome:"Controle inferencial", detalhe:"Estime a concentração pela temperatura e compare o efeito de laudos atrasados no controle.", tipo:"inferencial"},
-  adaptativo: {nome:"Controle adaptativo", detalhe:"Compare o PI fixo e o PI escalonado enquanto o nível atravessa diferentes regiões do tanque cônico.", campos:[
-    numero("nivel","Nível inicial (m)",3,3,9), numero("referencia","Referência aos 10 min (m)",9,3,10),
-    numero("retorno","Referência aos 160 min (m; 0 mantém a anterior)",4,0,10),
-    numero("duracao","Duração do ensaio (min)",300,100,300,1), numero("lambda","Tempo desejado λ (min)",12,4,40), numero("limite","Vazão máxima (m³/min)",3.9192,.5,3.9192),
-    numero("vies","Desvio da medição (m)",0,-.5,.5), numero("ruido","Desvio padrão do ruído (m)",0,0,.2),
-    numero("descarga","Fator da descarga aos 80 min",1,.7,1.3), numero("carga","Vazão adicional aos 80 min (m³/min)",0,-.3,.3),
-    numero("antiwindup","Proteção integral (1 ligada, 0 desligada)",1,0,1,1)]},
+  seletivo: {nome:"Controle seletivo", detalhe:"Módulo de vazão e nível (Silva e Jesus, 2019): os PI de vazão e de nível disputam a mesma bomba pelo seletor MAX. Varie planta, ponto de operação, sintonia e rastreamento, referências, nível mínimo, ruído e limite do comando.", tipo:"seletivo"},
+  restricoes: {nome:"Controle por restrições", detalhe:"Bancada piloto de nível: PI sem proteção, override e tracking com saturação, ruído e desajuste.", tipo:"restricoes"},
+  inferencial: {nome:"Controle inferencial", detalhe:"Separação benzeno–tolueno: compare laudo atrasado, temperatura e soft sensor com compensação de pressão.", tipo:"inferencial"},
+  adaptativo: {nome:"Controle adaptativo", detalhe:"Tanque cônico: PI fixo e escalonado, parâmetros físicos publicados, saturação, desajuste, carga e ruído.", tipo:"adaptativo_piloto"},
+  multivariavel: {nome:"Controle multivariável", detalhe:"Coluna piloto de destilação binária metanol–água: compare PI descentralizado e PI com desacoplamento, com referências, carga, erros de modelo e saturação. Estudo de Wood e Berry (1973).", tipo:"multivariavel"},
   identificacao: {nome:"Identificação de sistemas", detalhe:"Estime um modelo de primeira ordem a partir dos dados e confira a qualidade do ajuste.", campos:[
     numero("ruido","Amplitude do ruído",.03,0,.3)]},
   tanque_conico: {nome:"Modelar tanque cônico", detalhe:"Parametrize uma planta e compare a simulação não linear com a linearização.", campos:[
@@ -65,16 +53,10 @@ export const ferramentas = {
     numero("variacao_pct","Variação de catalisador aos 2 min (%)",30,-75,100,1)]},
   trocador_protec: {nome:"Trocador de calor da PROTEC", detalhe:"Aplique uma mudança térmica na entrada do tubo e acompanhe as duas saídas em contracorrente.", campos:[
     numero("variacao_c","Variação na entrada do tubo aos 30 s (°C)",15,-30,35,1)]},
-  polos: {nome:"Alocação de polos", detalhe:"Escolha a velocidade do regulador e confira os polos e a resposta.", campos:[
-    numero("velocidade","Fator de velocidade",1,.25,3)]},
-  observador: {nome:"Observador de estados", detalhe:"Veja como o erro inicial de estimação evolui.", campos:[
-    numero("erro_inicial","Erro inicial de estimação",1,0,10)]},
-  lqr: {nome:"Controle LQR discreto", detalhe:"Regule nível e temperatura no tanque da disciplina e compare as duas plantas.", campos:[
-    numero("nivel_inicial","Nível inicial (m)",3,.05,10),
-    numero("temperatura_inicial","Temperatura inicial (°C)",30,5,90),
-    numero("duracao","Duração (min)",5,.1,40,.1)], comparacao:[
-    numero("nivel_inicial","Nível inicial (m)",2.5,.5,5),
-    numero("temperatura_inicial","Temperatura inicial (°C)",43,20,70), ...compararTanque]},
+  polos: {nome:"Projeto em espaço de estados", detalhe:"Regulador, observador e servo no mesmo laboratório; Ackermann e RK4 explícitos.", tipo:"projeto_estados"},
+  observador: {nome:"Observador de estados", detalhe:"Acesso direto ao observador no laboratório integrado.", tipo:"projeto_estados"},
+  otimizacao_estacionaria: {nome:"Otimização de processos", detalhe:"Equilíbrio viável e mistura: otimização explícita, sem solver de controle.", tipo:"otimizacao_estacionaria"},
+  lqr: {nome:"Controle LQR", detalhe:"Pêndulo invertido de Abati (2020): ganho pela equação diferencial de Riccati comparado ao de control.lqr, planta não linear contra modelo linear e região de atração. Varie a planta, os pesos Q e R, os ângulos iniciais e o passo de integração.", tipo:"lqr"},
   lqi: {nome:"Controle LQI", detalhe:"Rastreie uma referência no circuito RLC ou compare o efeito da integral no tanque aquecido.", campos:[
     numero("referencia","Referência (V)",10,-25,25), numero("resistencia","Resistência (Ω)",2,.2,8)],
     comparacao:[...degrausTanque, ...compararTanque],

@@ -10,13 +10,14 @@ export const ESTILOS = {
   "Só antecipação": {cor: "#00ff02", traco: "7 4", largura: 1.5},
   "PI + antecipação": {cor: "#000cff", traco: "", largura: 1.9},
 };
-// Faixas e passos dos controles do notebook (widgets da célula "Comparar as ações").
+// Faixas e passos dos controles do notebook (widgets da célula "Comparar as ações"),
+// na ordem do painel: queda, atraso, efeito real, compensador e λ. O ruído vem por último.
 export const PARAMETROS = {
   queda: {nome: "Queda da alimentação", inicial: .2, minimo: .1, maximo: .4, passo: .05, casas: 2},
   atraso_medida: {nome: "Atraso da medida", unidade: "u.t.", inicial: 0, minimo: 0, maximo: 8, passo: .5, casas: 1},
   fator_ganho: {nome: "Efeito real da alimentação", unidade: "× modelo", inicial: 1, minimo: .7, maximo: 1.3, passo: .1, casas: 1},
-  fator_ruido: {nome: "Ruído branco da medição", unidade: "× nominal", inicial: 1, minimo: 0, maximo: 4, passo: .25, casas: 2},
   tempo_imc: {nome: "IMC λ", unidade: "u.t.", inicial: 4, minimo: 1, maximo: 12, passo: 1, casas: 0},
+  fator_ruido: {nome: "Ruído branco da medição", unidade: "× nominal", inicial: 1, minimo: 0, maximo: 4, passo: .25, casas: 2},
 };
 export const COMPENSADOR_INICIAL = "Dinâmico (identificado)";
 const INICIO_QUEDA = 10, FIM_QUEDA = 35;
@@ -215,14 +216,13 @@ function campoDeslizante(id, f) {
   return {no: criar("div", {classe: "ff-campo"}, rotulo, entrada, limites), entrada, escrever};
 }
 
-export function montarAntecipacao(pai, {endereco_estudo, endereco_toolbox} = {}) {
+export function montarAntecipacao(pai, {endereco_estudo, endereco_toolbox, endereco_notebook} = {}) {
   const painel = criar("section", {classe: "ff-lab", "aria-label": "Laboratório de antecipação"});
   const campos = {};
   const controles = criar("form", {classe: "ff-controles"});
   controles.append(criar("h3", {texto: "Parâmetros do ensaio"}));
-  for (const [id, f] of Object.entries(PARAMETROS)) {
-    if (id === "tempo_imc") continue;
-    campos[id] = campoDeslizante(id, f);
+  for (const id of ["queda", "atraso_medida", "fator_ganho"]) {
+    campos[id] = campoDeslizante(id, PARAMETROS[id]);
     controles.append(campos[id].no);
   }
   const seletor = criar("select", {id: "ff-compensador"});
@@ -230,8 +230,10 @@ export function montarAntecipacao(pai, {endereco_estudo, endereco_toolbox} = {})
   seletor.value = COMPENSADOR_INICIAL;
   controles.append(criar("div", {classe: "ff-campo"}, criar("label", {for: "ff-compensador", classe: "ff-rotulo"},
     criar("span", {texto: "Compensador"})), seletor));
-  campos.tempo_imc = campoDeslizante("tempo_imc", PARAMETROS.tempo_imc);
-  controles.append(campos.tempo_imc.no);
+  for (const id of ["tempo_imc", "fator_ruido"]) {
+    campos[id] = campoDeslizante(id, PARAMETROS[id]);
+    controles.append(campos[id].no);
+  }
   const restaurar = criar("button", {type: "button", classe: "ff-botao ff-neutro", texto: "Restaurar padrão"});
   const csv = criar("button", {type: "button", classe: "ff-botao", texto: "Baixar CSV"});
   const json = criar("button", {type: "button", classe: "ff-botao ff-neutro", texto: "Baixar JSON"});
@@ -280,7 +282,7 @@ export function montarAntecipacao(pai, {endereco_estudo, endereco_toolbox} = {})
   resultados.append(experimente);
   const rodape = criar("p", {classe: "ff-origem"});
   rodape.append(document.createTextNode(`Modelos identificados e compensadores calculados pelo notebook de antecipação (canal da válvula: ${DADOS.identificacao.escolhido}, FIT de validação ${formatar(DADOS.identificacao.fit_validacao, 1)}%; canal da alimentação: ${DADOS.identificacao.perturbacao}, FIT ${formatar(DADOS.identificacao.fit_validacao_perturbacao, 1)}%). O campo de ruído escala a mesma sequência branca do notebook, com σ nominal ${formatar(DADOS.ruido_medida, 3)} e semente ${DADOS.semente}.`));
-  for (const [texto, url] of [["Ler o estudo", endereco_estudo], ["Abrir na toolbox local", endereco_toolbox]])
+  for (const [texto, url] of [["Ler o estudo", endereco_estudo], ["Abrir o notebook", endereco_notebook], ["Guia da toolbox local", endereco_toolbox]])
     if (url) rodape.append(" ", criar("a", {href: url, texto}));
   painel.append(criar("div", {classe: "ff-bancada"}, controles, resultados), rodape);
   pai.append(painel);

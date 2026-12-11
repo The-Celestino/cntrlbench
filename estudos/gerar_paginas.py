@@ -21,6 +21,11 @@ PASTA_NOTEBOOKS = "downloads/notebooks"
 ZIP_NOTEBOOKS = "downloads/CntrlBench-Notebooks.zip"
 RAZAO = "razao"
 FAIXA_DIVIDIDA = "faixa-dividida"
+TEMPO_MORTO = "tempo-morto"
+SELETIVO = "seletivo"
+CASCATA = "cascata"
+FEEDFORWARD = "feedforward"
+LQR = "lqr"
 LIMITE_CRUZADO = "limite-cruzado"
 ESCOLA = "https://eng.ufba.br/"
 UFBA = "https://www.ufba.br/"
@@ -46,15 +51,15 @@ FONTES_VISUAIS = {
     "faixa-dividida": ("Partição do sinal nos slides da Parte III, pp. 35–36", "#slides"),
     "seletivo": ("Valores do exercício do CntrlBench", "#caso"),
     "override": ("Esquema do seletor do estudo de nível", "#caso"),
-    "tempo-morto": ("Degrau calculado com o modelo de primeira ordem e atraso", "#caso"),
+    "tempo-morto": ("Degrau calculado com o PI-IMC da PD3 e λ = 25 s", "#caso"),
     "inferencial": ("Linha do tempo do ensaio de concentração", "#laboratorio-inferencial"),
     "adaptativo": ("Linearização do tanque cônico no notebook", "#resultado-notebook"),
-    "multivariavel": ("Ganhos calculados para o tanque aquecido", "#caso"),
+    "multivariavel": ("Ganhos identificados no notebook de controle multivariável", "#caso"),
     "alocacao-polos": ("Ilustração do CntrlBench no plano complexo", "#fundamento"),
     "servomecanismo": ("Curvas ilustrativas do erro em regime", "#fundamento"),
     "observadores": ("Diagrama do observador de Luenberger", "#fundamento"),
     "otimizacao": ("Ilustração do CntrlBench para um problema linear", "#fundamento"),
-    "lqr": ("Amostras calculadas para o integrador discreto", "#caso"),
+    "lqr": ("Ganhos K(τ) calculados no notebook do LQR", "#laboratorio-lqr"),
     "mpc-visao-geral": ("Sequência de horizonte móvel descrita por Rawlings, Mayne e Diehl", LIVRO_MPC[1]),
     "mpc-predicoes": ("Exemplo escalar calculado a partir da recorrência", "#fundamento"),
     "mpc-lei": ("Custo calculado para o exemplo com limite de atuação", "#caso"),
@@ -92,9 +97,13 @@ CLASSICOS = {
     "limite-cruzado": "03_razao_limites_cruzados",
     "faixa-dividida": "04_split_range",
     "seletivo": "05_controle_seletivo",
-    "override": "05_controle_seletivo",
+    "override": "08_controle_restricoes",
+    "inferencial": "09_controle_inferencial",
+    "adaptativo": "10_controle_adaptativo",
+    "tempo-morto": "06_tempo_morto_smith",
+    "multivariavel": "07_controle_multivariavel",
 }
-NOTEBOOKS_EXISTENTES = ("cascata", "feedforward", "razao", "faixa-dividida", "seletivo")
+NOTEBOOKS_EXISTENTES = ("cascata", "feedforward", "razao", "faixa-dividida", "seletivo", "tempo-morto", "multivariavel", "override", "inferencial", "adaptativo")
 NOTEBOOKS_COMPLEMENTARES = {
     "identificacao-sistemas": ("Identificação de sistemas", "Estime um modelo P1 do tanque aquecido e meça o erro em dados reservados."),
     "planta-protec": ("Tanque de carga da planta PROTEC", "Simule como o tanque filtra mudanças de temperatura e composição no reciclo."),
@@ -111,7 +120,7 @@ REFERENCIAS_NOTEBOOKS = {
     "mpc-predicoes": (LIVRO_MPC, ("Balanços e matrizes do tanque aquecido", BLOB+"toolbox-controle/mpc/tanque_disciplina.py")),
     "mpc-sintonia": (LIVRO_MPC, ("Parâmetros dos ensaios de MPC", BLOB+"toolbox-controle/mpc/interface.py")),
     "mpc-visao-geral": (LIVRO_MPC, ("Código do tanque e do ensaio de MPC", BLOB+"toolbox-controle/mpc/tanque_disciplina.py")),
-    "multivariavel": (REFERENCIAS["multivariavel"], ("Balanços do tanque aquecido", BLOB+"toolbox-controle/mpc/tanque_disciplina.py")),
+    "multivariavel": (("Chuong et al. (2019) · Modelo da coluna, artigo aberto, equação 54", "https://www.mdpi.com/2076-3417/9/12/2487"), REFERENCIAS["multivariavel"], ("Balanços do tanque aquecido", BLOB+"toolbox-controle/mpc/tanque_disciplina.py")),
     "observadores": (OBSERVACAO, ("Exercícios de observação do acervo", BLOB+"toolbox-controle/piloto/polos/LEIA-ME.md")),
     "otimizacao": (("Boyd e Vandenberghe · Convex Optimization", "https://web.stanford.edu/~boyd/cvxbook/"),),
     "override": (("Modelo de partida do misturador", BLOB+"estrategias/05_controle_seletivo/materiais_aula/arquivos_originais/Override/tank_mixer.m"),
@@ -119,21 +128,20 @@ REFERENCIAS_NOTEBOOKS = {
     "planta-protec": (("Mapa dos arquivos e modelos da PROTEC", BLOB+"estudos/origem-notebooks.md"),
                      ("Plantas da PROTEC e verificação em Python", "https://the-celestino.github.io/cntrlbench/plantas.html")),
     "servomecanismo": (ESTADOS, ("Modelo e código do circuito RLC", BLOB+"toolbox-controle/piloto/circuito_rlc_lqi.py")),
-    "tempo-morto": (REFERENCIAS["tempo-morto"], ("Ensaio reduzido do preditor de Smith em Python", BLOB+"toolbox-controle/controle.py")),
 }
 ENSAIOS = {
     "cascata": "Na Toolbox, abra Controle em cascata. Aplique a mesma carga à malha simples e à cascata e compare o IAE.",
     "feedforward": "Na Toolbox, abra Controle feedforward. Varie a queda, o atraso da medida, o efeito real, o compensador e λ e compare os três arranjos.",
     "faixa-dividida": "Na Toolbox, abra Controle de faixa dividida e observe quando cada válvula é acionada.",
-    "seletivo": "Para praticar a seleção antes do controlador, compare as três medições do exercício. O ensaio local Controle seletivo aplica seleção entre comandos e é discutido em Override.",
+    "seletivo": "Para praticar a seleção antes do controlador, compare as três medições do exercício. Na Toolbox, abra Controle seletivo: o laboratório repete o notebook, com o seletor MAX entre os comandos de vazão e de nível.",
     "override": "Na Toolbox, abra Controle seletivo. Altere o limite de proteção e compare o rastreamento.",
-    "tempo-morto": "Na Toolbox, abra Preditor de Smith e repita o ensaio com atrasos diferentes.",
+    "tempo-morto": "Na Toolbox, abra Preditor de Smith. Comece pelo Exemplo 1 e varie o tempo morto da planta, o modelo do preditor e a sintonia.",
     "inferencial": "Na Toolbox, abra Controle inferencial. Varie o atraso do laudo e o desvio do termômetro para medir o efeito sobre a estimativa e a malha.",
     "adaptativo": "Na toolbox local, abra Controle adaptativo para comparar os PIs. Use Modelar tanque cônico para explorar a linearização em malha aberta.",
     "alocacao-polos": "Na Toolbox, abra Alocação de polos e varie a velocidade desejada.",
     "servomecanismo": "Na Toolbox, abra Controle LQI e compare a atuação para diferentes resistências no circuito RLC.",
     "observadores": "Na Toolbox, abra Observador de estados e compare transientes para dois erros iniciais.",
-    "lqr": "Na Toolbox, abra Controle LQR discreto e altere a temperatura e o nível iniciais.",
+    "lqr": "Na Toolbox, abra Controle LQR. Varie a planta, os pesos Q e R e os ângulos iniciais, compare o ganho da Riccati diferencial com o de control.lqr e a planta não linear com o modelo linear.",
     "mpc-visao-geral": "Na Toolbox, abra Controle preditivo MPC e compare as respostas com e sem feedforward.",
     "mpc-predicoes": "O código do tanque aquecido inclui a construção das matrizes de previsão. Compare com a propagação direta.",
     "mpc-lei": "Na Toolbox, abra Controle preditivo MPC. Compare a trajetória com os comandos limitados e observe a resposta à carga.",
@@ -141,25 +149,36 @@ ENSAIOS = {
     "mpc-economico": "Use o ensaio MPC como referência regulatória. Proponha um custo econômico adicional e justifique suas unidades.",
 }
 OUTROS_MATERIAIS = {
+    "cascata": [("Código do laboratório em JavaScript", BLOB+"toolbox-controle/site/cascata.js")],
     "feedforward": [("Compressor e válvula de reciclo, Fig. 2 de Yang et al. (2018)",
-                     BLOB+"estrategias/02_antecipacao/assets/processo.png")],
+                     BLOB+"estrategias/02_antecipacao/assets/processo.png"),
+                    ("Código do laboratório em JavaScript", BLOB+"toolbox-controle/site/antecipacao.js")],
     "razao": [("Forno de reaquecimento, Fig. 2 de Teixeira, Jota e Teixeira (2007)",
                BLOB+"estrategias/03_razao_limites_cruzados/assets/processo.png")],
     "faixa-dividida": [("Recursos de aquecimento, Fig. 1 de Luna et al. (2024)",
                        BLOB+"estrategias/04_split_range/assets/divisor.png"),
                       ("Reyes-Lúa et al. · Systematic Design of Split Range Controllers",
                        "https://skoge.folk.ntnu.no/publications/2019/reyes-lua_dycops2019_split_range/DYCOPS19_0024_FI.PDF")],
+    "seletivo": [("Módulo de vazão e nível, Fig. 2 de Silva e Jesus (2019)",
+                  BLOB+"estrategias/05_controle_seletivo/imagens/processo.png"),
+                 ("Código do laboratório em JavaScript", BLOB+"toolbox-controle/site/seletivo.js")],
     "override": [("Módulo de vazão e nível, Fig. 2 de Silva e Jesus (2019)",
                   BLOB+"estrategias/05_controle_seletivo/imagens/processo.png")],
     "otimizacao": [("Convex Optimization, de Boyd e Vandenberghe", "https://web.stanford.edu/~boyd/cvxbook/")],
-    "tempo-morto": [("Ensaios de controle em Python", BLOB+"toolbox-controle/controle.py")],
+    "tempo-morto": [("Santa Clara (2015) · Compensador de tempo morto na malha de temperatura da PD3",
+                     BLOB+"estrategias/06_tempo_morto_smith/materiais_aula/Santa_Clara_2015_preditor_Smith_PD3.pdf"),
+                    ("Código do laboratório em JavaScript", BLOB+"toolbox-controle/site/tempo-morto.js")],
     "inferencial": [("Núcleo do ensaio de concentração em Python", BLOB+"toolbox-controle/controle.py"), ("Welch e Bishop · An Introduction to the Kalman Filter", "https://homepages.inf.ed.ac.uk/rbf/CVonline/LOCAL_COPIES/WELCH/kalman.html")],
     "adaptativo": [("Simulação e linearização do tanque cônico", BLOB+"toolbox-controle/modelagem.py")],
-    "multivariavel": [("Modelo multivariável do tanque aquecido", BLOB+"toolbox-controle/mpc/tanque_disciplina.py")],
+    "multivariavel": [("Chuong et al. (2019). An Analytical Design of Simplified Decoupling Smith Predictors for Multivariable Processes. Acesso aberto, eq. 54.", "https://www.mdpi.com/2076-3417/9/12/2487"), ("Dossiê do estudo", TREE+"estrategias/07_controle_multivariavel"), ("Modelo multivariável do tanque aquecido", BLOB+"toolbox-controle/mpc/tanque_disciplina.py")],
     "alocacao-polos": [("Guia dos exercícios de alocação", BLOB+"toolbox-controle/piloto/polos/LEIA-ME.md")],
     "servomecanismo": [("Circuito RLC com LQI", BLOB+"toolbox-controle/piloto/circuito_rlc_lqi.py")],
     "observadores": [("Exercícios de regulador, observador e servo", BLOB+"toolbox-controle/piloto/polos/LEIA-ME.md")],
-    "lqr": [("LQR discreto no tanque aquecido", BLOB+"toolbox-controle/mpc/lqr_disciplina.py")],
+    "lqr": [("Código do laboratório em JavaScript", BLOB+"toolbox-controle/site/lqr.js"),
+            ("Boyd · EE363, LQR em tempo contínuo e equação diferencial de Riccati",
+             "https://web.stanford.edu/class/ee363/lectures/clqr.pdf"),
+            ("Python Control Systems Library · control.lqr",
+             "https://python-control.readthedocs.io/en/stable/generated/control.lqr.html")],
 }
 
 
@@ -238,7 +257,12 @@ def links(itens):
                    for nome, url in itens)
 
 
+NOTEBOOKS_ESTADOS = {"projeto-estados": "11_projeto_espaco_estados", "otimizacao-estacionaria": "12_otimizacao_estacionaria"}
+NOTEBOOKS_ALIAS_ESTADOS = {"alocacao-polos": "projeto-estados", "observadores": "projeto-estados", "servomecanismo": "projeto-estados", "otimizacao": "otimizacao-estacionaria"}
+
+
 def acoes_notebook(slug, prefixo):
+    slug = NOTEBOOKS_ALIAS_ESTADOS.get(slug, slug)
     arquivo = f"{PASTA_NOTEBOOKS}/{slug}.ipynb"
     return (f'<div class="notebook-acoes"><a href="{prefixo}{arquivo}" download>Baixar notebook</a>'
             f'<a href="{COLAB}docs/{arquivo}">Abrir no Colab</a></div>')
@@ -250,14 +274,27 @@ def publicar_notebooks(slugs):
     for slug in NOTEBOOKS_EXISTENTES:
         origem = RAIZ / "estrategias" / CLASSICOS[slug] / "toolbox.ipynb"
         (pasta / f"{slug}.ipynb").write_bytes(origem.read_bytes().replace(b"\r\n", b"\n"))
+        if slug in {"multivariavel", "override", "inferencial", "adaptativo"}:
+            local = RAIZ / "toolbox-controle" / "notebooks" / f"{slug}.ipynb"
+            local.parent.mkdir(parents=True, exist_ok=True)
+            copyfile(pasta / f"{slug}.ipynb", local)
+    for slug, pasta_estudo in NOTEBOOKS_ESTADOS.items():
+        origem = RAIZ / "estrategias" / pasta_estudo / "toolbox.ipynb"
+        copyfile(origem, pasta / f"{slug}.ipynb")
+        local = RAIZ / "toolbox-controle" / "notebooks" / f"{slug}.ipynb"
+        local.parent.mkdir(parents=True, exist_ok=True)
+        copyfile(origem, local)
+    local_mpc = RAIZ / "toolbox-controle" / "notebooks"
+    local_mpc.mkdir(parents=True, exist_ok=True)
+    copyfile(pasta / "mpc-integrado.ipynb", local_mpc / "mpc-integrado.ipynb")
     # Mantém downloads antigos operacionais. O catálogo e o ZIP usam o caderno canônico.
     copyfile(pasta / f"{RAZAO}.ipynb", pasta / f"{LIMITE_CRUZADO}.ipynb")
-    arquivos = [pasta / f"{slug}.ipynb" for slug in sorted(slugs | NOTEBOOKS_COMPLEMENTARES.keys())]
+    arquivos = [pasta / f"{slug}.ipynb" for slug in sorted(slugs | NOTEBOOKS_COMPLEMENTARES.keys() | NOTEBOOKS_ESTADOS.keys() | {"mpc-integrado"})]
     faltam = [arquivo.name for arquivo in arquivos if not arquivo.is_file()]
     if faltam:
         raise ValueError(f"Faltam cadernos para publicar: {', '.join(faltam)}")
     for arquivo in arquivos:
-        if fontes := REFERENCIAS_NOTEBOOKS.get(arquivo.stem):
+        if arquivo.stem not in {"override", "inferencial", "adaptativo", "lqr", "lqi"} and (fontes := REFERENCIAS_NOTEBOOKS.get(arquivo.stem)):
             caderno = json.loads(arquivo.read_text(encoding="utf-8"))
             id_celula = "cntrlbench-referencias"
             fonte = "## Referências e origem do modelo\n\n" + "\n".join(f"- [{nome}]({url})" for nome, url in fontes)
@@ -265,6 +302,11 @@ def publicar_notebooks(slugs):
             caderno["cells"] = [c for c in caderno["cells"] if c.get("id") != id_celula]
             caderno["cells"].append(celula)
             arquivo.write_text(json.dumps(caderno, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    # A cópia offline deve ser feita após a composição final das referências.
+    # LQR/LQI são mantidos sob responsabilidade de seus autores.
+    for arquivo in arquivos:
+        if arquivo.stem not in {"lqr", "lqi", "alocacao-polos", "observadores", "servomecanismo", "otimizacao", "limite-cruzado"}:
+            copyfile(arquivo, local_mpc / arquivo.name)
     dados = BytesIO()
     with ZipFile(dados, "w") as pacote:
         for arquivo in arquivos:
@@ -534,11 +576,41 @@ RESULTADOS_INFERENCIAIS = """<section id="laboratorio-inferencial">
   <p>Abra Controle inferencial na <a href="../guia-zip.html">toolbox local</a> para variar parâmetros, comparar as estratégias e exportar séries e laudos em CSV. <a href="../downloads/notebooks/inferencial.ipynb" download>Baixar notebook completo</a>.</p>
 </section>"""
 
-LABORATORIO_ANTECIPACAO = """<section id="laboratorio-antecipacao">
-  <h2>O ensaio do compressor</h2>
-  <p>A alimentação de gás cai em 10 u.t. e se recupera em 35 u.t. O laboratório compara PI, antecipação e a combinação das duas estratégias. Para avaliar o compensador, observe o desvio de vazão e a ação da válvula na mesma janela de tempo.</p>
-  <p>O cenário inclui ruído na medição. Atraso do sensor e erro no ganho do caminho da carga afetam a utilidade da antecipação. O notebook mostra a identificação e a sintonia. O laboratório em <a href="../guia-zip.html">Controle feedforward na toolbox local</a> permite variar esses parâmetros.</p>
+LABORATORIO_ANTECIPACAO = """<section id="laboratorio-antecipacao" class="laboratorio-antecipacao">
+  <h2>Laboratório: antecipação contra PI no compressor</h2>
+  <p>O laboratório repete o painel “Comparar as ações” do <a href="../notebooks.html#notebook-feedforward">notebook de controle por antecipação</a>. A planta é o modelo linear do compressor com reciclo de Yang et al. (2018): G<sub>u</sub> leva a válvula à vazão e G<sub>d</sub> leva a alimentação à vazão. O projeto não enxerga a planta: usa os modelos identificados nos ensaios dos dois canais (P2D na válvula, FIT de validação de 92,8%; P1D na alimentação, FIT de 84,7%), sintoniza o PI por IMC e calcula F = −G<sub>d</sub>/G<sub>u</sub> na versão estática, de avanço-atraso ou dinâmica. O compensador ideal, com o modelo publicado, serve de referência.</p>
+  <p>Cada campo corresponde a uma entrada do painel do notebook: queda da alimentação, atraso da medida, efeito real da alimentação, compensador e λ do IMC. O ruído branco da medição da carga escala a mesma sequência do notebook. O ponto de partida é o do notebook: a alimentação cai 0,2 em 10 u.t. e volta em 35 u.t., sem atraso, com efeito real igual ao modelo, compensador dinâmico identificado e λ = 4 u.t. (K<sub>c</sub> = 0,503 e T<sub>i</sub> = 2,443 u.t.). Nesse ensaio, o IAE cai de 0,800 só com o PI para 0,147 com PI + antecipação.</p>
+  <ul class="laboratorio-legenda">
+    <li><strong>Preto</strong>: só PI. <strong>Verde tracejado</strong>: só antecipação. <strong>Azul</strong>: PI + antecipação.</li>
+    <li><strong>Vermelho tracejado</strong>: setpoint da vazão (r = 0, em desvio).</li>
+    <li>No painel da alimentação, <strong>preto</strong>: d real; <strong>cinza</strong>: d medida. Os pontilhados verticais marcam a queda e a chegada da medida ao compensador.</li>
+  </ul>
+  <div data-laboratorio-antecipacao></div>
+  <noscript><p>Ative JavaScript para usar o laboratório.</p></noscript>
 </section>"""
+SCRIPT_ANTECIPACAO = """<script type="module">
+  import {montarAntecipacao} from "../antecipacao.js?v=laboratorio1";
+  montarAntecipacao(document.querySelector("[data-laboratorio-antecipacao]"),
+    {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-feedforward"});
+</script>"""
+
+LABORATORIO_LQR = """<section id="laboratorio-lqr" class="laboratorio-lqr">
+  <h2>Laboratório: LQR no pêndulo invertido</h2>
+  <p>O laboratório repete o <a href="../notebooks.html#notebook-lqr">notebook do LQR</a>. A planta é o pêndulo invertido de Abati (2020): um carro sobre uma guia linear, empurrado por uma força f, com uma haste livre no pivô. O modelo não linear vem de Lagrange, e o LQR é projetado no modelo linearizado em torno da haste em pé. O ganho é calculado de duas formas: integrando a equação diferencial de Riccati no tempo reverso até P parar de mudar (K LQR Calculado) e resolvendo a equação algébrica de Riccati, a mesma de <code>control.lqr</code> (K LQR Control). Os dois ganhos são aplicados à planta não linear, e o modelo linear é comparado a ela para ângulos iniciais crescentes, até a haste cair.</p>
+  <p>Cada campo corresponde a uma entrada das células de parâmetros do notebook: massas, comprimento, inércia, atrito e gravidade da Tabela 1 do estudo; os quatro pesos de Q e o peso R; o ângulo inicial, a duração e o passo de integração; os quatro ângulos da comparação com o modelo linear; e o intervalo da varredura. O ponto de partida é o do notebook: Q = diag(20, 0, 9, 0) e R = 1 dão K = [−4,472, −3,886, −23,312, −2,882] e polos −8,473 ± 1,615j e −1,664 ± 1,615j. Com a haste a 10°, o carro se acomoda em 3,1 s, e a planta não linear recupera a haste até 62°.</p>
+  <ul class="laboratorio-legenda">
+    <li><strong>Azul</strong>: K LQR Calculado (Riccati diferencial). <strong>Vermelho tracejado</strong>: K LQR Control.</li>
+    <li>Ângulos crescentes: <strong>vermelho tracejado</strong>, modelo linear; <strong>azul</strong>, <strong>preto</strong>, <strong>verde-limão</strong> e <strong>ciano</strong>, planta não linear do primeiro ao quarto ângulo.</li>
+    <li>Riccati: <strong>azul</strong>, <strong>vermelho</strong>, <strong>preto</strong> e <strong>verde-limão</strong> para K<sub>1</sub> a K<sub>4</sub>, com o valor final em cinza pontilhado. Varredura: <strong>azul</strong>, planta não linear; <strong>preto</strong>, modelo linear; <strong>vermelho tracejado</strong>, limite da região de atração.</li>
+  </ul>
+  <div data-laboratorio-lqr></div>
+  <noscript><p>Ative JavaScript para usar o laboratório.</p></noscript>
+</section>"""
+SCRIPT_LQR = """<script type="module">
+  import {montarLqr} from "../lqr.js?v=laboratorio1";
+  montarLqr(document.querySelector("[data-laboratorio-lqr]"),
+    {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-lqr"});
+</script>"""
 
 LABORATORIO_RAZAO = """<section id="laboratorio-razao" class="laboratorio-razao">
   <h2>Exemplo 1: forno de reaquecimento</h2>
@@ -575,13 +647,64 @@ SCRIPT_FAIXA_DIVIDIDA = """<script type="module">
   montarFaixaDividida(document.querySelector("[data-laboratorio-faixa-dividida]"),
     {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-faixa-dividida"});
 </script>"""
+LABORATORIO_TEMPO_MORTO = """<section id="laboratorio-tempo-morto" class="laboratorio-tempo-morto">
+  <h2>Laboratório: preditor de Smith na PD3</h2>
+  <p>O laboratório repete a função <code>estudo_preditor_smith</code> do notebook. Cada campo corresponde a um argumento: planta simulada, modelo do preditor, sintonia do PI, filtro F(s), referência, cargas, ruído, limites do comando, duração e passo.</p>
+  <p>O ponto de partida é o Exemplo 1 do <a href="../notebooks.html#notebook-tempo-morto">notebook de tempo morto</a>. A planta a 400 l/h tem atraso real de 29 s e o modelo identificado, de 25 s. O PI segue a regra SIMC com λ = 25 s. A referência sobe 5 °C aos 20 s, a potência útil cai 1 kW aos 700 s e o aquecedor fica entre 0 e 6 kW. Os outros pontos de partida reproduzem os PIDs da monografia e o exemplo da MathWorks.</p>
+  <ul class="laboratorio-legenda">
+    <li><strong>Vermelho tracejado</strong>: a referência.</li>
+    <li><strong>Preto</strong>: PI sem preditor. <strong>Azul</strong>: PI com preditor. <strong>Cinza tracejado</strong>: caso ideal, sem atraso.</li>
+    <li><strong>Cinza tracejado no comando</strong>: limites do atuador. <strong>Preto tracejado vertical</strong>: instante da carga.</li>
+  </ul>
+  <div data-laboratorio-tempo-morto></div>
+  <noscript><p>Ative JavaScript para usar o laboratório.</p></noscript>
+</section>"""
+SCRIPT_TEMPO_MORTO = """<script type="module">
+  import {montarTempoMorto} from "../tempo-morto.js?v=laboratorio1";
+  montarTempoMorto(document.querySelector("[data-laboratorio-tempo-morto]"),
+    {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-tempo-morto"});
+</script>"""
+LABORATORIO_SELETIVO = """<section id="laboratorio-seletivo" class="laboratorio-seletivo">
+  <h2>Laboratório: seletor MAX no módulo de vazão e nível</h2>
+  <p>O estudo de caso acima seleciona medições. O laboratório aplica o seletor a comandos, como no <a href="../notebooks.html#notebook-seletivo">notebook de controle seletivo</a>: no módulo didático de Silva e Jesus (2019), o PI de vazão e o PI de nível disputam a mesma bomba, e o seletor MAX aplica o maior comando. Aumentar o comando eleva a vazão e o nível; por isso, o PI de nível vence quando o nível se aproxima do mínimo.</p>
+  <p>O laboratório repete a função <code>simular</code> do notebook. Cada campo corresponde a uma entrada da simulação: planta, ponto de operação, limite do comando, sintonia e rastreamento de cada PI, referências, nível mínimo, ruído, duração e passo. O ponto de partida é o painel do notebook: a referência de vazão cai de 2,6 para 1,8 L/min aos 400 s, o nível mínimo é 5 cm, o ruído dos instrumentos tem σ de 0,04 cm e 0,01 L/min, e os PI seguem o IMC com os modelos P1D identificados e λ = τeq.</p>
+  <ul class="laboratorio-legenda">
+    <li><strong>Azul</strong>: só o PI de vazão. <strong>Verde-limão tracejado</strong>: seletor MAX.</li>
+    <li><strong>Vermelho</strong>: trechos em que o PI de nível assumiu a bomba. <strong>Pontilhados no comando</strong>: propostas dos PI de vazão (cinza) e de nível (vermelho).</li>
+    <li><strong>Preto pontilhado</strong>: nível mínimo. <strong>Preto tracejado</strong>: referência de vazão. <strong>Cinza tracejado</strong>: limites do comando.</li>
+  </ul>
+  <div data-laboratorio-seletivo></div>
+  <noscript><p>Ative JavaScript para usar o laboratório.</p></noscript>
+</section>"""
+LABORATORIO_CASCATA = """<section id="laboratorio-cascata" class="laboratorio-cascata">
+  <h2>Laboratório: cascata contra malha simples</h2>
+  <p>O laboratório repete o painel do <a href="../notebooks.html#notebook-cascata">notebook de controle em cascata</a>. A planta é o caso numérico de Franklin, Santos e Araújo (2020): a etapa rápida G<sub>p2</sub> leva o comando P à variável secundária x, e a etapa lenta G<sub>p1</sub>, com resposta inversa, leva x à primária y. O projeto não enxerga a planta: usa os modelos identificados nos ensaios dos dois canais, sintoniza G<sub>c2</sub> e depois G<sub>c1</sub> com a malha secundária fechada e confere se a secundária é mais rápida.</p>
+  <p>Cada campo corresponde a uma entrada do notebook: blocos do diagrama (G<sub>p2</sub>, G<sub>p1</sub>, G<sub>v</sub>, G<sub>m2</sub>, G<sub>m1</sub>, K<sub>m1</sub>, G<sub>d2</sub> e G<sub>d1</sub>), modelo de projeto de cada canal, tipo e λ de cada controlador, filtro da derivada, ordem de Padé, forma e tempo da referência e dos distúrbios, duração, passo e critérios do teste de velocidade. O ponto de partida é o painel do notebook: degrau de 0,1 em Y<sub>sp1</sub> aos 100 s, PI nas duas malhas, λ secundário de 10 s e λ primário de 120 s.</p>
+  <ul class="laboratorio-legenda">
+    <li><strong>Preto</strong>: malha simples. <strong>Azul</strong>: cascata.</li>
+    <li><strong>Vermelho tracejado</strong>: Y<sub>sp1</sub>. <strong>Vermelho pontilhado</strong>: Y<sub>sp2</sub>, a referência que G<sub>c1</sub> calcula para a malha secundária.</li>
+    <li><strong>Vermelho</strong> e <strong>roxo</strong> no painel de distúrbios: D2 e D1.</li>
+  </ul>
+  <div data-laboratorio-cascata></div>
+  <noscript><p>Ative JavaScript para usar o laboratório.</p></noscript>
+</section>"""
+SCRIPT_CASCATA = """<script type="module">
+  import {montarCascata} from "../cascata.js?v=laboratorio1";
+  montarCascata(document.querySelector("[data-laboratorio-cascata]"),
+    {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-cascata"});
+</script>"""
+SCRIPT_SELETIVO = """<script type="module">
+  import {montarSeletivo} from "../seletivo.js?v=laboratorio1";
+  montarSeletivo(document.querySelector("[data-laboratorio-seletivo]"),
+    {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-seletivo"});
+</script>"""
 
 
 CELULAS_DAS_FIGURAS = {
     "override": "restricoes-retomada-ensaio",
-    "tempo-morto": "smith-carga-ensaio",
+    "tempo-morto": "smith-monografia-ensaio",
     "adaptativo": "adaptativo-limites",
-    "multivariavel": "multivariavel-regimes-ensaio",
+    "multivariavel": "9d040a60",
     "inferencial": "concentracao-ensaio",
 }
 
@@ -658,6 +781,8 @@ def roteiro(item, itens):
         ("fontes", "Referências",
          f'<section id="fontes"><h2>Referências e arquivos</h2><ul class="recursos">{links(materiais(item))}</ul></section>'),
     ]
+    if slug == "mpc-visao-geral":
+        secoes.insert(2, ("mpc-integrado", "MPC incremental", (RAIZ / "estudos/mpc-integrado.html").read_text(encoding="utf-8")))
     chamada = '<a class="assunto-caso-link" href="#caso">Estudo de caso</a>'
     leitor = '<script type="module" src="../leitura.js?v=referencia1"></script>'
     versao_css = "figuras1"
@@ -666,15 +791,47 @@ def roteiro(item, itens):
     if ensaio_notebook := dados.get("ensaio_publico"):
         secoes.insert(3, ("resultado-notebook", "Resultados do notebook", mostrar_ensaio(slug, ensaio_notebook)))
         versao_css = "ensaios2"
+    if slug in NOTEBOOKS_ALIAS_ESTADOS:
+        secao = (RAIZ / "estudos" / f"{slug}-integrado.html").read_text(encoding="utf-8")
+        ancora = "laboratorio-otimizacao-estacionaria" if slug == "otimizacao" else "laboratorio-estados"
+        secoes.insert(0, (ancora, "Laboratório integrado", secao))
+        if slug == "otimizacao":
+            leitor += '\n<script type="module">import {montarOtimizacaoEstacionaria} from "../projeto-estados.js"; montarOtimizacaoEstacionaria(document.querySelector("[data-otimizacao-estacionaria]"));</script>'
+        else:
+            leitor += '\n<script type="module">import {montarProjetoEstados} from "../projeto-estados.js"; const el=document.querySelector("[data-projeto-estados]"); montarProjetoEstados(el,el.dataset.projetoEstados);</script>'
+    if slug == "adaptativo":
+        secao = (RAIZ/"estudos"/"adaptativo-piloto-secao.html").read_text(encoding="utf-8")
+        secoes.insert(0, ("laboratorio-adaptativo-piloto", "Tanque cônico", secao))
+        leitor += '\n<script type="module">import {montarAdaptativoPiloto} from "../adaptativo-piloto.js"; montarAdaptativoPiloto(document.querySelector("[data-laboratorio-adaptativo-piloto]"));</script>'
+    if slug == "override":
+        secao = (RAIZ/"estudos"/"restricoes-secao.html").read_text(encoding="utf-8")
+        secoes.insert(0, ("laboratorio-restricoes", "Bancada piloto", secao))
+        leitor += '\n<script type="module">import {montarRestricoes} from "../restricoes.js"; montarRestricoes(document.querySelector("[data-laboratorio-restricoes]"));</script>'
+    if slug == "multivariavel":
+        secoes.insert(0, ("leitura-aberta", "Leitura gratuita", "<section id=\"leitura-aberta\" class=\"estudo-ampliado\"><h2>Leitura científica gratuita</h2><p><a href=\"https://www.mdpi.com/2076-3417/9/12/2487\">Chuong et al. (2019), equação 54</a>; <a href=\"https://www.mdpi.com/2227-9717/11/12/3320\">artigo aberto de 2023, matriz e RGA</a>; <a href=\"https://lqta.iqm.unicamp.br/portugues/downloads/SPC_2.pdf#page=6\">PDF Unicamp, canal de perturbação</a>. Wood e Berry (1973), DOI 10.1016/0009-2509(73)80025-9, é referência histórica opcional; acesso gratuito integral não confirmado.</p></section>"))
+        secoes.insert(4, ("laboratorio-multivariavel", "Ensaios", "<section id=\"laboratorio-multivariavel\" class=\"estudo-ampliado\"><h2>Ensaios da coluna piloto de destilação binária</h2><p>Compare os dois projetos do notebook para referências individuais e carga, com ou sem mismatch, saturação e ruído. Altere os parâmetros no laboratório ou execute o notebook para repetir os ensaios e a identificação.</p><figure><img src=\"figuras/multivariavel-fig-a1-original.webp\" alt=\"Figura A.1 do artigo: coluna piloto de destilação, instrumentação, condensador, refluxo, refervedor, alimentação, produtos e computador IBM 1800\" loading=\"lazy\"><figcaption>Figura A.1 — Diagrama original da coluna piloto de destilação binária e sua instrumentação (Wood e Berry, 1973, p. 1715). <a href=\"https://www.mdpi.com/2076-3417/9/12/2487\">Consultar o modelo em artigo aberto (Chuong et al., 2019)</a>. O diagrama inclui as malhas auxiliares e o computador IBM 1800. Figura fornecida pelo usuário, convertida para WebP monocromático sem redesenho.</figcaption></figure><div data-laboratorio-multivariavel></div><figure><img src=\"figuras/multivariavel-validacao.png\" alt=\"Validação independente dos quatro canais identificados\" loading=\"lazy\"><figcaption>Identificação P1D/P2D: dados sintéticos de validação.</figcaption></figure><figure><img src=\"figuras/multivariavel-resposta-fundo.png\" alt=\"Resposta ao degrau da referência do fundo\" loading=\"lazy\"><figcaption>Degrau de fundo.</figcaption></figure><figure><img src=\"figuras/multivariavel-resposta-carga.png\" alt=\"Resposta a uma perturbação na alimentação\" loading=\"lazy\"><figcaption>Degrau de carga.</figcaption></figure><figure><img src=\"figuras/multivariavel-robustez.png\" alt=\"Comparação com saturação dos atuadores\" loading=\"lazy\"><figcaption>Limite de ±0,12 lb/min: o desacoplamento pode piorar o IAE.</figcaption></figure></section><section id=\"tanque-aquecido\" class=\"estudo-ampliado\"><h2>Exemplo complementar — tanque aquecido ENGF96</h2><p>O modelo triangular tem RGA igual à identidade, mas ainda apresenta acoplamento térmico. A mudança do ponto de operação exige recalcular a compensação. O exemplo original e os balanços não lineares permanecem no notebook.</p><figure><img src=\"figuras/multivariavel-regimes.png\" alt=\"Compensação nominal e recalculada no tanque aquecido\" loading=\"lazy\"><figcaption>Ensaio não linear do tanque: compensação nominal e recalculada.</figcaption></figure></section>"))
+        chamada += '<a class="assunto-caso-link" href="#laboratorio-multivariavel">Ver ensaios</a>'
+        leitor += "\n<script type=\"module\">import {montarMultivariavel} from \"../multivariavel.js\"; montarMultivariavel(document.querySelector(\"[data-laboratorio-multivariavel]\"));</script>"
     if slug == "inferencial":
-        secoes.insert(2, ("laboratorio-inferencial", "Atraso e viés", RESULTADOS_INFERENCIAIS))
+        secoes.insert(2, ("laboratorio-inferencial", "Atraso e viés (complementar)", RESULTADOS_INFERENCIAIS))
+        secao = (RAIZ/"estudos"/"inferencial-flash-secao.html").read_text(encoding="utf-8")
+        secoes.insert(0, ("laboratorio-flash", "Estágio de equilíbrio", secao))
+        leitor += '\n<script type="module">import {montarInferencialFlash} from "../inferencial-flash.js"; montarInferencialFlash(document.querySelector("[data-laboratorio-flash]"));</script>'
         chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle inferencial">'
                    + chamada + '<a class="assunto-caso-link" href="#laboratorio-inferencial">'
                    'Ver resultados</a></nav>')
-    if slug == "feedforward":
-        secoes.insert(2, ("laboratorio-antecipacao", "Ensaio do compressor", LABORATORIO_ANTECIPACAO))
+    if slug == FEEDFORWARD:
+        indice_slides = next(i for i, (ancora, _, _) in enumerate(secoes) if ancora == "slides")
+        secoes.insert(indice_slides, ("laboratorio-antecipacao", "Laboratório", LABORATORIO_ANTECIPACAO))
         chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle por antecipação">' + chamada
-                   + '<a class="assunto-caso-link" href="#laboratorio-antecipacao">Ver ensaio</a></nav>')
+                   + '<a class="assunto-caso-link" href="#laboratorio-antecipacao">Ver laboratório</a></nav>')
+        leitor += "\n" + SCRIPT_ANTECIPACAO
+    if slug == LQR:
+        indice_slides = next(i for i, (ancora, _, _) in enumerate(secoes) if ancora == "slides")
+        secoes.insert(indice_slides, ("laboratorio-lqr", "Laboratório", LABORATORIO_LQR))
+        chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do regulador linear quadrático">' + chamada
+                   + '<a class="assunto-caso-link" href="#laboratorio-lqr">Ver laboratório</a></nav>')
+        leitor += "\n" + SCRIPT_LQR
     if slug == RAZAO:
         indice_slides = next(i for i, (ancora, _, _) in enumerate(secoes) if ancora == "slides")
         secoes.insert(indice_slides, ("laboratorio-razao", "Exemplo 1", LABORATORIO_RAZAO))
@@ -687,6 +844,24 @@ def roteiro(item, itens):
         chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle por faixa dividida">' + chamada
                    + '<a class="assunto-caso-link" href="#laboratorio-faixa-dividida">Ver Exemplo 1</a></nav>')
         leitor += "\n" + SCRIPT_FAIXA_DIVIDIDA
+    if slug == TEMPO_MORTO:
+        indice_slides = next(i for i, (ancora, _, _) in enumerate(secoes) if ancora == "slides")
+        secoes.insert(indice_slides, ("laboratorio-tempo-morto", "Laboratório", LABORATORIO_TEMPO_MORTO))
+        chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do tempo morto e preditor de Smith">' + chamada
+                   + '<a class="assunto-caso-link" href="#laboratorio-tempo-morto">Ver laboratório</a></nav>')
+        leitor += "\n" + SCRIPT_TEMPO_MORTO
+    if slug == SELETIVO:
+        indice_slides = next(i for i, (ancora, _, _) in enumerate(secoes) if ancora == "slides")
+        secoes.insert(indice_slides, ("laboratorio-seletivo", "Laboratório", LABORATORIO_SELETIVO))
+        chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle seletivo">' + chamada
+                   + '<a class="assunto-caso-link" href="#laboratorio-seletivo">Ver laboratório</a></nav>')
+        leitor += "\n" + SCRIPT_SELETIVO
+    if slug == CASCATA:
+        indice_slides = next(i for i, (ancora, _, _) in enumerate(secoes) if ancora == "slides")
+        secoes.insert(indice_slides, ("laboratorio-cascata", "Laboratório", LABORATORIO_CASCATA))
+        chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle em cascata">' + chamada
+                   + '<a class="assunto-caso-link" href="#laboratorio-cascata">Ver laboratório</a></nav>')
+        leitor += "\n" + SCRIPT_CASCATA
     if slug != "cascata":
         versao_css = "impressao2" if slug in {RAZAO, FAIXA_DIVIDIDA} else "editorial1"
         pratica_local = '<a href="../guia-zip.html">Usar a toolbox local</a>' if ensaio else ""
@@ -710,7 +885,7 @@ def roteiro(item, itens):
     <div class="assunto-miolo largura largura-interna">
       <div class="assunto-leitura">
         <aside class="indice-fixo assunto-indice"><nav aria-label="Nesta página"><h2>Nesta página</h2>{atalhos}</nav></aside>
-        <article><aside class="notebook-do-assunto" aria-label="Notebook do assunto">{acoes_notebook(slug, "../")}</aside>{secoes_html}</article>
+        <article><aside class="notebook-do-assunto" aria-label="Notebook do assunto">{acoes_notebook(slug, "../")}{acoes_notebook("mpc-integrado", "../") if slug == "mpc-visao-geral" else ""}</aside>{secoes_html}</article>
       </div>
       <nav class="sequencia" aria-label="Sequência de estudo">{navegacao}</nav>
       <section class="relacionados"><h2>Mais deste módulo</h2><ul class="recursos">{links(irmaos)}</ul></section>
@@ -721,6 +896,16 @@ def roteiro(item, itens):
         estilo += '  <link rel="stylesheet" href="../razao.css?v=resultados2">\n'
     if slug == FAIXA_DIVIDIDA:
         estilo += '  <link rel="stylesheet" href="../faixa-dividida.css?v=resultados2">\n'
+    if slug == TEMPO_MORTO:
+        estilo += '  <link rel="stylesheet" href="../tempo-morto.css?v=laboratorio1">\n'
+    if slug == SELETIVO:
+        estilo += '  <link rel="stylesheet" href="../seletivo.css?v=laboratorio1">\n'
+    if slug == CASCATA:
+        estilo += '  <link rel="stylesheet" href="../cascata.css?v=laboratorio1">\n'
+    if slug == FEEDFORWARD:
+        estilo += '  <link rel="stylesheet" href="../antecipacao.css?v=laboratorio1">\n'
+    if slug == LQR:
+        estilo += '  <link rel="stylesheet" href="../lqr.css?v=laboratorio1">\n'
     return pagina(item["titulo"], "../", conteudo, "assuntos", leitor, estilo)
 
 
@@ -730,6 +915,11 @@ def lista_modulos(itens):
         linhas = []
         for item in itens:
             if item["grupo"] != grupo:
+                continue
+            if item["slug"] in {"observadores", "servomecanismo"}:
+                continue
+            if item["slug"] == "alocacao-polos":
+                linhas.append('<li data-assunto><a href="alocacao-polos.html">Projeto em espaço de estados</a><p>Regulador, observador e servomecanismo: alocação de polos, realimentação e ação integral em um único estudo.</p><p><a href="observadores.html">Observadores</a> · <a href="servomecanismo.html">Servomecanismo</a></p></li>')
                 continue
             linhas.append(f'<li data-assunto><a href="{item["slug"]}.html">{escape(item["titulo"])}</a>'
                           f'<p>{escape(item["resumo"])}</p></li>')
@@ -771,15 +961,29 @@ def catalogo_notebooks(itens):
         nome = escape(titulo)
         cabecalho = f'<a href="{assunto}">{nome}</a>' if assunto else f'<strong>{nome}</strong>'
         legado = '<span id="notebook-limite-cruzado"></span>' if slug == RAZAO else ""
+        if slug == "projeto-estados":
+            legado = '<span id="notebook-alocacao-polos"></span><span id="notebook-observadores"></span><span id="notebook-servomecanismo"></span>'
+        elif slug == "otimizacao-estacionaria":
+            legado = '<span id="notebook-otimizacao"></span>'
         return (f'<li id="notebook-{slug}">{legado}{cabecalho}<p>{escape(resumo)}</p>'
                 f'{acoes_notebook(slug, "./")}</li>')
 
     secoes = []
     for grupo, (nome, descricao, _) in MODULOS.items():
-        linhas = "".join(
-            linha(item["slug"], item["titulo"], item["resumo"], f'assuntos/{item["slug"]}.html')
-            for item in itens if item["grupo"] == grupo
-        )
+        entradas = []
+        if grupo == "4":
+            entradas.append(linha("mpc-integrado", "MPC — estudo integrado", "Do balanço físico e da previsão matricial à otimização explícita, sintonia, mismatch e custo de vapor.", "assuntos/mpc-visao-geral.html"))
+        for item in itens:
+            if item["grupo"] != grupo or item["slug"] in {"observadores", "servomecanismo"}:
+                continue
+            slug = item["slug"]
+            if slug == "alocacao-polos":
+                entradas.append(linha("projeto-estados", "Projeto em espaço de estados", "Regulador, observador e servomecanismo em um caderno integrado; Ackermann e RK4 explícitos.", "assuntos/alocacao-polos.html"))
+            elif slug == "otimizacao":
+                entradas.append(linha("otimizacao-estacionaria", "Otimização de processos e estados estacionários", "Equilíbrio viável do pêndulo e mistura de duas correntes; solução explícita e validação independente.", "assuntos/otimizacao.html"))
+            else:
+                entradas.append(linha(slug, item["titulo"], item["resumo"], f'assuntos/{slug}.html'))
+        linhas = "".join(entradas)
         secoes.append(f'<section class="modulo" id="modulo-{grupo}"><div>'
                       f'<h2>{escape(nome)}</h2><p>{escape(descricao)}</p></div><ul>{linhas}</ul></section>')
     destinos = {"identificacao-sistemas": "plantas.html#identificacao",
@@ -791,7 +995,7 @@ def catalogo_notebooks(itens):
     <header class="faixa-interna faixa-guia"><div class="largura largura-interna">
       <nav class="trilha" aria-label="Localização"><a href="assuntos/">Biblioteca</a></nav>
       <h1>Notebooks de controle</h1>
-      <p>Um caderno para cada um dos {len(itens)} assuntos da biblioteca, com {len(NOTEBOOKS_COMPLEMENTARES)} estudos de planta adicionais.</p>
+      <p>Cadernos integrados por conteúdo, com estudos de planta adicionais; alocação, observação e ação integral compartilham um único roteiro.</p>
       <div class="guia-download-acoes"><a class="botao" href="{ZIP_NOTEBOOKS}" download>Baixar coleção em ZIP</a>
         <a href="{TREE}docs/{PASTA_NOTEBOOKS}">Ver arquivos no GitHub</a></div>
     </div></header>
@@ -812,7 +1016,7 @@ def plantas_em_python():
     cobertura = [
         ("tanque_cascata.mdl", "Cascata", "assuntos/cascata.html", "Estudo da estratégia com modelo próprio. O diagrama do acervo permanece como referência."),
         ("tanque_feedforward.mdl", "Antecipação", "assuntos/feedforward.html", "Estudo da estratégia com o compressor. Para o tanque aquecido, veja a comparação MPC com e sem carga medida."),
-        ("Preditor_Smith.mdl", "Tempo morto", "assuntos/tempo-morto.html", "Modelo reduzido com atraso e ensaio de erro de predição."),
+        ("Preditor_Smith.mdl", "Tempo morto", "assuntos/tempo-morto.html", "Estrutura do preditor reimplementada em Python e no laboratório da página. O estudo usa a planta de temperatura da PD3, não os parâmetros do diagrama."),
         ("tanque.slx", "Controle por restrições", "assuntos/override.html", "Reimplementação do misturador e dos seletores no estudo de nível."),
         ("conico.slx", "Tanque cônico", "assuntos/adaptativo.html", "Equação hidráulica, linearização local e ensaio de ganho escalonado."),
         ("FK_circuitoRC.slx", "Circuito RC", "assuntos/inferencial.html", "Circuito RC e filtro de Kalman no notebook. O aplicativo inclui um ensaio de estimativa de concentração."),
@@ -1198,10 +1402,24 @@ def main():
     copyfile(RAIZ/"toolbox-controle/site/diagramas.js", DOCS/"maker-core.js")
     for nome in ("maker-matematica.js", "maker-matematica.LICENSE.txt",
                  "antecipacao.js", "antecipacao-dados.js", "antecipacao.css",
+                 "lqr.js", "lqr-dados.js", "lqr.css",
                  "razao.js", "razao-dados.js", "razao.css",
-                 "faixa-dividida.js", "faixa-dividida-dados.js", "faixa-dividida.css"):
+                 "faixa-dividida.js", "faixa-dividida-dados.js", "faixa-dividida.css",
+                 "tempo-morto.js", "tempo-morto-dados.js", "tempo-morto.css",
+                 "seletivo.js", "seletivo-dados.js", "seletivo.css",
+                 "cascata.js", "cascata-dados.js", "cascata.css", "multivariavel.js", "multivariavel-fig-a1-original.webp", "restricoes.js", "inferencial-flash.js", "adaptativo-piloto.js", "projeto-estados.js"):
         copyfile(RAIZ/"toolbox-controle/site"/nome, DOCS/nome)
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
+    for nome in ("nominal.svg",):
+        copyfile(RAIZ/"estrategias/08_controle_restricoes/assets"/nome, pasta/"figuras"/f"restricoes-{nome}")
+    for origem, destino in (("nominal.svg", "inferencial-flash-nominal.svg"),):
+        copyfile(RAIZ/"estrategias/09_controle_inferencial/assets"/origem, pasta/"figuras"/destino)
+    for origem, destino in (("nominal.svg", "adaptativo-piloto-nominal.svg"),):
+        copyfile(RAIZ/"estrategias/10_controle_adaptativo/assets"/origem, pasta/"figuras"/destino)
+    # Figuras adicionais do dossiê multivariável são versionadas junto ao estudo.
+    for nome in ("fig-a1-original.webp", "validacao.png", "resposta-fundo.png", "resposta-carga.png", "robustez.png"):
+        copyfile(RAIZ/"estrategias/07_controle_multivariavel/assets"/nome, pasta/"figuras"/f"multivariavel-{nome}")
+    publicar_figura_de_ensaio("multivariavel", "multivariavel-regimes.png", "c52ce3ac")
     for item in itens:
         if ensaio := item["conteudo"].get("ensaio_publico"):
             publicar_figura_de_ensaio(item["slug"], ensaio["imagem"], CELULAS_DAS_FIGURAS[item["slug"]])

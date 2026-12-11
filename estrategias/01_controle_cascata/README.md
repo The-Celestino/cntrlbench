@@ -17,41 +17,44 @@ Diagrama: Bojorge, UFF, slide 11 [2].
 Equações 20–21 de [1], p. 6:
 
 ```math
-G_2(s)=\frac{3e^{-3s}}{13{,}3s+1},\qquad
-G_1(s)=\frac{10(1-5s)e^{-5s}}{(30s+1)^3(10s+1)^2}.
+G_{p2}(s)=\frac{3e^{-3s}}{13{,}3s+1},\qquad
+G_{p1}(s)=\frac{10(1-5s)e^{-5s}}{(30s+1)^3(10s+1)^2}.
 ```
 
-`G₂` representa a etapa rápida; `G₁`, a lenta. O zero no semiplano direito de `G₁` produz resposta inversa. Tempo em segundos; sinais em desvios normalizados (u.a.). O caso utiliza PI-IMC e atrasos fixos.
+`x` é a variável secundária (etapa rápida, `P → x`) e `y` a primária (etapa lenta, `x → y`). O zero no semiplano direito de `G_p1` produz resposta inversa. O distúrbio `D2` soma-se a `x` e `D1` soma-se a `y`. Tempo em segundos; sinais em desvios (u.a.).
+
+Cada bloco é um `Processo`, `G(s)e^{-θs}`, e o diagrama é um `SistemaCascata` com `G_v`, `G_p2`, `G_p1`, `G_d2`, `G_d1`, `G_m2`, `G_m1` e `K_m1`. O atraso fica separado e só vira Padé de ordem 3 ao fechar as malhas. Essa planta é a "real": o projeto usa somente os modelos identificados.
 
 ## Identificação e IMC
 
-Identificar a etapa rápida pelo canal `rapida`, conforme o [procedimento de identificação](../../README.md#identificação). O ensaio usa degrau de 0,2 u.a. e ruído com desvio-padrão de 0,015 u.a.
+São dois canais, cada um com ensaios de **ajuste**, **escolha** e **validação** em `dados_ensaio/`:
 
-Para a aproximação de primeira ordem com atraso:
+- secundário (`rapida`): degraus em `P` com as malhas abertas, medindo `x` (ruído de 0,015 u.a.);
+- primário (`lenta`): degraus em `P`, com `x` medido como entrada e `y` medido como saída (ruído de 0,015 e 0,03 u.a.).
 
-```math
-K_c=\frac{\tau_{eq}}{K(\lambda+\theta)},\qquad
-T_i=\tau_{eq},\qquad C(s)=K_c\left(1+\frac{1}{T_i s}\right).
-```
+O notebook ajusta P1D, P2D, P3D e P2ZD por mínimos quadrados no primeiro ensaio, escolhe por parcimônia no segundo (até 1 ponto percentual do melhor FIT) e valida no terceiro. No caso publicado, P1D vence nos dois canais, com FIT de validação de 94,7% (secundário) e 94,5% (primário).
 
-O painel varia λ interno de 10 a 60 s; λ externo é 120 s. Maior λ deixa a correção mais lenta.
-
-O modelo externo é obtido por primeiros momentos:
+Cada malha é reduzida a primeira ordem com atraso preservando o ganho estático e o primeiro momento; atrasos e resposta inversa ficam em `θ` (Skogestad, 2003). Para o PI:
 
 ```math
-m_2=\frac{T_i}{3K_c},\qquad K_{ext}=10,\quad
-\tau_{ext}=112+m_2,\quad \theta_{ext}=8.
+K_c=\frac{\tau}{K(\lambda+\theta)},\qquad
+T_i=\tau,\qquad C(s)=K_c\left(1+\frac{1}{T_i s}\right).
 ```
 
-A malha simples usa `K=30`, `τ=128,3 s` e `θ=8 s`. A planta permanece completa; Padé de ordem 3 aproxima os atrasos para fechar as funções de transferência.
+O PID usa `K_c=(2τ+θ)/[K(2λ+θ)]`, `T_i=τ+θ/2`, `T_d=τθ/(2τ+θ)` e filtro `N=10`. Sem `λ`, usa-se `λ=max(θ, τ/2)`. A ordem do projeto é: sintonizar `G_c2` com `G_vG_p2G_m2`; fechar a malha secundária; sintonizar `G_c1` com `G_m1G_p1T_2`; e sintonizar a malha simples com `G_m1G_p1G_p2G_v`, com o mesmo tipo e o mesmo `λ` da primária. No painel, `λ` secundário de 10 s e primário de 120 s dão `K_c2=0,341` e `T_i2=13,3 s`, `K_c1=0,0387` e `T_i1=72,2 s`, e, na malha simples, `K_c=0,0135` e `T_i=75,5 s`.
+
+O teste de velocidade compara os tempos de acomodação (faixa de 2%) da secundária e da primária, em malha fechada e nos processos em malha aberta. Se a secundária não for mais rápida, o notebook mostra o aviso de inversão; se a primária fechar menos de 3 vezes mais devagar, mostra uma nota de atenção.
 
 ## Experimento
 
-- Comparar `x` e `y` com a perturbação entre as etapas.
-- Aumentar λ interno e observar a perda de rapidez.
-- Transferir a perturbação para a saída principal e comparar o benefício.
+- Comparar `x` e `y` com a perturbação `D2`, entre as etapas, e depois com `D1`, na saída principal.
+- Aumentar `λ` secundário: perto de 60 s aparece a nota de atenção; em 300 s, o aviso de inversão.
+- Trocar o secundário para P e o primário para PID, e reduzir `λ` primário.
+- Aplicar os dois distúrbios ao mesmo tempo: `D2` senoidal e pulso em `D1`.
+- Exemplo 2: reator encamisado com modelos digitados. Exemplo 3: variáveis trocadas, em que o teste acusa a inversão.
+- Repetir os ensaios no [laboratório da biblioteca](https://the-celestino.github.io/cntrlbench/assuntos/cascata.html#laboratorio-cascata) ou na ferramenta **Controle em cascata** da toolbox local. Os campos são as entradas do notebook, e os dados vêm de `estudos/gerar_cascata.py`.
 
-O erro acumulado é a integral do módulo de `y`, em u.a.·s. O caso é linear, sem saturação.
+O erro acumulado é a integral do módulo do erro de `y` (IAE), em u.a.·s. O caso é linear e autorregulado, sem saturação nem anti-windup.
 
 ## Bibliotecas
 
@@ -67,4 +70,6 @@ O erro acumulado é a integral do módulo de `y`, em u.a.·s. O caso é linear, 
 
 1. Franklin, T. S.; Santos, T. L. M.; Araújo, J. M. (2020). *Critério de estabilidade simplificado para sistemas lineares em cascata com atraso variável: uma abordagem via preditor de Smith Filtrado*. CBA. [Artigo](https://ojs.sba.org.br/index.php/cba/article/view/1258). Modelos: eqs. 20–21.
 2. Bojorge, N. (2017). *Controle em Cascata*. UFF. [PDF](https://www.professores.uff.br/ninoska/wp-content/uploads/sites/57/2017/11/Aula-25-Controle-Cascata2017_2sem17.pdf). Diagrama: slide 11.
-3. [Referências de identificação e IMC](../../README.md#referências).
+3. Rivera, D. E.; Morari, M.; Skogestad, S. (1986). *Internal Model Control. 4. PID Controller Design*. Ind. Eng. Chem. Process Des. Dev. [DOI](https://doi.org/10.1021/i200032a041).
+4. Skogestad, S. (2003). *Simple analytic rules for model reduction and PID controller tuning*. Journal of Process Control, 13, 291–309. [DOI](https://doi.org/10.1016/S0959-1524(02)00062-8).
+5. [Referências de identificação e IMC](../../README.md#referências).

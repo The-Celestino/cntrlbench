@@ -1,0 +1,82 @@
+name: Homologação de notebooks e distribuição
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/homologar-toolbox.yml'
+concurrency:
+  group: homologacao-toolbox-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  notebooks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt -r toolbox-controle/requirements.txt nbclient nbformat ipykernel
+      - run: python estudos/auditar_notebooks.py --todos-publicados
+        env:
+          MPLBACKEND: Agg
+          OPENBLAS_NUM_THREADS: '1'
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt -r toolbox-controle/requirements.txt
+      - run: python -m unittest mpc.teste_mpc mpc.teste_tanque_disciplina -v
+        working-directory: toolbox-controle
+      - run: python -m compileall -q toolbox-controle
+  distribuicao:
+    needs: [notebooks, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reconstruir os dois ZIPs após os testes
+        run: python estudos/reconstruir_pacotes.py
+      - run: python estudos/auditar_notebooks.py --somente-pacotes
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distribuicoes-validadas
+          path: |
+            docs/downloads/CntrlBench-Notebooks.zip
+            docs/downloads/Toolbox-Controle-Avancado.zip
+          if-no-files-found: error
+  publicar:
+    needs: distribuicao
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: distribuicoes-validadas
+          path: docs/downloads
+      - name: Publicar somente a versão efetivamente testada
+        env:
+          BASE_TESTADA: ${{ github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$BASE_TESTADA" || { echo "A main mudou; nova auditoria necessária."; exit 1; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/downloads/CntrlBench-Notebooks.zip docs/downloads/Toolbox-Controle-Avancado.zip
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Atualiza os pacotes após auditoria de notebooks e Windows"
+          git push origin HEAD:main

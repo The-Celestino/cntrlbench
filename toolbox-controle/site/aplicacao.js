@@ -1,13 +1,22 @@
+import {montarProjetoEstados, montarOtimizacaoEstacionaria} from "./projeto-estados.js";
 import {ferramentas,grupos} from "./ferramentas.js";
 import {montarGraficos,formatarMedida} from "./grafico.js";
 import {montarMaker} from "./diagramas.js";
 import {estudosControle,montarEstudo} from "./estudos-controle.js";
 import {desenhoSinal,icone} from "./visuais.js";
 import {montarEditor} from "./editor-python.js";
+import {montarRestricoes} from "./restricoes.js";
+import {montarAdaptativoPiloto} from "./adaptativo-piloto.js";
+import {montarInferencialFlash} from "./inferencial-flash.js";
 import {montarInferencial} from "./inferencial.js";
 import {montarAntecipacao} from "./antecipacao.js";
+import {montarLqr} from "./lqr.js";
 import {montarRazao} from "./razao.js";
 import {montarFaixaDividida} from "./faixa-dividida.js";
+import {montarTempoMorto} from "./tempo-morto.js";
+import {montarSeletivo} from "./seletivo.js";
+import {montarCascata} from "./cascata.js";
+import {montarMultivariavel} from "./multivariavel.js";
 
 const area = document.querySelector("#conteudo");
 const lateral = document.querySelector("#navegacao");
@@ -16,10 +25,10 @@ const atalhos = document.querySelector("#atalhos");
 const telaEstreita = matchMedia("(max-width:720px)");
 const site = "https://the-celestino.github.io/cntrlbench/";
 const assuntos = {
-  cascata:"cascata", limite_cruzado:"razao", controle_razao:"razao", faixa_dividida:"faixa-dividida", feedforward:"feedforward",
-  smith:"tempo-morto", seletivo:"override", inferencial:"inferencial", adaptativo:"adaptativo", tanque_conico:"adaptativo",
-  polos:"alocacao-polos", observador:"observadores", lqr:"lqr", lqi:"servomecanismo",
-  mpc:"mpc-visao-geral", robustez:"multivariavel",
+  cascata:"cascata", controle_razao:"razao", faixa_dividida:"faixa-dividida", feedforward:"feedforward",
+  smith:"tempo-morto", seletivo:"seletivo", restricoes:"override", inferencial:"inferencial", adaptativo:"adaptativo", tanque_conico:"adaptativo",
+  polos:"alocacao-polos", observador:"observadores", otimizacao_estacionaria:"otimizacao", lqr:"lqr", lqi:"servomecanismo",
+  mpc:"mpc-visao-geral", robustez:"multivariavel", multivariavel:"multivariavel",
 };
 const plantas = {
   reator_protec:["reator", "O balanço de espécies calcula o consumo de A e a formação de B. O balanço de energia inclui a reação e a troca com a camisa. Varie o catalisador nos dois sentidos e compare as mudanças de concentração e de temperatura."],
@@ -179,7 +188,7 @@ function continuarEstudo(rota) {
   } else {
     const paginaEstudo = identificacao ? site + "plantas.html#identificacao" : site + "assuntos/" + slug + ".html";
     secao.append(link("Ler o estudo na biblioteca", paginaEstudo),
-      link("Abrir o notebook", site + "notebooks.html#notebook-" + (identificacao ? "identificacao-sistemas" : slug)));
+      link("Abrir o notebook", site + "notebooks.html#notebook-" + (identificacao ? "identificacao-sistemas" : rota === "mpc" ? "mpc-integrado" : slug)));
     if (!identificacao) secao.append(link("Referências do assunto", paginaEstudo + "#fontes"));
   }
   area.append(secao);
@@ -845,9 +854,9 @@ function guia() {
   const corpo=elemento("div","","guia");
   const secoes=[
     ["Controle de processos","Comece comparando uma perturbação em cascata e feedforward. Depois avalie o que muda quando o processo tem tempo morto ou dois atuadores.",[
-      ["Cascata","#cascata"],["Razão e limite cruzado","#limite_cruzado"],["Feedforward","#feedforward"],["Preditor de Smith","#smith"],["Faixa dividida","#faixa_dividida"],["Controle seletivo","#seletivo"]]],
+      ["Cascata","#cascata"],["Controle de razão","#controle_razao"],["Feedforward","#feedforward"],["Preditor de Smith","#smith"],["Faixa dividida","#faixa_dividida"],["Controle seletivo","#seletivo"]]],
     ["Controle moderno","Declare o modelo, a origem dos estados e o parâmetro de sintonia. Compare a ação de controle junto à resposta, especialmente quando houver limites.",[
-      ["Alocação de polos","#polos"],["Observador","#observador"],["LQR discreto","#lqr"],["LQI","#lqi"],["MPC no tanque aquecido","#mpc"]]],
+      ["Alocação de polos","#polos"],["Observador","#observador"],["LQR","#lqr"],["LQI","#lqi"],["MPC no tanque aquecido","#mpc"]]],
     ["Reprodutibilidade","Registre equações, unidades, parâmetros e condições iniciais. Exporte o CSV e o JSON do ensaio. Nos casos traduzidos, cite o arquivo original e associe as tolerâncias a sinais de referência que possam ser conferidos.",[
       ["Roteiros da ENGF96","https://the-celestino.github.io/cntrlbench/assuntos/"],["Guia de instalação e cobertura","/guia.txt"],["Maker de diagramas","#maker"]]],
   ];
@@ -895,7 +904,7 @@ function navegar() {
   desmontar();
   desmontar=()=>{};
   const pedido=location.hash.slice(1);
-  const rota=pedido==="razao" ? "limite_cruzado" : pedido==="controle_faixa" ? "faixa_dividida" : Object.hasOwn(ferramentas,pedido) || pedido==="guia" ? pedido : "inicio";
+  const rota=pedido==="razao"||pedido==="limite_cruzado" ? "controle_razao" : pedido==="controle_faixa" ? "faixa_dividida" : Object.hasOwn(ferramentas,pedido) || pedido==="guia" ? pedido : "inicio";
   area.replaceChildren();
   area.dataset.pagina=rota;
   fecharMenu();
@@ -921,12 +930,34 @@ function navegar() {
       });
       arquivoParaEditor=null;
     }
-    else if(dados.tipo==="inferencial") montarInferencial(area);
+    else if(dados.tipo==="projeto_estados") desmontar=montarProjetoEstados(area,rota==="observador"?"observador":"regulador");
+    else if(dados.tipo==="otimizacao_estacionaria") desmontar=montarOtimizacaoEstacionaria(area);
+    else if(dados.tipo==="restricoes") desmontar=montarRestricoes(area);
+    else if(dados.tipo==="adaptativo_piloto") desmontar=montarAdaptativoPiloto(area);
+    else if(dados.tipo==="inferencial") desmontar=montarInferencialFlash(area);
     else if(dados.tipo==="antecipacao") desmontar=montarAntecipacao(area,{
-      endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/feedforward.html",
+      endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/feedforward.html#laboratorio-antecipacao",
+      endereco_notebook:"https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-feedforward",
+    });
+    else if(dados.tipo==="lqr") desmontar=montarLqr(area,{
+      endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/lqr.html#laboratorio-lqr",
+      endereco_notebook:"https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-lqr",
     });
     else if(dados.tipo==="razao") desmontar=montarRazao(area,{
       endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/razao.html#laboratorio-razao",
+    });
+    else if(dados.tipo==="tempo_morto") desmontar=montarTempoMorto(area,{
+      endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/tempo-morto.html#laboratorio-tempo-morto",
+      endereco_notebook:"https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-tempo-morto",
+    });
+    else if(dados.tipo==="multivariavel") desmontar=montarMultivariavel(area);
+    else if(dados.tipo==="cascata") desmontar=montarCascata(area,{
+      endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/cascata.html#laboratorio-cascata",
+      endereco_notebook:"https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-cascata",
+    });
+    else if(dados.tipo==="seletivo") desmontar=montarSeletivo(area,{
+      endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/seletivo.html#laboratorio-seletivo",
+      endereco_notebook:"https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-seletivo",
     });
     else if(dados.tipo==="maker") {
       const oficina=elemento("section");

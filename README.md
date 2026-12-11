@@ -40,12 +40,13 @@ Abra o Jupyter a partir da tabela. Para usar o Colab ou baixar apenas um arquivo
 | Tempo morto e preditor de Smith | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/tempo-morto.html) | [Jupyter](docs/downloads/notebooks/tempo-morto.ipynb) |
 | Controle inferencial | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/inferencial.html) | [Jupyter](docs/downloads/notebooks/inferencial.ipynb) |
 | Controle adaptativo | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/adaptativo.html) | [Jupyter](docs/downloads/notebooks/adaptativo.ipynb) |
-| Controle multivariável | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/multivariavel.html) | [Jupyter](docs/downloads/notebooks/multivariavel.ipynb) |
+| Controle multivariável (destilação binária; [Wood e Berry, 1973](https://doi.org/10.1016/0009-2509(73)80025-9)) | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/multivariavel.html) | [Jupyter](docs/downloads/notebooks/multivariavel.ipynb) |
 | Alocação de polos | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/alocacao-polos.html) | [Jupyter](docs/downloads/notebooks/alocacao-polos.ipynb) |
 | Servomecanismo e ação integral | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/servomecanismo.html) | [Jupyter](docs/downloads/notebooks/servomecanismo.ipynb) |
 | Observadores de estado | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/observadores.html) | [Jupyter](docs/downloads/notebooks/observadores.ipynb) |
 | Otimização de processos | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/otimizacao.html) | [Jupyter](docs/downloads/notebooks/otimizacao.ipynb) |
 | Regulador linear quadrático | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/lqr.html) | [Jupyter](docs/downloads/notebooks/lqr.ipynb) |
+| MPC — estudo integrado | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/mpc-visao-geral.html) | [Jupyter](docs/downloads/notebooks/mpc-integrado.ipynb) |
 | MPC e horizonte móvel | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/mpc-visao-geral.html) | [Jupyter](docs/downloads/notebooks/mpc-visao-geral.ipynb) |
 | Predições SISO e MIMO | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/mpc-predicoes.html) | [Jupyter](docs/downloads/notebooks/mpc-predicoes.ipynb) |
 | Lei de controle preditivo | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/mpc-lei.html) | [Jupyter](docs/downloads/notebooks/mpc-lei.ipynb) |
@@ -57,13 +58,14 @@ Abra o Jupyter a partir da tabela. Para usar o Colab ou baixar apenas um arquivo
 
 ### Dossiês e materiais de referência
 
-Os cinco dossiês de controle clássico guardam ensaios, figuras de referência, bibliografia e os dados dos casos originais.
+Os seis dossiês de controle clássico guardam ensaios, figuras de referência, bibliografia e os dados dos casos originais.
 
 - [Cascata e refervedor](estrategias/01_controle_cascata/)
 - [Antecipação no compressor](estrategias/02_antecipacao/)
 - [Razão e limite cruzado no forno](estrategias/03_razao_limites_cruzados/)
 - [Faixa dividida no aquecimento](estrategias/04_split_range/)
 - [Controle seletivo e proteção de nível](estrategias/05_controle_seletivo/)
+- [Tempo morto e preditor de Smith na PD3](estrategias/06_tempo_morto_smith/)
 - [Materiais de identificação](materiais_comuns/) e [origem dos modelos e notebooks](estudos/origem-notebooks.md)
 
 ## Organização do repositório

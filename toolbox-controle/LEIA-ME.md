@@ -26,7 +26,7 @@ Depois de instaladas as dependências, o motor e os gráficos funcionam no compu
 
 1. Abra **Inventariar projeto** e selecione o ZIP. Filtre por MATLAB, Simulink, dependências ou estado.
 2. Abra **Converter MATLAB**, processe o mesmo ZIP e baixe o projeto gerado. O `relatorio.json` associa cada fonte à sua saída Python, detalha dependências e explica bloqueios.
-3. Abra **Controle preditivo MPC** ou **Controle LQR discreto** para explorar os casos do tanque aquecido. No ensaio MPC padrão, o IAE térmico após a perturbação foi 66,045 °C·min sem feedforward e 4,845 °C·min com feedforward, nas hipóteses do modelo Python.
+3. Abra **Controle preditivo MPC** para explorar o caso do tanque aquecido e **Controle LQR** para o laboratório do pêndulo invertido. No ensaio MPC padrão, o IAE térmico após a perturbação foi 66,045 °C·min sem feedforward e 4,845 °C·min com feedforward, nas hipóteses do modelo Python.
 4. Em **Controle LQI**, abra o painel adicional de varredura do circuito RLC. Explore tensão, ação de controle e erro para três resistências com o mesmo ganho.
 5. No **Maker**, selecione e mova blocos, edite nomes, conecte sinais e exporte SVG, PNG ou o JSON editável.
 
@@ -36,10 +36,10 @@ Depois de converter um projeto, escolha **Abrir no Editor Python**. Você també
 
 ### Ensaios de controle de processos
 
-No menu **Controle de processos**, abra **Controle em cascata**, **Razão e limite cruzado** ou **Controle de faixa dividida**. Ajuste os parâmetros e clique em **Simular**. Use **Reproduzir** ou a barra de tempo para percorrer as curvas. O CSV contém os pontos calculados. O JSON também guarda os parâmetros e as métricas.
+No menu **Controle de processos**, abra **Controle de faixa dividida**. Ajuste os parâmetros e clique em **Simular**. Use **Reproduzir** ou a barra de tempo para percorrer as curvas. O CSV contém os pontos calculados. O JSON também guarda os parâmetros e as métricas.
 
-- **Cascata** compara dois arranjos para o mesmo tanque. Mude a perturbação ou a constante de tempo do atuador.
-- **Razão e limite cruzado** calcula a vazão seguidora e demonstra o limite cruzado de ar e combustível. O ensaio **Controle seletivo** mostra a proteção com um atuador compartilhado (override).
+- **Controle em cascata** abre o laboratório do notebook de cascata: varie os blocos da planta, o modelo de projeto, os controladores, a referência e os distúrbios, e compare a cascata com a malha simples.
+- O ensaio **Controle seletivo** mostra a proteção com um atuador compartilhado (override).
 - **Faixa dividida** mostra a passagem entre aquecimento e resfriamento e o efeito de uma referência que excede a capacidade do atuador.
 
 ### Plantas da PROTEC
@@ -61,7 +61,7 @@ Em **Modelos e análise**, abra **Reator contínuo da PROTEC** ou **Trocador de 
 | --- | --- |
 | Entrada | Inventário de ZIP/RAR aninhado, inspeção de MDL/SLX e tradução de fontes MATLAB |
 | Controle de processos | Cascata, feedforward, preditor de Smith, faixa dividida, seletivo, identificação de primeira ordem e modelagem do tanque cônico |
-| Controle moderno | Alocação de polos, observador de estados, LQR discreto, LQI, MPC multivariável e comparação de robustez |
+| Controle moderno | Alocação de polos, observador de estados, LQR no pêndulo invertido, LQI, MPC multivariável e comparação de robustez |
 | Diagramas | Edição visual, conexões, importação de JSON e exportação PNG, SVG e JSON |
 | Estudos | Conversões manuais de referência, gráficos interativos, testes numéricos e notebook para Jupyter/Colab |
 
@@ -101,3 +101,20 @@ O barema da folha **Itens de avaliação da toolbox** atribui peso 1 à linguage
 - [MathWorks · precedência dos operadores MATLAB](https://www.mathworks.com/help/matlab/matlab_prog/operator-precedence.html)
 - [Python Control Systems Library · espaço de estados](https://python-control.readthedocs.io/en/latest/generated/control.ss.html)
 - [Python Control Systems Library · funções de transferência](https://python-control.readthedocs.io/en/latest/generated/control.tf.html)
+
+### Controle multivariável
+
+Em **Controle de processos → Controle multivariável**, compare PI descentralizado e PI com desacoplamento estático na coluna piloto de destilação binária metanol–água, estudada por Wood e Berry (1973). Varie λ, cenário, amplitude, mismatch, ruído e saturação. [Estudo e notebook](https://the-celestino.github.io/cntrlbench/assuntos/multivariavel.html) · [Artigo](https://doi.org/10.1016/0009-2509(73)80025-9). A ferramenta de robustez do tanque continua disponível. O [notebook completo local](notebooks/multivariavel.ipynb) acompanha a Toolbox e pode ser aberto sem depender do Colab.
+
+
+## Notebooks offline
+
+Os cadernos de estratégias clássicas, projeto em espaço de estados, otimização, MPC e estudos complementares estão em `notebooks/`. Para executá-los em ambiente separado da aplicação, abra um terminal na pasta da toolbox:
+
+```powershell
+py -m venv .venv-notebooks
+.\.venv-notebooks\Scripts\python.exe -m pip install -r requirements-notebooks.txt
+.\.venv-notebooks\Scripts\python.exe -m notebook notebooks
+```
+
+Execute cada caderno em uma sessão independente. Os arquivos CSV gerados pertencem ao respectivo ensaio. A instalação de dependências requer acesso à internet; os cadernos podem ser executados offline após a instalação quando seus dados são gerados localmente.

@@ -620,32 +620,34 @@
       ]
     ],
     "caso": {
-      "titulo": "Resposta nominal com 12 segundos de atraso",
-      "dados": "Este cálculo contínuo complementar usa ganho unitário, constante de 20 s e atraso de 12 s. Ele ilustra o deslocamento da resposta. Os parâmetros do ensaio numérico do notebook são apresentados na verificação.",
+      "titulo": "PI-IMC com preditor na PD3 a 400 l/h",
+      "dados": "Modelo da Equação 3 de Santa Clara (2015): K = 0,0022 °C/W, τ = RC = 195,8 s e θ = 25 s, a média das Tabelas 2 a 8. A entrada é a potência no aquecedor e a saída é a temperatura da água, em desvios do ponto de operação.",
       "passos": [
         {
           "titulo": "Modelo sem atraso e PI",
-          "texto": "O cancelamento nominal da constante de 20 s reduz o modelo virtual de malha fechada a uma primeira ordem.",
+          "texto": "Com o preditor, o PI-IMC é projetado para G₀(s). Com λ = 25 s, Ti = τ cancela a constante do tanque e a malha interna vira uma primeira ordem de 25 s.",
           "contas": [
-            "G_0(s)=\\frac{1}{20s+1},\\quad C(s)=\\frac{20s+1}{5s}",
-            "\\frac{C(s)G_0(s)}{1+C(s)G_0(s)}=\\frac{1}{5s+1}"
+            "G_0(s)=\\frac{0{,}0022}{195{,}8s+1},\\quad K_c=\\frac{195{,}8}{0{,}0022\\cdot 25}\\approx 3560\\ \\mathrm{W}/{}^\\circ\\mathrm{C},\\quad T_i=195{,}8\\ \\mathrm{s}",
+            "\\frac{C(s)G_0(s)}{1+C(s)G_0(s)}=\\frac{1}{25s+1}"
           ]
         },
         {
-          "titulo": "Saída física nominal",
-          "texto": "A saída fica em zero até 12 s e depois segue a resposta de primeira ordem deslocada.",
+          "titulo": "Temperatura nominal",
+          "texto": "A temperatura fica parada durante o tempo morto e depois segue a primeira ordem de 25 s.",
           "contas": [
-            "y(t)=1-\\exp[-(t-12)/5]\\quad (t\\ge 12\\,\\mathrm{s})",
-            "y(17)\\approx0{,}632,\\quad y(27)\\approx0{,}950"
+            "y(t)=1-\\exp[-(t-25)/25]\\quad (t\\ge 25\\,\\mathrm{s})",
+            "y(50)\\approx0{,}632,\\quad y(100)\\approx0{,}950"
           ]
         },
         {
-          "titulo": "Aumento do atraso real",
-          "texto": "Com atraso real de 16 s e nominal de 12 s, a previsão atrasada já mudou entre 12 e 16 s. A medição ainda não respondeu e a diferença corrige o comando.",
-          "contas": []
+          "titulo": "O mesmo λ sem preditor",
+          "texto": "Sem o preditor, o PI precisa considerar o atraso: o ganho cai à metade.",
+          "contas": [
+            "K_c=\\frac{195{,}8}{0{,}0022\\,(25+25)}\\approx 1780\\ \\mathrm{W}/{}^\\circ\\mathrm{C}"
+          ]
         }
       ],
-      "resultado": "A saída física nominal alcança 63,2% do degrau aos 17 s. A previsão sem atraso alcança o mesmo valor aos 5 s.",
+      "resultado": "Para um degrau de 1 °C, a temperatura alcança 63,2% aos 50 s e o IAE nominal vale θ + λ = 50 °C·s. No notebook, a malha sem preditor com o mesmo λ fica em 54,6 °C·s, com 4,4% de sobressinal.",
       "parametros": {
         "colunas": [
           "Parâmetro",
@@ -653,31 +655,31 @@
         ],
         "linhas": [
           [
-            "Ganho nominal",
-            "1"
+            "Ganho K",
+            "0,0022 °C/W"
           ],
           [
-            "Constante de tempo",
-            "20 s"
+            "Constante de tempo τ",
+            "195,8 s"
           ],
           [
-            "Atraso nominal",
-            "12 s"
+            "Tempo morto θ",
+            "25 s (medido: 19 a 45 s)"
           ],
           [
-            "Atraso no teste de desajuste",
-            "16 s"
+            "IMC λ",
+            "25 s"
           ]
         ]
       }
     },
-    "checagem": "No notebook, a planta nominal tem τ = 5 s e θ = 10 s. O IAE de seguimento é 41,11 u.n.·s no PI direto e 18,33 u.n.·s com Smith. Um teste fora da faixa usada para escolher a sintonia, com atraso de 16 s e alterações em ganho e constante de tempo, chega a 43,3% de sobressinal. Os valores são de simulação Python.",
+    "checagem": "No notebook, a identificação recupera K = 0,0022 °C/W, τ = 195,9 s e θ = 25,0 s, com FIT de validação de 94,9%. As simulações da monografia são reproduzidas, e o PID B é instável sem preditor nas três vazões. Com o modelo identificado no preditor, o PID B só se mantém estável até 38 s de atraso real, abaixo dos 45 s medidos. O PI-IMC com λ = 25 s suporta de 75 a 89 s. O laboratório desta página repete as simulações do notebook com diferença menor que 10⁻⁸.",
     "ensaio_publico": {
-      "titulo": "Um modelo exato ainda tem atraso na rejeição da carga",
-      "descricao": "O estudo soma 0,20 diretamente à medição aos 80 s. No caso exato, o resíduo entre a medição e a previsão atrasada é igual à carga. A compensação começa pelo controlador. Seu efeito físico chega à saída depois do tempo de transporte.",
-      "imagem": "smith-carga.png",
-      "alt": "Saídas do preditor de Smith após uma carga de 0,2, para atraso real de 10 ou 16 segundos.",
-      "legenda": "Ensaio Python do CntrlBench. No intervalo após a carga, o IAE é 3,653 u.n.·s com atraso de 10 s e 4,357 u.n.·s com 16 s.",
+      "titulo": "PID A e PID B da monografia, sem e com preditor",
+      "descricao": "A referência sobe 10 °C em rampa por cerca de 300 s, como na Figura 26 da monografia. Com modelo igual à planta, o preditor só desloca a resposta ideal em 25 s. Sem o preditor, o PID B é instável nas três vazões e sua curva não é desenhada.",
+      "imagem": "smith-monografia.png",
+      "alt": "Seis gráficos de temperatura: PID A e PID B nas vazões de 200, 400 e 600 l/h, com e sem preditor, e a rampa de referência.",
+      "legenda": "Notebook do CntrlBench. A 200 l/h, o PID A chega a 12,5 °C com preditor e a 13,8 °C sem preditor; a Figura 25 da monografia mostra cerca de 12,4 e 13,7 °C.",
       "formato": "largura"
     }
   },
@@ -921,55 +923,60 @@
       ]
     ],
     "caso": {
-      "titulo": "Desacoplar nível e temperatura no tanque aquecido",
-      "dados": "As saídas são nível em m e temperatura em °C. As atuações são vazão de alimentação em m³/min e vapor em kg/min. No equilíbrio, T = 45,40 °C para alimentação a 40 °C. Um degrau de 1 m³/min na alimentação reduz a temperatura quando o vapor fica fixo.",
+      "titulo": "Coluna piloto de destilação binária metanol–água",
+      "dados": "Coluna piloto de destilação binária metanol–água, estudada por Wood e Berry (1973) na Universidade de Alberta. O equipamento possui oito pratos, condensador total e refervedor do tipo cesta. As vazões de refluxo (R) e de vapor do refervedor (S), em lb/min, são as variáveis manipuladas; as composições de metanol no topo (xD) e no fundo (xB), em pontos percentuais de teor mássico, são as variáveis controladas. A vazão de alimentação (F) é a perturbação. Os ensaios sintéticos são gerados a partir do modelo publicado e não correspondem a dados experimentais brutos do artigo.",
       "passos": [
         {
-          "titulo": "Obter os ganhos no ponto de operação",
-          "texto": "No modelo linear, a entrada de vapor não altera o nível. O termo fora da diagonal na segunda linha mostra a redução de temperatura causada pela alimentação fria.",
+          "titulo": "Identificar os quatro canais",
+          "texto": "Comparar P1D e P2D em ensaios separados de ajuste, escolha e validação. O FIT de validação ficou entre 96,00% e 98,53%.",
           "contas": [
-            "G(0)=-A^{-1}B_m=\\begin{bmatrix}0{,}40816&0\\\\-0{,}53995&0{,}53995\\end{bmatrix}"
+            "G(0)=\\begin{bmatrix}12.776&-18.887\\\\6.600&-19.405\\end{bmatrix}"
           ]
         },
         {
-          "titulo": "Interpretar o pareamento e coordenar a atuação",
-          "texto": "A RGA é a identidade porque o ganho de regime é triangular. A alimentação ainda afeta a temperatura. No ponto nominal, adicionar 1 kg/min de vapor para cada 1 m³/min extra de alimentação cancela o desvio térmico no modelo.",
+          "titulo": "Escolher o pareamento e reduzir a interação",
+          "texto": "A RGA favorece refluxo–topo e vapor–fundo. O desacoplador estático cancela a interação em regime no modelo nominal de projeto; a interação transitória e a saturação devem ser verificadas. Os dois PIs são sintonizados por IMC.",
           "contas": [
-            "\\Lambda=G(0)\\circ G(0)^{-\\mathsf{T}},\\quad \\frac{\\Delta F_v}{\\Delta q_i}=\\frac{\\rho c_p(T_e-T_i)}{\\lambda}"
+            "\\Lambda=\\begin{bmatrix}2.011&-1.011\\\\-1.011&2.011\\end{bmatrix}",
+            "D=K^{-1}\\operatorname{diag}(K_{11},K_{22})"
           ]
         }
       ],
       "comparacao": {
         "colunas": [
-          "Ensaio",
-          "Pico térmico"
+          "Indicador (degrau de topo)",
+          "PI descentralizado",
+          "PI + desacoplador"
         ],
         "linhas": [
           [
-            "Degrau sem coordenação",
-            "0,540 °C"
+            "IAE topo (p.p.·min)",
+            "68,695",
+            "35,443"
           ],
           [
-            "Coordenação nominal",
-            "≈ 0 °C"
+            "IAE fundo (p.p.·min)",
+            "36,751",
+            "1,452"
           ],
           [
-            "Perda de 15% no ganho térmico do vapor",
-            "0,081 °C"
+            "Pico de interação no fundo (p.p.)",
+            "0,233",
+            "0,090"
           ]
         ]
       },
-      "resultado": "A RGA orienta a escolha dos pares. A coordenação dos atuadores exige verificar os ganhos e a dinâmica dos caminhos cruzados no ponto de operação.",
-      "caminho_repo": "docs/downloads/notebooks/multivariavel.ipynb",
-      "fonte": "Caderno com Jacobianas, RGA e validação não linear"
+      "resultado": "A interação no fundo (IAE) cai 96,05% no caso nominal. Com erros de modelo (mismatch) ou saturação, a vantagem pode diminuir ou desaparecer. Não é uma reprodução experimental das curvas do artigo.",
+      "caminho_repo": "estrategias/07_controle_multivariavel/toolbox.ipynb",
+      "fonte": "Notebook com identificação, RGA, projeto e simulação"
     },
-    "checagem": "Compare as Jacobianas analíticas e as calculadas por diferenças centrais. Para avaliar o desacoplador, use a planta não linear e teste alterações em ganho, ponto de operação ou capacidade. Os ensaios publicados usam o coeficiente térmico efetivo do acervo e foram conferidos em Python.",
+    "checagem": "Verifique os quatro FITs em dados independentes, a escolha do pareamento, KD diagonal, degraus de referência e carga, mismatch, ruído, saturação e convergência com passo reduzido. O tanque aquecido é o exemplo complementar da disciplina.",
     "ensaio_publico": {
-      "titulo": "O novo ponto pede menos vapor por unidade de alimentação",
-      "descricao": "A 45 °C de alimentação, a vazão de vapor de equilíbrio cai. Mantendo a proporção do regime nominal, a temperatura desvia 0,455 °C após o degrau. Recalculando o ganho de compensação para 0,074 kg/m³, o desvio cai a aproximadamente zero neste balanço ideal.",
-      "imagem": "multivariavel-regimes.png",
-      "alt": "A compensação nominal produz pico de 0,455 grau, e a razão recalculada deixa a saída perto de zero.",
-      "legenda": "Ensaio não linear do CntrlBench. A correção pressupõe atuação simultânea pela alimentação e pelo vapor.",
+      "titulo": "Comparação nominal das duas arquiteturas",
+      "descricao": "No degrau de referência do topo, o desacoplador reduz o IAE da saída não solicitada de 36,751 para 1,452 p.p.·min. O resultado é de simulação própria.",
+      "imagem": "multivariavel-resposta-topo.png",
+      "alt": "Composição do topo e fundo e comandos de refluxo e vapor, com e sem desacoplamento.",
+      "legenda": "Simulação CntrlBench do processo de destilação binária; parâmetros identificados nos ensaios sintéticos.",
       "formato": "lado"
     }
   }

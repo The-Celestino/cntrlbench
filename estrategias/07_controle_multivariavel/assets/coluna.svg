@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" role="img" aria-labelledby="titulo descricao">
+  <title id="titulo">Coluna de destilação binária de Wood–Berry</title>
+  <desc id="descricao">A alimentação F entra na coluna. O vapor de topo segue ao condensador, e o condensado se divide em produto de topo e refluxo R. O líquido de fundo se divide em produto de fundo e alimentação do refervedor, aquecido pelo vapor S, com retorno de vapor à coluna. As composições de metanol xD e xB são controladas.</desc>
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#245c7a"/></marker>
+    <marker id="seta-vapor" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#99602d"/></marker>
+  </defs>
+  <rect x="1" y="1" width="958" height="518" rx="14" fill="#f7fafc" stroke="#cbd9e3"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#193a50">
+    <text x="32" y="35" font-size="22" font-weight="700">Coluna piloto de destilação binária</text>
+    <text x="32" y="59" font-size="14" fill="#526b7e">Metanol e água · modelo de Wood–Berry (1973)</text>
+    <!-- Equipamento principal -->
+    <rect x="350" y="126" width="124" height="240" rx="56" fill="#e0edf4" stroke="#245c7a" stroke-width="2.5"/>
+    <g stroke="#789cad" stroke-width="1.7"><path d="M370 167H454 M370 198H454 M370 229H454 M370 260H454 M370 291H454 M370 322H454"/></g>
+    <text x="412" y="247" text-anchor="middle" font-size="15" font-weight="700" stroke="#e0edf4" stroke-width="7" paint-order="stroke">Coluna</text>
+    <!-- Circuito do topo: condensação, divisão do condensado e retorno do refluxo -->
+    <g fill="none" stroke="#245c7a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#seta)">
+      <path d="M412 126V100H585"/>
+      <path d="M705 100H895"/>
+      <path d="M760 100V175H474"/>
+      <path d="M68 247H350"/>
+      <!-- Circuito de fundo: divisão do líquido, refervedor e retorno -->
+      <path d="M412 366V410H895"/>
+      <path d="M530 410V364H585"/>
+      <path d="M585 321H474"/>
+    </g>
+    <rect x="585" y="78" width="120" height="44" rx="8" fill="#dcecf3" stroke="#245c7a" stroke-width="2"/>
+    <path d="M598 100h15l8-9 14 18 14-18 14 18 14-18 8 9h7" stroke="#245c7a" stroke-width="1.7" fill="none"/>
+    <text x="645" y="68" text-anchor="middle" font-size="15" font-weight="700">Condensador</text>
+    <circle cx="760" cy="100" r="4" fill="#245c7a"/>
+    <rect x="585" y="304" width="120" height="78" rx="10" fill="#faeddc" stroke="#99602d" stroke-width="2"/>
+    <path d="M596 343h14l8-11 14 22 14-22 14 22 14-22 8 11h12" stroke="#99602d" stroke-width="1.7" fill="none"/>
+    <text x="645" y="294" text-anchor="middle" font-size="15" font-weight="700">Refervedor</text>
+    <circle cx="530" cy="410" r="4" fill="#245c7a"/>
+    <!-- Vapor de serviço e condensado não se misturam com o processo -->
+    <g fill="none" stroke="#99602d" stroke-width="2.6" stroke-dasharray="7 4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#seta-vapor)">
+      <path d="M892 324H705"/>
+      <path d="M705 361H892"/>
+    </g>
+    <!-- Rótulos em linhas independentes, com margens e alinhamento explícitos -->
+    <g font-size="15" font-weight="700">
+      <text x="68" y="218">Alimentação (F)</text>
+      <text x="540" y="163">Refluxo (R)</text>
+      <text x="786" y="73">Produto de topo</text>
+      <text x="786" y="392">Produto de fundo</text>
+      <text x="786" y="310" fill="#805022">Vapor (S)</text>
+    </g>
+    <g font-size="13" fill="#526b7e">
+      <text x="68" y="235">Perturbação de vazão</text>
+      <text x="540" y="195">Entrada manipulada</text>
+      <text x="786" y="125">Composição (x<tspan baseline-shift="sub" font-size="10">D</tspan>)</text>
+      <text x="786" y="434">Composição (x<tspan baseline-shift="sub" font-size="10">B</tspan>)</text>
+      <text x="786" y="343" fill="#805022">Entrada manipulada</text>
+      <text x="786" y="379" fill="#805022">Condensado</text>
+      <text x="485" y="307">Retorno de vapor</text>
+    </g>
+    <path d="M32 463H928" stroke="#cbd9e3"/>
+    <path d="M32 486H70" stroke="#245c7a" stroke-width="2.6" marker-end="url(#seta)"/>
+    <text x="82" y="491" font-size="13" fill="#526b7e">Corrente de processo</text>
+    <path d="M270 486H308" stroke="#99602d" stroke-width="2.6" stroke-dasharray="7 4" marker-end="url(#seta-vapor)"/>
+    <text x="320" y="491" font-size="13" fill="#526b7e">Vapor de serviço / condensado</text>
+    <text x="928" y="491" font-size="12" text-anchor="end" fill="#526b7e">CntrlBench · esquema simplificado</text>
+  </g>
+</svg>
