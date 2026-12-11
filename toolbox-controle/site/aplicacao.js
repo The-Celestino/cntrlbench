@@ -187,8 +187,16 @@ function continuarEstudo(rota) {
   } else {
     const paginaEstudo = identificacao ? site + "plantas.html#identificacao" : site + "assuntos/" + slug + ".html";
     secao.append(link("Ler o estudo na biblioteca", paginaEstudo),
-      link("Abrir o notebook", site + "notebooks.html#notebook-" + (identificacao ? "identificacao-sistemas" : slug)));
+      link("Abrir o notebook", site + "notebooks.html#notebook-" + (identificacao ? "identificacao-sistemas" : rota === "mpc" ? "mpc-integrado" : slug)));
     if (!identificacao) secao.append(link("Referências do assunto", paginaEstudo + "#fontes"));
+    const cadernosLocais = {"cascata":"cascata","controle_razao":"razao","faixa_dividida":"faixa-dividida","feedforward":"feedforward","smith":"tempo-morto","seletivo":"seletivo","restricoes":"override","inferencial":"inferencial","adaptativo":"adaptativo","tanque_conico":"adaptativo","polos":"projeto-estados","observador":"projeto-estados","otimizacao_estacionaria":"otimizacao-estacionaria","mpc":"mpc-integrado","robustez":"multivariavel","multivariavel":"multivariavel"};
+    const cadernoLocal = cadernosLocais[rota];
+    if (cadernoLocal) {
+      const baixar = link("Baixar notebook local", "/notebooks/" + cadernoLocal + ".ipynb");
+      baixar.download = cadernoLocal + ".ipynb";
+      secao.append(baixar);
+    }
+
   }
   area.append(secao);
 }
