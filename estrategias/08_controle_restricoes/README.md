@@ -2,7 +2,9 @@
 
 Estudo fundamentado em [Gnoatto et al. (2016)](https://periodicos.uff.br/engevista/article/download/9067/6540/38349) e [Åström e Rundqwist (1989)](https://cse.lab.imtlucca.it/~bemporad/teaching/controllodigitale/pdf/Astrom-ACC89.pdf). Os ensaios e o controlador são extensão didática, não resultados experimentais.
 
-![Esquema](assets/bancada.svg)
+[**Ver fotografias originais da bancada — Figura 6 (PDF, página 9)**](https://periodicos.uff.br/engevista/article/download/9067/6540/38349#page=9)
+
+*Figura 6 — Fotografias originais do módulo de controle de nível instalado na UNIOESTE, Toledo. Fonte: Gnoatto et al. (2016), Engevista 18(2), p. 288. DOI 10.22409/engevista.v18i2.728. A figura retrata a bancada completa; o simulador utiliza apenas um tanque. Consulta no PDF da revista.* [DOI](https://doi.org/10.22409/engevista.v18i2.728)
 
 ![Resposta nominal](assets/nominal.svg)
 

@@ -1330,11 +1330,11 @@ def main():
                  "cascata.js", "cascata-dados.js", "cascata.css", "multivariavel.js", "multivariavel-fig-a1-original.webp", "restricoes.js", "inferencial-flash.js", "adaptativo-piloto.js"):
         copyfile(RAIZ/"toolbox-controle/site"/nome, DOCS/nome)
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
-    for nome in ("bancada.svg", "nominal.svg"):
+    for nome in ("nominal.svg",):
         copyfile(RAIZ/"estrategias/08_controle_restricoes/assets"/nome, pasta/"figuras"/f"restricoes-{nome}")
-    for origem, destino in (("flash.svg", "inferencial-flash.svg"), ("nominal.svg", "inferencial-flash-nominal.svg")):
+    for origem, destino in (("nominal.svg", "inferencial-flash-nominal.svg"),):
         copyfile(RAIZ/"estrategias/09_controle_inferencial/assets"/origem, pasta/"figuras"/destino)
-    for origem, destino in (("tanque.svg", "adaptativo-piloto.svg"), ("nominal.svg", "adaptativo-piloto-nominal.svg")):
+    for origem, destino in (("nominal.svg", "adaptativo-piloto-nominal.svg"),):
         copyfile(RAIZ/"estrategias/10_controle_adaptativo/assets"/origem, pasta/"figuras"/destino)
     # Figuras adicionais do dossiê multivariável são versionadas junto ao estudo.
     for nome in ("fig-a1-original.webp", "validacao.png", "resposta-fundo.png", "resposta-carga.png", "robustez.png"):

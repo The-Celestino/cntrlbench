@@ -10,3 +10,7 @@ A leitura obrigatória de cada estudo deve ser acessível na íntegra sem conta 
 - Multivariável: artigos abertos de 2019 (DOI 10.3390/app9122487) e 2023 (DOI 10.3390/pr11123320) para matriz e RGA; PDF Unicamp de Lakshminarayanan et al. (1997) para perturbação. Wood e Berry (1973) permanece apenas como origem histórica, sem acesso integral gratuito confirmado.
 
 As referências acima foram revisadas; os demais estudos não fazem parte desta revisão. Os algoritmos e dados não foram modificados nesta etapa.
+
+## Figuras de processo
+
+Priorizar as figuras originais dos artigos, com número, autores, DOI, legenda em português e licença quando aplicável. Não usar esquemas gerados como substitutos. Se a figura estiver disponível apenas em PDF ou não houver licença de republicação confirmada, apontar para a página original e incorporar o leitor do PDF quando possível. Gráficos de resultados próprios permanecem identificados como simulação do CntrlBench. Não apresentar figuras complementares como se fossem a planta simulada.
