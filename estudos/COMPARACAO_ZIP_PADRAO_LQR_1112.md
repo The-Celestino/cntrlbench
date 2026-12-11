@@ -18,3 +18,29 @@ seguinte é executar cada variante em kernel limpo, conferir fórmulas, referên
 gráficos e dependências, e só então decidir se algum trecho deve ser incorporado.
 Nenhum dos cinco arquivos foi substituído neste checkpoint. LQR e LQI permanecem
 fora do escopo desta comparação.
+
+## Execução em kernel limpo
+
+Depois de instalar `pandas` no ambiente de teste, as dez execuções passaram:
+cada caderno do ZIP foi executado em sua pasta extraída e cada caderno da
+`main` em sua pasta canônica. As linhas `%pip` foram omitidas apenas na cópia
+em memória porque as dependências já estavam instaladas. O backend inline
+gerou as seguintes figuras durante a execução:
+
+| Assunto | ZIP | main |
+| --- | ---: | ---: |
+| Multivariável | 11 | 10 |
+| Inferencial | 5 | 7 |
+| Adaptativo | 5 | 9 |
+| Projeto em espaço de estados | 5 | 4 |
+| Otimização estacionária | 3 | 2 |
+
+O ZIP traz notas “Como ler” em cada estudo e mais figuras salvas nos dois
+últimos. A `main` traz mais células de ensaio e mais verificações explícitas
+nos três primeiros; seus cadernos de estados e otimização também geram figuras
+quando executados. Os modelos, a narrativa e as fontes das duas versões
+diferem. A execução confirma que o código roda no ambiente testado, mas não
+prova equivalência dos resultados nem valida as referências em fonte primária.
+Por isso, a decisão deste lote é **preservar os cinco cadernos da `main`** e
+avaliar a incorporação seletiva das notas e demonstrações do ZIP em uma revisão
+de conteúdo. Nenhuma mudança de caderno, site, Toolbox ou pacote foi publicada.
