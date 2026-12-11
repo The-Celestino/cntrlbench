@@ -39,17 +39,19 @@ def _controlador_quadratico(estrategia, a, b):
     r = 0.3 * np.eye(2)
     if estrategia == "lqr":
         ganho = _ganho(a, b, np.eye(2), r)
+        sensibilidade_integral = None
     else:
         aumentado = np.block([[a, np.zeros((2, 2))], [-PERIODO * np.eye(2), np.eye(2)]])
         entrada = np.vstack((b, np.zeros((2, 2))))
         ganho = _ganho(aumentado, entrada, np.diag([1., 1., .35, .35]), r)
+        sensibilidade_integral = -ganho[:, 2:]
 
     def calcular(medicao, alvo, integral, comando_anterior, alimentacao_anterior, alimentacao):
         estado = medicao if estrategia == "lqr" else np.r_[medicao, integral]
         pedido = -ganho @ estado
-        return np.clip(pedido, MINIMO, MAXIMO), pedido
+        return np.clip(pedido, MINIMO, MAXIMO)
 
-    return calcular
+    return calcular, sensibilidade_integral
 
 
 def _controlador_preditivo(a, b, d, horizonte, peso_variacao):
@@ -92,6 +94,7 @@ def _controlador_preditivo(a, b, d, horizonte, peso_variacao):
     raiz_r = np.sqrt(peso_variacao)
     matriz = np.vstack((pesos[:, None] * (efeito_incremento @ diferenca), raiz_r * diferenca))
     inversa = np.linalg.pinv(matriz)
+    sensibilidade_integral = -inversa[:2, :horizonte * 4] @ (pesos[:, None] * livre[:, 4:6])
     inferiores, superiores = np.tile(MINIMO, 2), np.tile(MAXIMO, 2)
 
     def calcular(medicao, alvo, integral, comando_anterior, alimentacao_anterior, alimentacao):
@@ -105,16 +108,29 @@ def _controlador_preditivo(a, b, d, horizonte, peso_variacao):
         alvo_otimizacao = np.r_[pesos * (objetivo - previsao), raiz_r * base_incremento]
         livre_plano = inversa @ alvo_otimizacao
         if np.all((livre_plano >= inferiores) & (livre_plano <= superiores)):
-            return livre_plano[:2], livre_plano[:2]
+            return livre_plano[:2]
         limitado = lsq_linear(matriz, alvo_otimizacao, bounds=(inferiores, superiores))
         if not limitado.success:
             raise ValueError("O MPC não encontrou um plano dentro dos limites do ensaio.")
-        return limitado.x[:2], livre_plano[:2]
+        return limitado.x[:2]
 
-    return calcular
+    return calcular, sensibilidade_integral
 
 
-def _trajetoria(calcular, a, b, d, equilibrio, inicio, alvo, alimentacao, ruido, integral_ativa, nao_linear):
+def _integrar_limitado(integral, erro, comando, sensibilidade):
+    """Ajusta a integral apenas nas direções que empurram um atuador para fora dos limites."""
+    incremento = PERIODO * erro
+    efeito = sensibilidade @ incremento
+    tolerancia = 1e-8
+    impede = ((comando <= MINIMO + tolerancia) & (efeito < 0)
+              | (comando >= MAXIMO - tolerancia) & (efeito > 0))
+    if np.any(impede):
+        efeito[impede] = 0.
+        incremento = np.linalg.solve(sensibilidade, efeito)
+    return integral + incremento
+
+
+def _trajetoria(calcular, a, b, d, equilibrio, inicio, alvo, alimentacao, ruido, sensibilidade_integral, nao_linear):
     estado = inicio.copy()
     comando = np.zeros(2)
     integral = np.zeros(2)
@@ -122,14 +138,13 @@ def _trajetoria(calcular, a, b, d, equilibrio, inicio, alvo, alimentacao, ruido,
     estados, comandos, integrais = [estado.copy()], [], [integral.copy()]
     for k in range(len(alvo) - 1):
         medicao = (estado + ruido[k] - equilibrio) / ESCALA_ESTADO
-        comando, pedido = calcular(
+        comando = calcular(
             medicao, alvo[k], integral, comando, alimentacao_anterior, alimentacao[k],
         )
         fisico = COMANDO_NOMINAL + ESCALA_COMANDO * comando
         comandos.append(fisico)
-        # A integral fica retida quando a ação pedida excede um limite de atuação.
-        if integral_ativa and np.allclose(comando, pedido, rtol=0., atol=1e-8):
-            integral += PERIODO * (alvo[k] - medicao)
+        if sensibilidade_integral is not None:
+            integral = _integrar_limitado(integral, alvo[k] - medicao, comando, sensibilidade_integral)
         integrais.append(integral.copy())
         if nao_linear:
             entradas = [fisico[0], ENTRADAS_NOMINAIS[1] + ESCALA_ALIMENTACAO * alimentacao[k], fisico[1]]
@@ -179,9 +194,9 @@ def simular_comparacao(estrategia, parametros=None):
     if estrategia == "mpc":
         horizonte = _valor(parametros, "horizonte", 15, 2, 60, inteiro=True)
         peso = _valor(parametros, "peso_variacao", 1., .001, 100.)
-        calcular = _controlador_preditivo(a, b, d, horizonte, peso)
+        calcular, sensibilidade_integral = _controlador_preditivo(a, b, d, horizonte, peso)
     else:
-        calcular = _controlador_quadratico(estrategia, a, b)
+        calcular, sensibilidade_integral = _controlador_quadratico(estrategia, a, b)
 
     def serie(nome, unidade, valores):
         if not np.isfinite(valores).all():
@@ -199,7 +214,7 @@ def simular_comparacao(estrategia, parametros=None):
     metricas = []
     for nao_linear, rotulo in ((False, "Planta linear"), (True, "Planta não linear")):
         estados, comandos, integrais = _trajetoria(
-            calcular, a, b, d, equilibrio, inicial, alvo, alimentacao, ruido, estrategia != "lqr", nao_linear,
+            calcular, a, b, d, equilibrio, inicial, alvo, alimentacao, ruido, sensibilidade_integral, nao_linear,
         )
         for k, (saida, referencia) in enumerate(zip(estados.T, alvo_fisico.T)):
             nome, unidade = (("Nível", "m"), ("Temperatura", "°C"))[k]
@@ -227,7 +242,8 @@ def simular_comparacao(estrategia, parametros=None):
             "muda a meio ensaio. "
             + ("O MPC usa o incremento medido nessa temperatura e estado aumentado com a integral do erro. "
                if estrategia == "mpc" else "")
-            + ("A integração fica retida quando o controlador pede comando acima ou abaixo do limite. "
+            + ("A proteção integral considera os limites do comando aplicado e retém apenas a parcela "
+               "que aumentaria a saturação. "
                if estrategia != "lqr" else "")
         ),
     }

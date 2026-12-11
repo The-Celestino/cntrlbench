@@ -5,8 +5,11 @@ import unittest
 import numpy as np
 
 from controle import simular
-from mpc.comparacao import simular_comparacao
-from mpc.tanque_disciplina import LIMITES_INFERIORES, LIMITES_SUPERIORES, modelo_discreto
+from mpc.comparacao import (
+    ESCALA_ALIMENTACAO, ESCALA_COMANDO, ESCALA_ESTADO, MAXIMO, MINIMO,
+    _controlador_preditivo, _integrar_limitado, simular_comparacao,
+)
+from mpc.tanque_disciplina import LIMITES_INFERIORES, LIMITES_SUPERIORES, PERIODO, modelo_discreto
 from servidor import simular as simular_api
 
 
@@ -57,6 +60,46 @@ class ComparacaoPlantas(unittest.TestCase):
         np.testing.assert_allclose(base[chave][:20], carga[chave][:20], atol=1e-8)
         self.assertGreater(abs(base[chave][20] - carga[chave][20]), .1)
         self.assertGreater(abs(carga["Integral do erro de temperatura · Planta linear"][-1]), 1e-5)
+
+    def test_protecao_integral_preserva_o_atuador_livre_e_permite_sair_do_limite(self):
+        sensibilidade = np.array([[2., -.4], [.6, 1.5]])
+        comando = np.array([0., MINIMO[1]])
+        integral = np.array([.3, -.5])
+        erro = np.array([.2, -2.])
+        proibido = sensibilidade @ (PERIODO * erro)
+        self.assertLess(proibido[1], 0.)
+        aplicado = _integrar_limitado(integral, erro, comando, sensibilidade)
+        np.testing.assert_allclose(sensibilidade @ (aplicado - integral), [proibido[0], 0.], atol=1e-14)
+        np.testing.assert_allclose(
+            _integrar_limitado(integral, -erro, comando, sensibilidade), integral - PERIODO * erro,
+        )
+
+    def test_sensibilidade_do_primeiro_comando_mpc_e_integral_quando_comando_e_interior(self):
+        _, _, _, ad, bd = modelo_discreto()
+        a = ad * ESCALA_ESTADO[None, :] / ESCALA_ESTADO[:, None]
+        b = bd[:, [0, 2]] * ESCALA_COMANDO[None, :] / ESCALA_ESTADO[:, None]
+        d = bd[:, 1] * ESCALA_ALIMENTACAO / ESCALA_ESTADO
+        calcular, sensibilidade = _controlador_preditivo(a, b, d, 15, 1.)
+        repouso = np.zeros(2)
+        h = 1e-5
+        numerica = np.column_stack([
+            (calcular(repouso, repouso, eta, repouso, 0., 0.)
+             - calcular(repouso, repouso, -eta, repouso, 0., 0.)) / (2 * h)
+            for eta in h * np.eye(2)
+        ])
+        np.testing.assert_allclose(sensibilidade, numerica, atol=1e-12)
+        # Neste caso o segundo movimento restringe o plano, e ambos os comandos
+        # do primeiro movimento ficam estritamente no interior da faixa.
+        medicao, alvo, integral, anterior = (
+            np.array([-0.90721334, 1.43353556]), np.array([-0.82065581, -1.81040869]),
+            np.array([-0.41446985, 1.65308067]), np.array([-0.72191984, 3.34503799]),
+        )
+        aplicado = calcular(medicao, alvo, integral, anterior, -.50288385, -.82795908)
+        self.assertTrue(np.all(aplicado > MINIMO + 1e-5) and np.all(aplicado < MAXIMO - 1e-5))
+        np.testing.assert_allclose(
+            _integrar_limitado(integral, alvo - medicao, aplicado, sensibilidade),
+            integral + PERIODO * (alvo - medicao),
+        )
 
     def test_ruido_branco_em_malhas_classicas_mantem_o_caso_sem_ruido(self):
         for estrategia in ("cascata", "feedforward", "smith", "faixa_dividida", "limite_cruzado", "seletivo"):
