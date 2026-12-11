@@ -264,8 +264,29 @@ NOTEBOOKS_ALIAS_ESTADOS = {"alocacao-polos": "projeto-estados", "observadores": 
 def acoes_notebook(slug, prefixo):
     slug = NOTEBOOKS_ALIAS_ESTADOS.get(slug, slug)
     arquivo = f"{PASTA_NOTEBOOKS}/{slug}.ipynb"
-    return (f'<div class="notebook-acoes"><a href="{prefixo}{arquivo}" download>Baixar notebook</a>'
-            f'<a href="{COLAB}docs/{arquivo}">Abrir no Colab</a></div>')
+    rotulo = "Baixar estudo integrado" if slug == "mpc-integrado" else "Baixar notebook"
+    colab = "Estudo integrado no Colab" if slug == "mpc-integrado" else "Abrir no Colab"
+    return (f'<div class="notebook-acoes"><a href="{prefixo}{arquivo}" download>{rotulo}</a>'
+            f'<a href="{COLAB}docs/{arquivo}">{colab}</a></div>')
+
+
+def acrescentar_referencias(caderno, fontes):
+    """Acrescenta links faltantes sem apagar notas técnicas ou referências revisadas."""
+    id_celula = "cntrlbench-referencias"
+    def texto(celula):
+        fonte = celula.get("source", "")
+        return "".join(fonte) if isinstance(fonte, list) else fonte
+    conteudo = "\n".join(texto(c) for c in caderno["cells"] if c["cell_type"] == "markdown")
+    faltantes = [(nome, url) for nome, url in fontes if url not in conteudo]
+    if not faltantes:
+        return
+    celula = next((c for c in caderno["cells"] if c.get("id") == id_celula), None)
+    if celula is None:
+        celula = {"cell_type": "markdown", "id": id_celula, "metadata": {},
+                  "source": ["## Referências e origem do modelo\n"]}
+        caderno["cells"].append(celula)
+    fonte = texto(celula).rstrip() + "\n\n" + "\n".join(f"- [{nome}]({url})" for nome, url in faltantes) + "\n"
+    celula["source"] = fonte.splitlines(keepends=True)
 
 
 def publicar_notebooks(slugs):
@@ -296,11 +317,7 @@ def publicar_notebooks(slugs):
     for arquivo in arquivos:
         if arquivo.stem not in {"override", "inferencial", "adaptativo", "lqr", "lqi"} and (fontes := REFERENCIAS_NOTEBOOKS.get(arquivo.stem)):
             caderno = json.loads(arquivo.read_text(encoding="utf-8"))
-            id_celula = "cntrlbench-referencias"
-            fonte = "## Referências e origem do modelo\n\n" + "\n".join(f"- [{nome}]({url})" for nome, url in fontes)
-            celula = {"cell_type": "markdown", "id": id_celula, "metadata": {}, "source": fonte.splitlines(keepends=True)}
-            caderno["cells"] = [c for c in caderno["cells"] if c.get("id") != id_celula]
-            caderno["cells"].append(celula)
+            acrescentar_referencias(caderno, fontes)
             arquivo.write_text(json.dumps(caderno, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     # A cópia offline deve ser feita após a composição final das referências.
     # LQR/LQI são mantidos sob responsabilidade de seus autores.
@@ -352,8 +369,8 @@ def base_nos_slides(item):
         equacao = f'<code>{escape(bloco["equacao"])}</code>' if bloco.get("equacao") else ""
         partes.append(f'<div class="bloco-slide"><h3>{escape(bloco["titulo"])}</h3>'
                       f'<p>{escape(bloco["texto"])}</p>{equacao}</div>')
-    return (f'<section id="slides" class="base-slides"><h2>Slides de aula</h2>'
-            f'<p>{escape(item["slide"])}</p><details><summary>Ver resumo dos slides</summary>'
+    return (f'<section id="slides" class="base-slides"><h2>Fundamentos complementares</h2>'
+            f'<p>Relações matemáticas e condições de aplicação do método.</p><details><summary>Explorar os fundamentos</summary>'
             f'{"".join(partes)}</details></section>')
 
 

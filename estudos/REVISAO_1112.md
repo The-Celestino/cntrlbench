@@ -86,3 +86,11 @@ Resultados e parâmetros completos: `evidencias-1112/identificacao-central.json`
 Os três notebooks foram reexecutados integralmente em kernels limpos e sincronizados com as cópias de download e da toolbox. As referências JavaScript foram recalculadas após o diagnóstico. Os 14 testes direcionados passaram no ambiente SciPy 1.13, incluindo paridade numérica, simulação JavaScript e igualdade entre site e toolbox (`paridade-scipy113.txt`). No ambiente SciPy 1.17, a primeira rodada passou nas comparações numéricas, mas detectou que a cópia de Cascata para o site ainda estava em andamento; após a cópia, esse teste isolado passou. A suíte ampla subsequente deve confirmar o lote completo sem geração concorrente.
 
 Referência do método: documentação oficial de [`scipy.optimize.least_squares`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.least_squares.html), argumentos `jac` e `diff_step`. Esta conferência compara Python e JavaScript; não constitui equivalência com execução MATLAB.
+
+## Preservação editorial do gerador
+
+As 13 diferenças locais de geração foram examinadas individualmente. O índice de busca ganhou uma descrição específica da coluna de destilação e foi aproveitado. Nas demais 12, foram mantidas as versões já aprovadas: seis páginas com mudanças de ordem/reversões editoriais; duas figuras com pixels idênticos; e quatro cópias de notebooks que removiam a ressalva térmica do MPC ou acrescentavam referências fora do fluxo canônico. As versões geradas estão arquivadas, sem perda, em `pre/work/checkpoint-1112-gerador/revisao-individual`, com manifesto de hashes.
+
+A fonte do gerador agora preserva notas técnicas nas células de referências, acrescenta somente links ausentes, distingue o acesso ao MPC integrado e mantém os textos revisados de observadores/servomecanismo. Quatro testes em `estudos/teste_publicacao.py` passaram. Não foi executada outra geração global sobre as páginas; adaptações de composição em Adaptativo/Inferencial/Multivariável ainda exigem revisão visual antes de qualquer regeneração ampla. A procedência bibliográfica continua no catálogo e nos créditos.
+
+Os notebooks reexecutados foram normalizados para LF, sem alterar células ou resultados, para evitar um diff artificial de todas as linhas no Windows.
