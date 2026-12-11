@@ -18,6 +18,12 @@ falha se Cascata ou Smith não gerar figura e verifica especificamente a célula
 | Smith na interface extraída | Atraso real 29 → 45 s alterou o IAE com preditor de 471,5 → 569,6 °C·s; gráfico SVG com 6 curvas e CSV exportado. |
 | Colab autenticado | Cascata executou 19 células de código em sessão Google conectada; o widget de cenário mudou para perturbação D2 e recalculou a saída. |
 
+Os arquivos exportados foram abertos depois do download: `controle-cascata.csv`
+tem 11 colunas, `tempo-morto.csv` tem 13 colunas e
+`controle-seletivo.json` é JSON válido com parâmetros, controladores e casos.
+Uma nova navegação do navegador para os cadernos Seletivo e Smith no Colab
+falhou antes da abertura; não há resultado de widget em nuvem para esses dois.
+
 As três telas foram testadas a partir dos arquivos extraídos no Windows. A
 abertura em um computador sem Python instalado, assim como Colab em Seletivo e
 Smith, ainda não foi coberta por esta rodada. A execução dos notebooks removeu
