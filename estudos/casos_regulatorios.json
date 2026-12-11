@@ -923,8 +923,8 @@
       ]
     ],
     "caso": {
-      "titulo": "Coluna de destilação de Wood–Berry (1973)",
-      "dados": "Coluna piloto de destilação binária de metanol e água: as vazões de refluxo (R) e de vapor do refervedor (S), em lb/min, são as variáveis manipuladas; as composições de metanol no topo (xD) e no fundo (xB), em pontos percentuais de teor mássico, são as variáveis controladas. A vazão de alimentação (F) é a perturbação. Os ensaios sintéticos são gerados a partir do modelo publicado e não correspondem a dados experimentais brutos do artigo.",
+      "titulo": "Coluna piloto de destilação binária metanol–água",
+      "dados": "Coluna piloto de destilação binária metanol–água, estudada por Wood e Berry (1973) na Universidade de Alberta. O equipamento possui oito pratos, condensador total e refervedor do tipo cesta. As vazões de refluxo (R) e de vapor do refervedor (S), em lb/min, são as variáveis manipuladas; as composições de metanol no topo (xD) e no fundo (xB), em pontos percentuais de teor mássico, são as variáveis controladas. A vazão de alimentação (F) é a perturbação. Os ensaios sintéticos são gerados a partir do modelo publicado e não correspondem a dados experimentais brutos do artigo.",
       "passos": [
         {
           "titulo": "Identificar os quatro canais",
@@ -976,7 +976,7 @@
       "descricao": "No degrau de referência do topo, o desacoplador reduz o IAE da saída não solicitada de 36,751 para 1,452 p.p.·min. O resultado é de simulação própria.",
       "imagem": "multivariavel-resposta-topo.png",
       "alt": "Composição do topo e fundo e comandos de refluxo e vapor, com e sem desacoplamento.",
-      "legenda": "Simulação CntrlBench, coluna Wood–Berry; parâmetros identificados nos ensaios sintéticos.",
+      "legenda": "Simulação CntrlBench do processo de destilação binária; parâmetros identificados nos ensaios sintéticos.",
       "formato": "lado"
     }
   }

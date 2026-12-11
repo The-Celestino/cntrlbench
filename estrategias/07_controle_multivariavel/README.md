@@ -1,4 +1,4 @@
-# Controle multivariável — coluna Wood–Berry
+# Controle multivariável — coluna piloto de destilação binária metanol–água
 
 Coluna piloto de destilação binária de metanol e água. Refluxo R e vapor S são as entradas manipuladas, os teores mássicos de metanol no topo e no fundo são as variáveis controladas, e a vazão de alimentação é a perturbação.
 
@@ -6,9 +6,9 @@ Coluna piloto de destilação binária de metanol e água. Refluxo R e vapor S s
 - [Wood, R. K.; Berry, M. W. (1973). Terminal composition control of a binary distillation column. Chemical Engineering Science, 28(9), 1707–1717. DOI](https://doi.org/10.1016/0009-2509(73)80025-9)
 - [Material LQTA/Unicamp, modelo e canal de carga](https://lqta.iqm.unicamp.br/portugues/downloads/SPC_2.pdf#page=6)
 
-![Esquema didático da coluna](assets/coluna.svg)
+![Figura A.1 — Diagrama original da coluna piloto de destilação e sua instrumentação](assets/fig-a1-original.webp)
 
-*Esquema simplificado elaborado pelo CntrlBench, baseado no processo de Wood e Berry (1973). As malhas auxiliares de nível e pressão foram omitidas. O vapor de serviço e o condensado não se misturam às correntes de processo.*
+*Figura A.1 — Diagrama original da coluna piloto de destilação binária e de sua instrumentação, incluindo o computador IBM 1800. Fonte: Wood e Berry (1973), Apêndice A, p. 1715. [Artigo original (DOI)](https://doi.org/10.1016/0009-2509(73)80025-9). Figura fornecida pelo usuário, convertida para WebP monocromático sem redesenho.*
 
 ## Metodologia
 
@@ -30,4 +30,4 @@ No degrau de topo, o IAE do fundo cai de 36,751 para 1,452 p.p.·min (96,05%). C
 ![Carga de alimentação](assets/resposta-carga.png)
 ![Saturação dos atuadores](assets/robustez.png)
 
-Os dados não são medições brutas do artigo; são simulações próprias. O texto integral do artigo não foi utilizado. O código foi reexecutado numericamente; a interface ipywidgets não foi testada.
+Os dados não são medições brutas do artigo; são simulações próprias. O artigo original foi consultado: Apêndice A (Fig. A.1, p. 1715) e Apêndice B (eq. B-2, p. 1717). O notebook utiliza desacoplamento estático e ensaios sintéticos, não reproduz o algoritmo de desacoplamento dinâmico do artigo. O código foi reexecutado numericamente; a interface ipywidgets não foi testada.

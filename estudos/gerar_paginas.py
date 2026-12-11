@@ -52,7 +52,7 @@ FONTES_VISUAIS = {
     "tempo-morto": ("Degrau calculado com o PI-IMC da PD3 e λ = 25 s", "#caso"),
     "inferencial": ("Linha do tempo do ensaio de concentração", "#laboratorio-inferencial"),
     "adaptativo": ("Linearização do tanque cônico no notebook", "#resultado-notebook"),
-    "multivariavel": ("Ganhos identificados no notebook Wood–Berry", "#caso"),
+    "multivariavel": ("Ganhos identificados no notebook de controle multivariável", "#caso"),
     "alocacao-polos": ("Ilustração do CntrlBench no plano complexo", "#fundamento"),
     "servomecanismo": ("Curvas ilustrativas do erro em regime", "#fundamento"),
     "observadores": ("Diagrama do observador de Luenberger", "#fundamento"),
@@ -260,6 +260,10 @@ def publicar_notebooks(slugs):
     for slug in NOTEBOOKS_EXISTENTES:
         origem = RAIZ / "estrategias" / CLASSICOS[slug] / "toolbox.ipynb"
         (pasta / f"{slug}.ipynb").write_bytes(origem.read_bytes().replace(b"\r\n", b"\n"))
+        if slug == "multivariavel":
+            local = RAIZ / "toolbox-controle" / "notebooks" / "multivariavel.ipynb"
+            local.parent.mkdir(parents=True, exist_ok=True)
+            copyfile(pasta / f"{slug}.ipynb", local)
     # Mantém downloads antigos operacionais. O catálogo e o ZIP usam o caderno canônico.
     copyfile(pasta / f"{RAZAO}.ipynb", pasta / f"{LIMITE_CRUZADO}.ipynb")
     arquivos = [pasta / f"{slug}.ipynb" for slug in sorted(slugs | NOTEBOOKS_COMPLEMENTARES.keys())]
@@ -728,7 +732,7 @@ def roteiro(item, itens):
         secoes.insert(3, ("resultado-notebook", "Resultados do notebook", mostrar_ensaio(slug, ensaio_notebook)))
         versao_css = "ensaios2"
     if slug == "multivariavel":
-        secoes.insert(4, ("laboratorio-multivariavel", "Ensaios", "<section id=\"laboratorio-multivariavel\" class=\"estudo-ampliado\"><h2>Ensaios da coluna Wood–Berry</h2><p>Compare os dois projetos do notebook para referências individuais e carga, com ou sem mismatch, saturação e ruído. Altere os parâmetros no laboratório ou execute o notebook para repetir os ensaios e a identificação.</p><figure><img src=\"figuras/multivariavel-coluna.svg\" alt=\"Coluna de destilação com alimentação, condensador, divisão do refluxo e do produto de topo, refervedor e circuito separado de vapor de serviço\" loading=\"lazy\"><figcaption>Esquema simplificado elaborado pelo CntrlBench, com base em Wood e Berry (1973). <a href=\"https://doi.org/10.1016/0009-2509(73)80025-9\">Consultar o artigo original (DOI)</a>. As malhas auxiliares de nível e pressão foram omitidas; o vapor de serviço é separado das correntes de processo.</figcaption></figure><div data-laboratorio-multivariavel></div><figure><img src=\"figuras/multivariavel-validacao.png\" alt=\"Validação independente dos quatro canais identificados\" loading=\"lazy\"><figcaption>Identificação P1D/P2D: dados sintéticos de validação.</figcaption></figure><figure><img src=\"figuras/multivariavel-resposta-fundo.png\" alt=\"Resposta ao degrau da referência do fundo\" loading=\"lazy\"><figcaption>Degrau de fundo.</figcaption></figure><figure><img src=\"figuras/multivariavel-resposta-carga.png\" alt=\"Resposta a uma perturbação na alimentação\" loading=\"lazy\"><figcaption>Degrau de carga.</figcaption></figure><figure><img src=\"figuras/multivariavel-robustez.png\" alt=\"Comparação com saturação dos atuadores\" loading=\"lazy\"><figcaption>Limite de ±0,12 lb/min: o desacoplamento pode piorar o IAE.</figcaption></figure></section><section id=\"tanque-aquecido\" class=\"estudo-ampliado\"><h2>Exemplo complementar — tanque aquecido ENGF96</h2><p>O modelo triangular tem RGA igual à identidade, mas ainda apresenta acoplamento térmico. A mudança do ponto de operação exige recalcular a compensação. O exemplo original e os balanços não lineares permanecem no notebook.</p><figure><img src=\"figuras/multivariavel-regimes.png\" alt=\"Compensação nominal e recalculada no tanque aquecido\" loading=\"lazy\"><figcaption>Ensaio não linear do tanque: compensação nominal e recalculada.</figcaption></figure></section>"))
+        secoes.insert(4, ("laboratorio-multivariavel", "Ensaios", "<section id=\"laboratorio-multivariavel\" class=\"estudo-ampliado\"><h2>Ensaios da coluna piloto de destilação binária</h2><p>Compare os dois projetos do notebook para referências individuais e carga, com ou sem mismatch, saturação e ruído. Altere os parâmetros no laboratório ou execute o notebook para repetir os ensaios e a identificação.</p><figure><img src=\"figuras/multivariavel-fig-a1-original.webp\" alt=\"Figura A.1 do artigo: coluna piloto de destilação, instrumentação, condensador, refluxo, refervedor, alimentação, produtos e computador IBM 1800\" loading=\"lazy\"><figcaption>Figura A.1 — Diagrama original da coluna piloto de destilação binária e sua instrumentação (Wood e Berry, 1973, p. 1715). <a href=\"https://doi.org/10.1016/0009-2509(73)80025-9\">Consultar o artigo original (DOI)</a>. O diagrama inclui as malhas auxiliares e o computador IBM 1800. Figura fornecida pelo usuário, convertida para WebP monocromático sem redesenho.</figcaption></figure><div data-laboratorio-multivariavel></div><figure><img src=\"figuras/multivariavel-validacao.png\" alt=\"Validação independente dos quatro canais identificados\" loading=\"lazy\"><figcaption>Identificação P1D/P2D: dados sintéticos de validação.</figcaption></figure><figure><img src=\"figuras/multivariavel-resposta-fundo.png\" alt=\"Resposta ao degrau da referência do fundo\" loading=\"lazy\"><figcaption>Degrau de fundo.</figcaption></figure><figure><img src=\"figuras/multivariavel-resposta-carga.png\" alt=\"Resposta a uma perturbação na alimentação\" loading=\"lazy\"><figcaption>Degrau de carga.</figcaption></figure><figure><img src=\"figuras/multivariavel-robustez.png\" alt=\"Comparação com saturação dos atuadores\" loading=\"lazy\"><figcaption>Limite de ±0,12 lb/min: o desacoplamento pode piorar o IAE.</figcaption></figure></section><section id=\"tanque-aquecido\" class=\"estudo-ampliado\"><h2>Exemplo complementar — tanque aquecido ENGF96</h2><p>O modelo triangular tem RGA igual à identidade, mas ainda apresenta acoplamento térmico. A mudança do ponto de operação exige recalcular a compensação. O exemplo original e os balanços não lineares permanecem no notebook.</p><figure><img src=\"figuras/multivariavel-regimes.png\" alt=\"Compensação nominal e recalculada no tanque aquecido\" loading=\"lazy\"><figcaption>Ensaio não linear do tanque: compensação nominal e recalculada.</figcaption></figure></section>"))
         chamada += '<a class="assunto-caso-link" href="#laboratorio-multivariavel">Ver ensaios</a>'
         leitor += "\n<script type=\"module\">import {montarMultivariavel} from \"../multivariavel.js\"; montarMultivariavel(document.querySelector(\"[data-laboratorio-multivariavel]\"));</script>"
     if slug == "inferencial":
@@ -1291,11 +1295,11 @@ def main():
                  "faixa-dividida.js", "faixa-dividida-dados.js", "faixa-dividida.css",
                  "tempo-morto.js", "tempo-morto-dados.js", "tempo-morto.css",
                  "seletivo.js", "seletivo-dados.js", "seletivo.css",
-                 "cascata.js", "cascata-dados.js", "cascata.css", "multivariavel.js"):
+                 "cascata.js", "cascata-dados.js", "cascata.css", "multivariavel.js", "multivariavel-fig-a1-original.webp"):
         copyfile(RAIZ/"toolbox-controle/site"/nome, DOCS/nome)
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
     # Figuras adicionais do dossiê multivariável são versionadas junto ao estudo.
-    for nome in ("coluna.svg", "validacao.png", "resposta-fundo.png", "resposta-carga.png", "robustez.png"):
+    for nome in ("fig-a1-original.webp", "validacao.png", "resposta-fundo.png", "resposta-carga.png", "robustez.png"):
         copyfile(RAIZ/"estrategias/07_controle_multivariavel/assets"/nome, pasta/"figuras"/f"multivariavel-{nome}")
     publicar_figura_de_ensaio("multivariavel", "multivariavel-regimes.png", "c52ce3ac")
     for item in itens:

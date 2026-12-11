@@ -50,6 +50,8 @@ PAGINAS = {
     "/seletivo-dados.js": ("site/seletivo-dados.js", "text/javascript; charset=utf-8"),
     "/seletivo.css": ("site/seletivo.css", "text/css; charset=utf-8"),
     "/multivariavel.js": ("site/multivariavel.js", "text/javascript; charset=utf-8"),
+    "/multivariavel-fig-a1-original.webp": ("site/multivariavel-fig-a1-original.webp", "image/webp"),
+    "/notebooks/multivariavel.ipynb": ("notebooks/multivariavel.ipynb", "application/x-ipynb+json"),
     "/cascata.js": ("site/cascata.js", "text/javascript; charset=utf-8"),
     "/cascata-dados.js": ("site/cascata-dados.js", "text/javascript; charset=utf-8"),
     "/cascata.css": ("site/cascata.css", "text/css; charset=utf-8"),

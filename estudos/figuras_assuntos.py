@@ -305,7 +305,7 @@ FIGURAS = {
                     "Com atraso de 8 min, o laudo liberado aos 18 min é comparado com a estimativa calculada na coleta, aos 10 min.", inferencia),
     "adaptativo": ("calibracao", "O mesmo tanque reage em escalas diferentes",
                    "No cone do notebook, a constante de tempo cresce de 3,40 min a 3 m para 53,01 min a 9 m. A região azul delimita a faixa usada para o escalonamento.", adaptacao),
-    "multivariavel": ("matriz", "Ganhos identificados da coluna Wood–Berry",
+    "multivariavel": ("matriz", "Ganhos identificados da coluna piloto de destilação",
                       "Os dois atuadores afetam ambas as composições. Ganhos em p.p. por lb/min.",
                       lambda: matriz(["Refluxo", "Vapor"], [("Topo", ["12,776", "−18,887"]), ("Fundo", ["6,600", "−19,405"])])),
     "alocacao-polos": ("complexo", "Posições no plano complexo",

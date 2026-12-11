@@ -104,4 +104,4 @@ O barema da folha **Itens de avaliação da toolbox** atribui peso 1 à linguage
 
 ### Controle multivariável
 
-Em **Controle de processos → Controle multivariável**, compare PI descentralizado e PI com desacoplamento estático na coluna de Wood–Berry. Varie λ, cenário, amplitude, mismatch, ruído e saturação. [Estudo e notebook](https://the-celestino.github.io/cntrlbench/assuntos/multivariavel.html) · [Artigo](https://doi.org/10.1016/0009-2509(73)80025-9). A ferramenta de robustez do tanque continua disponível.
+Em **Controle de processos → Controle multivariável**, compare PI descentralizado e PI com desacoplamento estático na coluna piloto de destilação binária metanol–água, estudada por Wood e Berry (1973). Varie λ, cenário, amplitude, mismatch, ruído e saturação. [Estudo e notebook](https://the-celestino.github.io/cntrlbench/assuntos/multivariavel.html) · [Artigo](https://doi.org/10.1016/0009-2509(73)80025-9). A ferramenta de robustez do tanque continua disponível. O [notebook completo local](notebooks/multivariavel.ipynb) acompanha a Toolbox e pode ser aberto sem depender do Colab.

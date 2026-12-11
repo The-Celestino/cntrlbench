@@ -40,7 +40,7 @@ Abra o Jupyter a partir da tabela. Para usar o Colab ou baixar apenas um arquivo
 | Tempo morto e preditor de Smith | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/tempo-morto.html) | [Jupyter](docs/downloads/notebooks/tempo-morto.ipynb) |
 | Controle inferencial | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/inferencial.html) | [Jupyter](docs/downloads/notebooks/inferencial.ipynb) |
 | Controle adaptativo | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/adaptativo.html) | [Jupyter](docs/downloads/notebooks/adaptativo.ipynb) |
-| Controle multivariável (coluna [Wood–Berry](https://doi.org/10.1016/0009-2509(73)80025-9)) | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/multivariavel.html) | [Jupyter](docs/downloads/notebooks/multivariavel.ipynb) |
+| Controle multivariável (destilação binária; [Wood e Berry, 1973](https://doi.org/10.1016/0009-2509(73)80025-9)) | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/multivariavel.html) | [Jupyter](docs/downloads/notebooks/multivariavel.ipynb) |
 | Alocação de polos | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/alocacao-polos.html) | [Jupyter](docs/downloads/notebooks/alocacao-polos.ipynb) |
 | Servomecanismo e ação integral | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/servomecanismo.html) | [Jupyter](docs/downloads/notebooks/servomecanismo.ipynb) |
 | Observadores de estado | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/observadores.html) | [Jupyter](docs/downloads/notebooks/observadores.ipynb) |
