@@ -2,6 +2,7 @@
 import argparse
 from pathlib import Path
 from zipfile import ZipFile
+from tempfile import TemporaryDirectory
 import os
 import sys
 
@@ -60,8 +61,11 @@ def executar(nomes):
                         linha for linha in celula.source.split("\n")
                         if not linha.lstrip().startswith(("%pip ", "!pip "))
                     )
-            NotebookClient(nb, timeout=180, kernel_name="python3",
-                           resources={"metadata": {"path": str(WEB)}}).execute()
+            # Cada caderno recebe uma pasta vazia, como uma sessão nova do Colab.
+            # CSVs e outros resultados de um estudo não contaminam o seguinte.
+            with TemporaryDirectory(prefix=f"cntrlbench-{nome}-") as trabalho:
+                NotebookClient(nb, timeout=300, kernel_name="python3",
+                               resources={"metadata": {"path": trabalho}}).execute()
             print(f"OK {nome}", flush=True)
         except Exception as erro:
             falhas.append(f"{nome}: {erro}")
