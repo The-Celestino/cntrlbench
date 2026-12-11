@@ -33,3 +33,31 @@ Os cinco cadernos MPC passam a estar também em toolbox-controle/notebooks, reut
 - Os seis notebooks clássicos que exigem python-control e ipywidgets ainda precisam ser reexecutados com suas dependências. Não foi possível instalar pacotes neste ambiente sem acesso à rede. A sessão real Colab, os widgets e a inspeção visual dos gráficos e diagramas permanecem pendentes.
 
 O utilitário estudos/auditar_notebooks.py permite repetir a execução em kernels independentes; a opção --pacotes confere as cópias locais e os arquivos publicados. O script não altera notebooks nem LQR.
+
+
+## Continuação — estudo integrado de MPC
+
+O simulador do tanque aceita agora coeficiente térmico de projeto, coeficiente efetivo da planta e condição inicial explícitos; o padrão anterior permanece compatível. A função de viabilidade estacionária retorna os comandos requeridos e a adequação aos limites. A referência física de 2257 kJ/kg conduz a 40,53995 °C no ponto nominal; o cenário legado conduz a 45,39952 °C. Manter esse último alvo com a referência física, alimentação de 10 m³/min e entrada a 40 °C requer 100 kg/min de vapor, acima do limite de 80 kg/min.
+
+O novo `mpc-integrado.ipynb` contém 15 células (7 de código), usa um cenário físico factível e reúne balanços, previsão matricial, QP de caixa por enumeração de conjuntos ativos, comparação com SciPy, sintonia, perturbação medida, mismatch e penalização econômica. Os cinco notebooks anteriores permanecem como aprofundamento; a ação integral e o MPC incremental não foram fundidos integralmente no novo caderno. As cópias web e local têm SHA de blob idêntico `37e853ffdf2c7cda8d1363191f351eab8f559c06`. O catálogo, a página de horizonte móvel, o README, o gerador de páginas e o script de auditoria foram atualizados.
+
+### Verificação numérica independente
+
+Foi executada uma reprodução local do núcleo matemático do novo caderno, não a execução integral do arquivo publicado. Passaram: resíduos de equilíbrio, Jacobiana de estados por diferenças centrais, previsão por recorrência, comparação do QP próprio com mínimos quadrados limitados em dois cenários (incluindo saturação) e comparação do custo econômico com L-BFGS-B. Oito simulações de malha fechada mantiveram níveis positivos, valores finitos e comandos dentro dos limites.
+
+| Ensaio | IAE térmico (°C·min) | Massa de vapor (kg) |
+|---|---:|---:|
+| p=8 | 0,222 | 179,55 |
+| p=15 | 0,224 | 179,49 |
+| Peso de variação 10 | 0,315 | 178,40 |
+| Sem medição da carga | 1,631 | 209,27 |
+| Planta linear | 0,133 | 178,91 |
+| Eficiência térmica -20% | 1,691 | 188,26 |
+| Penalização econômica 0,1 | 0,482 | 174,12 |
+| Penalização econômica 1 | 2,938 | 125,85 |
+
+Esses resultados são específicos do ensaio simulado e não implicam desempenho ou economia industrial. O custo econômico é uma penalização adicional de rastreamento, não uma formulação econômica completa.
+
+O ambiente local não resolveu github.com; foi possível publicar pelo conector, mas não clonar e executar o arquivo publicado de ponta a ponta. Permanecem pendentes a execução integral em Jupyter e Colab, a revisão científica/editorial dos cadernos anteriores, a inspeção visual, a homologação da interface Windows e a reconstrução efetiva dos ZIPs. O gerador está preparado para incluir o novo caderno, mas ainda não foi executado. LQR e LQI não foram alterados.
+
+Comando de retomada: `python estudos/auditar_notebooks.py --notebooks mpc-integrado`, a partir da raiz do repositório com as dependências instaladas. Depois, executar a auditoria completa e a geração de pacotes existente.
