@@ -753,6 +753,8 @@ def roteiro(item, itens):
         ("fontes", "Referências",
          f'<section id="fontes"><h2>Referências e arquivos</h2><ul class="recursos">{links(materiais(item))}</ul></section>'),
     ]
+    if slug == "mpc-visao-geral":
+        secoes.insert(2, ("mpc-integrado", "MPC incremental", (RAIZ / "estudos/mpc-integrado.html").read_text(encoding="utf-8")))
     chamada = '<a class="assunto-caso-link" href="#caso">Estudo de caso</a>'
     leitor = '<script type="module" src="../leitura.js?v=referencia1"></script>'
     versao_css = "figuras1"
