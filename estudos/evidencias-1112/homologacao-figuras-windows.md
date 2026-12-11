@@ -9,7 +9,7 @@ falha se Cascata ou Smith não gerar figura e verifica especificamente a célula
 | Verificação | Resultado observado |
 | --- | --- |
 | Auditoria isolada de Cascata e Smith | Ambos executaram; 7 e 9 PNGs, respectivamente; 1 PNG na célula `smith-monografia-ensaio`. |
-| Conteúdo dos cadernos | Fontes e metadados iguais aos da revisão anterior; somente contadores e saídas foram atualizados nas três cópias de cada caderno. |
+| Conteúdo dos cadernos | Fontes das células preservadas nas três cópias; contadores, saídas e estado salvo dos widgets foram reexecutados. Nenhuma ocorrência de `FigureCanvasAgg` restou nos dois arquivos. |
 | Figura pública de Smith | Regenerada diretamente da célula conferida; arquivo `docs/assuntos/figuras/smith-monografia.png` produzido. |
 | Dois ZIPs | Reconstruídos; `auditar_notebooks.py --somente-pacotes` passou e o ZIP Windows foi extraído com `testzip()` sem erro (143 entradas). |
 | Iniciador Windows do ZIP extraído | `1 - Abrir CntrlBench.cmd /classico --sem-navegador --porta 8766` criou o ambiente, preparou as dependências e iniciou o servidor local. |
