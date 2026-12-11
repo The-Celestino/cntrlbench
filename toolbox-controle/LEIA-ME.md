@@ -105,3 +105,16 @@ O barema da folha **Itens de avaliação da toolbox** atribui peso 1 à linguage
 ### Controle multivariável
 
 Em **Controle de processos → Controle multivariável**, compare PI descentralizado e PI com desacoplamento estático na coluna piloto de destilação binária metanol–água, estudada por Wood e Berry (1973). Varie λ, cenário, amplitude, mismatch, ruído e saturação. [Estudo e notebook](https://the-celestino.github.io/cntrlbench/assuntos/multivariavel.html) · [Artigo](https://doi.org/10.1016/0009-2509(73)80025-9). A ferramenta de robustez do tanque continua disponível. O [notebook completo local](notebooks/multivariavel.ipynb) acompanha a Toolbox e pode ser aberto sem depender do Colab.
+
+
+## Notebooks offline
+
+Os cadernos de estratégias clássicas, projeto em espaço de estados, otimização, MPC e estudos complementares estão em `notebooks/`. Para executá-los em ambiente separado da aplicação, abra um terminal na pasta da toolbox:
+
+```powershell
+py -m venv .venv-notebooks
+.\.venv-notebooks\Scripts\python.exe -m pip install -r requirements-notebooks.txt
+.\.venv-notebooks\Scripts\python.exe -m notebook notebooks
+```
+
+Execute cada caderno em uma sessão independente. Os arquivos CSV gerados pertencem ao respectivo ensaio. A instalação de dependências requer acesso à internet; os cadernos podem ser executados offline após a instalação quando seus dados são gerados localmente.

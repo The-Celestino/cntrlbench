@@ -289,7 +289,7 @@ def publicar_notebooks(slugs):
     if faltam:
         raise ValueError(f"Faltam cadernos para publicar: {', '.join(faltam)}")
     for arquivo in arquivos:
-        if arquivo.stem not in {"override", "inferencial", "adaptativo"} and (fontes := REFERENCIAS_NOTEBOOKS.get(arquivo.stem)):
+        if arquivo.stem not in {"override", "inferencial", "adaptativo", "lqr", "lqi"} and (fontes := REFERENCIAS_NOTEBOOKS.get(arquivo.stem)):
             caderno = json.loads(arquivo.read_text(encoding="utf-8"))
             id_celula = "cntrlbench-referencias"
             fonte = "## Referências e origem do modelo\n\n" + "\n".join(f"- [{nome}]({url})" for nome, url in fontes)
@@ -297,6 +297,11 @@ def publicar_notebooks(slugs):
             caderno["cells"] = [c for c in caderno["cells"] if c.get("id") != id_celula]
             caderno["cells"].append(celula)
             arquivo.write_text(json.dumps(caderno, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    # A cópia offline deve ser feita após a composição final das referências.
+    # LQR/LQI são mantidos sob responsabilidade de seus autores.
+    for arquivo in arquivos:
+        if arquivo.stem not in {"lqr", "lqi", "alocacao-polos", "observadores", "servomecanismo", "otimizacao", "limite-cruzado"}:
+            copyfile(arquivo, local_mpc / arquivo.name)
     dados = BytesIO()
     with ZipFile(dados, "w") as pacote:
         for arquivo in arquivos:

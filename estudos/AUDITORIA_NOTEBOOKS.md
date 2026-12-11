@@ -61,3 +61,16 @@ Esses resultados são específicos do ensaio simulado e não implicam desempenho
 O ambiente local não resolveu github.com; foi possível publicar pelo conector, mas não clonar e executar o arquivo publicado de ponta a ponta. Permanecem pendentes a execução integral em Jupyter e Colab, a revisão científica/editorial dos cadernos anteriores, a inspeção visual, a homologação da interface Windows e a reconstrução efetiva dos ZIPs. O gerador está preparado para incluir o novo caderno, mas ainda não foi executado. LQR e LQI não foram alterados.
 
 Comando de retomada: `python estudos/auditar_notebooks.py --notebooks mpc-integrado`, a partir da raiz do repositório com as dependências instaladas. Depois, executar a auditoria completa e a geração de pacotes existente.
+
+
+## Segunda continuação — ação integral e distribuição (11/12/2026)
+
+A versão integrada de MPC agora contém a parametrização incremental, integração explícita do erro, transformação exata de limites de amplitude, anti-windup conservador e ensaios de saturação. A reprodução local do núcleo incremental obteve erro final térmico de 0,00683 °C sem integral na planta nominal e 0,12457 °C com eficiência térmica de 80%; com integral, os erros foram inferiores a 10⁻³ °C em ambos os ensaios factíveis. No ensaio inviável, vapor saturado em 80 kg/min e erro final de 6,854 °C; o acumulador permaneceu limitado. Não se conclui estabilidade geral nem validação industrial.
+
+Foi feita revisão editorial de multivariável, adaptativo, inferencial e restrições, com sincronização dos notebooks nas três pastas. O ensaio MPC histórico foi identificado como legado; o site e a toolbox local apontam para o estudo integrado e o diagrama vetorial documenta o fluxo de sinais. Atribuições bibliográficas legítimas foram mantidas. Foram acrescentados os nove cadernos clássicos e complementares que faltavam como arquivos individuais na toolbox local. LQR/LQI não foram editados.
+
+### Primeira execução real em GitHub Actions
+
+[Execução 48708273410](https://github.com/The-Celestino/cntrlbench/actions/runs/48708273410), commit 9b9e6cc: 21 de 27 notebooks passaram, inclusive o novo MPC integrado. Cinco falharam por ausência de pandas (adaptativo, inferencial, otimizacao-estacionaria, override, projeto-estados); faixa-dividida falhou na leitura de dados de entrada, em diretório compartilhado. Em Windows, instalação de dependências, testes unitários MPC e compilação Python passaram. Isso não constitui homologação gráfica do instalador ou da interface.
+
+O commit 5b6d9f1 inclui pandas, isola o diretório de execução de cada caderno e dá à faixa dividida pasta própria e seleção explícita dos recursos. Os testes precisam ser repetidos sobre a revisão atual; o resultado anterior não se aplica automaticamente ao novo commit. O workflow de homologação somente publica os dois ZIPs se a execução dos notebooks, os testes Windows, a integridade e a paridade dos pacotes passarem e a main ainda corresponder à revisão testada. A sessão real de Colab e a inspeção visual de todas as imagens/diagramas continuam pendentes.
