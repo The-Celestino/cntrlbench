@@ -279,9 +279,12 @@ def publicar_notebooks(slugs):
         local = RAIZ / "toolbox-controle" / "notebooks" / f"{slug}.ipynb"
         local.parent.mkdir(parents=True, exist_ok=True)
         copyfile(origem, local)
+    local_mpc = RAIZ / "toolbox-controle" / "notebooks"
+    local_mpc.mkdir(parents=True, exist_ok=True)
+    copyfile(pasta / "mpc-integrado.ipynb", local_mpc / "mpc-integrado.ipynb")
     # Mantém downloads antigos operacionais. O catálogo e o ZIP usam o caderno canônico.
     copyfile(pasta / f"{RAZAO}.ipynb", pasta / f"{LIMITE_CRUZADO}.ipynb")
-    arquivos = [pasta / f"{slug}.ipynb" for slug in sorted(slugs | NOTEBOOKS_COMPLEMENTARES.keys() | NOTEBOOKS_ESTADOS.keys())]
+    arquivos = [pasta / f"{slug}.ipynb" for slug in sorted(slugs | NOTEBOOKS_COMPLEMENTARES.keys() | NOTEBOOKS_ESTADOS.keys() | {"mpc-integrado"})]
     faltam = [arquivo.name for arquivo in arquivos if not arquivo.is_file()]
     if faltam:
         raise ValueError(f"Faltam cadernos para publicar: {', '.join(faltam)}")
@@ -846,7 +849,7 @@ def roteiro(item, itens):
     <div class="assunto-miolo largura largura-interna">
       <div class="assunto-leitura">
         <aside class="indice-fixo assunto-indice"><nav aria-label="Nesta página"><h2>Nesta página</h2>{atalhos}</nav></aside>
-        <article><aside class="notebook-do-assunto" aria-label="Notebook do assunto">{acoes_notebook(slug, "../")}</aside>{secoes_html}</article>
+        <article><aside class="notebook-do-assunto" aria-label="Notebook do assunto">{acoes_notebook(slug, "../")}{acoes_notebook("mpc-integrado", "../") if slug == "mpc-visao-geral" else ""}</aside>{secoes_html}</article>
       </div>
       <nav class="sequencia" aria-label="Sequência de estudo">{navegacao}</nav>
       <section class="relacionados"><h2>Mais deste módulo</h2><ul class="recursos">{links(irmaos)}</ul></section>
@@ -930,6 +933,8 @@ def catalogo_notebooks(itens):
     secoes = []
     for grupo, (nome, descricao, _) in MODULOS.items():
         entradas = []
+        if grupo == "4":
+            entradas.append(linha("mpc-integrado", "MPC — estudo integrado", "Do balanço físico e da previsão matricial à otimização explícita, sintonia, mismatch e custo de vapor.", "assuntos/mpc-visao-geral.html"))
         for item in itens:
             if item["grupo"] != grupo or item["slug"] in {"observadores", "servomecanismo"}:
                 continue
