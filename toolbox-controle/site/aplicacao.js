@@ -927,7 +927,8 @@ function navegar() {
     }
     else if(dados.tipo==="inferencial") montarInferencial(area);
     else if(dados.tipo==="antecipacao") desmontar=montarAntecipacao(area,{
-      endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/feedforward.html",
+      endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/feedforward.html#laboratorio-antecipacao",
+      endereco_notebook:"https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-feedforward",
     });
     else if(dados.tipo==="razao") desmontar=montarRazao(area,{
       endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/razao.html#laboratorio-razao",

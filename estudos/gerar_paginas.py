@@ -24,6 +24,7 @@ FAIXA_DIVIDIDA = "faixa-dividida"
 TEMPO_MORTO = "tempo-morto"
 SELETIVO = "seletivo"
 CASCATA = "cascata"
+FEEDFORWARD = "feedforward"
 LIMITE_CRUZADO = "limite-cruzado"
 ESCOLA = "https://eng.ufba.br/"
 UFBA = "https://www.ufba.br/"
@@ -147,7 +148,8 @@ ENSAIOS = {
 OUTROS_MATERIAIS = {
     "cascata": [("Código do laboratório em JavaScript", BLOB+"toolbox-controle/site/cascata.js")],
     "feedforward": [("Compressor e válvula de reciclo, Fig. 2 de Yang et al. (2018)",
-                     BLOB+"estrategias/02_antecipacao/assets/processo.png")],
+                     BLOB+"estrategias/02_antecipacao/assets/processo.png"),
+                    ("Código do laboratório em JavaScript", BLOB+"toolbox-controle/site/antecipacao.js")],
     "razao": [("Forno de reaquecimento, Fig. 2 de Teixeira, Jota e Teixeira (2007)",
                BLOB+"estrategias/03_razao_limites_cruzados/assets/processo.png")],
     "faixa-dividida": [("Recursos de aquecimento, Fig. 1 de Luna et al. (2024)",
@@ -548,11 +550,23 @@ RESULTADOS_INFERENCIAIS = """<section id="laboratorio-inferencial">
   <p>Abra Controle inferencial na <a href="../guia-zip.html">toolbox local</a> para variar parâmetros, comparar as estratégias e exportar séries e laudos em CSV. <a href="../downloads/notebooks/inferencial.ipynb" download>Baixar notebook completo</a>.</p>
 </section>"""
 
-LABORATORIO_ANTECIPACAO = """<section id="laboratorio-antecipacao">
-  <h2>O ensaio do compressor</h2>
-  <p>A alimentação de gás cai em 10 u.t. e se recupera em 35 u.t. O laboratório compara PI, antecipação e a combinação das duas estratégias. Para avaliar o compensador, observe o desvio de vazão e a ação da válvula na mesma janela de tempo.</p>
-  <p>O cenário inclui ruído na medição. Atraso do sensor e erro no ganho do caminho da carga afetam a utilidade da antecipação. O notebook mostra a identificação e a sintonia. O laboratório em <a href="../guia-zip.html">Controle feedforward na toolbox local</a> permite variar esses parâmetros.</p>
+LABORATORIO_ANTECIPACAO = """<section id="laboratorio-antecipacao" class="laboratorio-antecipacao">
+  <h2>Laboratório: antecipação contra PI no compressor</h2>
+  <p>O laboratório repete o painel “Comparar as ações” do <a href="../notebooks.html#notebook-feedforward">notebook de controle por antecipação</a>. A planta é o modelo linear do compressor com reciclo de Yang et al. (2018): G<sub>u</sub> leva a válvula à vazão e G<sub>d</sub> leva a alimentação à vazão. O projeto não enxerga a planta: usa os modelos identificados nos ensaios dos dois canais (P2D na válvula, FIT de validação de 92,8%; P1D na alimentação, FIT de 84,7%), sintoniza o PI por IMC e calcula F = −G<sub>d</sub>/G<sub>u</sub> na versão estática, de avanço-atraso ou dinâmica. O compensador ideal, com o modelo publicado, serve de referência.</p>
+  <p>Cada campo corresponde a uma entrada do painel do notebook: queda da alimentação, atraso da medida, efeito real da alimentação, compensador e λ do IMC. O ruído branco da medição da carga escala a mesma sequência do notebook. O ponto de partida é o do notebook: a alimentação cai 0,2 em 10 u.t. e volta em 35 u.t., sem atraso, com efeito real igual ao modelo, compensador dinâmico identificado e λ = 4 u.t. (K<sub>c</sub> = 0,503 e T<sub>i</sub> = 2,443 u.t.). Nesse ensaio, o IAE cai de 0,800 só com o PI para 0,147 com PI + antecipação.</p>
+  <ul class="laboratorio-legenda">
+    <li><strong>Preto</strong>: só PI. <strong>Verde tracejado</strong>: só antecipação. <strong>Azul</strong>: PI + antecipação.</li>
+    <li><strong>Vermelho tracejado</strong>: setpoint da vazão (r = 0, em desvio).</li>
+    <li>No painel da alimentação, <strong>preto</strong>: d real; <strong>cinza</strong>: d medida. Os pontilhados verticais marcam a queda e a chegada da medida ao compensador.</li>
+  </ul>
+  <div data-laboratorio-antecipacao></div>
+  <noscript><p>Ative JavaScript para usar o laboratório.</p></noscript>
 </section>"""
+SCRIPT_ANTECIPACAO = """<script type="module">
+  import {montarAntecipacao} from "../antecipacao.js?v=laboratorio1";
+  montarAntecipacao(document.querySelector("[data-laboratorio-antecipacao]"),
+    {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-feedforward"});
+</script>"""
 
 LABORATORIO_RAZAO = """<section id="laboratorio-razao" class="laboratorio-razao">
   <h2>Exemplo 1: forno de reaquecimento</h2>
@@ -740,10 +754,12 @@ def roteiro(item, itens):
         chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle inferencial">'
                    + chamada + '<a class="assunto-caso-link" href="#laboratorio-inferencial">'
                    'Ver resultados</a></nav>')
-    if slug == "feedforward":
-        secoes.insert(2, ("laboratorio-antecipacao", "Ensaio do compressor", LABORATORIO_ANTECIPACAO))
+    if slug == FEEDFORWARD:
+        indice_slides = next(i for i, (ancora, _, _) in enumerate(secoes) if ancora == "slides")
+        secoes.insert(indice_slides, ("laboratorio-antecipacao", "Laboratório", LABORATORIO_ANTECIPACAO))
         chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle por antecipação">' + chamada
-                   + '<a class="assunto-caso-link" href="#laboratorio-antecipacao">Ver ensaio</a></nav>')
+                   + '<a class="assunto-caso-link" href="#laboratorio-antecipacao">Ver laboratório</a></nav>')
+        leitor += "\n" + SCRIPT_ANTECIPACAO
     if slug == RAZAO:
         indice_slides = next(i for i, (ancora, _, _) in enumerate(secoes) if ancora == "slides")
         secoes.insert(indice_slides, ("laboratorio-razao", "Exemplo 1", LABORATORIO_RAZAO))
@@ -814,6 +830,8 @@ def roteiro(item, itens):
         estilo += '  <link rel="stylesheet" href="../seletivo.css?v=laboratorio1">\n'
     if slug == CASCATA:
         estilo += '  <link rel="stylesheet" href="../cascata.css?v=laboratorio1">\n'
+    if slug == FEEDFORWARD:
+        estilo += '  <link rel="stylesheet" href="../antecipacao.css?v=laboratorio1">\n'
     return pagina(item["titulo"], "../", conteudo, "assuntos", leitor, estilo)
 
 
