@@ -1,4 +1,4 @@
-"""Comparação MPC com e sem medição da perturbação no tanque da ENGF96."""
+"""Controle preditivo de um tanque aquecido com perturbação térmica medida."""
 import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.optimize import lsq_linear
@@ -8,7 +8,10 @@ AREA = np.pi * 0.5**2
 VALVULA = 7.0
 CALOR_ESPECIFICO = 4.18
 DENSIDADE = 1e3
-CALOR_VAPORIZACAO = 2.257e4
+CALOR_LATENTE_AGUA_100C = 2.257e3  # kJ/kg, referência de saturação
+COEFICIENTE_TERMICO_LEGADO = 2.257e4  # kJ/kg, reprodução numérica do modelo
+# Não interpretar o coeficiente legado como propriedade termodinâmica do vapor.
+CALOR_VAPORIZACAO = COEFICIENTE_TERMICO_LEGADO
 PERIODO = 0.1
 ENTRADAS_NOMINAIS = np.array([10.0, 40.0, 10.0])
 CONDICAO_INICIAL = np.array([2.0408, 45.4])
@@ -16,7 +19,7 @@ LIMITES_INFERIORES = np.array([0.0, 0.0])
 LIMITES_SUPERIORES = np.array([30.0, 80.0])
 
 
-def balancos(estado, entradas):
+def balancos(estado, entradas, *, coeficiente_termico=COEFICIENTE_TERMICO_LEGADO):
     """Variações de nível e temperatura por minuto."""
     nivel, temperatura = estado
     vazao, temperatura_entrada, vapor = entradas
@@ -24,15 +27,15 @@ def balancos(estado, entradas):
         raise ValueError("O nível chegou a zero. O balanço térmico deixa de ser válido.")
     d_nivel = (vazao - VALVULA * np.sqrt(nivel)) / AREA
     calor = DENSIDADE * vazao * CALOR_ESPECIFICO * (temperatura_entrada - temperatura)
-    d_temperatura = (calor + vapor * CALOR_VAPORIZACAO) / (DENSIDADE * AREA * nivel * CALOR_ESPECIFICO)
+    d_temperatura = (calor + vapor * coeficiente_termico) / (DENSIDADE * AREA * nivel * CALOR_ESPECIFICO)
     return np.array([d_nivel, d_temperatura])
 
 
-def modelo_discreto():
+def modelo_discreto(*, coeficiente_termico=COEFICIENTE_TERMICO_LEGADO):
     """Linearização no equilíbrio exato e discretização por retenção de ordem zero."""
     vazao, temperatura_entrada, vapor = ENTRADAS_NOMINAIS
     nivel = (vazao / VALVULA)**2
-    temperatura = temperatura_entrada + vapor * CALOR_VAPORIZACAO / (DENSIDADE * vazao * CALOR_ESPECIFICO)
+    temperatura = temperatura_entrada + vapor * coeficiente_termico / (DENSIDADE * vazao * CALOR_ESPECIFICO)
     equilibrio = np.array([nivel, temperatura])
     # No equilíbrio, o numerador do balanço de energia é zero.
     # Por isso sua derivada em relação ao nível também é zero.
@@ -41,7 +44,7 @@ def modelo_discreto():
                   [0.0, -vazao / volume]])
     B = np.array([[1 / AREA, 0.0, 0.0],
                   [(temperatura_entrada - temperatura) / volume, vazao / volume,
-                   CALOR_VAPORIZACAO / (DENSIDADE * CALOR_ESPECIFICO * volume)]])
+                   coeficiente_termico / (DENSIDADE * CALOR_ESPECIFICO * volume)]])
     Ad, Bd, _, _, _ = cont2discrete((A, B, np.eye(2), np.zeros((2, 3))), PERIODO)
     return equilibrio, A, B, Ad, Bd
 

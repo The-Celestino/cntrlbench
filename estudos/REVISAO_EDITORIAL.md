@@ -1,0 +1,3 @@
+# Revisão editorial e consistência física
+
+A revisão reorganiza as explicações de projeto em espaço de estados, observação, servo, otimização estacionária e MPC. O texto parte de problemas de controle e hipóteses do modelo. A constante de referência de 2.257 kJ/kg está separada do coeficiente legado de 22.570 kJ/kg; balancos e modelo_discreto aceitam um coeficiente térmico explícito. O simulador em malha fechada ainda usa o legado. A mudança global requer recalcular referências, restrições e sintonias. Os notebooks não foram reexecutados integralmente nesta rodada. Os ZIPs ainda precisam de regeneração e o MPC ainda permanece separado. LQR e LQI não foram alterados.
