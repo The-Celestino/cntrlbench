@@ -1,3 +1,4 @@
+import {montarProjetoEstados, montarOtimizacaoEstacionaria} from "./projeto-estados.js";
 import {ferramentas,grupos} from "./ferramentas.js";
 import {montarGraficos,formatarMedida} from "./grafico.js";
 import {montarMaker} from "./diagramas.js";
@@ -25,7 +26,7 @@ const site = "https://the-celestino.github.io/cntrlbench/";
 const assuntos = {
   cascata:"cascata", controle_razao:"razao", faixa_dividida:"faixa-dividida", feedforward:"feedforward",
   smith:"tempo-morto", seletivo:"seletivo", restricoes:"override", inferencial:"inferencial", adaptativo:"adaptativo", tanque_conico:"adaptativo",
-  polos:"alocacao-polos", observador:"observadores", lqr:"lqr", lqi:"servomecanismo",
+  polos:"alocacao-polos", observador:"observadores", otimizacao_estacionaria:"otimizacao", lqr:"lqr", lqi:"servomecanismo",
   mpc:"mpc-visao-geral", robustez:"multivariavel", multivariavel:"multivariavel",
 };
 const plantas = {
@@ -928,6 +929,8 @@ function navegar() {
       });
       arquivoParaEditor=null;
     }
+    else if(dados.tipo==="projeto_estados") desmontar=montarProjetoEstados(area,rota==="observador"?"observador":"regulador");
+    else if(dados.tipo==="otimizacao_estacionaria") desmontar=montarOtimizacaoEstacionaria(area);
     else if(dados.tipo==="restricoes") desmontar=montarRestricoes(area);
     else if(dados.tipo==="adaptativo_piloto") desmontar=montarAdaptativoPiloto(area);
     else if(dados.tipo==="inferencial") desmontar=montarInferencialFlash(area);

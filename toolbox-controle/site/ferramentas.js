@@ -2,7 +2,7 @@ export const grupos = [
   ["Código e arquivos", ["conversor", "editor", "inventario"]],
   ["Controle de processos", ["cascata", "controle_razao", "faixa_dividida", "feedforward", "smith", "seletivo", "restricoes", "inferencial", "adaptativo", "multivariavel"]],
   ["Modelos e análise", ["identificacao", "tanque_conico", "reator_protec", "trocador_protec", "robustez"]],
-  ["Controle moderno", ["polos", "observador", "lqr", "lqi", "mpc"]],
+  ["Controle moderno", ["polos", "otimizacao_estacionaria", "lqr", "lqi", "mpc"]],
   ["Diagramas", ["maker"]],
 ];
 
@@ -53,10 +53,9 @@ export const ferramentas = {
     numero("variacao_pct","Variação de catalisador aos 2 min (%)",30,-75,100,1)]},
   trocador_protec: {nome:"Trocador de calor da PROTEC", detalhe:"Aplique uma mudança térmica na entrada do tubo e acompanhe as duas saídas em contracorrente.", campos:[
     numero("variacao_c","Variação na entrada do tubo aos 30 s (°C)",15,-30,35,1)]},
-  polos: {nome:"Alocação de polos", detalhe:"Escolha a velocidade do regulador e confira os polos e a resposta.", campos:[
-    numero("velocidade","Fator de velocidade",1,.25,3)]},
-  observador: {nome:"Observador de estados", detalhe:"Veja como o erro inicial de estimação evolui.", campos:[
-    numero("erro_inicial","Erro inicial de estimação",1,0,10)]},
+  polos: {nome:"Projeto em espaço de estados", detalhe:"Regulador, observador e servo no mesmo laboratório; Ackermann e RK4 explícitos.", tipo:"projeto_estados"},
+  observador: {nome:"Observador de estados", detalhe:"Acesso direto ao observador no laboratório integrado.", tipo:"projeto_estados"},
+  otimizacao_estacionaria: {nome:"Otimização de processos", detalhe:"Equilíbrio viável e mistura: otimização explícita, sem solver de controle.", tipo:"otimizacao_estacionaria"},
   lqr: {nome:"Controle LQR discreto", detalhe:"Regule nível e temperatura no tanque da disciplina e compare as duas plantas.", campos:[
     numero("nivel_inicial","Nível inicial (m)",3,.05,10),
     numero("temperatura_inicial","Temperatura inicial (°C)",30,5,90),

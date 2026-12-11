@@ -252,7 +252,12 @@ def links(itens):
                    for nome, url in itens)
 
 
+NOTEBOOKS_ESTADOS = {"projeto-estados": "11_projeto_espaco_estados", "otimizacao-estacionaria": "12_otimizacao_estacionaria"}
+NOTEBOOKS_ALIAS_ESTADOS = {"alocacao-polos": "projeto-estados", "observadores": "projeto-estados", "servomecanismo": "projeto-estados", "otimizacao": "otimizacao-estacionaria"}
+
+
 def acoes_notebook(slug, prefixo):
+    slug = NOTEBOOKS_ALIAS_ESTADOS.get(slug, slug)
     arquivo = f"{PASTA_NOTEBOOKS}/{slug}.ipynb"
     return (f'<div class="notebook-acoes"><a href="{prefixo}{arquivo}" download>Baixar notebook</a>'
             f'<a href="{COLAB}docs/{arquivo}">Abrir no Colab</a></div>')
@@ -268,9 +273,15 @@ def publicar_notebooks(slugs):
             local = RAIZ / "toolbox-controle" / "notebooks" / f"{slug}.ipynb"
             local.parent.mkdir(parents=True, exist_ok=True)
             copyfile(pasta / f"{slug}.ipynb", local)
+    for slug, pasta_estudo in NOTEBOOKS_ESTADOS.items():
+        origem = RAIZ / "estrategias" / pasta_estudo / "toolbox.ipynb"
+        copyfile(origem, pasta / f"{slug}.ipynb")
+        local = RAIZ / "toolbox-controle" / "notebooks" / f"{slug}.ipynb"
+        local.parent.mkdir(parents=True, exist_ok=True)
+        copyfile(origem, local)
     # Mantém downloads antigos operacionais. O catálogo e o ZIP usam o caderno canônico.
     copyfile(pasta / f"{RAZAO}.ipynb", pasta / f"{LIMITE_CRUZADO}.ipynb")
-    arquivos = [pasta / f"{slug}.ipynb" for slug in sorted(slugs | NOTEBOOKS_COMPLEMENTARES.keys())]
+    arquivos = [pasta / f"{slug}.ipynb" for slug in sorted(slugs | NOTEBOOKS_COMPLEMENTARES.keys() | NOTEBOOKS_ESTADOS.keys())]
     faltam = [arquivo.name for arquivo in arquivos if not arquivo.is_file()]
     if faltam:
         raise ValueError(f"Faltam cadernos para publicar: {', '.join(faltam)}")
@@ -747,6 +758,14 @@ def roteiro(item, itens):
     if ensaio_notebook := dados.get("ensaio_publico"):
         secoes.insert(3, ("resultado-notebook", "Resultados do notebook", mostrar_ensaio(slug, ensaio_notebook)))
         versao_css = "ensaios2"
+    if slug in NOTEBOOKS_ALIAS_ESTADOS:
+        secao = (RAIZ / "estudos" / f"{slug}-integrado.html").read_text(encoding="utf-8")
+        ancora = "laboratorio-otimizacao-estacionaria" if slug == "otimizacao" else "laboratorio-estados"
+        secoes.insert(0, (ancora, "Laboratório integrado", secao))
+        if slug == "otimizacao":
+            leitor += '\n<script type="module">import {montarOtimizacaoEstacionaria} from "../projeto-estados.js"; montarOtimizacaoEstacionaria(document.querySelector("[data-otimizacao-estacionaria]"));</script>'
+        else:
+            leitor += '\n<script type="module">import {montarProjetoEstados} from "../projeto-estados.js"; const el=document.querySelector("[data-projeto-estados]"); montarProjetoEstados(el,el.dataset.projetoEstados);</script>'
     if slug == "adaptativo":
         secao = (RAIZ/"estudos"/"adaptativo-piloto-secao.html").read_text(encoding="utf-8")
         secoes.insert(0, ("laboratorio-adaptativo-piloto", "Tanque cônico", secao))
@@ -856,6 +875,11 @@ def lista_modulos(itens):
         for item in itens:
             if item["grupo"] != grupo:
                 continue
+            if item["slug"] in {"observadores", "servomecanismo"}:
+                continue
+            if item["slug"] == "alocacao-polos":
+                linhas.append('<li data-assunto><a href="alocacao-polos.html">Projeto em espaço de estados</a><p>Regulador, observador e servomecanismo: alocação de polos, realimentação e ação integral em um único estudo.</p><p><a href="observadores.html">Observadores</a> · <a href="servomecanismo.html">Servomecanismo</a></p></li>')
+                continue
             linhas.append(f'<li data-assunto><a href="{item["slug"]}.html">{escape(item["titulo"])}</a>'
                           f'<p>{escape(item["resumo"])}</p></li>')
         partes.append(f'<section class="modulo" id="modulo-{grupo}" data-modulo>'
@@ -901,10 +925,18 @@ def catalogo_notebooks(itens):
 
     secoes = []
     for grupo, (nome, descricao, _) in MODULOS.items():
-        linhas = "".join(
-            linha(item["slug"], item["titulo"], item["resumo"], f'assuntos/{item["slug"]}.html')
-            for item in itens if item["grupo"] == grupo
-        )
+        entradas = []
+        for item in itens:
+            if item["grupo"] != grupo or item["slug"] in {"observadores", "servomecanismo"}:
+                continue
+            slug = item["slug"]
+            if slug == "alocacao-polos":
+                entradas.append(linha("projeto-estados", "Projeto em espaço de estados", "Regulador, observador e servomecanismo em um caderno integrado; Ackermann e RK4 explícitos.", "assuntos/alocacao-polos.html"))
+            elif slug == "otimizacao":
+                entradas.append(linha("otimizacao-estacionaria", "Otimização de processos e estados estacionários", "Equilíbrio viável do pêndulo e mistura de duas correntes; solução explícita e validação independente.", "assuntos/otimizacao.html"))
+            else:
+                entradas.append(linha(slug, item["titulo"], item["resumo"], f'assuntos/{slug}.html'))
+        linhas = "".join(entradas)
         secoes.append(f'<section class="modulo" id="modulo-{grupo}"><div>'
                       f'<h2>{escape(nome)}</h2><p>{escape(descricao)}</p></div><ul>{linhas}</ul></section>')
     destinos = {"identificacao-sistemas": "plantas.html#identificacao",
@@ -916,7 +948,7 @@ def catalogo_notebooks(itens):
     <header class="faixa-interna faixa-guia"><div class="largura largura-interna">
       <nav class="trilha" aria-label="Localização"><a href="assuntos/">Biblioteca</a></nav>
       <h1>Notebooks de controle</h1>
-      <p>Um caderno para cada um dos {len(itens)} assuntos da biblioteca, com {len(NOTEBOOKS_COMPLEMENTARES)} estudos de planta adicionais.</p>
+      <p>Cadernos integrados por conteúdo, com estudos de planta adicionais; alocação, observação e ação integral compartilham um único roteiro.</p>
       <div class="guia-download-acoes"><a class="botao" href="{ZIP_NOTEBOOKS}" download>Baixar coleção em ZIP</a>
         <a href="{TREE}docs/{PASTA_NOTEBOOKS}">Ver arquivos no GitHub</a></div>
     </div></header>
@@ -1327,7 +1359,7 @@ def main():
                  "faixa-dividida.js", "faixa-dividida-dados.js", "faixa-dividida.css",
                  "tempo-morto.js", "tempo-morto-dados.js", "tempo-morto.css",
                  "seletivo.js", "seletivo-dados.js", "seletivo.css",
-                 "cascata.js", "cascata-dados.js", "cascata.css", "multivariavel.js", "multivariavel-fig-a1-original.webp", "restricoes.js", "inferencial-flash.js", "adaptativo-piloto.js"):
+                 "cascata.js", "cascata-dados.js", "cascata.css", "multivariavel.js", "multivariavel-fig-a1-original.webp", "restricoes.js", "inferencial-flash.js", "adaptativo-piloto.js", "projeto-estados.js"):
         copyfile(RAIZ/"toolbox-controle/site"/nome, DOCS/nome)
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
     for nome in ("nominal.svg",):
