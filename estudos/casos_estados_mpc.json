@@ -357,20 +357,24 @@
     "checagem": "O notebook considera os quatro extremos de composição das duas correntes. O menor teor da solução nominal cai a 21,60%, abaixo da especificação de 22%. A solução que respeita a faixa em todos os cenários eleva o custo de R$ 38,00/h para R$ 38,57/h."
   },
   "lqr": {
-    "titulo": "Escala dos pesos e compromisso entre estado e comando",
+    "titulo": "Riccati diferencial, condições de existência e validade do modelo",
     "secoes": [
       [
-        "Normalização de estados e entradas",
-        "Pesos diagonais podem ser definidos pelo inverso do quadrado de desvios representativos. Para 2 °C em temperatura e 0,10 m em nível, os pesos 1/(2 °C)² e 1/(0,10 m)² dão contribuição unitária ao custo para cada desvio informado. A mesma normalização pode ser aplicada às ações."
+        "Condições para o ganho existir",
+        "O ganho estabilizante existe quando a entrada alcança os modos instáveis, (A, B) estabilizável, e esses modos aparecem no custo, (A, Q¹ᐟ²) detectável. No pêndulo, a força no carro controla também a haste, porque os dois movimentos são acoplados. O polo em zero da posição do carro só entra no custo se a posição tiver peso em Q: com Q[0, 0] = 0, a Riccati não tem solução estabilizante."
       ],
       [
-        "Custo de continuação e verificação física",
-        "No LQR discreto infinito, a solução de Riccati define o custo restante xᵀPx. O ganho minimiza a soma do custo instantâneo e desse custo futuro. Limites de amplitude ou velocidade do comando exigem verificação na trajetória, somando o comando em desvio ao seu valor estacionário."
+        "Riccati integrada no tempo reverso",
+        "Partindo de P(T) = 0, a equação diferencial é integrada por Runge–Kutta de 4ª ordem até o resíduo relativo de F(P) cair abaixo de 10⁻¹². Nesse ponto, P satisfaz a equação algébrica, a mesma que control.lqr resolve diretamente. O passo sai das próprias matrizes, h = 0,25/max|λ(A − BK)|, limitado pelas normas de A, BR⁻¹Bᵀ e Q."
+      ],
+      [
+        "Validade da linearização",
+        "O ganho é projetado com sen θ ≈ θ e cos θ ≈ 1. Na planta não linear, o empurrão do carro age sobre a haste com o fator cos θ, que a 50° vale 64% do previsto. A resposta se afasta da linear à medida que o ângulo inicial cresce e, fora da região de atração, a haste cai, embora o modelo linear preveja recuperação."
       ]
     ],
     "caso": {
-      "titulo": "Efeito do peso de controle em um integrador discreto",
-      "dados": "O integrador normalizado tem período de 1 s, estado inicial unitário e peso de estado Q=1. A síntese usa comando irrestrito. A avaliação de viabilidade adota limite de módulo de 0,5 para a entrada.",
+      "titulo": "LQR no pêndulo invertido de Abati (2020)",
+      "dados": "Um carro desliza sobre uma guia linear, empurrado por uma força f, e uma haste gira livre no pivô: uma entrada para dois graus de liberdade. Os estados são a posição e a velocidade do carro e o ângulo e a velocidade angular da haste, com θ = 0 na haste em pé. O modelo de Lagrange é linearizado nesse equilíbrio, e o LQR usa os pesos do estudo.",
       "parametros": {
         "colunas": [
           "Parâmetro",
@@ -378,83 +382,92 @@
         ],
         "linhas": [
           [
-            "A e B discretos",
-            "1 e 1"
+            "Massa do carro M",
+            "0,618 kg"
           ],
           [
-            "Estado inicial",
-            "1"
+            "Massa da haste m",
+            "0,157 kg"
           ],
           [
-            "Pesos de entrada",
-            "R=1 e R=4"
+            "Pivô ao centro de massa l",
+            "0,160 m"
           ],
           [
-            "Banda de acomodação",
-            "|x| < 0,10"
+            "Inércia da haste I",
+            "3,496 × 10⁻⁴ kg·m²"
+          ],
+          [
+            "Amortecimento da base b",
+            "0,100 N·s/m"
+          ],
+          [
+            "Gravidade g",
+            "9,81 m/s²"
+          ],
+          [
+            "Pesos",
+            "Q = diag(20, 0, 9, 0) e R = 1"
           ]
         ]
       },
       "passos": [
         {
-          "titulo": "Solução escalar de Riccati",
-          "texto": "A equação discreta admite a raiz positiva indicada. Substituída na lei linear, ela determina o ganho para cada peso de entrada.",
+          "titulo": "Linearização em torno da haste em pé",
+          "texto": "Os jacobianos no equilíbrio diferem das matrizes impressas no estudo em cerca de 0,2% no máximo. Os polos de malha aberta são 8,31, 0, −0,13 e −8,34 rad/s: o polo positivo faz a haste cair sozinha, e o polo em zero é a posição do carro.",
           "contas": [
-            "P=1+P-\\frac{P^2}{R+P}",
-            "P=\\frac{1+\\sqrt{1+4R}}{2},\\quad K=\\frac{P}{R+P}"
+            "A=\\begin{bmatrix}0&1&0&0\\\\0&-0{,}1586&-2{,}2471&0\\\\0&0&0&1\\\\0&0{,}9119&69{,}3265&0\\end{bmatrix},\\quad B=\\begin{bmatrix}0\\\\1{,}5859\\\\0\\\\-9{,}1186\\end{bmatrix}"
           ]
         },
         {
-          "titulo": "Evolução nominal do estado",
-          "texto": "Na malha fechada, o estado decai geometricamente. O comando inicial tem módulo K. A primeira amostra dentro da banda de 10% ocorre em 3 s para R=1 e em 5 s para R=4.",
+          "titulo": "Ganho pela Riccati diferencial",
+          "texto": "A integração no tempo reverso para em τ ≈ 8,4 s, após 2607 passos de RK4, com resíduo relativo abaixo de 10⁻¹². O ganho coincide com o de control.lqr, com diferença relativa da ordem de 10⁻¹².",
           "contas": [
-            "x[k]=(1-K)^k,\\quad u[0]=-K"
+            "K=R^{-1}B^{\\mathsf T}\\bar P=\\begin{bmatrix}-4{,}4721&-3{,}8859&-23{,}3124&-2{,}8817\\end{bmatrix}"
           ]
         },
         {
-          "titulo": "Verificação da amplitude",
-          "texto": "Com R=1, o comando inicial pede módulo 0,6180, acima do teto de 0,5. Com R=4, o pedido inicial é 0,3904, e os pedidos posteriores diminuem em módulo neste modelo."
+          "titulo": "Malha fechada",
+          "texto": "Os polos formam um par rápido, ligado ao ângulo da haste, e um par lento, ligado à posição do carro. Na planta não linear, com a haste a 10°, o ângulo se acomoda em 2,4 s e o carro em 3,1 s (critério de 2%).",
+          "contas": [
+            "\\lambda(A-BK)=-8{,}473\\pm1{,}615j,\\qquad -1{,}664\\pm1{,}615j"
+          ]
         }
       ],
       "comparacao": {
         "colunas": [
           "Grandeza",
-          "R=1",
-          "R=4"
+          "Estudo",
+          "CntrlBench"
         ],
         "linhas": [
           [
-            "P",
-            "1,6180",
-            "2,5616"
+            "Ganho K",
+            "−4,044 · −3,544 · −21,984 · −2,717 (LQR discreto)",
+            "−4,472 · −3,886 · −23,312 · −2,882 (LQR contínuo)"
           ],
           [
-            "K",
-            "0,6180",
-            "0,3904"
+            "Polo dominante",
+            "−1,675 ± 1,642j (ganho publicado neste modelo)",
+            "−1,664 ± 1,615j"
           ],
           [
-            "Polo discreto",
-            "0,3820",
-            "0,6096"
+            "Acomodação",
+            "≈ 4 s (experimento)",
+            "3,1 s (simulação, θ₀ = 10°)"
           ],
           [
-            "Primeira entrada na banda",
-            "3 s",
-            "5 s"
-          ],
-          [
-            "Comando inicial",
-            "−0,6180",
-            "−0,3904"
+            "Partida longe da vertical",
+            "swing-up até perto de θ = 0, depois LQR",
+            "a planta não linear cai acima de 62°"
           ]
         ]
       },
-      "resultado": "O aumento de R reduz o pico do comando nominal e atrasa a entrada na banda de 10% em duas amostras. O projeto com R=4 atende ao limite do exemplo.",
-      "fonte": "LQR discreto do tanque aquecido",
-      "caminho_repo": "toolbox-controle/mpc/lqr_disciplina.py"
+      "resultado": "O modelo e o controlador se comportam como o sistema do estudo: mesmas matrizes, mesmos polos de malha aberta e polo dominante praticamente igual ao obtido com o ganho publicado. O ganho contínuo é até cerca de 10% maior porque o estudo calculou o LQR pela Riccati discreta, que depende do período de amostragem.",
+      "fonte": "Notebook do LQR no pêndulo invertido",
+      "caminho_repo": "docs/downloads/notebooks/lqr.ipynb"
     },
-    "checagem": "O teste numérico verifica o resíduo da equação de Riccati, o polo e o tempo de acomodação. A presença de saturação exige uma simulação com a restrição aplicada."
+    "checagem": "O notebook confere o ganho da Riccati diferencial com control.lqr, os polos de malha fechada e a resposta da planta não linear com os dois ganhos. Depois compara a planta não linear com o modelo linear para ângulos iniciais crescentes e mede a região de atração."
   },
   "mpc-visao-geral": {
     "titulo": "Horizonte móvel e perturbação medida",

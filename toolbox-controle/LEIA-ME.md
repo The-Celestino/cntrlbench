@@ -26,7 +26,7 @@ Depois de instaladas as dependências, o motor e os gráficos funcionam no compu
 
 1. Abra **Inventariar projeto** e selecione o ZIP. Filtre por MATLAB, Simulink, dependências ou estado.
 2. Abra **Converter MATLAB**, processe o mesmo ZIP e baixe o projeto gerado. O `relatorio.json` associa cada fonte à sua saída Python, detalha dependências e explica bloqueios.
-3. Abra **Controle preditivo MPC** ou **Controle LQR discreto** para explorar os casos do tanque aquecido. No ensaio MPC padrão, o IAE térmico após a perturbação foi 66,045 °C·min sem feedforward e 4,845 °C·min com feedforward, nas hipóteses do modelo Python.
+3. Abra **Controle preditivo MPC** para explorar o caso do tanque aquecido e **Controle LQR** para o laboratório do pêndulo invertido. No ensaio MPC padrão, o IAE térmico após a perturbação foi 66,045 °C·min sem feedforward e 4,845 °C·min com feedforward, nas hipóteses do modelo Python.
 4. Em **Controle LQI**, abra o painel adicional de varredura do circuito RLC. Explore tensão, ação de controle e erro para três resistências com o mesmo ganho.
 5. No **Maker**, selecione e mova blocos, edite nomes, conecte sinais e exporte SVG, PNG ou o JSON editável.
 
@@ -61,7 +61,7 @@ Em **Modelos e análise**, abra **Reator contínuo da PROTEC** ou **Trocador de 
 | --- | --- |
 | Entrada | Inventário de ZIP/RAR aninhado, inspeção de MDL/SLX e tradução de fontes MATLAB |
 | Controle de processos | Cascata, feedforward, preditor de Smith, faixa dividida, seletivo, identificação de primeira ordem e modelagem do tanque cônico |
-| Controle moderno | Alocação de polos, observador de estados, LQR discreto, LQI, MPC multivariável e comparação de robustez |
+| Controle moderno | Alocação de polos, observador de estados, LQR no pêndulo invertido, LQI, MPC multivariável e comparação de robustez |
 | Diagramas | Edição visual, conexões, importação de JSON e exportação PNG, SVG e JSON |
 | Estudos | Conversões manuais de referência, gráficos interativos, testes numéricos e notebook para Jupyter/Colab |
 

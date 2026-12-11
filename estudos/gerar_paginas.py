@@ -25,6 +25,7 @@ TEMPO_MORTO = "tempo-morto"
 SELETIVO = "seletivo"
 CASCATA = "cascata"
 FEEDFORWARD = "feedforward"
+LQR = "lqr"
 LIMITE_CRUZADO = "limite-cruzado"
 ESCOLA = "https://eng.ufba.br/"
 UFBA = "https://www.ufba.br/"
@@ -58,7 +59,7 @@ FONTES_VISUAIS = {
     "servomecanismo": ("Curvas ilustrativas do erro em regime", "#fundamento"),
     "observadores": ("Diagrama do observador de Luenberger", "#fundamento"),
     "otimizacao": ("Ilustração do CntrlBench para um problema linear", "#fundamento"),
-    "lqr": ("Amostras calculadas para o integrador discreto", "#caso"),
+    "lqr": ("Ganhos K(τ) calculados no notebook do LQR", "#laboratorio-lqr"),
     "mpc-visao-geral": ("Sequência de horizonte móvel descrita por Rawlings, Mayne e Diehl", LIVRO_MPC[1]),
     "mpc-predicoes": ("Exemplo escalar calculado a partir da recorrência", "#fundamento"),
     "mpc-lei": ("Custo calculado para o exemplo com limite de atuação", "#caso"),
@@ -140,7 +141,7 @@ ENSAIOS = {
     "alocacao-polos": "Na Toolbox, abra Alocação de polos e varie a velocidade desejada.",
     "servomecanismo": "Na Toolbox, abra Controle LQI e compare a atuação para diferentes resistências no circuito RLC.",
     "observadores": "Na Toolbox, abra Observador de estados e compare transientes para dois erros iniciais.",
-    "lqr": "Na Toolbox, abra Controle LQR discreto e altere a temperatura e o nível iniciais.",
+    "lqr": "Na Toolbox, abra Controle LQR. Varie a planta, os pesos Q e R e os ângulos iniciais, compare o ganho da Riccati diferencial com o de control.lqr e a planta não linear com o modelo linear.",
     "mpc-visao-geral": "Na Toolbox, abra Controle preditivo MPC e compare as respostas com e sem feedforward.",
     "mpc-predicoes": "O código do tanque aquecido inclui a construção das matrizes de previsão. Compare com a propagação direta.",
     "mpc-lei": "Na Toolbox, abra Controle preditivo MPC. Compare a trajetória com os comandos limitados e observe a resposta à carga.",
@@ -173,7 +174,11 @@ OUTROS_MATERIAIS = {
     "alocacao-polos": [("Guia dos exercícios de alocação", BLOB+"toolbox-controle/piloto/polos/LEIA-ME.md")],
     "servomecanismo": [("Circuito RLC com LQI", BLOB+"toolbox-controle/piloto/circuito_rlc_lqi.py")],
     "observadores": [("Exercícios de regulador, observador e servo", BLOB+"toolbox-controle/piloto/polos/LEIA-ME.md")],
-    "lqr": [("LQR discreto no tanque aquecido", BLOB+"toolbox-controle/mpc/lqr_disciplina.py")],
+    "lqr": [("Código do laboratório em JavaScript", BLOB+"toolbox-controle/site/lqr.js"),
+            ("Boyd · EE363, LQR em tempo contínuo e equação diferencial de Riccati",
+             "https://web.stanford.edu/class/ee363/lectures/clqr.pdf"),
+            ("Python Control Systems Library · control.lqr",
+             "https://python-control.readthedocs.io/en/stable/generated/control.lqr.html")],
 }
 
 
@@ -589,6 +594,24 @@ SCRIPT_ANTECIPACAO = """<script type="module">
     {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-feedforward"});
 </script>"""
 
+LABORATORIO_LQR = """<section id="laboratorio-lqr" class="laboratorio-lqr">
+  <h2>Laboratório: LQR no pêndulo invertido</h2>
+  <p>O laboratório repete o <a href="../notebooks.html#notebook-lqr">notebook do LQR</a>. A planta é o pêndulo invertido de Abati (2020): um carro sobre uma guia linear, empurrado por uma força f, com uma haste livre no pivô. O modelo não linear vem de Lagrange, e o LQR é projetado no modelo linearizado em torno da haste em pé. O ganho é calculado de duas formas: integrando a equação diferencial de Riccati no tempo reverso até P parar de mudar (K LQR Calculado) e resolvendo a equação algébrica de Riccati, a mesma de <code>control.lqr</code> (K LQR Control). Os dois ganhos são aplicados à planta não linear, e o modelo linear é comparado a ela para ângulos iniciais crescentes, até a haste cair.</p>
+  <p>Cada campo corresponde a uma entrada das células de parâmetros do notebook: massas, comprimento, inércia, atrito e gravidade da Tabela 1 do estudo; os quatro pesos de Q e o peso R; o ângulo inicial, a duração e o passo de integração; os quatro ângulos da comparação com o modelo linear; e o intervalo da varredura. O ponto de partida é o do notebook: Q = diag(20, 0, 9, 0) e R = 1 dão K = [−4,472, −3,886, −23,312, −2,882] e polos −8,473 ± 1,615j e −1,664 ± 1,615j. Com a haste a 10°, o carro se acomoda em 3,1 s, e a planta não linear recupera a haste até 62°.</p>
+  <ul class="laboratorio-legenda">
+    <li><strong>Azul</strong>: K LQR Calculado (Riccati diferencial). <strong>Vermelho tracejado</strong>: K LQR Control.</li>
+    <li>Ângulos crescentes: <strong>vermelho tracejado</strong>, modelo linear; <strong>azul</strong>, <strong>preto</strong>, <strong>verde-limão</strong> e <strong>ciano</strong>, planta não linear do primeiro ao quarto ângulo.</li>
+    <li>Riccati: <strong>azul</strong>, <strong>vermelho</strong>, <strong>preto</strong> e <strong>verde-limão</strong> para K<sub>1</sub> a K<sub>4</sub>, com o valor final em cinza pontilhado. Varredura: <strong>azul</strong>, planta não linear; <strong>preto</strong>, modelo linear; <strong>vermelho tracejado</strong>, limite da região de atração.</li>
+  </ul>
+  <div data-laboratorio-lqr></div>
+  <noscript><p>Ative JavaScript para usar o laboratório.</p></noscript>
+</section>"""
+SCRIPT_LQR = """<script type="module">
+  import {montarLqr} from "../lqr.js?v=laboratorio1";
+  montarLqr(document.querySelector("[data-laboratorio-lqr]"),
+    {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-lqr"});
+</script>"""
+
 LABORATORIO_RAZAO = """<section id="laboratorio-razao" class="laboratorio-razao">
   <h2>Exemplo 1: forno de reaquecimento</h2>
   <p>Os ensaios de identificação fornecem os modelos das malhas de ar e gás. Cada PI é sintonizado pelo método IMC. As quatro estratégias recebem a mesma demanda de gás: 10 mil Nm³/h no início, 15 mil Nm³/h aos 20 s e 10 mil Nm³/h novamente aos 110 s. A razão-alvo é 2,2. No cenário inicial, o atuador do ar tem uma constante de tempo adicional de 1,5 s e ambas as medições têm ruído.</p>
@@ -803,6 +826,12 @@ def roteiro(item, itens):
         chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle por antecipação">' + chamada
                    + '<a class="assunto-caso-link" href="#laboratorio-antecipacao">Ver laboratório</a></nav>')
         leitor += "\n" + SCRIPT_ANTECIPACAO
+    if slug == LQR:
+        indice_slides = next(i for i, (ancora, _, _) in enumerate(secoes) if ancora == "slides")
+        secoes.insert(indice_slides, ("laboratorio-lqr", "Laboratório", LABORATORIO_LQR))
+        chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do regulador linear quadrático">' + chamada
+                   + '<a class="assunto-caso-link" href="#laboratorio-lqr">Ver laboratório</a></nav>')
+        leitor += "\n" + SCRIPT_LQR
     if slug == RAZAO:
         indice_slides = next(i for i, (ancora, _, _) in enumerate(secoes) if ancora == "slides")
         secoes.insert(indice_slides, ("laboratorio-razao", "Exemplo 1", LABORATORIO_RAZAO))
@@ -875,6 +904,8 @@ def roteiro(item, itens):
         estilo += '  <link rel="stylesheet" href="../cascata.css?v=laboratorio1">\n'
     if slug == FEEDFORWARD:
         estilo += '  <link rel="stylesheet" href="../antecipacao.css?v=laboratorio1">\n'
+    if slug == LQR:
+        estilo += '  <link rel="stylesheet" href="../lqr.css?v=laboratorio1">\n'
     return pagina(item["titulo"], "../", conteudo, "assuntos", leitor, estilo)
 
 
@@ -1371,6 +1402,7 @@ def main():
     copyfile(RAIZ/"toolbox-controle/site/diagramas.js", DOCS/"maker-core.js")
     for nome in ("maker-matematica.js", "maker-matematica.LICENSE.txt",
                  "antecipacao.js", "antecipacao-dados.js", "antecipacao.css",
+                 "lqr.js", "lqr-dados.js", "lqr.css",
                  "razao.js", "razao-dados.js", "razao.css",
                  "faixa-dividida.js", "faixa-dividida-dados.js", "faixa-dividida.css",
                  "tempo-morto.js", "tempo-morto-dados.js", "tempo-morto.css",

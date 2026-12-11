@@ -231,12 +231,15 @@ def viabilidade():
 
 
 def lqr():
-    amostras = range(9)
-    polos = (2 / (3 + sqrt(5)), 8 / (9 + sqrt(17)))
+    # Ganhos K(τ) da Riccati diferencial no pêndulo invertido (notebook do LQR, Q = diag(20, 0, 9, 0) e R = 1),
+    # divididos pelo valor final e amostrados a cada 0,05 s de horizonte restante.
+    tau = [i * .05 for i in range(61)]
+    k3 = [0, 0.005, 0.022, 0.064, 0.144, 0.28, 0.429, 0.557, 0.63, 0.673, 0.698, 0.72, 0.739, 0.762, 0.786, 0.812, 0.838, 0.865, 0.889, 0.912, 0.932, 0.949, 0.961, 0.972, 0.98, 0.985, 0.989, 0.992, 0.993, 0.994, 0.995, 0.995, 0.995, 0.995, 0.995, 0.995, 0.995, 0.995, 0.995, 0.996, 0.996, 0.996, 0.997, 0.997, 0.997, 0.998, 0.998, 0.998, 0.998, 0.999, 0.999, 0.999, 0.999, 0.999, 1, 1, 1, 1, 1, 1, 1]
+    k1 = [0, -0.009, -0.035, -0.08, -0.129, -0.165, -0.156, -0.101, -0.028, 0.056, 0.137, 0.227, 0.315, 0.413, 0.506, 0.603, 0.689, 0.771, 0.837, 0.893, 0.934, 0.965, 0.983, 0.995, 0.999, 1, 0.997, 0.993, 0.989, 0.984, 0.98, 0.977, 0.975, 0.973, 0.973, 0.973, 0.974, 0.975, 0.977, 0.979, 0.981, 0.983, 0.985, 0.987, 0.989, 0.991, 0.992, 0.994, 0.995, 0.996, 0.997, 0.998, 0.998, 0.999, 0.999, 0.999, 1, 1, 1, 1, 1]
     return grafico(
-        [("curva", [(t, polos[0] ** t) for t in amostras]), ("sinal", [(t, polos[1] ** t) for t in amostras])],
-        xmax=8, ymax=1.1, xnome="Tempo (s)", ynome="Desvio inicial normalizado",
-        xticks=[(0, "0"), (2, "2"), (4, "4"), (6, "6"), (8, "8")],
+        [("curva", list(zip(tau, k3))), ("sinal", list(zip(tau, k1)))],
+        xmax=3, ymax=1.1, ymin=-.25, xnome="Horizonte restante τ (s)", ynome="K(τ) dividido pelo valor final",
+        xticks=[(0, "0"), (1, "1"), (2, "2"), (3, "3")],
         yticks=[(0, "0"), (.5, "0,5"), (1, "1")])
 
 
@@ -316,8 +319,8 @@ FIGURAS = {
                     "Planta e modelo recebem a mesma entrada. A diferença y − ŷ é multiplicada por L e corrige a evolução do modelo.", observador),
     "otimizacao": ("regiao", "Qual ponto pode ser escolhido?",
                    "Ilustração de um problema linear. A região viável fica abaixo dos limites azulados e no primeiro quadrante. As retas pontilhadas representam valores iguais do objetivo.", viabilidade),
-    "lqr": ("plot-lqr", "O efeito de penalizar a atuação",
-            "Amostras do integrador discreto do estudo, unidas por linhas para facilitar a leitura. Com R = 1 (linha contínua), x cai mais rápido do que com R = 4 (tracejada).", lqr),
+    "lqr": ("plot-lqr", "Do horizonte finito ao ganho constante",
+            "Ganhos do ângulo, K₃ (linha contínua), e da posição do carro, K₁ (tracejada), divididos pelo valor final, em função do horizonte restante τ. Com Q = diag(20, 0, 9, 0) e R = 1, os dois se estabilizam em cerca de 2 s; K₁ tem o sinal trocado no começo.", lqr),
     "mpc-visao-geral": ("ciclo", "O ciclo de um horizonte móvel",
                        "A cada amostra, o controlador mede, prevê, otimiza e aplica só o primeiro movimento. A próxima medida inicia o cálculo novamente.", lancar),
     "mpc-predicoes": ("matriz-prev", "Como cada movimento entra na previsão",

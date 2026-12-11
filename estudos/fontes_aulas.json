@@ -351,14 +351,14 @@
         "equacao": "Contínuo: AᵀP+PA−PBR⁻¹BᵀP+Q=0. Discreto: K=(R+B_dᵀPB_d)⁻¹B_dᵀPA_d."
       },
       {
-        "titulo": "Tanque aquecido no repositório",
-        "texto": "O exercício publicado usa a linearização do script MATLAB, três entradas manipuladas e amostragem de 0,1 min. Refaça a comparação com pesos unitários e registre os polos, os desvios do nível e da temperatura e as três ações. O ensaio linear preserva a ausência de saturação do script de referência."
+        "titulo": "Pêndulo invertido no repositório",
+        "texto": "O notebook do CntrlBench aplica o LQR contínuo ao pêndulo invertido de Abati (2020). Q = diag(20, 0, 9, 0) penaliza a posição do carro e o ângulo da haste, e R = 1 penaliza a força. O ganho é calculado pela Riccati diferencial e conferido com control.lqr; depois, é testado na planta não linear e comparado ao modelo linear."
       }
     ],
     "itens": [
       [
-        "CntrlBench · Implementação do LQR discreto do tanque",
-        "https://github.com/The-Celestino/cntrlbench/blob/main/toolbox-controle/mpc/lqr_disciplina.py"
+        "Abati (2020) · Controle PID e LQR em um pêndulo invertido, PUC-Rio",
+        "https://www.maxwell.vrac.puc-rio.br/51176/51176.PDF"
       ]
     ]
   },

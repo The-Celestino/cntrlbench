@@ -10,6 +10,7 @@ import {montarAdaptativoPiloto} from "./adaptativo-piloto.js";
 import {montarInferencialFlash} from "./inferencial-flash.js";
 import {montarInferencial} from "./inferencial.js";
 import {montarAntecipacao} from "./antecipacao.js";
+import {montarLqr} from "./lqr.js";
 import {montarRazao} from "./razao.js";
 import {montarFaixaDividida} from "./faixa-dividida.js";
 import {montarTempoMorto} from "./tempo-morto.js";
@@ -855,7 +856,7 @@ function guia() {
     ["Controle de processos","Comece comparando uma perturbação em cascata e feedforward. Depois avalie o que muda quando o processo tem tempo morto ou dois atuadores.",[
       ["Cascata","#cascata"],["Controle de razão","#controle_razao"],["Feedforward","#feedforward"],["Preditor de Smith","#smith"],["Faixa dividida","#faixa_dividida"],["Controle seletivo","#seletivo"]]],
     ["Controle moderno","Declare o modelo, a origem dos estados e o parâmetro de sintonia. Compare a ação de controle junto à resposta, especialmente quando houver limites.",[
-      ["Alocação de polos","#polos"],["Observador","#observador"],["LQR discreto","#lqr"],["LQI","#lqi"],["MPC no tanque aquecido","#mpc"]]],
+      ["Alocação de polos","#polos"],["Observador","#observador"],["LQR","#lqr"],["LQI","#lqi"],["MPC no tanque aquecido","#mpc"]]],
     ["Reprodutibilidade","Registre equações, unidades, parâmetros e condições iniciais. Exporte o CSV e o JSON do ensaio. Nos casos traduzidos, cite o arquivo original e associe as tolerâncias a sinais de referência que possam ser conferidos.",[
       ["Roteiros da ENGF96","https://the-celestino.github.io/cntrlbench/assuntos/"],["Guia de instalação e cobertura","/guia.txt"],["Maker de diagramas","#maker"]]],
   ];
@@ -937,6 +938,10 @@ function navegar() {
     else if(dados.tipo==="antecipacao") desmontar=montarAntecipacao(area,{
       endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/feedforward.html#laboratorio-antecipacao",
       endereco_notebook:"https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-feedforward",
+    });
+    else if(dados.tipo==="lqr") desmontar=montarLqr(area,{
+      endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/lqr.html#laboratorio-lqr",
+      endereco_notebook:"https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-lqr",
     });
     else if(dados.tipo==="razao") desmontar=montarRazao(area,{
       endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/razao.html#laboratorio-razao",

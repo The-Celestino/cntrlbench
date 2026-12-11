@@ -56,12 +56,7 @@ export const ferramentas = {
   polos: {nome:"Projeto em espaço de estados", detalhe:"Regulador, observador e servo no mesmo laboratório; Ackermann e RK4 explícitos.", tipo:"projeto_estados"},
   observador: {nome:"Observador de estados", detalhe:"Acesso direto ao observador no laboratório integrado.", tipo:"projeto_estados"},
   otimizacao_estacionaria: {nome:"Otimização de processos", detalhe:"Equilíbrio viável e mistura: otimização explícita, sem solver de controle.", tipo:"otimizacao_estacionaria"},
-  lqr: {nome:"Controle LQR discreto", detalhe:"Regule nível e temperatura no tanque da disciplina e compare as duas plantas.", campos:[
-    numero("nivel_inicial","Nível inicial (m)",3,.05,10),
-    numero("temperatura_inicial","Temperatura inicial (°C)",30,5,90),
-    numero("duracao","Duração (min)",5,.1,40,.1)], comparacao:[
-    numero("nivel_inicial","Nível inicial (m)",2.5,.5,5),
-    numero("temperatura_inicial","Temperatura inicial (°C)",43,20,70), ...compararTanque]},
+  lqr: {nome:"Controle LQR", detalhe:"Pêndulo invertido de Abati (2020): ganho pela equação diferencial de Riccati comparado ao de control.lqr, planta não linear contra modelo linear e região de atração. Varie a planta, os pesos Q e R, os ângulos iniciais e o passo de integração.", tipo:"lqr"},
   lqi: {nome:"Controle LQI", detalhe:"Rastreie uma referência no circuito RLC ou compare o efeito da integral no tanque aquecido.", campos:[
     numero("referencia","Referência (V)",10,-25,25), numero("resistencia","Resistência (Ω)",2,.2,8)],
     comparacao:[...degrausTanque, ...compararTanque],
