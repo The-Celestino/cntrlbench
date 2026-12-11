@@ -1,0 +1,145 @@
+.[repositorio]/estrategias\02_antecipacao\toolbox.ipynb:13: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "O PI espera aparecer um erro. A antecipação usa uma informação extra: a medida da perturbação. Sozinha, ela depende de um modelo perfeito e não vê o que não mede; somada ao PI, adianta a correção e deixa o resto para a realimentação.\n",
+[repositorio]/estrategias\02_antecipacao\toolbox.ipynb:24: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "id": "16a1b20f"
+[repositorio]/estrategias\02_antecipacao\toolbox.ipynb:10: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "# Controle por antecipação (feedforward) + PI\n",
+....[repositorio]/estrategias\01_controle_cascata\toolbox.ipynb:34: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "P1D",
+[repositorio]/estrategias\01_controle_cascata\toolbox.ipynb:10: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "name": "python3"
+[repositorio]/estrategias\01_controle_cascata\toolbox.ipynb:65: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "model_module_version": "1.2.0",
+F...............................127.0.0.1 - - [11/Dec/2026 09:59:02] "POST /api/editor/executar HTTP/1.1" 403 -
+127.0.0.1 - - [11/Dec/2026 09:59:02] "POST /api/editor/executar HTTP/1.1" 403 -
+127.0.0.1 - - [11/Dec/2026 09:59:02] "POST /api/editor/executar HTTP/1.1" 403 -
+127.0.0.1 - - [11/Dec/2026 09:59:02] "POST /api/editor/executar HTTP/1.1" 200 -
+..........[repositorio]/estrategias\04_split_range\toolbox.ipynb:25: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  },
+[repositorio]/estrategias\04_split_range\toolbox.ipynb:36: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "cell_type": "code",
+[repositorio]/estrategias\04_split_range\toolbox.ipynb:11: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "**Um controlador, vários recursos. Cada um atua numa parte do comando.**\n",
+[repositorio]/estrategias\04_split_range\toolbox.ipynb:64: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  ],
+................E......[repositorio]/estrategias\03_razao_limites_cruzados\toolbox.ipynb:16: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "\n",
+[repositorio]/estrategias\03_razao_limites_cruzados\toolbox.ipynb:40: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "cell_type": "code",
+[repositorio]/estrategias\03_razao_limites_cruzados\toolbox.ipynb:12: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "\n",
+[repositorio]/estrategias\03_razao_limites_cruzados\toolbox.ipynb:76: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "from matplotlib.lines import Line2D\n",
+[repositorio]/estrategias\03_razao_limites_cruzados\toolbox.ipynb:91: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  },
+...sssss[repositorio]/estrategias\05_controle_seletivo\toolbox.ipynb:22: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "| 3. Escolha e validação | Escolher o modelo mais simples que explica os dados e validá-lo | Evitar complexidade sem ganho real |\n",
+[repositorio]/estrategias\05_controle_seletivo\toolbox.ipynb:13: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "\n",
+F........Linha 139 de identificacao_sistemas.py: tfdata(..., 'v') recebeu um sistema com 2 saída(s) (L, T) e 3 entrada(s) (Fi, Ti, Fv). No MATLAB, o formato 'v' é documentado só para um canal SISO.
+Os comentários do arquivo (K = 0.4081, τ = 0.3206) correspondem a um único canal, L ← Fi (K = 0.4082, τ = 0.3206), e ele foi usado.
+Para deixar a escolha explícita no código, troque a linha 139 por:
+num, den = _matlab.tfdata(sys[0, 0], 'v', saidas=2)  # L ← Fi
+............[repositorio]/estrategias\06_tempo_morto_smith\toolbox.ipynb:15: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  ]
+[repositorio]/estrategias\06_tempo_morto_smith\toolbox.ipynb:22: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  },
+[repositorio]/estrategias\06_tempo_morto_smith\toolbox.ipynb:8: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "# Tempo morto e preditor de Smith\n",
+[repositorio]/estrategias\06_tempo_morto_smith\toolbox.ipynb:30: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "\n",
+[repositorio]/estrategias\06_tempo_morto_smith\toolbox.ipynb:18: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "attachments": {
+[repositorio]/estrategias\06_tempo_morto_smith\toolbox.ipynb:16: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  },
+[repositorio]/estrategias\06_tempo_morto_smith\toolbox.ipynb:19: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "malha-smith.png": {
+F...
+======================================================================
+ERROR: test_dados_do_laboratorio_seguem_o_notebook (teste_lqr.TesteLqr.test_dados_do_laboratorio_seguem_o_notebook)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[repositorio]/toolbox-controle\ensaios\teste_lqr.py", line 29, in test_dados_do_laboratorio_seguem_o_notebook
+    gravados, novos = ler_dados_gravados(), montar_dados()
+                                            ^^^^^^^^^^^^^^
+  File "[repositorio]/estudos\gerar_lqr.py", line 195, in montar_dados
+    nb = executar_notebook()
+         ^^^^^^^^^^^^^^^^^^^
+  File "[repositorio]/estudos\gerar_lqr.py", line 72, in executar_notebook
+    exec(compile(codigo, str(NOTEBOOK), "exec"), contexto)
+  File "[repositorio]/docs\downloads\notebooks\lqr.ipynb", line 7, in <module>
+    "id": "f34f69cb"
+  File "[repositorio]/docs\downloads\notebooks\lqr.ipynb", line 139, in relatorio_lqr
+    "**Passo 5: usar o ganho.** Com $u = -Kx$, a malha fechada é $\\dot x = (A - BK)\\,x$. Sob as condições da seção 1, todos os autovalores de $A - BK$ têm parte real negativa e $x \\to 0$. Uma prova curta: $V = x^T\\bar Px$ é uma função de Lyapunov, pois $\\dot V = -x^T(Q + K^TRK)\\,x \\le 0$.\n",
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[ambientes-de-teste]/ambiente-toolbox\Lib\site-packages\pandas\core\generic.py", line 6434, in __getattr__
+    return object.__getattribute__(self, name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "[ambientes-de-teste]/ambiente-toolbox\Lib\site-packages\pandas\core\frame.py", line 1258, in style
+    raise AttributeError("The '.style' accessor requires jinja2")
+AttributeError: The '.style' accessor requires jinja2
+
+======================================================================
+FAIL: test_dados_da_pagina_seguem_o_notebook (teste_cascata.TesteCascata.test_dados_da_pagina_seguem_o_notebook)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[repositorio]/toolbox-controle\ensaios\teste_cascata.py", line 36, in test_dados_da_pagina_seguem_o_notebook
+    self.assertAlmostEqual(antigo["candidatos"][nome]["fit_validacao"], c["fit_validacao"], delta=.1)
+AssertionError: 92.35928539842335 != 91.96068888713499 within 0.1 delta (0.3985965112883605 difference)
+
+======================================================================
+FAIL: test_dados_da_pagina_seguem_o_notebook (teste_seletivo.TesteSeletivo.test_dados_da_pagina_seguem_o_notebook)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[repositorio]/toolbox-controle\ensaios\teste_seletivo.py", line 36, in test_dados_da_pagina_seguem_o_notebook
+    self.assertAlmostEqual(antigo["candidatos"][nome]["reduzido"][1], c["reduzido"][1], delta=.05)
+AssertionError: 49.499078798983355 != 50.0035770423644 within 0.05 delta (0.5044982433810432 difference)
+
+======================================================================
+FAIL: test_dados_da_pagina_seguem_o_notebook (teste_tempo_morto.TesteTempoMorto.test_dados_da_pagina_seguem_o_notebook)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[repositorio]/toolbox-controle\ensaios\teste_tempo_morto.py", line 34, in test_dados_da_pagina_seguem_o_notebook
+    self.assertAlmostEqual(antigo["theta"], novo["theta"], delta=.05)
+AssertionError: 23.69865022308394 != 23.57372176362021 within 0.05 delta (0.12492845946373166 difference)
+
+----------------------------------------------------------------------
+Ran 103 tests in 201.878s
+
+FAILED (failures=3, errors=1, skipped=5)
+Ler dados_ensaio/{ajuste,escolha,validacao}_{acao,perturbacao}.csv.
+Canal        Modelo   Parâm.  FIT escolha (%)         K  τ (u.t.)               θ (u.t.)
+acao         P1D           3            90.93    1.2183  2.131                     0.374
+acao         P2D           4            92.59    1.2147  1.219, 1.223              0.000  ← parcimonioso
+acao         P3D           5            92.56    1.2148  0.005, 1.110, 1.329       0.000
+perturbacao  P1D           3            84.07    0.5121  0.942                     0.269  ← parcimonioso
+perturbacao  P2D           4            84.64    0.5119  0.600, 0.600              0.000
+perturbacao  P3D           5            84.63    0.5119  0.005, 0.597, 0.598       0.000
+PI de P2D (λ = 4 u.t.): Kc = 0.503; Ti = 2.443 u.t.
+Compensador                        F(0)     F(∞)   atraso   u_ff final para d = −0,20
+Estático (identificado)         -0.4216  -0.4216    0.000   +0.084
+Avanço-atraso (identificado)    -0.4216  -1.0929    0.269   +0.084
+Dinâmico (identificado)         -0.4216  -2.7323    0.269   +0.084
+   • F impróprio (grau relativo -1): filtro 1/(0.244s+1)^1.
+Ideal (modelo publicado)        -0.4148  -0.9629    0.000   +0.083
+Modelo de processo P1 estimado por pem
+
+               Kp
+  G(s) = -------------
+          (1 + Tp1*s)
+
+    Kp = 0.399515
+   Tp1 = 0.300138
+
+  Ts dos dados = 0.1
+  Ajuste aos dados de estimação: 96.39 %
+  Ajuste aos dados de validação: 96.20 %
+python-control 0.10.2 | numpy 2.4.6 | sympy 1.14.0
+Funções prontas: lqr_mao, relatorio_lqr, simular
+Passo 1 · dimensões: n = 2 estado(s), m = 1 entrada(s)  →  A 2×2 | B 2×1 | Q 2×2 | R 1×1 | P 2×2 | K 1×2
+Passo 2 · controlabilidade: posto[B, AB] = 2 de 2  →  controlável
+          observabilidade de (A, Q½): posto = 2 de 2  →  observável
+Passo 3 · Riccati diferencial dP/dτ = AᵀP + PA − PBR⁻¹BᵀP + Q, P(0) = 0: 66 passos de RK4 até τ = 16.5 s; resíduo relativo final = 9.3e-13
+Passo 4 · P estacionária (solução da Riccati) =
+ [[1.7321 1.    ]
+ [1.     1.7321]]

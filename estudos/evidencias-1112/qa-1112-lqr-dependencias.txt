@@ -1,0 +1,74 @@
+test_caso_padrao_bate_com_o_estudo (teste_lqr.TesteLqr.test_caso_padrao_bate_com_o_estudo) ... ok
+test_dados_do_laboratorio_seguem_o_notebook (teste_lqr.TesteLqr.test_dados_do_laboratorio_seguem_o_notebook) ... [repositorio]/docs\downloads\notebooks\lqr.ipynb:22: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "**No Colab:** *Ambiente de execução → Executar tudo* (leva menos de meio minuto)."
+[repositorio]/docs\downloads\notebooks\lqr.ipynb:17: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "   - modelagem e linearização;\n",
+[repositorio]/docs\downloads\notebooks\lqr.ipynb:46: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "\n",
+[repositorio]/docs\downloads\notebooks\lqr.ipynb:27: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "execution_count": null,
+[repositorio]/docs\downloads\notebooks\lqr.ipynb:38: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  },
+ok
+test_simulacao_da_pagina_reproduz_o_notebook (teste_lqr.TesteLqr.test_simulacao_da_pagina_reproduz_o_notebook) ... ok
+test_site_e_toolbox_usam_os_mesmos_arquivos (teste_lqr.TesteLqr.test_site_e_toolbox_usam_os_mesmos_arquivos) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 20.058s
+
+OK
+python-control 0.10.2 | numpy 2.4.6 | sympy 1.14.0
+Funções prontas: lqr_mao, relatorio_lqr, simular
+Passo 1 · dimensões: n = 2 estado(s), m = 1 entrada(s)  →  A 2×2 | B 2×1 | Q 2×2 | R 1×1 | P 2×2 | K 1×2
+Passo 2 · controlabilidade: posto[B, AB] = 2 de 2  →  controlável
+          observabilidade de (A, Q½): posto = 2 de 2  →  observável
+Passo 3 · Riccati diferencial dP/dτ = AᵀP + PA − PBR⁻¹BᵀP + Q, P(0) = 0: 66 passos de RK4 até τ = 16.5 s; resíduo relativo final = 9.3e-13
+Passo 4 · P estacionária (solução da Riccati) =
+ [[1.7321 1.    ]
+ [1.     1.7321]]
+<pandas.io.formats.style.Styler object at 0x0000020FEA6E3A10>
+Passo 5 · polos de malha fechada eig(A − BK): -0.866 − 0.5j, -0.866 + 0.5j → todos com parte real negativa: malha estável
+
+K analítico = [1, √3] = [1.     1.7321] | diferença máxima = 2.7e-12
+
+Sistema sorteado: n = 5, m = 2 → K com dimensão (2, 5) (deduzida das matrizes)
+polos de A (malha aberta):     [-2.531+0.j    -0.458-1.093j -0.458+1.093j  0.935-0.279j  0.935+0.279j]
+polos de A − BK (malha fechada): [-3.051+0.j    -1.593-1.289j -1.593+1.289j -0.913-0.224j -0.913+0.224j]
+<IPython.core.display.Markdown object> Eq(\ddot{x}_c, (I*\dot{\theta}**2*l*m*sin(\theta) - I*\dot{x}_c*b + I*f + \dot{\theta}**2*l**3*m**2*sin(\theta) - \dot{x}_c*b*l**2*m + f*l**2*m - g*l**2*m**2*sin(2*\theta)/2)/(I*M + I*m + M*l**2*m + l**2*m**2*sin(\theta)**2)) Eq(\ddot{\theta}, l*m*(M*g*sin(\theta) - \dot{\theta}**2*l*m*sin(2*\theta)/2 + \dot{x}_c*b*cos(\theta) - f*cos(\theta) + g*m*sin(\theta))/(I*M + I*m + M*l**2*m + l**2*m**2*sin(\theta)**2))
+Maior diferença entre o modelo deduzido e as Eqs. 42–43 do estudo: 5.7e-14
+<IPython.core.display.Markdown object> Matrix([[0, 1, 0, 0], [0, b*(-I - l**2*m)/(I*M + I*m + M*l**2*m), -g*l**2*m**2/(I*M + I*m + M*l**2*m), 0], [0, 0, 0, 1], [0, b*l*m/(I*M + I*m + M*l**2*m), g*l*m*(M + m)/(I*M + I*m + M*l**2*m), 0]]) <IPython.core.display.Markdown object> Matrix([[0], [(I + l**2*m)/(I*M + I*m + M*l**2*m)], [0], [-l*m/(I*M + I*m + M*l**2*m)]])
+A =
+ [[ 0.      1.      0.      0.    ]
+ [ 0.     -0.1586 -2.2471  0.    ]
+ [ 0.      0.      0.      1.    ]
+ [ 0.      0.9119 69.3265  0.    ]]
+Bᵀ = [ 0.      1.5859  0.     -9.1186]
+<pandas.io.formats.style.Styler object at 0x0000020FED8ACED0>
+Polos de malha aberta · notebook: [-8.3413 -0.129   0.      8.3117]
+Polos de malha aberta · estudo:   [-8.339  -0.1291  0.      8.3095]
+Matriz de controlabilidade [B, AB, A²B, A³B]: 4×4, posto = 4 de 4 → controlável
+Matriz de observabilidade [C; CA; CA²; CA³]: 8×4, posto = 4 de 4 → observável
+Passo 1 · dimensões: n = 4 estado(s), m = 1 entrada(s)  →  A 4×4 | B 4×1 | Q 4×4 | R 1×1 | P 4×4 | K 1×4
+Passo 2 · controlabilidade: posto[B, AB, …, A³B] = 4 de 4  →  controlável
+          observabilidade de (A, Q½): posto = 4 de 4  →  observável
+Passo 3 · Riccati diferencial dP/dτ = AᵀP + PA − PBR⁻¹BᵀP + Q, P(0) = 0: 2607 passos de RK4 até τ = 8.41 s; resíduo relativo final = 9.9e-13
+Passo 4 · P estacionária (solução da Riccati) =
+ [[16.9312  7.1617 12.8873  1.736 ]
+ [ 7.1617  4.6716  9.1739  1.2386]
+ [12.8873  9.1739 33.1197  4.1521]
+ [ 1.736   1.2386  4.1521  0.5314]]
+<pandas.io.formats.style.Styler object at 0x0000020FEDAE7790>
+Passo 5 · polos de malha fechada eig(A − BK): -8.473 − 1.615j, -8.473 + 1.615j, -1.664 − 1.615j, -1.664 + 1.615j → todos com parte real negativa: malha estável
+τ = 0.10 s → K = [ 0.158  0.009 -0.509 -0.031]
+τ = 0.50 s → K = [ -0.613  -0.479 -16.282  -1.927]
+τ = 1.00 s → K = [ -4.177  -3.145 -21.716  -2.664]
+τ = 2.00 s → K = [ -4.387  -3.835 -23.215  -2.869]
+<pandas.io.formats.style.Styler object at 0x0000020FEDBD57D0>
+<pandas.io.formats.style.Styler object at 0x0000020FEDAAA350>
+Maior diferença relativa: K = 3.0e-12 | P = 4.7e-12
+<pandas.io.formats.style.Styler object at 0x0000020FEDC95A10>
+<pandas.io.formats.style.Styler object at 0x0000020FEDC88E50>
+<pandas.io.formats.style.Styler object at 0x0000020FEDCB9950>
+<pandas.io.formats.style.Styler object at 0x0000020FEDD6E510>
+<pandas.io.formats.style.Styler object at 0x0000020FF075F810>
+O modelo linear prevê recuperação para todos os ângulos testados (até 89°); a planta real, só até 62°.
