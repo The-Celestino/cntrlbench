@@ -67,8 +67,26 @@ def montar_previsao(A, B, horizonte, horizonte_controle):
     return livre, influencia
 
 
-def simular_caso(referencias, perturbacao, horizonte=15, peso_variacao=1.0):
-    """Executa os dois controladores sobre réplicas da mesma planta não linear."""
+def simular_caso(referencias, perturbacao, horizonte=15, peso_variacao=1.0, *,
+                 coeficiente_termico=COEFICIENTE_TERMICO_LEGADO,
+                 coeficiente_planta=None, estado_inicial=None):
+    """Compara MPC reativo e antecipativo em uma planta não linear.
+
+    O coeficiente de projeto e o da planta podem diferir para estudar mismatch.
+    Quando se seleciona outro coeficiente, o estado inicial padrão é o equilíbrio
+    da planta; o ensaio legado mantém a condição inicial histórica.
+    """
+    if coeficiente_planta is None:
+        coeficiente_planta = coeficiente_termico
+    for coef in (coeficiente_termico, coeficiente_planta):
+        if not np.isfinite(coef) or coef <= 0:
+            raise ValueError("O coeficiente térmico deve ser positivo e finito.")
+    if estado_inicial is None:
+        estado_inicial = (CONDICAO_INICIAL if coeficiente_planta == COEFICIENTE_TERMICO_LEGADO
+                          else modelo_discreto(coeficiente_termico=coeficiente_planta)[0])
+    estado_inicial = np.asarray(estado_inicial, dtype=float)
+    if estado_inicial.shape != (2,) or not np.all(np.isfinite(estado_inicial)) or estado_inicial[0] <= 0:
+        raise ValueError("Informe nível positivo e temperatura inicial finita.")
     referencias = np.asarray(referencias, dtype=float)
     perturbacao = np.asarray(perturbacao, dtype=float)
     if referencias.ndim != 2 or referencias.shape[1] != 2 or len(referencias) < 2:
@@ -80,7 +98,7 @@ def simular_caso(referencias, perturbacao, horizonte=15, peso_variacao=1.0):
     if not 2 <= horizonte <= 100 or peso_variacao <= 0:
         raise ValueError("Use horizonte de 2 a 100 amostras e peso de variação positivo.")
 
-    equilibrio, _, _, A, B = modelo_discreto()
+    equilibrio, _, _, A, B = modelo_discreto(coeficiente_termico=coeficiente_termico)
     U_nominal = ENTRADAS_NOMINAIS[[0, 2]]
     livre, efeito_controle = montar_previsao(A, B[:, [0, 2]], horizonte, 2)
     _, efeito_perturbacao = montar_previsao(A, B[:, [1]], horizonte, 1)
@@ -97,7 +115,7 @@ def simular_caso(referencias, perturbacao, horizonte=15, peso_variacao=1.0):
 
     resultados = {}
     for modo in ("reativo", "antecipativo"):
-        estado = CONDICAO_INICIAL.copy()
+        estado = estado_inicial.copy()
         comando = U_nominal.copy()
         estados = [estado.copy()]
         comandos = []
@@ -118,7 +136,7 @@ def simular_caso(referencias, perturbacao, horizonte=15, peso_variacao=1.0):
             comando = plano[:2] + U_nominal
             comandos.append(comando.copy())
             entradas = np.array([comando[0], temperatura_entrada, comando[1]])
-            resposta = solve_ivp(lambda tempo, x: balancos(x, entradas), (0, PERIODO),
+            resposta = solve_ivp(lambda tempo, x: balancos(x, entradas, coeficiente_termico=coeficiente_planta), (0, PERIODO),
                                  estado, t_eval=[PERIODO], rtol=1e-9, atol=1e-10)
             if not resposta.success:
                 raise RuntimeError(f"A integração do tanque falhou no modo {modo}: {resposta.message}")
@@ -127,3 +145,21 @@ def simular_caso(referencias, perturbacao, horizonte=15, peso_variacao=1.0):
         # O comando final é repetido para exibir uma série de mesma dimensão que o tempo.
         resultados[modo] = (np.asarray(estados), np.asarray(comandos + [comandos[-1]]))
     return resultados
+
+
+def viabilidade_estacionaria(nivel, temperatura, temperatura_entrada, *,
+                            coeficiente_termico=CALOR_LATENTE_AGUA_100C):
+    """Calcula comandos estacionários e verifica os limites dos atuadores.
+
+    Nível em m, temperaturas em °C, alimentação em m³/min, vapor em kg/min.
+    A análise é estacionária: não garante viabilidade dinâmica nem estabilidade.
+    """
+    if not np.all(np.isfinite([nivel, temperatura, temperatura_entrada, coeficiente_termico])):
+        raise ValueError("Os parâmetros devem ser finitos.")
+    if nivel <= 0 or coeficiente_termico <= 0:
+        raise ValueError("Nível e coeficiente térmico devem ser positivos.")
+    vazao = VALVULA * np.sqrt(nivel)
+    vapor = DENSIDADE * vazao * CALOR_ESPECIFICO * (temperatura - temperatura_entrada) / coeficiente_termico
+    comandos = np.array([vazao, vapor])
+    viavel = bool(np.all(comandos >= LIMITES_INFERIORES) and np.all(comandos <= LIMITES_SUPERIORES))
+    return comandos, viavel
