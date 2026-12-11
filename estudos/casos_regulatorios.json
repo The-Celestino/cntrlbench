@@ -924,7 +924,7 @@
     ],
     "caso": {
       "titulo": "Coluna de destilação de Wood–Berry (1973)",
-      "dados": "Coluna piloto binária de metanol e água: refluxo R e vapor S (lb/min) manipulam as composições de topo xD e fundo xB (p.p. de massa). A alimentação é a carga. A planta de referência gera ensaios sintéticos independentes; não são dados experimentais brutos do artigo.",
+      "dados": "Coluna piloto de destilação binária de metanol e água: as vazões de refluxo (R) e de vapor do refervedor (S), em lb/min, são as variáveis manipuladas; as composições de metanol no topo (xD) e no fundo (xB), em pontos percentuais de teor mássico, são as variáveis controladas. A vazão de alimentação (F) é a perturbação. Os ensaios sintéticos são gerados a partir do modelo publicado e não correspondem a dados experimentais brutos do artigo.",
       "passos": [
         {
           "titulo": "Identificar os quatro canais",
@@ -935,7 +935,7 @@
         },
         {
           "titulo": "Escolher o pareamento e reduzir a interação",
-          "texto": "A RGA favorece refluxo–topo e vapor–fundo. O desacoplador estático cancela a interação em regime; a dinâmica e a saturação devem ser verificadas. Os dois PIs são sintonizados por IMC.",
+          "texto": "A RGA favorece refluxo–topo e vapor–fundo. O desacoplador estático cancela a interação em regime no modelo nominal de projeto; a interação transitória e a saturação devem ser verificadas. Os dois PIs são sintonizados por IMC.",
           "contas": [
             "\\Lambda=\\begin{bmatrix}2.011&-1.011\\\\-1.011&2.011\\end{bmatrix}",
             "D=K^{-1}\\operatorname{diag}(K_{11},K_{22})"
@@ -966,7 +966,7 @@
           ]
         ]
       },
-      "resultado": "A interação no fundo (IAE) cai 96,05% no caso nominal. Com mismatch e saturação a vantagem pode desaparecer. Não é uma reprodução experimental das curvas do artigo.",
+      "resultado": "A interação no fundo (IAE) cai 96,05% no caso nominal. Com erros de modelo (mismatch) ou saturação, a vantagem pode diminuir ou desaparecer. Não é uma reprodução experimental das curvas do artigo.",
       "caminho_repo": "estrategias/07_controle_multivariavel/toolbox.ipynb",
       "fonte": "Notebook com identificação, RGA, projeto e simulação"
     },

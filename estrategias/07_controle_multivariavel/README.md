@@ -1,12 +1,14 @@
 # Controle multivariável — coluna Wood–Berry
 
-Coluna piloto de destilação binária de metanol e água. Refluxo R e vapor S são as entradas manipuladas, as composições de topo e fundo são as saídas e a alimentação é a carga.
+Coluna piloto de destilação binária de metanol e água. Refluxo R e vapor S são as entradas manipuladas, os teores mássicos de metanol no topo e no fundo são as variáveis controladas, e a vazão de alimentação é a perturbação.
 
 - [Notebook canônico](toolbox.ipynb) · [Colab](https://colab.research.google.com/github/The-Celestino/cntrlbench/blob/main/docs/downloads/notebooks/multivariavel.ipynb) · [Página do estudo](https://the-celestino.github.io/cntrlbench/assuntos/multivariavel.html)
-- [Wood e Berry (1973), artigo original — DOI](https://doi.org/10.1016/0009-2509(73)80025-9)
+- [Wood, R. K.; Berry, M. W. (1973). Terminal composition control of a binary distillation column. Chemical Engineering Science, 28(9), 1707–1717. DOI](https://doi.org/10.1016/0009-2509(73)80025-9)
 - [Material LQTA/Unicamp, modelo e canal de carga](https://lqta.iqm.unicamp.br/portugues/downloads/SPC_2.pdf#page=6)
 
 ![Esquema didático da coluna](assets/coluna.svg)
+
+*Esquema simplificado elaborado pelo CntrlBench, baseado no processo de Wood e Berry (1973). As malhas auxiliares de nível e pressão foram omitidas. O vapor de serviço e o condensado não se misturam às correntes de processo.*
 
 ## Metodologia
 
