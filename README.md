@@ -41,10 +41,8 @@ Abra o Jupyter a partir da tabela. Para usar o Colab ou baixar apenas um arquivo
 | Controle inferencial | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/inferencial.html) | [Jupyter](docs/downloads/notebooks/inferencial.ipynb) |
 | Controle adaptativo | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/adaptativo.html) | [Jupyter](docs/downloads/notebooks/adaptativo.ipynb) |
 | Controle multivariável (destilação binária; [Wood e Berry, 1973](https://doi.org/10.1016/0009-2509(73)80025-9)) | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/multivariavel.html) | [Jupyter](docs/downloads/notebooks/multivariavel.ipynb) |
-| Alocação de polos | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/alocacao-polos.html) | [Jupyter](docs/downloads/notebooks/alocacao-polos.ipynb) |
-| Servomecanismo e ação integral | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/servomecanismo.html) | [Jupyter](docs/downloads/notebooks/servomecanismo.ipynb) |
-| Observadores de estado | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/observadores.html) | [Jupyter](docs/downloads/notebooks/observadores.ipynb) |
-| Otimização de processos | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/otimizacao.html) | [Jupyter](docs/downloads/notebooks/otimizacao.ipynb) |
+| Projeto em espaço de estados | [Alocação de polos](https://the-celestino.github.io/cntrlbench/assuntos/alocacao-polos.html) · [Observadores](https://the-celestino.github.io/cntrlbench/assuntos/observadores.html) · [Servomecanismo](https://the-celestino.github.io/cntrlbench/assuntos/servomecanismo.html) | [Notebook integrado](docs/downloads/notebooks/projeto-estados.ipynb) |
+| Otimização de processos e estados estacionários | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/otimizacao.html) | [Notebook](docs/downloads/notebooks/otimizacao-estacionaria.ipynb) |
 | Regulador linear quadrático | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/lqr.html) | [Jupyter](docs/downloads/notebooks/lqr.ipynb) |
 | MPC — estudo integrado | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/mpc-visao-geral.html) | [Jupyter](docs/downloads/notebooks/mpc-integrado.ipynb) |
 | MPC e horizonte móvel | [Estudo](https://the-celestino.github.io/cntrlbench/assuntos/mpc-visao-geral.html) | [Jupyter](docs/downloads/notebooks/mpc-visao-geral.ipynb) |
