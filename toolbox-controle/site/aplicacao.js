@@ -930,8 +930,8 @@ function navegar() {
       });
       arquivoParaEditor=null;
     }
-    else if(dados.tipo==="projeto_estados") desmontar=montarProjetoEstados(area,rota==="observador"?"observador":"regulador");
-    else if(dados.tipo==="otimizacao_estacionaria") desmontar=montarOtimizacaoEstacionaria(area);
+    else if(dados.tipo==="projeto_estados") desmontar=montarProjetoEstados(area,rota==="observador"?"observador":"regulador",true);
+    else if(dados.tipo==="otimizacao_estacionaria") desmontar=montarOtimizacaoEstacionaria(area,true);
     else if(dados.tipo==="restricoes") desmontar=montarRestricoes(area);
     else if(dados.tipo==="adaptativo_piloto") desmontar=montarAdaptativoPiloto(area);
     else if(dados.tipo==="inferencial") desmontar=montarInferencialFlash(area);

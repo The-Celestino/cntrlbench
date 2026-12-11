@@ -865,7 +865,8 @@ def roteiro(item, itens):
     if slug != "cascata":
         versao_css = "impressao2" if slug in {RAZAO, FAIXA_DIVIDIDA} else "editorial1"
         pratica_local = '<a href="../guia-zip.html">Usar a toolbox local</a>' if ensaio else ""
-        chamada += f'<div class="assunto-acoes-leitura">{pratica_local}<a href="../notebooks.html#notebook-{slug}">Ver notebook</a></div>'
+        destino_notebook = {"alocacao-polos": "projeto-estados", "observadores": "projeto-estados", "servomecanismo": "projeto-estados", "otimizacao": "otimizacao-estacionaria"}.get(slug, slug)
+        chamada += f'<div class="assunto-acoes-leitura">{pratica_local}<a href="../notebooks.html#notebook-{destino_notebook}">Ver notebook</a></div>'
     atalhos = "".join(f'<a href="#{ancora}">{escape(rotulo)}</a>' for ancora, rotulo, _ in secoes)
     secoes_html = "".join(html for _, _, html in secoes)
     conteudo = f"""
@@ -978,9 +979,9 @@ def catalogo_notebooks(itens):
                 continue
             slug = item["slug"]
             if slug == "alocacao-polos":
-                entradas.append(linha("projeto-estados", "Projeto em espaço de estados", "Regulador, observador e servomecanismo em um caderno integrado; Ackermann e RK4 explícitos.", "assuntos/alocacao-polos.html"))
+                entradas.append(linha("projeto-estados", "Projeto em espaço de estados", "Projete o regulador e o observador, depois acompanhe uma referência de posição no pêndulo.", "assuntos/alocacao-polos.html"))
             elif slug == "otimizacao":
-                entradas.append(linha("otimizacao-estacionaria", "Otimização de processos e estados estacionários", "Equilíbrio viável do pêndulo e mistura de duas correntes; solução explícita e validação independente.", "assuntos/otimizacao.html"))
+                entradas.append(linha("otimizacao-estacionaria", "Otimização de processos e estados estacionários", "Identifique as restrições ativas e calcule a mistura de menor custo com teores variáveis.", "assuntos/otimizacao.html"))
             else:
                 entradas.append(linha(slug, item["titulo"], item["resumo"], f'assuntos/{slug}.html'))
         linhas = "".join(entradas)
@@ -1399,6 +1400,7 @@ def main():
     (DOCS/"plantas.html").write_text(plantas_em_python(), encoding="utf-8", newline="\n")
     for unidade in ("reator", "trocador"):
         publicar_figura_de_ensaio("protec-reator-trocador", f"protec-{unidade}.png", f"protec-{unidade}-figura")
+    publicar_figura_de_ensaio("otimizacao-estacionaria", "otimizacao-mistura.png", "otim-est-13")
     copyfile(RAIZ/"toolbox-controle/site/diagramas.js", DOCS/"maker-core.js")
     for nome in ("maker-matematica.js", "maker-matematica.LICENSE.txt",
                  "antecipacao.js", "antecipacao-dados.js", "antecipacao.css",
