@@ -730,6 +730,7 @@ def roteiro(item, itens):
     if slug == "multivariavel":
         secoes.insert(4, ("laboratorio-multivariavel", "Ensaios", "<section id=\"laboratorio-multivariavel\" class=\"estudo-ampliado\"><h2>Ensaios da coluna Wood–Berry</h2><p>Compare os dois projetos do notebook para referências individuais e carga, com ou sem mismatch, saturação e ruído. O notebook permite alterar os parâmetros e executar novos ensaios.</p><figure><img src=\"figuras/multivariavel-coluna.svg\" alt=\"Esquema da coluna com alimentação, refluxo, condensador e refervedor\" loading=\"lazy\"><figcaption>Esquema didático original CntrlBench, baseado no processo descrito por <a href=\"https://doi.org/10.1016/0009-2509(73)80025-9\">Wood e Berry (1973)</a>.</figcaption></figure><div data-laboratorio-multivariavel></div><figure><img src=\"figuras/multivariavel-validacao.png\" alt=\"Validação independente dos quatro canais identificados\" loading=\"lazy\"><figcaption>Identificação P1D/P2D: dados sintéticos de validação.</figcaption></figure><figure><img src=\"figuras/multivariavel-resposta-fundo.png\" alt=\"Resposta ao degrau da referência do fundo\" loading=\"lazy\"><figcaption>Degrau de fundo.</figcaption></figure><figure><img src=\"figuras/multivariavel-resposta-carga.png\" alt=\"Resposta a uma perturbação na alimentação\" loading=\"lazy\"><figcaption>Degrau de carga.</figcaption></figure><figure><img src=\"figuras/multivariavel-robustez.png\" alt=\"Comparação com saturação dos atuadores\" loading=\"lazy\"><figcaption>Limite de ±0,12 lb/min: o desacoplamento pode piorar o IAE.</figcaption></figure></section><section id=\"tanque-aquecido\" class=\"estudo-ampliado\"><h2>Exemplo complementar — tanque aquecido ENGF96</h2><p>O modelo triangular tem RGA identidade; ainda há interação térmica. A mudança do ponto de operação exige recalcular a compensação. O exemplo original e os balanços não lineares permanecem no notebook.</p><figure><img src=\"figuras/multivariavel-regimes.png\" alt=\"Compensação nominal e recalculada no tanque aquecido\" loading=\"lazy\"><figcaption>Ensaio não linear do tanque: compensação nominal e recalculada.</figcaption></figure></section>"))
         chamada += '<a class="assunto-caso-link" href="#laboratorio-multivariavel">Ver ensaios</a>'
+        leitor += "\n<script type=\"module\">import {montarMultivariavel} from \"../multivariavel.js\"; montarMultivariavel(document.querySelector(\"[data-laboratorio-multivariavel]\"));</script>"
     if slug == "inferencial":
         secoes.insert(2, ("laboratorio-inferencial", "Atraso e viés", RESULTADOS_INFERENCIAIS))
         chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle inferencial">'
@@ -1290,7 +1291,7 @@ def main():
                  "faixa-dividida.js", "faixa-dividida-dados.js", "faixa-dividida.css",
                  "tempo-morto.js", "tempo-morto-dados.js", "tempo-morto.css",
                  "seletivo.js", "seletivo-dados.js", "seletivo.css",
-                 "cascata.js", "cascata-dados.js", "cascata.css"):
+                 "cascata.js", "cascata-dados.js", "cascata.css", "multivariavel.js"):
         copyfile(RAIZ/"toolbox-controle/site"/nome, DOCS/nome)
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
     # Figuras adicionais do dossiê multivariável são versionadas junto ao estudo.

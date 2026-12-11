@@ -1,6 +1,6 @@
 export const grupos = [
   ["Código e arquivos", ["conversor", "editor", "inventario"]],
-  ["Controle de processos", ["cascata", "controle_razao", "faixa_dividida", "feedforward", "smith", "seletivo", "inferencial", "adaptativo"]],
+  ["Controle de processos", ["cascata", "controle_razao", "faixa_dividida", "feedforward", "smith", "seletivo", "inferencial", "adaptativo", "multivariavel"]],
   ["Modelos e análise", ["identificacao", "tanque_conico", "reator_protec", "trocador_protec", "robustez"]],
   ["Controle moderno", ["polos", "observador", "lqr", "lqi", "mpc"]],
   ["Diagramas", ["maker"]],
@@ -46,6 +46,7 @@ export const ferramentas = {
     numero("vies","Desvio da medição (m)",0,-.5,.5), numero("ruido","Desvio padrão do ruído (m)",0,0,.2),
     numero("descarga","Fator da descarga aos 80 min",1,.7,1.3), numero("carga","Vazão adicional aos 80 min (m³/min)",0,-.3,.3),
     numero("antiwindup","Proteção integral (1 ligada, 0 desligada)",1,0,1,1)]},
+  multivariavel: {nome:"Controle multivariável", detalhe:"Coluna Wood–Berry: compare PI descentralizado e PI com desacoplamento, com referências, carga, mismatch e saturação.", tipo:"multivariavel"},
   identificacao: {nome:"Identificação de sistemas", detalhe:"Estime um modelo de primeira ordem a partir dos dados e confira a qualidade do ajuste.", campos:[
     numero("ruido","Amplitude do ruído",.03,0,.3)]},
   tanque_conico: {nome:"Modelar tanque cônico", detalhe:"Parametrize uma planta e compare a simulação não linear com a linearização.", campos:[

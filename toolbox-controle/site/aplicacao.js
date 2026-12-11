@@ -11,6 +11,7 @@ import {montarFaixaDividida} from "./faixa-dividida.js";
 import {montarTempoMorto} from "./tempo-morto.js";
 import {montarSeletivo} from "./seletivo.js";
 import {montarCascata} from "./cascata.js";
+import {montarMultivariavel} from "./multivariavel.js";
 
 const area = document.querySelector("#conteudo");
 const lateral = document.querySelector("#navegacao");
@@ -22,7 +23,7 @@ const assuntos = {
   cascata:"cascata", controle_razao:"razao", faixa_dividida:"faixa-dividida", feedforward:"feedforward",
   smith:"tempo-morto", seletivo:"seletivo", inferencial:"inferencial", adaptativo:"adaptativo", tanque_conico:"adaptativo",
   polos:"alocacao-polos", observador:"observadores", lqr:"lqr", lqi:"servomecanismo",
-  mpc:"mpc-visao-geral", robustez:"multivariavel",
+  mpc:"mpc-visao-geral", robustez:"multivariavel", multivariavel:"multivariavel",
 };
 const plantas = {
   reator_protec:["reator", "O balanço de espécies calcula o consumo de A e a formação de B. O balanço de energia inclui a reação e a troca com a camisa. Varie o catalisador nos dois sentidos e compare as mudanças de concentração e de temperatura."],
@@ -935,6 +936,7 @@ function navegar() {
       endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/tempo-morto.html#laboratorio-tempo-morto",
       endereco_notebook:"https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-tempo-morto",
     });
+    else if(dados.tipo==="multivariavel") desmontar=montarMultivariavel(area);
     else if(dados.tipo==="cascata") desmontar=montarCascata(area,{
       endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/cascata.html#laboratorio-cascata",
       endereco_notebook:"https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-cascata",
