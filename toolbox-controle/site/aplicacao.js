@@ -200,6 +200,11 @@ function continuarEstudo(rota) {
       arquivo.download = caderno + ".ipynb";
       secao.append(arquivo);
     }
+    if (rota === "mpc") {
+      const estudoCsth = link("Baixar estudo MPC do tanque piloto", "/notebooks/mpc-csth.ipynb");
+      estudoCsth.download = "mpc-csth.ipynb";
+      secao.append(estudoCsth);
+    }
     if (!identificacao) secao.append(link("Referências do assunto", paginaEstudo + "#fontes"));
   }
   area.append(secao);
