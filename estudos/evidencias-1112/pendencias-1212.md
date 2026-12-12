@@ -11,6 +11,10 @@ Os dois notebooks foram abertos diretamente do GitHub no Google Colab, em sessã
 
 Os gráficos e resultados textuais foram produzidos no Colab. Isso comprova execução nessa sessão, não paridade com MATLAB/Simulink nem instalação em Windows sem Python.
 
+O notebook [`adaptativo.ipynb`](../../docs/downloads/notebooks/adaptativo.ipynb) também executou suas 7 células de código no Colab. O painel exibiu os seis controles de λ, descarga, ruído, viés, vazão máxima e carga, além da tabela e dos gráficos. A automação não conseguiu atuar no slider dentro da moldura de saída do Colab; por isso, a resposta a uma mudança manual do widget **não foi homologada**.
+
+As tabelas recém-executadas mostraram uma contradição com a conclusão anterior do caderno. No ensaio nominal (λ = 25 s), o escalonamento diminuiu a variação total da vazão de 1429,6 para 840,6 cm³/s e a saturação de 41 para 27 s, porém elevou o IAE de 3904,2 para 5069,3 cm·s. No cenário adverso, o IAE subiu de 4530,4 para 4953,8 cm·s, enquanto a saturação caiu de 69 para 58 s. A conclusão e a apresentação da varredura foram corrigidas nas três cópias do notebook para explicitar esse compromisso. Apenas texto mudou; o código e as saídas numéricas foram preservados. Os dois ZIPs foram reconstruídos e a auditoria confirmou JSON válido, cópias byte a byte iguais e integridade dos 28 notebooks e 144 arquivos da Toolbox.
+
 ## Windows sem Python
 
 O VirtualBox está instalado, mas `VBoxManage list vms` não encontrou máquinas virtuais configuradas. Não foi montado um Windows descartável nem alterado o Python do computador. Portanto, **a instalação em Windows sem Python continua sem teste de ponta a ponta**.
