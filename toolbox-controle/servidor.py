@@ -137,9 +137,11 @@ class Interface(BaseHTTPRequestHandler):
         porta = self.server.server_port
         return self.headers.get("Host", "") in {f"localhost:{porta}", f"127.0.0.1:{porta}"}
 
-    def responder(self, status, tipo, corpo):
+    def responder(self, status, tipo, corpo, download=None):
         self.send_response(status)
         self.send_header("Content-Type", tipo)
+        if download:
+            self.send_header("Content-Disposition", f'attachment; filename="{download}"')
         self.send_header("Content-Length", str(len(corpo)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -166,7 +168,8 @@ class Interface(BaseHTTPRequestHandler):
         arquivo, tipo = PAGINAS[rota]
         caminho = RAIZ / arquivo
         if caminho.is_file():
-            self.responder(200, tipo, caminho.read_bytes())
+            nome_download = caminho.name if rota.startswith("/notebooks/") else None
+            self.responder(200, tipo, caminho.read_bytes(), download=nome_download)
         else:
             self.json(404, {"erro": "O arquivo deste exemplo não está nesta instalação."})
 
