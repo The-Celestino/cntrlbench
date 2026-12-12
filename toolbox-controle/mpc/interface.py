@@ -53,6 +53,8 @@ def simular_mpc(parametros=None):
         "metricas": metricas,
         "explicacao": (
             "Reconstrução dos balanços, parâmetros nominais e cenário dos arquivos da disciplina. "
+            "Este ensaio preserva o coeficiente térmico legado de 22.570 kJ/kg para reproduzir o modelo; "
+            "ele não representa uma propriedade termodinâmica validada do vapor. "
             "O preditor usa linearização com retenção de ordem zero. Os dois estados são conhecidos, "
             "e o ensaio usa limites didáticos de 0 a 30 m³/min na alimentação e 0 a 80 kg/min no vapor. "
             "A comparação com os traços do Simulink ainda é pendente."
