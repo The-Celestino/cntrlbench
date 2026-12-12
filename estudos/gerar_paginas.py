@@ -26,6 +26,7 @@ SELETIVO = "seletivo"
 CASCATA = "cascata"
 FEEDFORWARD = "feedforward"
 LQR = "lqr"
+MPC = "mpc-visao-geral"
 LIMITE_CRUZADO = "limite-cruzado"
 ESCOLA = "https://eng.ufba.br/"
 UFBA = "https://www.ufba.br/"
@@ -142,7 +143,7 @@ ENSAIOS = {
     "servomecanismo": "Na Toolbox, abra Controle LQI e compare a atuação para diferentes resistências no circuito RLC.",
     "observadores": "Na Toolbox, abra Observador de estados e compare transientes para dois erros iniciais.",
     "lqr": "Na Toolbox, abra Controle LQR. Varie a planta, os pesos Q e R e os ângulos iniciais, compare o ganho da Riccati diferencial com o de control.lqr e a planta não linear com o modelo linear.",
-    "mpc-visao-geral": "Na Toolbox, abra Controle preditivo MPC e compare as respostas com e sem feedforward.",
+    "mpc-visao-geral": "Na Toolbox, abra Controle preditivo MPC. Varie a planta, os pesos Q e R, os horizontes, o cenário e os limites do QP e compare MPC, IMPC e MPC-FF na planta não linear ou no modelo linearizado.",
     "mpc-predicoes": "O código do tanque aquecido inclui a construção das matrizes de previsão. Compare com a propagação direta.",
     "mpc-lei": "Na Toolbox, abra Controle preditivo MPC. Compare a trajetória com os comandos limitados e observe a resposta à carga.",
     "mpc-sintonia": "Na Toolbox, abra Controle preditivo MPC. Varie o horizonte ou o peso da variação do comando e exporte o CSV.",
@@ -179,6 +180,7 @@ OUTROS_MATERIAIS = {
              "https://web.stanford.edu/class/ee363/lectures/clqr.pdf"),
             ("Python Control Systems Library · control.lqr",
              "https://python-control.readthedocs.io/en/stable/generated/control.lqr.html")],
+    "mpc-visao-geral": [("Código do laboratório em JavaScript", BLOB+"toolbox-controle/site/mpc.js")],
 }
 
 
@@ -316,7 +318,8 @@ def publicar_notebooks(slugs):
     if faltam:
         raise ValueError(f"Faltam cadernos para publicar: {', '.join(faltam)}")
     for arquivo in arquivos:
-        if arquivo.stem not in {"override", "inferencial", "adaptativo", "lqr", "lqi"} and (fontes := REFERENCIAS_NOTEBOOKS.get(arquivo.stem)):
+        # O notebook do MPC (mpc-visao-geral) já traz as próprias referências, como o do LQR.
+        if arquivo.stem not in {"override", "inferencial", "adaptativo", "lqr", "lqi", MPC} and (fontes := REFERENCIAS_NOTEBOOKS.get(arquivo.stem)):
             caderno = json.loads(arquivo.read_text(encoding="utf-8"))
             acrescentar_referencias(caderno, fontes)
             arquivo.write_text(json.dumps(caderno, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
@@ -630,6 +633,24 @@ SCRIPT_LQR = """<script type="module">
     {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-lqr"});
 </script>"""
 
+LABORATORIO_MPC = """<section id="laboratorio-mpc" class="laboratorio-mpc">
+  <h2>Laboratório: MPC, IMPC e MPC-FF no tanque aquecido</h2>
+  <p>O laboratório repete o <a href="../notebooks.html#notebook-mpc-visao-geral">notebook do MPC</a>. A planta é o tanque aquecido de <code>tanque.m</code>: a vazão de alimentação F<sub>i</sub> e a de vapor F<sub>v</sub> controlam o nível L e a temperatura T, e a temperatura de alimentação T<sub>i</sub> é a perturbação. O modelo é linearizado no ponto de operação e discretizado com segurador de ordem zero. Cada versão monta as matrizes de predição e calcula a sequência ótima: sem restrições, U* = H⁻¹g; com restrições, o QP da seção 2.4. O MPC posicional decide u, o IMPC decide Δu e tem ação integral, e o MPC-FF também recebe T<sub>i</sub> medida no modelo de predição. Só o primeiro movimento é aplicado, e a planta não linear é integrada por RK4.</p>
+  <p>Cada campo corresponde a uma entrada das células de parâmetros do notebook: planta e ponto de operação, período de amostragem, pesos de Q e R, horizontes N<sub>p</sub> e N<sub>c</sub>, cenário do estudo, planta simulada e os limites de u, Δu e y do QP. O ponto de partida é o do notebook: Q = diag(100², 100²), R = diag(1, 1), N<sub>p</sub> = 15 e N<sub>c</sub> = 2, sem restrições, com degraus nas referências de L aos 10 min e de T aos 50 min e T<sub>i</sub> de 40 para 48 °C aos 80 min. Nesse ensaio, o IAE de T entre 80 e 100 min é de 66,24 °C·min no MPC posicional, 0,462 no IMPC e 0,042 °C·min no MPC-FF. Com os limites da seção 7.1, o IMPC e o MPC-FF ficam em 0,734 e 0,172 °C·min.</p>
+  <ul class="laboratorio-legenda">
+    <li><strong>Azul</strong>: MPC posicional. <strong>Verde-limão</strong>: IMPC. <strong>Preto</strong>: MPC-FF.</li>
+    <li><strong>Vermelho tracejado</strong>: referências de L e de T. <strong>Preto tracejado</strong>: limites do QP próximos das curvas, com as restrições ligadas.</li>
+    <li>No painel de T<sub>i</sub>, <strong>preto</strong>: temperatura de alimentação. Os pontilhados verticais marcam os três degraus.</li>
+  </ul>
+  <div data-laboratorio-mpc></div>
+  <noscript><p>Ative JavaScript para usar o laboratório.</p></noscript>
+</section>"""
+SCRIPT_MPC = """<script type="module">
+  import {montarMpc} from "../mpc.js?v=laboratorio1";
+  montarMpc(document.querySelector("[data-laboratorio-mpc]"),
+    {endereco_toolbox: "../guia-zip.html", endereco_notebook: "../notebooks.html#notebook-mpc-visao-geral"});
+</script>"""
+
 LABORATORIO_RAZAO = """<section id="laboratorio-razao" class="laboratorio-razao">
   <h2>Exemplo 1: forno de reaquecimento</h2>
   <p>Os ensaios de identificação fornecem os modelos das malhas de ar e gás. Cada PI é sintonizado pelo método IMC. As quatro estratégias recebem a mesma demanda de gás: 10 mil Nm³/h no início, 15 mil Nm³/h aos 20 s e 10 mil Nm³/h novamente aos 110 s. A razão-alvo é 2,2. No cenário inicial, o atuador do ar tem uma constante de tempo adicional de 1,5 s e ambas as medições têm ruído.</p>
@@ -777,8 +798,6 @@ def roteiro(item, itens):
     ensaio = ENSAIOS.get(slug)
     pratica = f'<p class="pratica">{escape(ensaio)}</p>' if ensaio else ""
     dados = item["conteudo"]
-    if slug == "mpc-visao-geral":
-        dados = {**dados, "csv": True}
     perfil, figura = figura_assunto(slug, fonte=FONTES_VISUAIS.get(slug))
     formatar = formula_adaptativo if slug == "adaptativo" else formula
     equacoes = "".join(
@@ -862,6 +881,12 @@ def roteiro(item, itens):
         chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do regulador linear quadrático">' + chamada
                    + '<a class="assunto-caso-link" href="#laboratorio-lqr">Ver laboratório</a></nav>')
         leitor += "\n" + SCRIPT_LQR
+    if slug == MPC:
+        indice_slides = next(i for i, (ancora, _, _) in enumerate(secoes) if ancora == "slides")
+        secoes.insert(indice_slides, ("laboratorio-mpc", "Laboratório", LABORATORIO_MPC))
+        chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do MPC e horizonte móvel">' + chamada
+                   + '<a class="assunto-caso-link" href="#laboratorio-mpc">Ver laboratório</a></nav>')
+        leitor += "\n" + SCRIPT_MPC
     if slug == RAZAO:
         indice_slides = next(i for i, (ancora, _, _) in enumerate(secoes) if ancora == "slides")
         secoes.insert(indice_slides, ("laboratorio-razao", "Exemplo 1", LABORATORIO_RAZAO))
@@ -937,6 +962,8 @@ def roteiro(item, itens):
         estilo += '  <link rel="stylesheet" href="../antecipacao.css?v=laboratorio1">\n'
     if slug == LQR:
         estilo += '  <link rel="stylesheet" href="../lqr.css?v=laboratorio1">\n'
+    if slug == MPC:
+        estilo += '  <link rel="stylesheet" href="../mpc.css?v=laboratorio1">\n'
     return pagina(item["titulo"], "../", conteudo, "assuntos", leitor, estilo)
 
 
@@ -1441,6 +1468,7 @@ def main():
     for nome in ("maker-matematica.js", "maker-matematica.LICENSE.txt",
                  "antecipacao.js", "antecipacao-dados.js", "antecipacao.css",
                  "lqr.js", "lqr-dados.js", "lqr.css",
+                 "mpc.js", "mpc-dados.js", "mpc.css",
                  "razao.js", "razao-dados.js", "razao.css",
                  "faixa-dividida.js", "faixa-dividida-dados.js", "faixa-dividida.css",
                  "tempo-morto.js", "tempo-morto-dados.js", "tempo-morto.css",

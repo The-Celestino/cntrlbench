@@ -61,16 +61,7 @@ export const ferramentas = {
     numero("referencia","Referência (V)",10,-25,25), numero("resistencia","Resistência (Ω)",2,.2,8)],
     comparacao:[...degrausTanque, ...compararTanque],
     link:["Abrir painel RLC com varredura", "/exemplos/rlc.html"]},
-  mpc: {nome:"Controle preditivo MPC", detalhe:"Explore o horizonte móvel no tanque aquecido sob limites de atuação.", campos:[
-    numero("referencia_c","Temperatura de referência (°C)",59.02,35,65),
-    numero("perturbacao_c","Variação na alimentação (°C)",8,-15,15),
-    numero("horizonte","Horizonte de previsão (passos)",15,2,50,1),
-    numero("passos","Duração (passos)",1001,20,1501,1),
-    numero("peso_variacao","Peso da variação de comando",1,.001,100),
-    numero("passo_perturbacao","Início da perturbação (passo)",800,0,1500,1)], comparacao:[
-    ...degrausTanque, ...compararTanque,
-    numero("horizonte","Horizonte de previsão (passos)",15,2,60,1),
-    numero("peso_variacao","Peso da variação do comando",1,.001,100)]},
+  mpc: {nome:"Controle preditivo MPC", detalhe:"Tanque aquecido: MPC posicional, IMPC e MPC-FF pelas matrizes de predição, sem restrições ou com o QP dos limites de u, Δu e y, na planta não linear ou no modelo linearizado. Varie a planta, os pesos Q e R, os horizontes, o cenário e os limites.", tipo:"mpc"},
   robustez: {nome:"Comparar robustez", detalhe:"Mantenha o controlador fixo e varie parâmetros da planta.", campos:[
     numero("referencia","Referência (V)",10,-25,25),
     numero("resistencia_minima","Resistência mínima (Ω)",1,.2,8),

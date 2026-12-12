@@ -26,7 +26,7 @@ Depois de instaladas as dependências, o motor e os gráficos funcionam no compu
 
 1. Abra **Inventariar projeto** e selecione o ZIP. Filtre por MATLAB, Simulink, dependências ou estado.
 2. Abra **Converter MATLAB**, processe o mesmo ZIP e baixe o projeto gerado. O `relatorio.json` associa cada fonte à sua saída Python, detalha dependências e explica bloqueios.
-3. Abra **Controle preditivo MPC** para explorar o caso do tanque aquecido e **Controle LQR** para o laboratório do pêndulo invertido. No ensaio MPC padrão, o IAE térmico após a perturbação foi 66,045 °C·min sem feedforward e 4,845 °C·min com feedforward, nas hipóteses do modelo Python.
+3. Abra **Controle preditivo MPC** para o laboratório do tanque aquecido e **Controle LQR** para o laboratório do pêndulo invertido. No cenário padrão do notebook do MPC, o IAE térmico entre 80 e 100 min foi 66,24 °C·min no MPC posicional, 0,462 °C·min no IMPC e 0,042 °C·min no MPC-FF.
 4. Em **Controle LQI**, abra o painel adicional de varredura do circuito RLC. Explore tensão, ação de controle e erro para três resistências com o mesmo ganho.
 5. No **Maker**, selecione e mova blocos, edite nomes, conecte sinais e exporte SVG, PNG ou o JSON editável.
 
@@ -65,7 +65,7 @@ Em **Modelos e análise**, abra **Reator contínuo da PROTEC** ou **Trocador de 
 | Diagramas | Edição visual, conexões, importação de JSON e exportação PNG, SVG e JSON |
 | Estudos | Conversões manuais de referência, gráficos interativos, testes numéricos e notebook para Jupyter/Colab |
 
-**Implementações e modelos.** Os ensaios de cascata, feedforward, Smith, identificação, faixa dividida e seletivo são didáticos. O ensaio de alocação de polos usa as matrizes de aula. Também há conversões manuais dos três exercícios de polos em `piloto/polos`, do RLC com LQI em `piloto` e do tanque LQR discreto em `mpc`. O MPC usa os balanços e o cenário do tanque aquecido da disciplina, com controlador próprio, solver genérico do SciPy e hipóteses descritas no guia do módulo. A modelagem parametrizada do tanque cônico é um ponto de partida de simulação. Um gêmeo digital exige medições, calibração e acompanhamento da planta.
+**Implementações e modelos.** Os ensaios de cascata, feedforward, Smith, identificação, faixa dividida e seletivo são didáticos. O ensaio de alocação de polos usa as matrizes de aula. Também há conversões manuais dos três exercícios de polos em `piloto/polos`, do RLC com LQI em `piloto` e do tanque LQR discreto em `mpc`. O laboratório de MPC refaz o notebook do tanque aquecido da disciplina (MPC posicional, IMPC e MPC-FF pelas matrizes de predição, com o QP resolvido pelo método dual de Goldfarb e Idnani); o código Python do ensaio anterior continua em `mpc`. A modelagem parametrizada do tanque cônico é um ponto de partida de simulação. Um gêmeo digital exige medições, calibração e acompanhamento da planta.
 
 **Equivalência.** Os ensaios com referências em Python conferem forma, resposta ou cálculo por caminhos independentes. Para afirmar equivalência com uma execução original, use traços exportados do MATLAB ou Simulink com as mesmas entradas e condições, em uma tolerância acordada. O conversor também pode gerar um ensaio Python para diagramas Simulink com estrutura reconhecida. O [caso de identificação de sistemas](ensaios/identificacao/LEIA-ME.md) detalha essa cobertura e como compará-la com o MATLAB.
 

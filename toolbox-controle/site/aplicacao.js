@@ -11,6 +11,7 @@ import {montarInferencialFlash} from "./inferencial-flash.js";
 import {montarInferencial} from "./inferencial.js";
 import {montarAntecipacao} from "./antecipacao.js";
 import {montarLqr} from "./lqr.js";
+import {montarMpc} from "./mpc.js";
 import {montarRazao} from "./razao.js";
 import {montarFaixaDividida} from "./faixa-dividida.js";
 import {montarTempoMorto} from "./tempo-morto.js";
@@ -770,17 +771,6 @@ function simulacao(id,dados,reproduzir=false) {
       entradas.set(campo.id,entrada);
       label.append(entrada); campos.append(label);
     }
-    if (id === "mpc" && modo === "original") {
-      const duracao = entradas.get("passos");
-      const inicio = entradas.get("passo_perturbacao");
-      const ajustarLimite = () => {
-        if (!Number.isFinite(duracao.valueAsNumber)) return;
-        inicio.max = Math.min(1500, Math.max(0, duracao.valueAsNumber - 2));
-        if (inicio.valueAsNumber > Number(inicio.max)) inicio.value = inicio.max;
-      };
-      duracao.addEventListener("input", ajustarLimite);
-      ajustarLimite();
-    }
   }
   prepararCampos();
   const titulo=elemento("h2","Parâmetros do ensaio");
@@ -969,6 +959,10 @@ function navegar() {
     else if(dados.tipo==="lqr") desmontar=montarLqr(area,{
       endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/lqr.html#laboratorio-lqr",
       endereco_notebook:"https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-lqr",
+    });
+    else if(dados.tipo==="mpc") desmontar=montarMpc(area,{
+      endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/mpc-visao-geral.html#laboratorio-mpc",
+      endereco_notebook:"https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-mpc-visao-geral",
     });
     else if(dados.tipo==="razao") desmontar=montarRazao(area,{
       endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/razao.html#laboratorio-razao",

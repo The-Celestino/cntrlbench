@@ -483,7 +483,7 @@
     ],
     "caso": {
       "titulo": "MPC com e sem medição da temperatura de alimentação",
-      "dados": "O ensaio em Python usa a planta não linear do tanque aquecido e preditor linear discretizado. As duas estratégias partem das mesmas condições. A diferença é o uso da temperatura da alimentação no preditor.",
+      "dados": "O notebook do MPC simula a planta não linear do tanque aquecido no cenário de sim_tanque_MPC.mdl, com o preditor linear discretizado. O IMPC e o MPC-FF usam a forma incremental, com ação integral, os mesmos pesos e os mesmos horizontes; a diferença é a temperatura de alimentação no modelo de predição. O MPC posicional, sem ação integral, mostra de onde vem o erro que sobra.",
       "parametros": {
         "colunas": [
           "Grandeza",
@@ -495,8 +495,12 @@
             "0,1 min"
           ],
           [
-            "Horizonte de previsão",
-            "15 amostras"
+            "Horizontes de predição e de controle",
+            "15 e 2 amostras"
+          ],
+          [
+            "Pesos",
+            "Q = diag(100², 100²) e R = diag(1, 1)"
           ],
           [
             "Degrau de carga em 80 min",
@@ -515,15 +519,15 @@
       "passos": [
         {
           "titulo": "Comando na amostra da perturbação",
-          "texto": "Em 79,9 min o vapor está em 37,44 kg/min em ambos os casos. Em 80,0 min o MPC com medição reduz para 22,70 kg/min. A estratégia sem essa informação mantém 37,44 kg/min na mesma amostra."
+          "texto": "Em 79,9 min o vapor está em 38,59 kg/min no IMPC e no MPC-FF. Em 80,0 min o MPC-FF recebe ΔTᵢ = +8 °C e reduz o vapor para 23,85 kg/min, pelo ganho de antecipação ΔF_v = −1,842·ΔTᵢ. O IMPC só reage na amostra seguinte, quando a temperatura já subiu."
         },
         {
           "titulo": "Resposta térmica após uma amostra",
-          "texto": "Em 80,1 min, a temperatura sobe para 61,91 °C sem a medição no preditor e para 58,73 °C com a medição. A correção antecipada do vapor reduz o incremento de temperatura."
+          "texto": "Em 80,1 min, a temperatura chega a 62,49 °C no IMPC e a 59,31 °C no MPC-FF. O pico de |T − r| cai de 3,47 °C para 0,29 °C."
         },
         {
           "titulo": "Integração do erro absoluto",
-          "texto": "O IAE foi calculado pela regra do trapézio a partir das colunas de temperatura do CSV. A janela e a referência são idênticas para as duas estratégias.",
+          "texto": "O IAE soma |r − T| nas amostras de 80 a 100 min, multiplicado pelo período, como a função iae do notebook. A janela e a referência são idênticas para as três versões.",
           "contas": [
             "\\mathrm{IAE}=\\int_{80}^{100}|T(t)-59{,}02|\\,\\mathrm dt"
           ]
@@ -532,32 +536,48 @@
       "comparacao": {
         "colunas": [
           "Resultado",
-          "Sem medição",
-          "Com medição"
+          "MPC posicional",
+          "IMPC",
+          "MPC-FF"
         ],
         "linhas": [
           [
             "Vapor em 80,0 min",
             "37,44 kg/min",
-            "22,70 kg/min"
+            "38,59 kg/min",
+            "23,85 kg/min"
           ],
           [
             "Temperatura em 80,1 min",
             "61,91 °C",
-            "58,73 °C"
+            "62,49 °C",
+            "59,31 °C"
+          ],
+          [
+            "Pico de |T − r| após 80 min",
+            "3,31 °C",
+            "3,47 °C",
+            "0,29 °C"
           ],
           [
             "IAE de 80 a 100 min",
-            "66,045 °C·min",
-            "4,845 °C·min"
+            "66,24 °C·min",
+            "0,462 °C·min",
+            "0,042 °C·min"
+          ],
+          [
+            "Erro de T em 100 min",
+            "−3,31 °C",
+            "0,00 °C",
+            "0,00 °C"
           ]
         ]
       },
-      "resultado": "No cenário ensaiado, a medição reduz o IAE térmico em cerca de 92,7%. Ao fim da janela, a temperatura com medição permanece em 58,78 °C, com desvio residual de aproximadamente −0,24 °C.",
-      "fonte": "Série de dados do ensaio do tanque aquecido",
-      "caminho_repo": "docs/downloads/exemplos/tanque-mpc.csv"
+      "resultado": "Com a temperatura de alimentação medida, o IAE térmico cai de 0,462 para 0,042 °C·min, cerca de 91%. Sem ação integral, o MPC posicional não elimina o erro: termina 3,31 °C acima da referência e acumula IAE de 66,24 °C·min. Esse valor vem da falta de ação integral, não da falta de medição.",
+      "fonte": "Notebook do MPC no tanque aquecido",
+      "caminho_repo": "docs/downloads/notebooks/mpc-visao-geral.ipynb"
     },
-    "checagem": "A avaliação conjunta inclui nível, temperatura e os dois comandos. A comparação numérica pertence à simulação em Python e depende das hipóteses de modelo e medição."
+    "checagem": "A avaliação conjunta inclui nível, temperatura e os dois comandos. Os números vêm do notebook, com a planta não linear, e dependem das hipóteses de modelo e de medição."
   },
   "mpc-predicoes": {
     "titulo": "Estrutura da matriz de previsão multivariável",
