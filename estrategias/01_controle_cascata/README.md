@@ -32,7 +32,7 @@ São dois canais, cada um com ensaios de **ajuste**, **escolha** e **validação
 - secundário (`rapida`): degraus em `P` com as malhas abertas, medindo `x` (ruído de 0,015 u.a.);
 - primário (`lenta`): degraus em `P`, com `x` medido como entrada e `y` medido como saída (ruído de 0,015 e 0,03 u.a.).
 
-O notebook ajusta P1D, P2D, P3D e P2ZD por mínimos quadrados no primeiro ensaio, escolhe por parcimônia no segundo (até 1 ponto percentual do melhor FIT) e valida no terceiro. No caso publicado, P1D vence nos dois canais, com FIT de validação de 94,7% (secundário) e 94,5% (primário).
+O notebook ajusta P1D, P2D, P3D e P2ZD por mínimos quadrados no primeiro ensaio, escolhe por parcimônia no segundo (até 1 ponto percentual do melhor FIT) e valida no terceiro. Após conferir a convergência da identificação com diferenças centrais, P1D é selecionado no canal secundário e P2D no primário, com FIT de validação de 94,7% e 97,1%, respectivamente. O painel mantém P1D como ponto de partida editável para comparar o efeito da ordem do modelo; essa escolha inicial não substitui a seleção por parcimônia.
 
 Cada malha é reduzida a primeira ordem com atraso preservando o ganho estático e o primeiro momento; atrasos e resposta inversa ficam em `θ` (Skogestad, 2003). Para o PI:
 

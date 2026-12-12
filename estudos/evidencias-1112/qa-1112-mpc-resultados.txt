@@ -1,0 +1,49 @@
+[ambientes-de-teste]/cntrlbench-jupyter-qa\Lib\site-packages\zmq\_future.py:718: RuntimeWarning: Proactor event loop does not implement add_reader family of methods required for zmq. Registering an additional selector thread for add_reader support via tornado. Use `asyncio.set_event_loop_policy(WindowsSelectorEventLoopPolicy())` to avoid this warning.
+  self._get_loop()
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+Coeficiente 2257 kJ/kg | equilíbrio [ 2.04081633 40.53995215] | vapor para o alvo legado 100.00 kg/min | viável: False
+Coeficiente 22570 kJ/kg | equilíbrio [ 2.04081633 45.39952153] | vapor para o alvo legado 10.00 kg/min | viável: True
+
+Previsão matricial conferida por simulação recursiva.
+
+Primeiro comando: [11.04959972 17.35811932] | custo: 1.9408357160777183
+Primeiro comando: [11.26870526 80.        ] | custo: 2649.080714029599
+
+p=8 {'IAE (°C min)': np.float64(0.222), 'TV vapor (kg/min)': np.float64(17.216), 'Vapor (kg)': np.float64(179.548)}
+p=15 {'IAE (°C min)': np.float64(0.224), 'TV vapor (kg/min)': np.float64(17.052), 'Vapor (kg)': np.float64(179.486)}
+peso=10 {'IAE (°C min)': np.float64(0.315), 'TV vapor (kg/min)': np.float64(15.377), 'Vapor (kg)': np.float64(178.397)}
+Sem medição {'IAE (°C min)': np.float64(1.631), 'TV vapor (kg/min)': np.float64(12.672), 'Vapor (kg)': np.float64(209.275)}
+
+Linear IAE térmico: 0.1334
+Não linear IAE térmico: 0.2243
+Não linear, eficiência -20% IAE térmico: 1.6776
+
+Peso econômico 0 | IAE, TV, massa: [  0.2243  17.0518 179.486 ]
+Peso econômico 0.1 | IAE, TV, massa: [  0.4818  17.5473 174.1207]
+Peso econômico 1 | IAE, TV, massa: [  2.9377  22.0069 125.8451]
+
+Integral inativa | eficiência 100% | erro final [m, °C]: [-0.001584  0.006833]
+Integral inativa | eficiência 80% | erro final [m, °C]: [-0.000521  0.124569]
+Integral ativa | eficiência 100% | erro final [m, °C]: [-0. -0.]
+Integral ativa | eficiência 80% | erro final [m, °C]: [-0. -0.]
+
+Referência inviável: erro térmico final 6.854 °C; integral limitada.
+
+Próximo | alvo [ 2.0608 40.59  ] | vazões requeridas [10.049  5.396] [m³/min, kg/min]
+
+  linear     | σ=(0.0, 0.0) | IAE [0.0041 0.0406] [m·min, °C·min]
+  nao_linear | σ=(0.0, 0.0) | IAE [0.0041 0.0396] [m·min, °C·min]
+  Maior diferença entre plantas [m, °C] [1.300e-05 1.096e-03]
+
+  linear     | σ=(0.002, 0.01) | IAE [0.02771 0.08724] [m·min, °C·min]
+  nao_linear | σ=(0.002, 0.01) | IAE [0.02774 0.08674] [m·min, °C·min]
+  Maior diferença entre plantas [m, °C] [1.400e-05 1.147e-03]
+Afastado | alvo [ 3.2408 42.54  ] | vazões requeridas [12.602 52.277] [m³/min, kg/min]
+
+  linear     | σ=(0.0, 0.0) | IAE [0.21147 0.64484] [m·min, °C·min]
+  nao_linear | σ=(0.0, 0.0) | IAE [0.24653 0.77753] [m·min, °C·min]
+  Maior diferença entre plantas [m, °C] [0.043508 0.505765]
+
+  linear     | σ=(0.002, 0.01) | IAE [0.23204 0.70957] [m·min, °C·min]
+  nao_linear | σ=(0.002, 0.01) | IAE [0.26741 0.82084] [m·min, °C·min]
+  Maior diferença entre plantas [m, °C] [0.043417 0.505061]

@@ -1,0 +1,43 @@
+test_cascata_vence_na_perturbacao_entre_as_etapas (ensaios.teste_cascata.TesteCascata.test_cascata_vence_na_perturbacao_entre_as_etapas) ... ok
+test_dados_da_pagina_seguem_o_notebook (ensaios.teste_cascata.TesteCascata.test_dados_da_pagina_seguem_o_notebook) ... C:\Users\Pichau\.codex\worktrees\revisao-1112\cntrlbench\estrategias\01_controle_cascata\toolbox.ipynb:34: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "| Bloco | Significado | No código |\n",
+C:\Users\Pichau\.codex\worktrees\revisao-1112\cntrlbench\estrategias\01_controle_cascata\toolbox.ipynb:10: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "\n",
+C:\Users\Pichau\.codex\worktrees\revisao-1112\cntrlbench\estrategias\01_controle_cascata\toolbox.ipynb:65: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  },
+ok
+test_simulacao_da_pagina_reproduz_o_notebook (ensaios.teste_cascata.TesteCascata.test_simulacao_da_pagina_reproduz_o_notebook) ... ok
+test_site_e_toolbox_usam_os_mesmos_arquivos (ensaios.teste_cascata.TesteCascata.test_site_e_toolbox_usam_os_mesmos_arquivos) ... ok
+test_teste_de_velocidade_acusa_a_inversao (ensaios.teste_cascata.TesteCascata.test_teste_de_velocidade_acusa_a_inversao) ... ok
+test_dados_da_pagina_seguem_o_notebook (ensaios.teste_seletivo.TesteSeletivo.test_dados_da_pagina_seguem_o_notebook) ... C:\Users\Pichau\.codex\worktrees\revisao-1112\cntrlbench\estrategias\05_controle_seletivo\toolbox.ipynb:22: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "| 3. Escolha e validação | Escolher o modelo mais simples que explica os dados e validá-lo | Evitar complexidade sem ganho real |\n",
+C:\Users\Pichau\.codex\worktrees\revisao-1112\cntrlbench\estrategias\05_controle_seletivo\toolbox.ipynb:13: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "\n",
+ok
+test_seletor_protege_o_nivel_no_painel_do_notebook (ensaios.teste_seletivo.TesteSeletivo.test_seletor_protege_o_nivel_no_painel_do_notebook) ... ok
+test_sem_rastreamento_o_nivel_nao_assume (ensaios.teste_seletivo.TesteSeletivo.test_sem_rastreamento_o_nivel_nao_assume) ... ok
+test_simulacao_da_pagina_reproduz_o_notebook (ensaios.teste_seletivo.TesteSeletivo.test_simulacao_da_pagina_reproduz_o_notebook) ... ok
+test_site_e_toolbox_usam_os_mesmos_arquivos (ensaios.teste_seletivo.TesteSeletivo.test_site_e_toolbox_usam_os_mesmos_arquivos) ... ok
+test_dados_da_pagina_seguem_o_notebook (ensaios.teste_tempo_morto.TesteTempoMorto.test_dados_da_pagina_seguem_o_notebook) ... C:\Users\Pichau\.codex\worktrees\revisao-1112\cntrlbench\estrategias\06_tempo_morto_smith\toolbox.ipynb:15: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  ]
+C:\Users\Pichau\.codex\worktrees\revisao-1112\cntrlbench\estrategias\06_tempo_morto_smith\toolbox.ipynb:22: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  },
+C:\Users\Pichau\.codex\worktrees\revisao-1112\cntrlbench\estrategias\06_tempo_morto_smith\toolbox.ipynb:8: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "# Tempo morto e preditor de Smith\n",
+C:\Users\Pichau\.codex\worktrees\revisao-1112\cntrlbench\estrategias\06_tempo_morto_smith\toolbox.ipynb:30: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "\n",
+C:\Users\Pichau\.codex\worktrees\revisao-1112\cntrlbench\estrategias\06_tempo_morto_smith\toolbox.ipynb:18: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "attachments": {
+C:\Users\Pichau\.codex\worktrees\revisao-1112\cntrlbench\estrategias\06_tempo_morto_smith\toolbox.ipynb:16: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  },
+C:\Users\Pichau\.codex\worktrees\revisao-1112\cntrlbench\estrategias\06_tempo_morto_smith\toolbox.ipynb:19: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  "malha-smith.png": {
+ok
+test_pid_b_da_monografia_so_e_estavel_com_o_preditor (ensaios.teste_tempo_morto.TesteTempoMorto.test_pid_b_da_monografia_so_e_estavel_com_o_preditor) ... ok
+test_simulacao_da_pagina_reproduz_o_notebook (ensaios.teste_tempo_morto.TesteTempoMorto.test_simulacao_da_pagina_reproduz_o_notebook) ... ok
+test_site_e_toolbox_usam_os_mesmos_arquivos (ensaios.teste_tempo_morto.TesteTempoMorto.test_site_e_toolbox_usam_os_mesmos_arquivos) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 63.336s
+
+OK

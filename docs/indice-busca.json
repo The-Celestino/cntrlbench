@@ -96,7 +96,7 @@
     "titulo": "Controle multivariável",
     "grupo": "Estratégias clássicas",
     "url": "assuntos/multivariavel.html",
-    "termos": "Quando um atuador afeta várias saídas, o pareamento altera o comportamento das malhas. A matriz de ganhos relativos orienta a escolha inicial."
+    "termos": "Em uma coluna piloto de destilação binária metanol–água, refluxo e vapor do refervedor afetam simultaneamente os teores de metanol no topo e no fundo. Compare identificação, RGA, PI descentralizado e desacoplamento estático no caso estudado por Wood e Berry (1973)."
   },
   {
     "titulo": "Alocação de polos",

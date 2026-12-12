@@ -1,0 +1,18 @@
+test_limites_saturam_com_referencia_inalcancavel (mpc.teste_mpc.TesteMPC.test_limites_saturam_com_referencia_inalcancavel) ... ok
+test_peso_de_variacao_no_primeiro_comando (mpc.teste_mpc.TesteMPC.test_peso_de_variacao_no_primeiro_comando) ... ok
+test_previsao_coincide_com_recorrencia (mpc.teste_mpc.TesteMPC.test_previsao_coincide_com_recorrencia) ... ok
+test_tanque_segue_referencia_com_atuacao_limitada (mpc.teste_mpc.TesteMPC.test_tanque_segue_referencia_com_atuacao_limitada) ... ok
+test_equilibrio_e_jacobianas_conferem_com_os_balancos (mpc.teste_tanque_disciplina.TesteTanqueDisciplina.test_equilibrio_e_jacobianas_conferem_com_os_balancos) ... ok
+test_feedforward_muda_acao_na_mostra_da_perturbacao (mpc.teste_tanque_disciplina.TesteTanqueDisciplina.test_feedforward_muda_acao_na_mostra_da_perturbacao) ... ok
+test_previsao_repete_ultimo_comando_e_inclui_perturbacao (mpc.teste_tanque_disciplina.TesteTanqueDisciplina.test_previsao_repete_ultimo_comando_e_inclui_perturbacao) ... ok
+test_referencia_inviavel_acende_limites_nos_dois_controles (mpc.teste_tanque_disciplina.TesteTanqueDisciplina.test_referencia_inviavel_acende_limites_nos_dois_controles) ... ok
+test_rejeita_entrada_incompleta (mpc.teste_tanque_disciplina.TesteTanqueDisciplina.test_rejeita_entrada_incompleta) ... ok
+test_retencao_de_ordem_zero_confere_com_integracao_linear (mpc.teste_tanque_disciplina.TesteTanqueDisciplina.test_retencao_de_ordem_zero_confere_com_integracao_linear) ... ok
+test_jacobiana_no_ponto_arredondado (mpc.teste_lqr_disciplina.TesteLQRTanque.test_jacobiana_no_ponto_arredondado) ... ok
+test_ordem_de_registro_e_custo_acumulado (mpc.teste_lqr_disciplina.TesteLQRTanque.test_ordem_de_registro_e_custo_acumulado) ... ok
+test_riccati_e_estabilidade (mpc.teste_lqr_disciplina.TesteLQRTanque.test_riccati_e_estabilidade) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.834s
+
+OK

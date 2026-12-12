@@ -53,9 +53,9 @@ export const ferramentas = {
     numero("variacao_pct","Variação de catalisador aos 2 min (%)",30,-75,100,1)]},
   trocador_protec: {nome:"Trocador de calor da PROTEC", detalhe:"Aplique uma mudança térmica na entrada do tubo e acompanhe as duas saídas em contracorrente.", campos:[
     numero("variacao_c","Variação na entrada do tubo aos 30 s (°C)",15,-30,35,1)]},
-  polos: {nome:"Projeto em espaço de estados", detalhe:"Regulador, observador e servo no mesmo laboratório; Ackermann e RK4 explícitos.", tipo:"projeto_estados"},
+  polos: {nome:"Projeto em espaço de estados", detalhe:"Escolha os polos, estime estados não medidos e acompanhe o rastreamento de posição.", tipo:"projeto_estados"},
   observador: {nome:"Observador de estados", detalhe:"Acesso direto ao observador no laboratório integrado.", tipo:"projeto_estados"},
-  otimizacao_estacionaria: {nome:"Otimização de processos", detalhe:"Equilíbrio viável e mistura: otimização explícita, sem solver de controle.", tipo:"otimizacao_estacionaria"},
+  otimizacao_estacionaria: {nome:"Otimização de processos", detalhe:"Encontre a mistura de menor custo que atende à produção, às capacidades e à qualidade.", tipo:"otimizacao_estacionaria"},
   lqr: {nome:"Controle LQR", detalhe:"Pêndulo invertido de Abati (2020): ganho pela equação diferencial de Riccati comparado ao de control.lqr, planta não linear contra modelo linear e região de atração. Varie a planta, os pesos Q e R, os ângulos iniciais e o passo de integração.", tipo:"lqr"},
   lqi: {nome:"Controle LQI", detalhe:"Rastreie uma referência no circuito RLC ou compare o efeito da integral no tanque aquecido.", campos:[
     numero("referencia","Referência (V)",10,-25,25), numero("resistencia","Resistência (Ω)",2,.2,8)],
