@@ -1,7 +1,10 @@
 """Regressões de preservação editorial ao publicar notebooks e páginas."""
 import copy
+import json
+from base64 import b64decode
 import unittest
-from gerar_paginas import acrescentar_referencias, acoes_notebook, base_nos_slides
+from gerar_paginas import (CELULAS_DAS_FIGURAS, DOCS, fonte_figura_de_ensaio,
+                           acrescentar_referencias, acoes_notebook, base_nos_slides)
 
 class PreservacaoEditorial(unittest.TestCase):
     def test_preserva_nota_termica_e_acrescenta_apenas_fonte_faltante(self):
@@ -34,6 +37,22 @@ class PreservacaoEditorial(unittest.TestCase):
         self.assertIn('Fundamentos complementares', html)
         self.assertIn('posto(O) = n', html)
         self.assertNotIn('Slides de aula', html)
+
+    def test_figuras_integradas_correspondem_as_celulas_dos_estudos(self):
+        casos = [
+            ("inferencial", CELULAS_DAS_FIGURAS["inferencial"], "inferencial-cenarios.png"),
+            ("adaptativo", CELULAS_DAS_FIGURAS["adaptativo"], "adaptativo-sensor.png"),
+            ("multivariavel", CELULAS_DAS_FIGURAS["multivariavel"], "multivariavel-resposta-topo.png"),
+            ("multivariavel", "ec986fd0", "multivariavel-regimes.png"),
+            ("otimizacao-estacionaria", "432005c8", "otimizacao-mistura.png"),
+            ("tempo-morto", CELULAS_DAS_FIGURAS["tempo-morto"], "smith-monografia.png"),
+        ]
+        for assunto, id_celula, nome in casos:
+            with self.subTest(assunto=assunto, nome=nome):
+                caderno = json.loads(fonte_figura_de_ensaio(assunto).read_text(encoding="utf-8"))
+                celula = next(c for c in caderno["cells"] if c.get("id") == id_celula)
+                png = next(o["data"]["image/png"] for o in celula["outputs"] if "image/png" in o.get("data", {}))
+                self.assertEqual((DOCS / "assuntos/figuras" / nome).read_bytes(), b64decode("".join(png)))
 
 if __name__ == '__main__':
     unittest.main()

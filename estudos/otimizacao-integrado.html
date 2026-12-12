@@ -2,8 +2,8 @@
   <h2>Da especificação à mistura de menor custo</h2>
   <p>O balanço fixa a vazão de B em 100 kg/h menos a vazão de A. Capacidades e teor do produto delimitam a faixa admissível de A. Como A custa menos por quilograma, o ótimo está na extremidade de maior vazão de A.</p>
   <p>Com os teores nominais, a capacidade de A limita a mistura a 55/45 kg/h e o custo é R$ 38,00/h. Considerando a variação do teor nas duas correntes, a especificação mínima de 22% passa a limitar A a 53,57 kg/h. O custo sobe para R$ 38,57/h.</p>
-  <figure><img src="figuras/otimizacao-mistura.png" width="811" height="521" loading="lazy" alt="A faixa de teor possível estreita o intervalo viável e desloca o ponto de menor custo para 53,57 kg/h da corrente A.">
-    <figcaption><strong>Como ler.</strong> O painel superior indica os teores possíveis. No inferior, os pontos marcam o menor custo de cada intervalo viável. Simulação do CntrlBench em regime estacionário. <a href="figuras/otimizacao-mistura.png">Ampliar gráfico</a>.</figcaption>
+  <figure><img src="figuras/otimizacao-mistura.png" width="1167" height="408" loading="lazy" alt="Faixa de vazão viável da corrente A e custo mínimo em função da incerteza.">
+    <figcaption><strong>Como ler.</strong> No painel superior, a faixa sombreada mostra as vazões admissíveis da corrente A. No inferior, a curva mostra o custo mínimo à medida que a incerteza aumenta. Simulação do CntrlBench em regime estacionário. <a href="figuras/otimizacao-mistura.png">Ampliar gráfico</a>.</figcaption>
   </figure>
   <p>O notebook começa pelos parâmetros editáveis e confere o intervalo viável e o custo com HiGHS. No complemento do pêndulo, o equilíbrio permite 10 m de posição com 0° de ângulo e força nula no modelo ideal, mesmo se o alvo pedir 2°.</p>
   <div data-otimizacao-estacionaria></div>

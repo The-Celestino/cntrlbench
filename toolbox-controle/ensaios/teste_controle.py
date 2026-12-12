@@ -1,4 +1,5 @@
 """Verificações matemáticas das ferramentas didáticas."""
+import ast
 import json
 from pathlib import Path
 import shutil
@@ -221,14 +222,8 @@ class EnsaiosAdaptativo(unittest.TestCase):
         self.assertLess(a['iae'],b['iae'])
         self.assertLess(abs(a['erro_final']),abs(b['erro_final']))
 
-    def test_interface_e_mesmo_nucleo_do_notebook(self):
+    def test_interface_legada_do_tanque_conico(self):
         from modelagem import simular_adaptativo, adaptativo_ensaio
-        p=Path(__file__).resolve().parents[2]/'docs/downloads/notebooks/adaptativo.ipynb'
-        if p.exists():
-            n=json.loads(p.read_text()); cell=next(c for c in n['cells'] if c['id']=='adaptativo-03')
-            src=''.join(cell['source']).split('# Caso 10.')[1]
-            fonte=(Path(__file__).resolve().parents[1]/'modelagem.py').read_text().split('# Caso 10.')[1].split('\ndef simular_adaptativo(')[0]
-            self.assertEqual(src.strip(),fonte.strip())
         r=simular_adaptativo({})
         s=adaptativo_ensaio(True,nivel=3,referencia=9,retorno=4,duracao=300)
         np.testing.assert_allclose(r['series'][2]['valores'],s['nivel'][::10])
@@ -236,6 +231,30 @@ class EnsaiosAdaptativo(unittest.TestCase):
         self.assertEqual(len(r['tempo']),3001)
         with self.assertRaises(ValueError): simular_adaptativo({'retorno':2})
         with self.assertRaises(ValueError): simular_adaptativo({'lambda':0})
+
+    def test_modelo_de_bancada_do_notebook_e_toolbox(self):
+        """A simulação instalada acompanha o caderno principal em cm e segundos."""
+        import pandas as pd
+
+        raiz = Path(__file__).resolve().parents[2]
+        caderno = json.loads((raiz/'docs/downloads/notebooks/adaptativo.ipynb').read_text(encoding='utf-8'))
+        celulas = [ast.parse(''.join(c['source'])) for c in caderno['cells'] if c['cell_type']=='code']
+        nos = []
+        for arvore in celulas:
+            for no in arvore.body:
+                if isinstance(no, ast.Assign) and any(isinstance(t, ast.Tuple) and any(isinstance(x, ast.Name) and x.id=='ALPHA' for x in t.elts) for t in no.targets):
+                    nos.append(no)
+                elif isinstance(no, ast.FunctionDef) and no.name in {'vol','nivel','modelo','simular'}:
+                    nos.append(no)
+        escopo = {'np':np, 'pd':pd}
+        exec(compile(ast.Module(body=nos,type_ignores=[]),'<caderno adaptativo>','exec'),escopo)
+        previsto = escopo['simular'](True)
+        js = raiz/'toolbox-controle/site/adaptativo-piloto.js'
+        codigo = f'import {{simularAdaptativo}} from {json.dumps(js.as_uri())}; const a=simularAdaptativo(true); console.log(JSON.stringify([a.dados[0],a.dados[80],a.dados[660],a.dados[920],a.dados[1799]]));'
+        linhas = json.loads(subprocess.check_output(['node','--experimental-default-type=module','--input-type=module','-e',codigo],text=True))
+        for indice, linha in zip((0,80,660,920,1799),linhas):
+            for campo in ('t','r','h','hm','q','kp','ki','L','dq','dV','balanco'):
+                self.assertAlmostEqual(previsto.iloc[indice][campo],linha[campo],places=8,msg=f'{indice}: {campo}')
 
 
 if __name__ == "__main__":
