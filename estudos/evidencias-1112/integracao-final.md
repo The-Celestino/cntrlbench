@@ -23,3 +23,11 @@ Não confundir execução Jupyter local com Colab autenticado. O teste anterior
 de Cascata no Colab está em homologacao-figuras-windows.md; Seletivo e Smith
 não tiveram seus widgets confirmados na nuvem, e esta rodada não homologa
 widgets Colab dos cinco novos estudos nem instalação sem Python.
+
+## Iniciador do ZIP integrado no Windows
+
+Em uma extração nova, o iniciador clássico do pacote abriu o servidor local.
+Os cinco downloads responderam HTTP 200 e têm os mesmos bytes do checkout.
+O HTML inicial e os oito módulos JavaScript verificados responderam HTTP 200,
+incluindo os de Cascata, Seletivo e Smith. O teste foi feito com Python
+disponível; não substitui a homologação interativa registrada na rodada anterior.
