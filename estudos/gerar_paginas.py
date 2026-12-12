@@ -307,10 +307,11 @@ def publicar_notebooks(slugs):
         copyfile(origem, local)
     local_mpc = RAIZ / "toolbox-controle" / "notebooks"
     local_mpc.mkdir(parents=True, exist_ok=True)
-    copyfile(pasta / "mpc-integrado.ipynb", local_mpc / "mpc-integrado.ipynb")
+    for slug in ("mpc-integrado", "mpc-csth"):
+        copyfile(pasta / f"{slug}.ipynb", local_mpc / f"{slug}.ipynb")
     # Mantém downloads antigos operacionais. O catálogo e o ZIP usam o caderno canônico.
     copyfile(pasta / f"{RAZAO}.ipynb", pasta / f"{LIMITE_CRUZADO}.ipynb")
-    arquivos = [pasta / f"{slug}.ipynb" for slug in sorted(slugs | NOTEBOOKS_COMPLEMENTARES.keys() | NOTEBOOKS_ESTADOS.keys() | {"mpc-integrado"})]
+    arquivos = [pasta / f"{slug}.ipynb" for slug in sorted(slugs | NOTEBOOKS_COMPLEMENTARES.keys() | NOTEBOOKS_ESTADOS.keys() | {"mpc-integrado", "mpc-csth"})]
     faltam = [arquivo.name for arquivo in arquivos if not arquivo.is_file()]
     if faltam:
         raise ValueError(f"Faltam cadernos para publicar: {', '.join(faltam)}")
@@ -1003,6 +1004,8 @@ def catalogo_notebooks(itens):
         entradas = []
         if grupo == "4":
             entradas.append(linha("mpc-integrado", "MPC — estudo integrado", "Do balanço físico e da previsão matricial à otimização explícita, sintonia, mismatch e custo de vapor.", "assuntos/mpc-visao-geral.html"))
+            entradas.append(linha("mpc-csth", "MPC MIMO no tanque piloto CSTH", "Experimento em Python com atrasos, nível, temperatura e limites de movimento das válvulas.", "assuntos/mpc-visao-geral.html#trilha-mpc"))
+        consultas = []
         for item in itens:
             if item["grupo"] != grupo or item["slug"] in {"observadores", "servomecanismo"}:
                 continue
@@ -1012,7 +1015,11 @@ def catalogo_notebooks(itens):
             elif slug == "otimizacao":
                 entradas.append(linha("otimizacao-estacionaria", "Otimização de processos e estados estacionários", "Identifique as restrições ativas e calcule a mistura de menor custo com teores variáveis.", "assuntos/otimizacao.html"))
             else:
-                entradas.append(linha(slug, item["titulo"], item["resumo"], f'assuntos/{slug}.html'))
+                destino = consultas if slug in {"mpc-visao-geral", "mpc-predicoes", "mpc-lei", "mpc-sintonia"} else entradas
+                destino.append(linha(slug, item["titulo"], item["resumo"], f'assuntos/{slug}.html'))
+        if consultas:
+            entradas.append('<li><details><summary>Consultar os cadernos de fundamentos e sintonia</summary><ul>'
+                            + "".join(consultas) + "</ul></details></li>")
         linhas = "".join(entradas)
         secoes.append(f'<section class="modulo" id="modulo-{grupo}"><div>'
                       f'<h2>{escape(nome)}</h2><p>{escape(descricao)}</p></div><ul>{linhas}</ul></section>')

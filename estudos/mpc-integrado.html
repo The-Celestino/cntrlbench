@@ -40,4 +40,14 @@
   </figure>
   <p>No <strong>estudo integrado</strong>, o ponto de operação é recalculado com calor latente de referência de 2.257 kJ/kg. A ação integral é comparada sob desajuste térmico e saturação. O ensaio histórico abaixo preserva o coeficiente legado de 22.570 kJ/kg: seus resultados demonstram a arquitetura de controle, não uma parametrização termodinâmica validada.</p>
   <p><a href="https://colab.research.google.com/github/The-Celestino/cntrlbench/blob/main/docs/downloads/notebooks/mpc-integrado.ipynb">Executar o estudo integrado no Colab</a> · <a href="https://doi.org/10.1002/aic.690490213">Pannocchia e Rawlings (2003): modelos de perturbação para MPC sem erro estacionário</a>.</p>
+  <div id="trilha-mpc">
+    <h3>Três etapas para estudar MPC</h3>
+    <ol>
+      <li><strong>Prever e escolher a primeira ação.</strong> Junte <a href="mpc-predicoes.html">predições SISO e MIMO</a> à <a href="mpc-lei.html">lei de controle e restrições</a>. No <a href="../notebooks.html#notebook-mpc-integrado">caderno integrado</a>, siga as matrizes até a otimização.</li>
+      <li><strong>Sintonizar e testar a planta.</strong> Compare os horizontes no <a href="mpc-sintonia.html">roteiro de sintonia</a> e aplique a ideia ao <a href="../notebooks.html#notebook-mpc-csth">CSTH piloto</a>. O novo caderno usa o modelo linear publicado de nível e temperatura e conserva os atrasos de 1 s e 8 s. No ensaio, limitar o movimento das válvulas de 0,55 a 0,22 mA por atualização teve mais efeito no erro do que ampliar o horizonte de 60 a 120 s; isso não generaliza para outras referências.</li>
+      <li><strong>Ir além do rastreamento.</strong> Em <a href="mpc-economico.html">MPC econômico</a>, o objetivo passa a incluir custo de operação. É um complemento, não um pré-requisito para sintonizar o regulador.</li>
+    </ol>
+    <p>Os ensaios do tanque da disciplina e do CSTH não são intercambiáveis. O <a href="https://doi.org/10.1016/j.jprocont.2007.07.006">artigo</a> fornece a planta de bancada; o MPC do caderno é uma adaptação simulada.</p>
+  </div>
+
 </section>

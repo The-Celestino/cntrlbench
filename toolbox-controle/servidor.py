@@ -53,6 +53,7 @@ PAGINAS = {
     "/seletivo-dados.js": ("site/seletivo-dados.js", "text/javascript; charset=utf-8"),
     "/seletivo.css": ("site/seletivo.css", "text/css; charset=utf-8"),
     "/projeto-estados.js": ("site/projeto-estados.js", "text/javascript; charset=utf-8"),
+    "/notebooks/mpc-csth.ipynb": ("notebooks/mpc-csth.ipynb", "application/x-ipynb+json"),
     "/notebooks/projeto-estados.ipynb": ("notebooks/projeto-estados.ipynb", "application/x-ipynb+json"),
     "/notebooks/otimizacao-estacionaria.ipynb": ("notebooks/otimizacao-estacionaria.ipynb", "application/x-ipynb+json"),
     "/adaptativo-piloto.js": ("site/adaptativo-piloto.js", "text/javascript; charset=utf-8"),
