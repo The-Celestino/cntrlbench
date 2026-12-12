@@ -46,3 +46,22 @@ do que o efeito de limitar a velocidade da válvula neste ensaio.
 
 O caderno está pronto para Jupyter local. A execução real no Colab e a
 instalação no Windows sem Python não são comprovadas por estes testes.
+
+## Conferência com os arquivos da disciplina
+
+No arquivo `materias disciplina.zip`, a pasta do tanque está dentro do
+pacote `tanque_aquecimento-MPC-FF (1).zip`. A inspeção dos originais
+identificou `estados_estacionario.m`, `tanque.m`, `matrizes_jacob.m`
+e `sim_tanque_MPC.mdl`. No script da Jacobiana, o modelo do tanque tem
+horizontes 15 e 2, amostragem de 0,1 min, válvulas 1 e 3 manipuladas,
+entrada 2 medida (MD) ou não medida (UD), e saídas 1 e 2 medidas.
+Ele sustenta a trilha integrada de equilíbrio, predição e simulação com e
+sem perturbação medida; não exige um caderno obrigatório separado para
+cada assunto. A parte econômica permanece como extensão separada.
+Não foram executados MATLAB nem Simulink nesta revisão.
+
+O servidor do ZIP Windows extraído também foi iniciado em Windows com
+Python disponível; retornou o novo notebook byte a byte e o JavaScript
+da Toolbox declarou o atalho local. Os dois ZIPs passaram na auditoria
+de paridade; cinco testes editoriais passaram. Colab continua não
+verificado nesta revisão.
