@@ -8,7 +8,7 @@
 
 ![Resposta nominal](assets/nominal.svg)
 
-[Notebook](toolbox.ipynb) · [Laboratório web](https://the-celestino.github.io/cntrlbench/assuntos/adaptativo.html#laboratorio-adaptativo-piloto) · [Toolbox local](../../toolbox-controle)
+[Notebook principal](toolbox.ipynb) · [Estudo complementar anterior](estudo_complementar.ipynb) · [Laboratório web](https://the-celestino.github.io/cntrlbench/assuntos/adaptativo.html#laboratorio-adaptativo-piloto) · [Toolbox local](../../toolbox-controle)
 
 Executar todas as células com NumPy, Pandas, SciPy, Matplotlib e opcionalmente ipywidgets. CSVs sintéticos são gerados em dados_adaptativo/. Não há identificação online; o escalonamento não garante superioridade global de IAE.
 

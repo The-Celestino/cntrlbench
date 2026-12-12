@@ -44,9 +44,15 @@ function grafico(series,label){
  return '<div style="margin:12px 0"><strong>'+label+'</strong><svg viewBox="0 0 '+w+' '+h+'" style="width:100%;background:white;color:#334155" role="img" aria-label="'+label+'"><g fill="#334155" font-size="11" font-family="system-ui">'+grid+paths+'<text x="380" y="170" text-anchor="middle">Tempo (s)</text><text x="'+X+'" y="155">0</text><text x="'+(X+W)+'" y="155" text-anchor="end">'+fmt(xmax)+'</text></g></svg></div>';
 }
 function campo(nome,label,val,min,max,step){return '<label style="display:grid;gap:4px">'+label+'<input name="'+nome+'" type="number" value="'+val+'" min="'+min+'" max="'+max+'" step="'+step+'" required></label>';}
-export function montarProjetoEstados(el,inicial="regulador"){
- if(!el)return ()=>{};const link="https://colab.research.google.com/github/The-Celestino/cntrlbench/blob/main/docs/downloads/notebooks/projeto-estados.ipynb";
- el.innerHTML='<div class="estudo-ampliado"><h3>Laboratório integrado · Ackermann e RK4 explícitos</h3><p>Exemplos MATLAB da ENGF96. O mesmo notebook reúne regulador, observador e servo; não usa LQR/LQI.</p><label>Experimento <select name="modo"><option value="regulador">Regulador</option><option value="observador">Observador</option><option value="servo">Servomecanismo do pêndulo</option></select></label><form><div data-campos style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:12px 0"></div><button type="submit">Simular</button> <button type="button" data-csv>Exportar CSV</button></form><p data-erro role="status"></p><div data-out></div><p><a href="'+link+'">Notebook integrado no Colab</a></p></div>';
+function acoesCaderno(nome, local) {
+ const prefixo = local ? "notebooks/" : "../downloads/notebooks/";
+ const colab = "https://colab.research.google.com/github/The-Celestino/cntrlbench/blob/main/docs/downloads/notebooks/";
+ return '<p><a download href="'+prefixo+nome+'.ipynb">Baixar notebook</a> · <a href="'+colab+nome+'.ipynb">Abrir no Colab</a></p>';
+}
+
+export function montarProjetoEstados(el,inicial="regulador",local=false){
+ if(!el)return ()=>{};
+ el.innerHTML='<div class="estudo-ampliado"><h3>Regulação, estimação e rastreamento</h3><p>Escolha qual problema investigar. O regulador leva os estados ao equilíbrio, o observador reconstrói estados a partir da saída medida e o servomecanismo acompanha uma referência de posição.</p><label>Experimento <select name="modo"><option value="regulador">Regulador</option><option value="observador">Observador</option><option value="servo">Servomecanismo do pêndulo</option></select></label><form><div data-campos style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:12px 0"></div><button type="submit">Simular</button> <button type="button" data-csv>Exportar CSV</button></form><p data-erro role="status"></p><div data-out></div>'+acoesCaderno("projeto-estados",local)+'</div>';
  const sel=el.querySelector("select"),form=el.querySelector("form"),campos=el.querySelector("[data-campos]"),out=el.querySelector("[data-out]");let dados=null;sel.value=inicial;
  function ajustar(){const m=sel.value;campos.innerHTML=m==="regulador"?campo("vel","Fator dos polos",1,.5,3,.1)+campo("fatorA","Fator A",1.1,.8,1.2,.05)+campo("fatorB","Fator B",1.2,.8,1.2,.05)+campo("limite","Limite de comando",3,1,15,1):m==="observador"?campo("vel","Módulo do polo do observador",10,3,15,1)+campo("fatorA","Fator A",1.1,.8,1.2,.05)+campo("fatorB","Fator B",1.2,.8,1.2,.05)+campo("ruido","Amplitude do ruído",.01,0,.03,.005):campo("referencia","Posição de referência (m)",1,.1,1,.1)+campo("massa","Fator da massa do carro",1.2,.8,1.2,.05)+campo("limite","Limite de força (N)",30,10,50,5);executar();}
  function executar(){if(!form.reportValidity())return;const op=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,+v])),modo=sel.value;try{dados=simularEstados(modo,op);el.querySelector("[data-erro]").textContent="";}catch(e){dados=null;out.innerHTML="";el.querySelector("[data-erro]").textContent=e.message;return;}
@@ -54,6 +60,25 @@ export function montarProjetoEstados(el,inicial="regulador"){
  out.innerHTML='<p><strong>Ganho K:</strong> '+dados.gain.map(fmt).join(" · ")+'</p><p>IAE da saída: '+fmt(dados.iae)+' · pico de comando: '+fmt(dados.pico)+' · saída final: '+fmt(dados.final)+'</p>'+grafico(series,modo==="servo"?"Posição (m) · azul: real, cinza: referência":modo==="observador"?"Saída · azul: real, laranja: estimada":"Saída x₁")+grafico([{color:"#d68b2c",data:d.map(p=>[p.t,p.aux])}],modo==="observador"?"Norma do erro de estimação":modo==="servo"?"Ângulo (°)":"Estado x₂")+grafico([{color:"#127eaa",data:d.map(p=>[p.t,p.u])}],modo==="servo"?"Força (N)":"Comando u")+(modo==="servo"&&dados.maxAux>15?"<p>Atenção: ângulo elevado; a aproximação linear pode perder validade.</p>":"");}
  sel.addEventListener("change",ajustar);form.addEventListener("submit",e=>{e.preventDefault();executar()});el.querySelector("[data-csv]").addEventListener("click",()=>{if(!dados)return;let csv="t,y,aux,u,estimado\n"+dados.rows.map(p=>[p.t,p.y,p.aux,p.u,p.estimado??""].join(",")).join("\n");let url=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));let a=document.createElement("a");a.href=url;a.download=sel.value+".csv";a.click();URL.revokeObjectURL(url);});ajustar();return ()=>el.replaceChildren();
 }
-export function montarOtimizacaoEstacionaria(el){if(!el)return ()=>{};el.innerHTML='<div class="estudo-ampliado"><h3>Laboratório · referências viáveis e custo mínimo</h3><p>Pêndulo da disciplina: a solução estacionária admite qualquer posição sem limite de trilho, mas exige ângulo zero e força zero. Mistura: eliminação do balanço e interseção de intervalos.</p><form><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">'+campo("pos","Posição pedida (m)",10,0,10,.5)+campo("ang","Ângulo pedido (°)",2,-10,10,1)+campo("capA","Capacidade A (kg/h)",55,35,75,1)+campo("minimo","Teor mínimo",.22,.18,.27,.01)+campo("maximo","Teor máximo",.28,.23,.34,.01)+'</div><p><button type="submit">Calcular</button></p></form><div data-out></div><p><a href="https://colab.research.google.com/github/The-Celestino/cntrlbench/blob/main/docs/downloads/notebooks/otimizacao-estacionaria.ipynb">Notebook no Colab</a></p></div>';
- const f=el.querySelector("form"),out=el.querySelector("[data-out]");function run(){if(!f.reportValidity())return;let p=Object.fromEntries([...new FormData(f)].map(([k,v])=>[k,+v]));let a=mistura(p),b=mistura({...p,robusto:true});
- out.innerHTML='<h4>Equilíbrio do pêndulo</h4><p>Posição ótima: '+fmt(p.pos)+' m · ângulo: 0° · força: 0 N · custo J: '+fmt(.5*(p.ang*Math.PI/180)**2)+'</p><h4>Mistura</h4><table><thead><tr><th>Cenário</th><th>A (kg/h)</th><th>B (kg/h)</th><th>Custo (R$/h)</th></tr></thead><tbody>'+[[a,"Nominal"],[b,"Robusto"]].map(([s,n])=>s?'<tr><th>'+n+'</th><td>'+fmt(s.qa)+'</td><td>'+fmt(s.qb)+'</td><td>'+fmt(s.custo)+'</td></tr>':'<tr><th>'+n+'</th><td colspan="3">Inviável</td></tr>').join("")+'</tbody></table>';};f.addEventListener("submit",e=>{e.preventDefault();run()});run();return ()=>el.replaceChildren();}
+export function montarOtimizacaoEstacionaria(el,local=false){
+ if(!el)return ()=>{};
+ el.innerHTML='<div class="estudo-ampliado"><h3>Mistura de duas correntes</h3><p>Produza 100 kg/h dentro da especificação. A corrente A custa R$ 0,20/kg e B custa R$ 0,60/kg. O ensaio robusto exige que a qualidade seja atendida mesmo nos extremos de composição das correntes.</p><form><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">'+campo("capA","Capacidade de A (kg/h)",55,35,75,1)+campo("minimo","Teor mínimo (fração mássica)",.22,.18,.27,.01)+campo("maximo","Teor máximo (fração mássica)",.28,.23,.34,.01)+'</div><p><button type="submit">Calcular mistura</button></p></form><div data-out aria-live="polite"></div>'+acoesCaderno("otimizacao-estacionaria",local)+'</div>';
+ const form=el.querySelector("form"),out=el.querySelector("[data-out]");
+ function executar(){
+  if(!form.reportValidity())return;
+  const parametros=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,Number(v)]));
+  if(parametros.minimo>parametros.maximo){
+   out.textContent="O teor mínimo precisa ser menor ou igual ao máximo.";
+   return;
+  }
+  const resultados=[["Nominal",mistura(parametros)],["Robusto",mistura({...parametros,robusto:true})]];
+  const linhas=resultados.map(([nome,solucao])=>{
+   if(!solucao)return '<tr><th scope="row">'+nome+'</th><td colspan="4">Sem mistura viável</td></tr>';
+   return '<tr><th scope="row">'+nome+'</th><td>'+fmt(solucao.lo)+' a '+fmt(solucao.hi)+'</td><td>'+fmt(solucao.qa)+'</td><td>'+fmt(solucao.qb)+'</td><td>'+fmt(solucao.custo)+'</td></tr>';
+  }).join("");
+  out.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Cenário</th><th>Faixa viável de A (kg/h)</th><th>A ótima (kg/h)</th><th>B ótima (kg/h)</th><th>Custo (R$/h)</th></tr></thead><tbody>'+linhas+'</tbody></table></div><p><strong>Como ler.</strong> O custo cai à medida que a vazão de A aumenta. A solução ótima usa o maior valor dentro da faixa viável, limitada pela capacidade ou pela qualidade do produto.</p>';
+ }
+ form.addEventListener("submit",evento=>{evento.preventDefault();executar();});
+ executar();
+ return ()=>el.replaceChildren();
+}

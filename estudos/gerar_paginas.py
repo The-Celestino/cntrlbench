@@ -137,7 +137,7 @@ ENSAIOS = {
     "override": "Na Toolbox, abra Controle seletivo. Altere o limite de proteção e compare o rastreamento.",
     "tempo-morto": "Na Toolbox, abra Preditor de Smith. Comece pelo Exemplo 1 e varie o tempo morto da planta, o modelo do preditor e a sintonia.",
     "inferencial": "Na Toolbox, abra Controle inferencial. Varie o atraso do laudo e o desvio do termômetro para medir o efeito sobre a estimativa e a malha.",
-    "adaptativo": "Na toolbox local, abra Controle adaptativo para comparar os PIs. Use Modelar tanque cônico para explorar a linearização em malha aberta.",
+    "adaptativo": "Na Toolbox local, abra Controle adaptativo para comparar os PIs no modelo de bancada em centímetros. Use Modelar tanque cônico para explorar a linearização em malha aberta no outro modelo didático.",
     "alocacao-polos": "Na Toolbox, abra Alocação de polos e varie a velocidade desejada.",
     "servomecanismo": "Na Toolbox, abra Controle LQI e compare a atuação para diferentes resistências no circuito RLC.",
     "observadores": "Na Toolbox, abra Observador de estados e compare transientes para dois erros iniciais.",
@@ -264,8 +264,29 @@ NOTEBOOKS_ALIAS_ESTADOS = {"alocacao-polos": "projeto-estados", "observadores": 
 def acoes_notebook(slug, prefixo):
     slug = NOTEBOOKS_ALIAS_ESTADOS.get(slug, slug)
     arquivo = f"{PASTA_NOTEBOOKS}/{slug}.ipynb"
-    return (f'<div class="notebook-acoes"><a href="{prefixo}{arquivo}" download>Baixar notebook</a>'
-            f'<a href="{COLAB}docs/{arquivo}">Abrir no Colab</a></div>')
+    rotulo = "Baixar estudo integrado" if slug == "mpc-integrado" else "Baixar notebook"
+    colab = "Estudo integrado no Colab" if slug == "mpc-integrado" else "Abrir no Colab"
+    return (f'<div class="notebook-acoes"><a href="{prefixo}{arquivo}" download>{rotulo}</a>'
+            f'<a href="{COLAB}docs/{arquivo}">{colab}</a></div>')
+
+
+def acrescentar_referencias(caderno, fontes):
+    """Acrescenta links faltantes sem apagar notas técnicas ou referências revisadas."""
+    id_celula = "cntrlbench-referencias"
+    def texto(celula):
+        fonte = celula.get("source", "")
+        return "".join(fonte) if isinstance(fonte, list) else fonte
+    conteudo = "\n".join(texto(c) for c in caderno["cells"] if c["cell_type"] == "markdown")
+    faltantes = [(nome, url) for nome, url in fontes if url not in conteudo]
+    if not faltantes:
+        return
+    celula = next((c for c in caderno["cells"] if c.get("id") == id_celula), None)
+    if celula is None:
+        celula = {"cell_type": "markdown", "id": id_celula, "metadata": {},
+                  "source": ["## Referências e origem do modelo\n"]}
+        caderno["cells"].append(celula)
+    fonte = texto(celula).rstrip() + "\n\n" + "\n".join(f"- [{nome}]({url})" for nome, url in faltantes) + "\n"
+    celula["source"] = fonte.splitlines(keepends=True)
 
 
 def publicar_notebooks(slugs):
@@ -296,11 +317,7 @@ def publicar_notebooks(slugs):
     for arquivo in arquivos:
         if arquivo.stem not in {"override", "inferencial", "adaptativo", "lqr", "lqi"} and (fontes := REFERENCIAS_NOTEBOOKS.get(arquivo.stem)):
             caderno = json.loads(arquivo.read_text(encoding="utf-8"))
-            id_celula = "cntrlbench-referencias"
-            fonte = "## Referências e origem do modelo\n\n" + "\n".join(f"- [{nome}]({url})" for nome, url in fontes)
-            celula = {"cell_type": "markdown", "id": id_celula, "metadata": {}, "source": fonte.splitlines(keepends=True)}
-            caderno["cells"] = [c for c in caderno["cells"] if c.get("id") != id_celula]
-            caderno["cells"].append(celula)
+            acrescentar_referencias(caderno, fontes)
             arquivo.write_text(json.dumps(caderno, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     # A cópia offline deve ser feita após a composição final das referências.
     # LQR/LQI são mantidos sob responsabilidade de seus autores.
@@ -352,8 +369,8 @@ def base_nos_slides(item):
         equacao = f'<code>{escape(bloco["equacao"])}</code>' if bloco.get("equacao") else ""
         partes.append(f'<div class="bloco-slide"><h3>{escape(bloco["titulo"])}</h3>'
                       f'<p>{escape(bloco["texto"])}</p>{equacao}</div>')
-    return (f'<section id="slides" class="base-slides"><h2>Slides de aula</h2>'
-            f'<p>{escape(item["slide"])}</p><details><summary>Ver resumo dos slides</summary>'
+    return (f'<section id="slides" class="base-slides"><h2>Fundamentos complementares</h2>'
+            f'<p>Relações matemáticas e condições de aplicação do método.</p><details><summary>Explorar os fundamentos</summary>'
             f'{"".join(partes)}</details></section>')
 
 
@@ -703,14 +720,24 @@ SCRIPT_SELETIVO = """<script type="module">
 CELULAS_DAS_FIGURAS = {
     "override": "restricoes-retomada-ensaio",
     "tempo-morto": "smith-monografia-ensaio",
-    "adaptativo": "adaptativo-limites",
-    "multivariavel": "9d040a60",
+    "adaptativo": "adaptativo-medicao-ensaio",
+    "multivariavel": "d63dc564",
     "inferencial": "concentracao-ensaio",
 }
 
 
+def fonte_figura_de_ensaio(slug):
+    complementares = {
+        "inferencial": "09_controle_inferencial",
+        "adaptativo": "10_controle_adaptativo",
+    }
+    pasta_estrategia = complementares.get(slug)
+    return (RAIZ / "estrategias" / pasta_estrategia / "estudo_complementar.ipynb"
+            if pasta_estrategia else DOCS / PASTA_NOTEBOOKS / f"{slug}.ipynb")
+
+
 def publicar_figura_de_ensaio(slug, imagem, celula_id):
-    caderno = json.loads((DOCS / PASTA_NOTEBOOKS / f"{slug}.ipynb").read_text(encoding="utf-8"))
+    caderno = json.loads(fonte_figura_de_ensaio(slug).read_text(encoding="utf-8"))
     celula = next(c for c in caderno["cells"] if c.get("id") == celula_id)
     png = next(o["data"]["image/png"] for o in celula.get("outputs", []) if "image/png" in o.get("data", {}))
     pasta = DOCS / "assuntos/figuras"
@@ -720,10 +747,12 @@ def publicar_figura_de_ensaio(slug, imagem, celula_id):
 
 def mostrar_ensaio(slug, ensaio):
     imagem, alt, legenda = (escape(ensaio[chave]) for chave in ("imagem", "alt", "legenda"))
+    fonte_href = escape(ensaio.get("fonte_href", f"../notebooks.html#notebook-{slug}"), quote=True)
+    fonte_rotulo = escape(ensaio.get("fonte_rotulo", "Notebook de origem"))
     return f"""<section id="resultado-notebook" class="estudo-ampliado" data-formato="{escape(ensaio['formato'])}">
         <div><h2>{escape(ensaio['titulo'])}</h2><p>{escape(ensaio['descricao'])}</p></div>
         <figure><img src="figuras/{imagem}" alt="{alt}" loading="lazy">
-          <figcaption>{legenda} <a href="../notebooks.html#notebook-{slug}">Notebook de origem</a> ·
+          <figcaption>{legenda} <a href="{fonte_href}">{fonte_rotulo}</a> ·
             <a href="figuras/{imagem}">Ampliar gráfico</a></figcaption>
         </figure>
     </section>"""
@@ -865,7 +894,8 @@ def roteiro(item, itens):
     if slug != "cascata":
         versao_css = "impressao2" if slug in {RAZAO, FAIXA_DIVIDIDA} else "editorial1"
         pratica_local = '<a href="../guia-zip.html">Usar a toolbox local</a>' if ensaio else ""
-        chamada += f'<div class="assunto-acoes-leitura">{pratica_local}<a href="../notebooks.html#notebook-{slug}">Ver notebook</a></div>'
+        destino_notebook = {"alocacao-polos": "projeto-estados", "observadores": "projeto-estados", "servomecanismo": "projeto-estados", "otimizacao": "otimizacao-estacionaria"}.get(slug, slug)
+        chamada += f'<div class="assunto-acoes-leitura">{pratica_local}<a href="../notebooks.html#notebook-{destino_notebook}">Ver notebook</a></div>'
     atalhos = "".join(f'<a href="#{ancora}">{escape(rotulo)}</a>' for ancora, rotulo, _ in secoes)
     secoes_html = "".join(html for _, _, html in secoes)
     conteudo = f"""
@@ -978,9 +1008,9 @@ def catalogo_notebooks(itens):
                 continue
             slug = item["slug"]
             if slug == "alocacao-polos":
-                entradas.append(linha("projeto-estados", "Projeto em espaço de estados", "Regulador, observador e servomecanismo em um caderno integrado; Ackermann e RK4 explícitos.", "assuntos/alocacao-polos.html"))
+                entradas.append(linha("projeto-estados", "Projeto em espaço de estados", "Projete o regulador e o observador, depois acompanhe uma referência de posição no pêndulo.", "assuntos/alocacao-polos.html"))
             elif slug == "otimizacao":
-                entradas.append(linha("otimizacao-estacionaria", "Otimização de processos e estados estacionários", "Equilíbrio viável do pêndulo e mistura de duas correntes; solução explícita e validação independente.", "assuntos/otimizacao.html"))
+                entradas.append(linha("otimizacao-estacionaria", "Otimização de processos e estados estacionários", "Identifique as restrições ativas e calcule a mistura de menor custo com teores variáveis.", "assuntos/otimizacao.html"))
             else:
                 entradas.append(linha(slug, item["titulo"], item["resumo"], f'assuntos/{slug}.html'))
         linhas = "".join(entradas)
@@ -1399,6 +1429,7 @@ def main():
     (DOCS/"plantas.html").write_text(plantas_em_python(), encoding="utf-8", newline="\n")
     for unidade in ("reator", "trocador"):
         publicar_figura_de_ensaio("protec-reator-trocador", f"protec-{unidade}.png", f"protec-{unidade}-figura")
+    publicar_figura_de_ensaio("otimizacao-estacionaria", "otimizacao-mistura.png", "432005c8")
     copyfile(RAIZ/"toolbox-controle/site/diagramas.js", DOCS/"maker-core.js")
     for nome in ("maker-matematica.js", "maker-matematica.LICENSE.txt",
                  "antecipacao.js", "antecipacao-dados.js", "antecipacao.css",
@@ -1419,7 +1450,7 @@ def main():
     # Figuras adicionais do dossiê multivariável são versionadas junto ao estudo.
     for nome in ("fig-a1-original.webp", "validacao.png", "resposta-fundo.png", "resposta-carga.png", "robustez.png"):
         copyfile(RAIZ/"estrategias/07_controle_multivariavel/assets"/nome, pasta/"figuras"/f"multivariavel-{nome}")
-    publicar_figura_de_ensaio("multivariavel", "multivariavel-regimes.png", "c52ce3ac")
+    publicar_figura_de_ensaio("multivariavel", "multivariavel-regimes.png", "ec986fd0")
     for item in itens:
         if ensaio := item["conteudo"].get("ensaio_publico"):
             publicar_figura_de_ensaio(item["slug"], ensaio["imagem"], CELULAS_DAS_FIGURAS[item["slug"]])

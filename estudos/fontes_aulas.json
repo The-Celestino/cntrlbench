@@ -276,7 +276,7 @@
     "blocos": [
       {
         "titulo": "Método 1 · entrada pela primeira variável de estado",
-        "texto": "Na realização escolhida na aula, y=x₁ e D=0. O primeiro ganho multiplica o erro de referência, enquanto os outros ganhos realimentam os demais estados. Nessa hipótese, a lei equivale a u=−Kx+k₁r. Para outra escolha de saída ou realização, confira o ganho estático e calcule a alimentação de referência correspondente.",
+        "texto": "Na realização com saída igual ao primeiro estado, y=x₁ e D=0. O primeiro ganho multiplica o erro de referência, enquanto os outros ganhos realimentam os demais estados. Nessa hipótese, a lei equivale a u=−Kx+k₁r. Para outra escolha de saída ou realização, confira o ganho estático e calcule a alimentação de referência correspondente.",
         "equacao": "u = k₁(r−x₁) − k₂x₂ − ⋯ − kₙxₙ"
       },
       {
@@ -286,7 +286,7 @@
       },
       {
         "titulo": "Ensaio em circuito RLC",
-        "texto": "No piloto do repositório, a saída é a tensão no capacitor. Acompanhe a referência, a tensão e a atuação quando a resistência muda. Para comparar métodos, mantenha as condições iniciais e a referência. O servo ótimo do slide 24 também permite calcular primeiro um alvo estacionário e depois regular os desvios."
+        "texto": "No piloto do repositório, a saída é a tensão no capacitor. Acompanhe a referência, a tensão e a atuação quando a resistência muda. Para comparar métodos, mantenha as condições iniciais e a referência. O servo ótimo também permite calcular primeiro um alvo estacionário e depois regular os desvios."
       }
     ],
     "itens": [
@@ -309,8 +309,8 @@
         "texto": "Teste o posto de [C; CA; …; CAⁿ⁻¹]. Para um par observável, o projeto por polos do estimador usa o problema dual (Aᵀ,Cᵀ) e transpõe o ganho. No modelo linear nominal, o regulador com u=−Kx̂ reúne os polos de A−BK e A−LC. A escolha do estimador também precisa considerar ruído."
       },
       {
-        "titulo": "Do MATLAB à ferramenta de observador",
-        "texto": "O piloto do MATLAB original parte de erro inicial zero e, naquele exemplo, a medida perturbada calculada fica fora da atualização da estimativa. A ferramenta Observador de estados permite variar erro inicial e observar a correção pela medida. Compare convergência e sensibilidade em ensaios separados."
+        "titulo": "Convergência e inovação",
+        "texto": "Um ensaio com erro inicial nulo não evidencia a convergência da estimação. A ferramenta Observador de estados permite variar erro inicial e observar a correção pela medida. Compare convergência e sensibilidade em ensaios separados."
       }
     ]
   },

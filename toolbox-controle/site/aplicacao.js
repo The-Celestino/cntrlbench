@@ -30,6 +30,11 @@ const assuntos = {
   polos:"alocacao-polos", observador:"observadores", otimizacao_estacionaria:"otimizacao", lqr:"lqr", lqi:"servomecanismo",
   mpc:"mpc-visao-geral", robustez:"multivariavel", multivariavel:"multivariavel",
 };
+const cadernosIntegrados = {
+  multivariavel:"multivariavel", inferencial:"inferencial", adaptativo:"adaptativo",
+  polos:"projeto-estados", observador:"projeto-estados",
+  otimizacao_estacionaria:"otimizacao-estacionaria",
+};
 const plantas = {
   reator_protec:["reator", "O balanço de espécies calcula o consumo de A e a formação de B. O balanço de energia inclui a reação e a troca com a camisa. Varie o catalisador nos dois sentidos e compare as mudanças de concentração e de temperatura."],
   trocador_protec:["trocador", "O modelo usa oito células por fluido e oito temperaturas da parede. As vazões percorrem o tubo e o casco em direções opostas. Compare quanto tempo cada saída leva para responder ao mesmo degrau."],
@@ -187,8 +192,14 @@ function continuarEstudo(rota) {
       link("Executar no Jupyter ou Colab", site + "notebooks.html#notebook-protec-reator-trocador"));
   } else {
     const paginaEstudo = identificacao ? site + "plantas.html#identificacao" : site + "assuntos/" + slug + ".html";
+    const caderno = cadernosIntegrados[rota] || (rota === "mpc" ? "mpc-integrado" : slug);
     secao.append(link("Ler o estudo na biblioteca", paginaEstudo),
-      link("Abrir o notebook", site + "notebooks.html#notebook-" + (identificacao ? "identificacao-sistemas" : rota === "mpc" ? "mpc-integrado" : slug)));
+      link("Abrir o notebook", site + "notebooks.html#notebook-" + (identificacao ? "identificacao-sistemas" : caderno)));
+    if (cadernosIntegrados[rota]) {
+      const arquivo = link("Baixar notebook incluído", "/notebooks/" + caderno + ".ipynb");
+      arquivo.download = caderno + ".ipynb";
+      secao.append(arquivo);
+    }
     if (!identificacao) secao.append(link("Referências do assunto", paginaEstudo + "#fontes"));
   }
   area.append(secao);
@@ -930,8 +941,8 @@ function navegar() {
       });
       arquivoParaEditor=null;
     }
-    else if(dados.tipo==="projeto_estados") desmontar=montarProjetoEstados(area,rota==="observador"?"observador":"regulador");
-    else if(dados.tipo==="otimizacao_estacionaria") desmontar=montarOtimizacaoEstacionaria(area);
+    else if(dados.tipo==="projeto_estados") desmontar=montarProjetoEstados(area,rota==="observador"?"observador":"regulador",true);
+    else if(dados.tipo==="otimizacao_estacionaria") desmontar=montarOtimizacaoEstacionaria(area,true);
     else if(dados.tipo==="restricoes") desmontar=montarRestricoes(area);
     else if(dados.tipo==="adaptativo_piloto") desmontar=montarAdaptativoPiloto(area);
     else if(dados.tipo==="inferencial") desmontar=montarInferencialFlash(area);

@@ -12,7 +12,7 @@ Base de processo: [Binous et al. (2014)](https://library.wolfram.com/infocenter/
 
 ![Resposta nominal](assets/nominal.svg)
 
-[Notebook](toolbox.ipynb) · [Página e laboratório](https://the-celestino.github.io/cntrlbench/assuntos/inferencial.html). Compara laudo atrasado, temperatura sem pressão e estimador físico compensado. Preserva os exemplos anteriores no apêndice.
+[Notebook principal](toolbox.ipynb) · [Estudo complementar anterior](estudo_complementar.ipynb) · [Página e laboratório](https://the-celestino.github.io/cntrlbench/assuntos/inferencial.html). O caderno principal compara laudo atrasado, temperatura sem pressão e estimador físico compensado, além do exemplo de estimação por filtro de Kalman. O estudo complementar conserva os demais ensaios da versão anterior.
 
 
 ## Leitura científica gratuita — sem login institucional
