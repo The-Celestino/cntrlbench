@@ -728,8 +728,8 @@
       ]
     ],
     "caso": {
-      "titulo": "Atualização de concentração a partir da temperatura",
-      "dados": "Um estimador escalar local representa a concentração x em pontos percentuais. A temperatura prevista é 20 + 2x, em °C. Os erros de estado e medição são independentes.",
+      "titulo": "Estudo complementar: concentração estimada pela temperatura",
+      "dados": "Este modelo didático em pontos percentuais é independente do vaso flash benzeno–tolueno apresentado no início da página, no notebook principal e na Toolbox local. Um estimador escalar local representa a concentração x. A temperatura prevista é 20 + 2x, em °C. Os erros de estado e medição são independentes.",
       "parametros": {
         "colunas": [
           "Grandeza",
@@ -780,7 +780,9 @@
           ]
         }
       ],
-      "resultado": "A leitura isolada equivaleria a 11,00%. A estimativa de 10,64% combina a medição com a previsão e suas incertezas."
+      "resultado": "A leitura isolada equivaleria a 11,00%. A estimativa de 10,64% combina a medição com a previsão e suas incertezas.",
+      "caminho_repo": "estrategias/09_controle_inferencial/estudo_complementar.ipynb",
+      "fonte": "Caderno do modelo complementar de concentração"
     },
     "checagem": "No ensaio de concentração, seis laudos simulados reservados deram RMSE de 0,581 pp sem ajuste e 0,256 pp com ajuste de viés. O controle inferencial apresentou menor IAE que o controle por laudo em 18 das 30 condições avaliadas. Os resultados não garantem o mesmo desempenho fora das condições testadas.",
     "ensaio_publico": {
@@ -789,6 +791,8 @@
       "imagem": "inferencial-cenarios.png",
       "alt": "Curvas de concentração para as três estratégias em duas condições de atraso e desvio do termômetro.",
       "legenda": "Figura 2. Comparação das três estratégias no notebook do CntrlBench, com dados simulados. Modelo didático contribuído por rafaelott no PR #1.",
+      "fonte_href": "https://github.com/The-Celestino/cntrlbench/blob/main/estrategias/09_controle_inferencial/estudo_complementar.ipynb",
+      "fonte_rotulo": "Notebook deste ensaio",
       "formato": "largura"
     }
   },
@@ -809,8 +813,8 @@
       ]
     ],
     "caso": {
-      "titulo": "Uma sintonia por nível de operação",
-      "dados": "O estudo usa um cone de altura de 12 m e raio superior de 2 m, com coeficiente de descarga de 0,8 m⁵ᐟ²/min. São calculadas cinco sintonias entre 3 e 9 m com a mesma meta de resposta, λ = 12 min. A vazão de entrada é limitada a 3,9192 m³/min.",
+      "titulo": "Estudo complementar: sintonia em cinco níveis",
+      "dados": "Este é um segundo modelo didático, em metros e minutos, diferente da planta de bancada em centímetros e segundos usada no laboratório acima, no notebook principal e na Toolbox local. Os resultados abaixo pertencem somente a este modelo complementar. O estudo usa um cone de altura de 12 m e raio superior de 2 m, com coeficiente de descarga de 0,8 m⁵ᐟ²/min. São calculadas cinco sintonias entre 3 e 9 m com a mesma meta de resposta, λ = 12 min. A vazão de entrada é limitada a 3,9192 m³/min.",
       "passos": [
         {
           "titulo": "Obter o balanço do tanque",
@@ -893,16 +897,18 @@
         ]
       },
       "resultado": "Nos ensaios de 180 min, com degrau de 0,30 m, o IAE (integral do erro absoluto) do PI escalonado permanece entre 3,58 e 3,68 m·min. O PI fixo chega a 7,10 m·min quando parte de 9 m. O escalonamento torna a resposta mais uniforme nesses pontos, mas isso não garante o mesmo desempenho em toda a faixa de operação.",
-      "caminho_repo": "docs/downloads/notebooks/adaptativo.ipynb",
-      "fonte": "Caderno com balanço e PI escalonado"
+      "caminho_repo": "estrategias/10_controle_adaptativo/estudo_complementar.ipynb",
+      "fonte": "Caderno do modelo complementar em metros"
     },
-    "checagem": "Com alimentação limitada a 1,98 m³/min, o nível máximo de equilíbrio é 6,126 m. Assim, a referência de 6,6 m não pode ser alcançada. A proteção integral evita que o termo integral continue crescendo quando o erro força o comando para fora da faixa de atuação. No notebook e na toolbox local, também é possível testar uma mudança de referência de 3 para 9 m e depois para 4 m. Nesse ensaio, o PI escalonado reduz o IAE de 145,63 para 136,74 m·min, mas movimenta mais a vazão. Os cálculos foram conferidos pelo balanço de volume, pela linearização e pela redução do passo de integração. A comparação com o Simulink e a validação em planta real continuam pendentes.",
+    "checagem": "Com alimentação limitada a 1,98 m³/min, o nível máximo de equilíbrio é 6,126 m. Assim, a referência de 6,6 m não pode ser alcançada. A proteção integral evita que o termo integral continue crescendo quando o erro força o comando para fora da faixa de atuação. No caderno complementar, também é possível testar uma mudança de referência de 3 para 9 m e depois para 4 m. A Toolbox local utiliza o modelo de bancada em centímetros apresentado no início desta página. Nesse ensaio, o PI escalonado reduz o IAE de 145,63 para 136,74 m·min, mas movimenta mais a vazão. Os cálculos foram conferidos pelo balanço de volume, pela linearização e pela redução do passo de integração. A comparação com o Simulink e a validação em planta real continuam pendentes.",
     "ensaio_publico": {
       "titulo": "A medição pode atingir a meta antes do nível real",
       "descricao": "Aumente em 0,20 m o nível informado ao PI e à tabela de ganhos. Com vazão suficiente, o sinal indicado estabiliza em 6,60 m enquanto o nível real fica em 6,40 m. A integral corrige o erro medido, não o erro de calibração.",
       "imagem": "adaptativo-sensor.png",
       "alt": "Nível real nominal chega a 6,60 metros e, com viés positivo, a 6,40 metros.",
       "legenda": "Ensaio Python do CntrlBench. Mesma referência, mesmo tanque e mesma tabela de ganhos para os dois casos.",
+      "fonte_href": "https://github.com/The-Celestino/cntrlbench/blob/main/estrategias/10_controle_adaptativo/estudo_complementar.ipynb",
+      "fonte_rotulo": "Notebook deste ensaio",
       "formato": "lado"
     }
   },

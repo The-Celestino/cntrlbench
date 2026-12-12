@@ -137,7 +137,7 @@ ENSAIOS = {
     "override": "Na Toolbox, abra Controle seletivo. Altere o limite de proteção e compare o rastreamento.",
     "tempo-morto": "Na Toolbox, abra Preditor de Smith. Comece pelo Exemplo 1 e varie o tempo morto da planta, o modelo do preditor e a sintonia.",
     "inferencial": "Na Toolbox, abra Controle inferencial. Varie o atraso do laudo e o desvio do termômetro para medir o efeito sobre a estimativa e a malha.",
-    "adaptativo": "Na toolbox local, abra Controle adaptativo para comparar os PIs. Use Modelar tanque cônico para explorar a linearização em malha aberta.",
+    "adaptativo": "Na Toolbox local, abra Controle adaptativo para comparar os PIs no modelo de bancada em centímetros. Use Modelar tanque cônico para explorar a linearização em malha aberta no outro modelo didático.",
     "alocacao-polos": "Na Toolbox, abra Alocação de polos e varie a velocidade desejada.",
     "servomecanismo": "Na Toolbox, abra Controle LQI e compare a atuação para diferentes resistências no circuito RLC.",
     "observadores": "Na Toolbox, abra Observador de estados e compare transientes para dois erros iniciais.",
@@ -557,8 +557,8 @@ def combinar_razao_e_limite(itens):
 
 
 RESULTADOS_INFERENCIAIS = """<section id="laboratorio-inferencial">
-  <h2>Efeito do atraso e do desvio do termômetro</h2>
-  <p>O IAE mede o desvio absoluto acumulado ao longo de 120 min. As três estratégias usam a mesma carga, ganho e limites. Resultados calculados no notebook, sem dados industriais.</p>
+  <h2>Estudo complementar: atraso e desvio do termômetro</h2>
+  <p>Este segundo modelo didático representa concentração em pontos percentuais, não o vaso flash benzeno–tolueno do caderno principal e da Toolbox local. O IAE mede o desvio absoluto acumulado ao longo de 120 min. As três estratégias usam a mesma carga, ganho e limites. Resultados simulados, sem dados industriais.</p>
   <div class="tabela-caso" data-regiao-tabela><table><caption>Tabela 1. IAE da concentração (pp·min)</caption>
   <thead><tr><th>Condição</th><th>Laudo</th><th>Temperatura direta</th><th>Inferencial</th></tr></thead>
   <tbody><tr><th>Atraso de 8 min e viés de +2 °C</th><td>72,19</td><td>70,66</td><td>50,72</td></tr>
@@ -573,7 +573,7 @@ RESULTADOS_INFERENCIAIS = """<section id="laboratorio-inferencial">
   <tr><th>Saturação (min)</th><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
   <p>Em 18 das 30 combinações de atraso e desvio testadas, o controle inferencial apresenta menor IAE que o controle por laudo. Com o comando limitado a ±1 pp, o controlador inferencial permanece saturado por 72 min. O notebook também permite testar ruído, erro do laboratório, mudanças na dinâmica e na sensibilidade do sensor, sintonia do filtro e correção de viés.</p>
   <p>O notebook mostra os gráficos de inovação e covariância do filtro, além da comparação das estimativas com os laudos reservados para validação.</p>
-  <p>Abra Controle inferencial na <a href="../guia-zip.html">toolbox local</a> para variar parâmetros, comparar as estratégias e exportar séries e laudos em CSV. <a href="../downloads/notebooks/inferencial.ipynb" download>Baixar notebook completo</a>.</p>
+  <p>Abra o <a href="https://github.com/The-Celestino/cntrlbench/blob/main/estrategias/09_controle_inferencial/estudo_complementar.ipynb">caderno deste ensaio</a> para reproduzir esses resultados. Na <a href="../guia-zip.html">Toolbox local</a>, o laboratório principal permite variar os parâmetros do vaso flash, comparar as estratégias e exportar séries em CSV.</p>
 </section>"""
 
 LABORATORIO_ANTECIPACAO = """<section id="laboratorio-antecipacao" class="laboratorio-antecipacao">
@@ -704,13 +704,14 @@ CELULAS_DAS_FIGURAS = {
     "override": "restricoes-retomada-ensaio",
     "tempo-morto": "smith-monografia-ensaio",
     "adaptativo": "adaptativo-limites",
-    "multivariavel": "9d040a60",
+    "multivariavel": "d63dc564",
     "inferencial": "concentracao-ensaio",
 }
 
 
-def publicar_figura_de_ensaio(slug, imagem, celula_id):
-    caderno = json.loads((DOCS / PASTA_NOTEBOOKS / f"{slug}.ipynb").read_text(encoding="utf-8"))
+def publicar_figura_de_ensaio(slug, imagem, celula_id, fonte=None):
+    caminho = fonte or DOCS / PASTA_NOTEBOOKS / f"{slug}.ipynb"
+    caderno = json.loads(caminho.read_text(encoding="utf-8"))
     celula = next(c for c in caderno["cells"] if c.get("id") == celula_id)
     png = next(o["data"]["image/png"] for o in celula.get("outputs", []) if "image/png" in o.get("data", {}))
     pasta = DOCS / "assuntos/figuras"
@@ -720,10 +721,12 @@ def publicar_figura_de_ensaio(slug, imagem, celula_id):
 
 def mostrar_ensaio(slug, ensaio):
     imagem, alt, legenda = (escape(ensaio[chave]) for chave in ("imagem", "alt", "legenda"))
+    fonte_href = escape(ensaio.get("fonte_href", f"../notebooks.html#notebook-{slug}"), quote=True)
+    fonte_rotulo = escape(ensaio.get("fonte_rotulo", "Notebook de origem"))
     return f"""<section id="resultado-notebook" class="estudo-ampliado" data-formato="{escape(ensaio['formato'])}">
         <div><h2>{escape(ensaio['titulo'])}</h2><p>{escape(ensaio['descricao'])}</p></div>
         <figure><img src="figuras/{imagem}" alt="{alt}" loading="lazy">
-          <figcaption>{legenda} <a href="../notebooks.html#notebook-{slug}">Notebook de origem</a> ·
+          <figcaption>{legenda} <a href="{fonte_href}">{fonte_rotulo}</a> ·
             <a href="figuras/{imagem}">Ampliar gráfico</a></figcaption>
         </figure>
     </section>"""
@@ -1419,10 +1422,14 @@ def main():
     # Figuras adicionais do dossiê multivariável são versionadas junto ao estudo.
     for nome in ("fig-a1-original.webp", "validacao.png", "resposta-fundo.png", "resposta-carga.png", "robustez.png"):
         copyfile(RAIZ/"estrategias/07_controle_multivariavel/assets"/nome, pasta/"figuras"/f"multivariavel-{nome}")
-    publicar_figura_de_ensaio("multivariavel", "multivariavel-regimes.png", "c52ce3ac")
+    publicar_figura_de_ensaio("multivariavel", "multivariavel-regimes.png", "ec986fd0")
+    fontes_complementares = {
+        "inferencial": RAIZ / "estrategias/09_controle_inferencial/estudo_complementar.ipynb",
+        "adaptativo": RAIZ / "estrategias/10_controle_adaptativo/estudo_complementar.ipynb",
+    }
     for item in itens:
         if ensaio := item["conteudo"].get("ensaio_publico"):
-            publicar_figura_de_ensaio(item["slug"], ensaio["imagem"], CELULAS_DAS_FIGURAS[item["slug"]])
+            publicar_figura_de_ensaio(item["slug"], ensaio["imagem"], CELULAS_DAS_FIGURAS[item["slug"]], fontes_complementares.get(item["slug"]))
         # Preserva conteúdo e navegação da página de cascata.
         vizinhanca = itens_legados if item["slug"] == "cascata" else itens
         (pasta/f'{item["slug"]}.html').write_text(roteiro(item, vizinhanca), encoding="utf-8", newline="\n")
