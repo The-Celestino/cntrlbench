@@ -65,3 +65,42 @@ Python disponível; retornou o novo notebook byte a byte e o JavaScript
 da Toolbox declarou o atalho local. Os dois ZIPs passaram na auditoria
 de paridade; cinco testes editoriais passaram. Colab continua não
 verificado nesta revisão.
+
+## Homologação após integração com a main
+
+Base integrada: `3dec56a`; checkpoint da revisão: `0615ff9`. Os cadernos
+`mpc-integrado.ipynb` (10 células de código) e `mpc-csth.ipynb` (4 células
+de código) executaram em kernels Python novos, sem erros. Não foi uma
+execução no Colab. O artigo de Thornhill, Patwardhan e Shah (2008),
+Tabela 2 e §7.2, confirma o ponto de operação de 12,96/12,57 mA nas
+válvulas, 12,00/10,50 mA nos sensores, as matrizes A/B/C e os atrasos
+de 1 s na válvula de água fria e 8 s no termômetro.
+
+Um cálculo separado das séries do caderno confirmou IAE térmico pela
+soma retangular, com passo de 1 s: 47,628, 47,592 e 74,759 mA·s nos três
+cenários. A regra trapezoidal deu, respectivamente, 47,028, 46,992 e
+74,159 mA·s; essa diferença vem da convenção de integração e não de
+uma resposta diferente. Os maiores incrementos de comando foram 0,55,
+0,55 e 0,22 mA; todos os comandos ficaram dentro de 4–20 mA. As
+comparações de ganho estático, atraso e predição matricial também
+passaram nas verificações internas do caderno.
+
+As cinco páginas de MPC foram verificadas quanto à existência dos links
+e imagens locais: nenhum link local ausente. O ZIP candidato integrado
+contém 28 notebooks e 144 arquivos na Toolbox, passou no teste de
+integridade e foi aberto pelo iniciador real no Windows com Python
+disponível. Na interface MPC, o ensaio original produziu IAE térmico de
+66,045 e 4,845 °C·min sem e com feedforward; ao reduzir a perturbação
+de 8 para 4 °C, mudou para 27,204 e 8,263 °C·min. O ensaio linear versus
+não linear produziu IAE térmico de 0,698 e 0,786 °C·min no padrão; com
+degrau de referência de 4 °C, mudou para 1,222 e 1,104 °C·min. Os
+gráficos apareceram com unidades; CSV e JSON foram baixados.
+
+O primeiro clique em “Baixar estudo MPC do tanque piloto” abriu o
+recurso mas não gerou download no navegador. O servidor passou a enviar
+`Content-Disposition: attachment` para notebooks, sem alterar as outras
+rotas. No novo ZIP extraído, o mesmo clique baixou `mpc-csth.ipynb`,
+cujo SHA-256 coincidiu com o notebook incluído na Toolbox. Passaram
+também 23 testes de controle e 5 testes de publicação. Não houve
+comparação de traços com MATLAB/Simulink, teste em Windows sem Python
+nem sessão autenticada do Colab nesta homologação.
