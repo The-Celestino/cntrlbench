@@ -770,6 +770,17 @@ function simulacao(id,dados,reproduzir=false) {
       entradas.set(campo.id,entrada);
       label.append(entrada); campos.append(label);
     }
+    if (id === "mpc" && modo === "original") {
+      const duracao = entradas.get("passos");
+      const inicio = entradas.get("passo_perturbacao");
+      const ajustarLimite = () => {
+        if (!Number.isFinite(duracao.valueAsNumber)) return;
+        inicio.max = Math.min(1500, Math.max(0, duracao.valueAsNumber - 2));
+        if (inicio.valueAsNumber > Number(inicio.max)) inicio.value = inicio.max;
+      };
+      duracao.addEventListener("input", ajustarLimite);
+      ajustarLimite();
+    }
   }
   prepararCampos();
   const titulo=elemento("h2","Parâmetros do ensaio");

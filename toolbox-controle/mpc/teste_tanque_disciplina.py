@@ -82,3 +82,10 @@ class TesteTanqueDisciplina(unittest.TestCase):
             simular_caso([[2, 45], [2, 45]], [40])
         with self.assertRaisesRegex(ValueError, "finitos"):
             simular_caso([[2, 45], [2, 45]], [40, np.nan])
+
+    def test_perturbacao_precisa_ocorrer_antes_do_fim(self):
+        with self.assertRaisesRegex(ValueError, "durante o ensaio"):
+            simular_mpc({"passo_perturbacao": 1000})
+        resultado = simular_mpc({"passos": 12, "passo_perturbacao": 10})
+        self.assertEqual(sum("Erro absoluto integrado" in item["nome"]
+                             for item in resultado["metricas"]), 2)

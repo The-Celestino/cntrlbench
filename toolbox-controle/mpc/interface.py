@@ -17,8 +17,8 @@ def simular_mpc(parametros=None):
     temperatura = np.where(tempo >= 50, alvo_temperatura, CONDICAO_INICIAL[1])
     variacao = float(parametros.get("perturbacao_c", 8))
     passo_perturbacao = int(parametros.get("passo_perturbacao", 800))
-    if not 0 <= passo_perturbacao <= 4000:
-        raise ValueError("O passo de perturbação deve estar entre 0 e 4000.")
+    if not 0 <= passo_perturbacao < passos - 1:
+        raise ValueError(f"O passo de perturbação deve estar entre 0 e {passos - 2} para ocorrer durante o ensaio.")
     perturbacao = 40.0 + variacao * (np.arange(passos) >= passo_perturbacao)
     referencia = np.column_stack((nivel, temperatura))
     resultados = simular_caso(referencia, perturbacao, horizonte,
@@ -37,11 +37,10 @@ def simular_mpc(parametros=None):
             ("Vazão de alimentação", comandos[:, 0], "m³/min"), ("Vazão de vapor", comandos[:, 1], "kg/min"),
         ):
             series.append({"nome": f"{nome} · {rotulo}", "valores": valores.tolist(), "unidade": unidade})
-        if passo_perturbacao < passos - 1:
-            erro = np.abs(estados[passo_perturbacao:, 1] - temperatura[passo_perturbacao:])
-            iae = np.sum(erro[:-1] + erro[1:]) * PERIODO / 2
-            metricas.append({"nome": f"Erro absoluto integrado após perturbação · {rotulo}",
-                             "valor": float(iae), "unidade": "°C·min"})
+        erro = np.abs(estados[passo_perturbacao:, 1] - temperatura[passo_perturbacao:])
+        iae = np.sum(erro[:-1] + erro[1:]) * PERIODO / 2
+        metricas.append({"nome": f"Erro absoluto integrado após perturbação · {rotulo}",
+                         "valor": float(iae), "unidade": "°C·min"})
         metricas.append({"nome": f"Pico de vazão de vapor · {rotulo}",
                          "valor": float(np.max(comandos[:, 1])), "unidade": "kg/min"})
 
