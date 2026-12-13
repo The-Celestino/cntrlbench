@@ -11,6 +11,8 @@ export function montarComparativo(el,c){
  el.innerHTML=`<div class="sl-lab"><style>.cb-comparativo-grupos{grid-template-columns:minmax(0,1fr)}@container (min-width:520px){.cb-comparativo-grupos{grid-template-columns:repeat(2,minmax(0,1fr))}}@container (min-width:780px){.cb-comparativo-grupos{grid-template-columns:repeat(3,minmax(0,1fr))}}@container (min-width:1220px){.cb-comparativo-grupos{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @container (min-width:1220px){.cb-comparativo-grupos[data-lab="multivariavel"] > fieldset:nth-child(n+7){grid-column:span 2}}
 .sl-lab .cb-opcao{display:flex;align-items:center;gap:.4rem;font-weight:650;font-size:.84rem}.sl-lab .cb-opcao input[type=checkbox]{appearance:auto;flex:0 0 auto;width:13px;height:13px;min-width:13px;min-height:0;margin:0;padding:0;accent-color:var(--sl-azul)}
+.sl-lab :is([data-metricas],[data-sintonia]){min-width:0}
+.sl-lab :is([data-metricas],[data-sintonia]) .sl-tabela{max-width:100%;overflow-x:auto}
 .sl-lab .cb-comparativo-legenda{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem 1.1rem;min-width:0;margin:.35rem 0 .5rem;padding:0;border:0;font-size:.85rem;line-height:1.4}
 .sl-lab .cb-comparativo-legenda legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .sl-lab .cb-comparativo-legenda label{display:inline-flex;align-items:center;gap:.38rem;max-width:100%;min-width:0;margin:0;padding:0;cursor:pointer;color:var(--sl-texto);font-weight:400;white-space:normal}
