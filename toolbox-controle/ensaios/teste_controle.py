@@ -264,7 +264,7 @@ class EnsaiosLaboratoriosComparativos(unittest.TestCase):
         raiz = Path(__file__).resolve().parents[2]
         site = raiz / 'toolbox-controle/site'
         if (raiz / 'docs').is_dir():
-            for nome in ('adaptativo-piloto.js', 'inferencial-flash.js', 'laboratorio-comparativo.js'):
+            for nome in ('adaptativo-piloto.js', 'inferencial-flash.js', 'laboratorio-comparativo.js', 'restricoes.js', 'multivariavel.js'):
                 self.assertEqual((site / nome).read_bytes(), (raiz / 'docs' / nome).read_bytes())
         codigo = f'''
         import assert from 'node:assert/strict';
@@ -280,6 +280,32 @@ class EnsaiosLaboratoriosComparativos(unittest.TestCase):
         assert.equal(j.dados.length,601); assert.equal(j.dados[300].r,.49);
         assert(j.dados.every(d=>d.P===1.01325));
         for(const ensaio of [a,b,i,j]) assert(Object.values(ensaio.metricas).every(Number.isFinite));
+        '''
+        subprocess.check_call(['node','--experimental-default-type=module','--input-type=module','-e',codigo])
+
+
+    def test_restricoes_multivariavel_padronizados(self):
+        if not shutil.which('node'):
+            self.skipTest('Node.js não disponível')
+        site = Path(__file__).resolve().parents[1] / 'site'
+        codigo = f'''
+        import assert from 'node:assert/strict';
+        import {{simularRestricoes as R}} from {json.dumps((site/'restricoes.js').as_uri())};
+        import {{simularMultivariavel as M, rgaMultivariavel as RGA}} from {json.dumps((site/'multivariavel.js').as_uri())};
+        const a=R(), b=R({{modo:'livre',entradaCarga:0}});
+        assert(Math.abs(a.metricas.iae-5.016869276887211)<1e-10);
+        assert.equal(a.dados.length,2401); assert.equal(a.metricas.completo,true);
+        assert.equal(b.metricas.completo,false); assert(b.dados.length<a.dados.length);
+        assert(a.dados.some(d=>d.ativo===1)); assert(a.dados.every(d=>d.piso===.3));
+        const m=M(), n=M({{refTopo:0,refFundo:1,carga:0,inicio:30,duracao:200}});
+        assert(Math.abs(m.casos[0].iae[0]-68.6950078054093)<1e-10);
+        assert(Math.abs(m.casos[1].iae[0]-35.442866691200706)<1e-10);
+        assert.equal(n.t.length,2001); assert.deepEqual(n.r[300],[0,1]);
+        assert.deepEqual(M({{cenario:'fundo'}}),M({{refTopo:0,refFundo:1,carga:0}}));
+        const r=RGA(); assert(Math.abs(r[0][0]-2.009386632141123)<1e-12);
+        assert(Math.abs(r[0][0]+r[0][1]-1)<1e-12);
+        assert.notDeepEqual(RGA({{k11:10}}),r);
+        assert.throws(()=>RGA({{k11:0,k12:0}}));
         '''
         subprocess.check_call(['node','--experimental-default-type=module','--input-type=module','-e',codigo])
 
