@@ -850,7 +850,10 @@ def roteiro(item, itens):
             leitor += '\n<script type="module">import {montarProjetoEstados} from "../projeto-estados.js"; const el=document.querySelector("[data-projeto-estados]"); montarProjetoEstados(el,el.dataset.projetoEstados);</script>'
     if slug == "adaptativo":
         secao = (RAIZ/"estudos"/"adaptativo-piloto-secao.html").read_text(encoding="utf-8")
-        secoes.insert(0, ("laboratorio-adaptativo-piloto", "Tanque cônico", secao))
+        indice_slides = next(i for i, (ancora, _, _) in enumerate(secoes) if ancora == "slides")
+        secoes.insert(indice_slides, ("laboratorio-adaptativo-piloto", "Laboratório do tanque cônico", secao))
+        chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle adaptativo">' + chamada
+                   + '<a class="assunto-caso-link" href="#laboratorio-adaptativo-piloto">Ver laboratório</a></nav>')
         leitor += '\n<script type="module">import {montarAdaptativoPiloto} from "../adaptativo-piloto.js"; montarAdaptativoPiloto(document.querySelector("[data-laboratorio-adaptativo-piloto]"));</script>'
     if slug == "override":
         secao = (RAIZ/"estudos"/"restricoes-secao.html").read_text(encoding="utf-8")
@@ -862,13 +865,14 @@ def roteiro(item, itens):
         chamada += '<a class="assunto-caso-link" href="#laboratorio-multivariavel">Ver ensaios</a>'
         leitor += "\n<script type=\"module\">import {montarMultivariavel} from \"../multivariavel.js\"; montarMultivariavel(document.querySelector(\"[data-laboratorio-multivariavel]\"));</script>"
     if slug == "inferencial":
-        secoes.insert(2, ("laboratorio-inferencial", "Atraso e viés (complementar)", RESULTADOS_INFERENCIAIS))
         secao = (RAIZ/"estudos"/"inferencial-flash-secao.html").read_text(encoding="utf-8")
-        secoes.insert(0, ("laboratorio-flash", "Estágio de equilíbrio", secao))
+        indice_slides = next(i for i, (ancora, _, _) in enumerate(secoes) if ancora == "slides")
+        secoes.insert(indice_slides, ("laboratorio-flash", "Laboratório principal", secao))
+        secoes.insert(indice_slides + 1, ("laboratorio-inferencial", "Atraso e viés (complementar)", RESULTADOS_INFERENCIAIS))
         leitor += '\n<script type="module">import {montarInferencialFlash} from "../inferencial-flash.js"; montarInferencialFlash(document.querySelector("[data-laboratorio-flash]"));</script>'
         chamada = ('<nav class="inf-atalhos" aria-label="Atalhos do controle inferencial">'
-                   + chamada + '<a class="assunto-caso-link" href="#laboratorio-inferencial">'
-                   'Ver resultados</a></nav>')
+                   + chamada + '<a class="assunto-caso-link" href="#laboratorio-flash">Ver laboratório</a>'
+                   '<a class="assunto-caso-link" href="#laboratorio-inferencial">Ver resultados complementares</a></nav>')
     if slug == FEEDFORWARD:
         indice_slides = next(i for i, (ancora, _, _) in enumerate(secoes) if ancora == "slides")
         secoes.insert(indice_slides, ("laboratorio-antecipacao", "Laboratório", LABORATORIO_ANTECIPACAO))
@@ -954,7 +958,7 @@ def roteiro(item, itens):
         estilo += '  <link rel="stylesheet" href="../faixa-dividida.css?v=resultados2">\n'
     if slug == TEMPO_MORTO:
         estilo += '  <link rel="stylesheet" href="../tempo-morto.css?v=laboratorio1">\n'
-    if slug == SELETIVO:
+    if slug in {SELETIVO, "adaptativo", "inferencial"}:
         estilo += '  <link rel="stylesheet" href="../seletivo.css?v=laboratorio1">\n'
     if slug == CASCATA:
         estilo += '  <link rel="stylesheet" href="../cascata.css?v=laboratorio1">\n'
@@ -1473,7 +1477,7 @@ def main():
                  "faixa-dividida.js", "faixa-dividida-dados.js", "faixa-dividida.css",
                  "tempo-morto.js", "tempo-morto-dados.js", "tempo-morto.css",
                  "seletivo.js", "seletivo-dados.js", "seletivo.css",
-                 "cascata.js", "cascata-dados.js", "cascata.css", "multivariavel.js", "multivariavel-fig-a1-original.webp", "restricoes.js", "inferencial-flash.js", "adaptativo-piloto.js", "projeto-estados.js"):
+                 "cascata.js", "cascata-dados.js", "cascata.css", "multivariavel.js", "multivariavel-fig-a1-original.webp", "restricoes.js", "inferencial-flash.js", "adaptativo-piloto.js", "laboratorio-comparativo.js", "projeto-estados.js"):
         copyfile(RAIZ/"toolbox-controle/site"/nome, DOCS/nome)
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
     for nome in ("nominal.svg",):
