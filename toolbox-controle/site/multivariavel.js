@@ -1,10 +1,12 @@
+import {montarComparativo} from "./laboratorio-comparativo.js";
 export function simularMultivariavel(op={}) {
   const {lambda=35,cenario="topo",amplitude=1,mismatch=false,limite=0,ruido=0,semente=17}=op;
   if(![lambda,amplitude,limite,ruido,semente].every(Number.isFinite)||lambda<20||lambda>80||!["topo","fundo","carga"].includes(cenario)||limite<0||ruido<0)throw Error("Parâmetros inválidos");
-  const dt=.1,n=4001,plant=[[[12.8,16.7,1],[-18.9,21,3],[3.8,14.9,8.1]],[[6.6,10.9,7],[-19.4,14.4,3],[4.9,13.2,3.4]]];
-  if(mismatch)for(let i=0;i<2;i++)for(let j=0;j<2;j++)if(i!==j){plant[i][j][0]*=1.2;plant[i][j][2]+=2;}
-  const defs=[{nome:"PI descentralizado",M:[[1,0],[0,1]],kc:[.03582313171048837,-.019445694749448204],ti:[16.50517844152803,14.348875581214688]},{nome:"PI + desacoplador",M:[[2.0112491202601723,2.9733536100608386],[.6840336435616651,2.0112491202601728]],kc:[.024832097444453853,-.024161609815150465],ti:[11.295766182861348,16.484089516254308]}];
-  const kdiag=[12.775648219166717,-19.404505851001403],t=Array.from({length:n},(_,i)=>i*dt),r=t.map(v=>v>=20?[cenario==="topo"?amplitude:0,cenario==="fundo"?amplitude:0]:[0,0]),d=t.map(v=>v>=20&&cenario==="carga"?.15*amplitude:0);
+  const dt=.1,n=Math.round((op.duracao??400)/dt)+1,plant=plantaMultivariavel(op);
+  const inicio=op.inicio??20, primeiro=Math.round(inicio/dt);
+  
+  const defs=definicoes(); 
+  const kdiag=[12.775648219166717,-19.404505851001403],t=Array.from({length:n},(_,i)=>i*dt),r=t.map(v=>v>=inicio?[op.refTopo??(cenario==="topo"?amplitude:0),op.refFundo??(cenario==="fundo"?amplitude:0)]:[0,0]),d=t.map(v=>v>=inicio?(op.carga??(cenario==="carga"?.15*amplitude:0)):0);
   let seed=semente>>>0;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed+.5)/4294967296;};const noise=t.map(()=>{let a=Math.sqrt(-2*Math.log(rnd())),b=2*Math.PI*rnd();return [ruido*a*Math.cos(b),ruido*a*Math.sin(b)];});
   return {t,r,d,casos:defs.map(({nome,M,kc,ti})=>{
     kc=kc.map((v,i)=>{const theta=ti[i]/(v*kdiag[i])-35;return ti[i]/(kdiag[i]*(lambda+theta));});
@@ -13,26 +15,42 @@ export function simularMultivariavel(op={}) {
     for(let q=0;q<n;q++){
       const out=x.map(row=>row.reduce((s,v)=>s+v,0));y.push(out);const e=out.map((v,i)=>r[q][i]-v-noise[q][i]),v=e.map((v,i)=>kc[i]*v+I[i]),pedido=mul(M,v),cmd=pedido.map(v=>limite?Math.max(-limite,Math.min(limite,v)):v);u.push(cmd);
       const real=mul(inv,cmd);
-      for(let i=0;i<2;i++){I[i]+=dt*(kc[i]*e[i]/ti[i]+(real[i]-v[i])/Math.max(ti[i],dt));if(q>=200){const er=Math.abs(r[q][i]-out[i]);iae[i]+=er*dt*(q===200||q===n-1?.5:1);pico[i]=Math.max(pico[i],er);sat[i]+=Math.abs(cmd[i]-pedido[i])>1e-10?1:0;if(q>200)tv[i]+=Math.abs(cmd[i]-u[q-1][i]);}}
+      for(let i=0;i<2;i++){I[i]+=dt*(kc[i]*e[i]/ti[i]+(real[i]-v[i])/Math.max(ti[i],dt));if(q>=primeiro){const er=Math.abs(r[q][i]-out[i]);iae[i]+=er*dt*(q===primeiro||q===n-1?.5:1);pico[i]=Math.max(pico[i],er);sat[i]+=Math.abs(cmd[i]-pedido[i])>1e-10?1:0;if(q>primeiro)tv[i]+=Math.abs(cmd[i]-u[q-1][i]);}}
       for(let i=0;i<2;i++)for(let j=0;j<3;j++){const k=q-Math.round(plant[i][j][2]/dt),v=k<0?0:j===2?d[k]:u[k][j];x[i][j]=a[i][j]*x[i][j]+(1-a[i][j])*plant[i][j][0]*v;}
     }
     if(y.some(row=>row.some(v=>!Number.isFinite(v))))throw Error("Resposta não finita");
-    return {nome,y,u,iae,pico,tv,sat:sat.map(v=>100*v/(n-200)),kc,ti};
+    return {nome,y,u,iae,pico,tv,sat:sat.map(v=>100*v/(Math.max(1,n-primeiro))),kc,ti};
   })};
 }
-export function montarMultivariavel(area){
-  if(!area)return ()=>{};
-  const root=document.createElement("section");root.style.cssText="padding:1rem;border:1px solid #a6bccd;border-radius:10px;display:grid;gap:1rem";
-  const paginaEstudo=area.hasAttribute("data-laboratorio-multivariavel");
-  const figuraURL=new URL("./multivariavel-fig-a1-original.webp",import.meta.url).href;
-  const figura=paginaEstudo?"":`<figure style="margin:0"><img src="${figuraURL}" alt="Figura A.1: diagrama original da coluna piloto, instrumentação e computador IBM 1800" style="display:block;width:100%;max-width:789px;height:auto;margin:auto" loading="lazy"><figcaption>Figura A.1 — Wood e Berry (1973), p. 1715. <a href="https://doi.org/10.1016/0009-2509(73)80025-9">Artigo original (DOI)</a>.</figcaption></figure>`;
-  const notebookURL=paginaEstudo?new URL("./downloads/notebooks/multivariavel.ipynb",import.meta.url).href:new URL("../notebooks/multivariavel.ipynb",import.meta.url).href;
-  root.innerHTML=`<h2>Controle multivariável · destilação binária metanol–água</h2><p>Coluna piloto de destilação binária estudada por Wood e Berry (1973), na Universidade de Alberta. O refluxo e o vapor do refervedor manipulam os teores de metanol no topo e no fundo; a vazão de alimentação é a perturbação. Compare os PIs descentralizados com o desacoplamento estático em simulações de 400 min, com passo de 0,1 min.</p>${figura}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px"><label>Cenário<select name="cenario"><option value="topo">Referência topo</option><option value="fundo">Referência fundo</option><option value="carga">Carga alimentação</option></select></label><label>λ IMC (min)<input name="lambda" type="number" min="20" max="80" step="5" value="35"></label><label>Amplitude<input name="amplitude" type="number" step=".1" min="-5" max="5" value="1"></label><label>Limite (0 = livre)<input name="limite" type="number" min="0" step=".01" value="0"></label><label>Ruído σ (p.p.)<input name="ruido" type="number" min="0" max=".05" step=".005" value="0"></label><label>Semente<input name="semente" type="number" min="0" step="1" value="17"></label><label><input name="mismatch" type="checkbox"> Mismatch cruzado (+20%, +2 min)</label></div><div><button type="button" data-run>Simular</button> <button type="button" data-csv>Exportar CSV</button></div><p data-error role="status"></p><div data-metrics></div><div data-plots style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px"></div><p><a href="${notebookURL}" download="multivariavel.ipynb">Baixar notebook completo</a> · <a href="https://the-celestino.github.io/cntrlbench/assuntos/multivariavel.html">Estudo e referências</a> · <a href="https://doi.org/10.1016/0009-2509(73)80025-9">Artigo original</a>. O ruído é gerado no navegador e não é idêntico ao NumPy.</p>`;
-  area.append(root);let result;const q=s=>root.querySelector(s),num=s=>Number(q(`[name="${s}"]`).value),fmt=x=>x.toFixed(3);
-  function run(){try{result=simularMultivariavel({cenario:q('[name="cenario"]').value,lambda:num("lambda"),amplitude:num("amplitude"),limite:num("limite"),ruido:num("ruido"),semente:num("semente"),mismatch:q('[name="mismatch"]').checked});q("[data-error]").textContent="";q("[data-metrics]").innerHTML=`<div style="overflow:auto"><table><caption>Métricas das duas arquiteturas</caption><thead><tr><th>Projeto</th><th>IAE topo</th><th>IAE fundo</th><th>Pico topo</th><th>Pico fundo</th><th>TV R / S</th><th>Sat. R / S (%)</th></tr></thead><tbody>${result.casos.map(c=>`<tr><th>${c.nome}</th>${[...c.iae,...c.pico].map(v=>`<td>${fmt(v)}</td>`).join("")}<td>${c.tv.map(fmt).join(" / ")}</td><td>${c.sat.map(fmt).join(" / ")}</td></tr>`).join("")}</tbody></table></div>`;
-    q("[data-plots]").innerHTML=[["Topo (p.p.)","y",0],["Fundo (p.p.)","y",1],["Refluxo (lb/min)","u",0],["Vapor (lb/min)","u",1]].map(([title,key,i])=>{let series=result.casos.map(c=>c[key].map(v=>v[i]));if(key==="y")series.push(result.r.map(v=>v[i]));let vals=series.flat(),lo=Math.min(...vals,0),hi=Math.max(...vals,0);if(hi===lo)hi=lo+1;let pad=(hi-lo)*.08;lo-=pad;hi+=pad;let pol=series.map((s,j)=>`<polyline fill="none" stroke="${["#1576a7","#df7626","#78828b"][j]}" stroke-width="1.8" ${j===2?'stroke-dasharray="4 3"':""} points="${s.filter((_,k)=>k%5===0).map((v,k)=>`${40+k*5/4000*290},${15+(hi-v)/(hi-lo)*145}`).join(" ")}"/>`).join("");return `<figure style="margin:0"><strong>${title}</strong><svg viewBox="0 0 350 192" role="img" aria-label="${title}"><path d="M40 15V160H330" stroke="currentColor" fill="none"/><text x="2" y="18" font-size="10" fill="currentColor">${hi.toFixed(2)}</text><text x="2" y="160" font-size="10" fill="currentColor">${lo.toFixed(2)}</text>${pol}<text x="40" y="176" font-size="10" fill="currentColor">0</text><text x="278" y="176" font-size="10" fill="currentColor">400 min</text></svg><figcaption>Azul: descentralizado · laranja: desacoplado${key==="y"?" · tracejado: referência":""}</figcaption></figure>`;}).join("");
-  }catch(e){q("[data-error]").textContent=e.message;result=null;}}
-  q("[data-run]").addEventListener("click",run);
-  q("[data-csv]").addEventListener("click",()=>{if(!result)return;const rows=["tempo,referencia_topo,referencia_fundo,carga,topo_PI,fundo_PI,refluxo_PI,vapor_PI,topo_D,fundo_D,refluxo_D,vapor_D",...result.t.map((v,k)=>[v,...result.r[k],result.d[k],...result.casos.flatMap(c=>[...c.y[k],...c.u[k]])].join(","))];const u=URL.createObjectURL(new Blob([rows.join("\n")],{type:"text/csv"}));const a=document.createElement("a");a.href=u;a.download="multivariavel.csv";a.click();URL.revokeObjectURL(u);});
-  run();return ()=>root.remove();
+
+function definicoes(){return [{nome:"PI descentralizado",M:[[1,0],[0,1]],kc:[.03582313171048837,-.019445694749448204],ti:[16.50517844152803,14.348875581214688]},{nome:"PI + desacoplador",M:[[2.0112491202601723,2.9733536100608386],[.6840336435616651,2.0112491202601728]],kc:[.024832097444453853,-.024161609815150465],ti:[11.295766182861348,16.484089516254308]}];}
+function plantaMultivariavel(op={}){
+ const plant=[[[12.8,16.7,1],[-18.9,21,3],[3.8,14.9,8.1]],[[6.6,10.9,7],[-19.4,14.4,3],[4.9,13.2,3.4]]];
+ for(let i=0;i<2;i++)for(let j=0;j<3;j++){const id=`${i+1}${j+1}`;for(const [k,n] of ['k','tau','theta'].entries())plant[i][j][k]=op[n+id]??plant[i][j][k];if(op.mismatch&&i!==j&&j<2){plant[i][j][0]*=op.fatorCruzado??1.2;plant[i][j][2]+=op.atrasoCruzado??2;}}
+ return plant;
+}
+export function rgaMultivariavel(op={}){
+ const g=plantaMultivariavel(op),a=g[0][0][0],b=g[0][1][0],c=g[1][0][0],d=g[1][1][0],det=a*d-b*c;
+ if(Math.abs(det)<1e-9)throw Error('Matriz de ganho estacionário singular; RGA indefinida.');
+ return [[a*d/det,-b*c/det],[-b*c/det,a*d/det]];
+}
+export function montarMultivariavel(el){
+ if(!el)return ()=>{};
+ const canais=plantaMultivariavel();const grupo=(i,j,nome)=>[nome,[['k'+(i+1)+(j+1),'Ganho K','p.p./(lb/min)',canais[i][j][0],-50,50,.1],['tau'+(i+1)+(j+1),'Constante de tempo τ','min',canais[i][j][1],1,80,.1],['theta'+(i+1)+(j+1),'Tempo morto θ','min',canais[i][j][2],0,30,.1]]];
+ const base=[grupo(0,0,'G11 · refluxo → topo'),grupo(0,1,'G12 · vapor → topo'),grupo(1,0,'G21 · refluxo → fundo'),grupo(1,1,'G22 · vapor → fundo'),grupo(0,2,'Carga → topo'),grupo(1,2,'Carga → fundo')];
+ const opts=p=>({...p,mismatch:Boolean(p.mismatch)});let ultimo=null,resultado=null;
+ const paginaEstudo=el.hasAttribute('data-laboratorio-multivariavel');
+ if(!paginaEstudo){const fig=document.createElement('figure');fig.style.cssText='margin:0 0 1rem';const img=document.createElement('img');img.src=new URL("./multivariavel-fig-a1-original.webp",import.meta.url).href;img.alt='Figura A.1: diagrama original da coluna piloto de destilação';img.style.cssText='display:block;width:100%;max-width:789px;height:auto;margin:auto';const cap=document.createElement('figcaption');cap.textContent='Figura A.1 — Wood e Berry (1973), p. 1715.';fig.append(img,cap);el.append(fig);}
+ const host=document.createElement('div');el.append(host);
+ const desmontar=montarComparativo(host,{
+ id:'multivariavel',tempo:'min',casos:[['pi','PI descentralizado'],['desacoplado','PI + desacoplador']],
+ grupos:[...base,['Sintonia e desajuste',[['lambda','IMC λ','min',35,20,80,1],['mismatch','Aplicar desajuste cruzado','',0,0,1,1,'checkbox'],['fatorCruzado','Fator de ganho cruzado','×',1.2,.5,1.5,.05],['atrasoCruzado','Atraso adicional cruzado','min',2,0,10,.5]]],['Referências e carga',[['refTopo','Referência topo','p.p.',1,-5,5,.1],['refFundo','Referência fundo','p.p.',0,-5,5,.1],['carga','Degrau de alimentação','lb/min',0,-.75,.75,.05],['inicio','Instante do degrau','min',20,0,600,1]]],['Comando e simulação',[['limite','Limite simétrico (0 = livre)','lb/min',0,0,2,.01],['ruido','Ruído σ','p.p.',0,0,.05,.005],['semente','Semente','',17,0,2147483647,1],['duracao','Duração','min',400,60,600,10]]]],
+ cenarios:[['Referência topo — notebook',{}],['Referência fundo — notebook',{refTopo:0,refFundo:1}],['Carga alimentação — notebook',{refTopo:0,carga:.15}],['Desajuste cruzado',{mismatch:1}],['Saturação ±0,12 lb/min',{limite:.12}],['Ruído de medição',{ruido:.03}]],
+ validar:p=>{if(p.inicio>=p.duracao)throw Error('O degrau precisa ocorrer antes do fim do ensaio.');rgaMultivariavel(opts(p));},
+ sintonia:(p,tabela)=>{const R=rgaMultivariavel(opts(p)),defs=definicoes(),kdiag=[12.775648219166717,-19.404505851001403];return '<details class="sl-experimente"><summary>Ver RGA, desacoplador nominal e sintonia</summary>'+tabela('RGA da planta configurada',['Saída / entrada','Refluxo','Vapor'],[['Topo',...R[0]],['Fundo',...R[1]]])+tabela('Desacoplador estático nominal do notebook',['Linha','Coluna 1','Coluna 2'],defs[1].M.map((x,i)=>[i+1,...x]))+tabela('Sintonia IMC dos modelos identificados nominais',['Caso','Kc topo','Ti topo (min)','Kc fundo','Ti fundo (min)'],defs.map(z=>{const k=z.kc.map((v,i)=>z.ti[i]/(kdiag[i]*(p.lambda+z.ti[i]/(v*kdiag[i])-35)));return [z.nome,k[0],z.ti[0],k[1],z.ti[1]];}))+'<p>A RGA acompanha a planta editada; o desacoplador e os modelos de sintonia permanecem os nominais identificados no notebook, para testar robustez. λ recalcula Kc.</p></details>';},
+ simular:(id,p)=>{if(ultimo!==p){resultado=simularMultivariavel(opts(p));ultimo=p;}const z=resultado.casos[id==='pi'?0:1];return {dados:resultado.t.map((t,i)=>({t,topo:z.y[i][0],fundo:z.y[i][1],refluxo:z.u[i][0],vapor:z.u[i][1],rTopo:resultado.r[i][0],rFundo:resultado.r[i][1],carga:resultado.d[i]})),metricas:{iaeTopo:z.iae[0],iaeFundo:z.iae[1],picoTopo:z.pico[0],picoFundo:z.pico[1],tvR:z.tv[0],tvS:z.tv[1],satR:z.sat[0],satS:z.sat[1]}};},
+ graficos:[['Composição do topo','p.p.',[['topo','']],[['rTopo','Referência topo']]],['Composição do fundo','p.p.',[['fundo','']],[['rFundo','Referência fundo']]],['Refluxo','lb/min',[['refluxo','']]],['Vapor','lb/min',[['vapor','']]],['Alimentação','lb/min',[],[['carga','Perturbação']]]],
+ metricas:[['iaeTopo','IAE topo (p.p.·min)'],['iaeFundo','IAE fundo (p.p.·min)'],['picoTopo','Pico do erro topo (p.p.)'],['picoFundo','Pico do erro fundo (p.p.)'],['tvR','Variação total refluxo (lb/min)'],['tvS','Variação total vapor (lb/min)'],['satR','Saturação refluxo (%)'],['satS','Saturação vapor (%)']],
+ nota:'Coluna de Wood e Berry (1973), variáveis em desvio. Passo fixo de 0,1 min; ruído do navegador não é idêntico ao NumPy. <a href="https://doi.org/10.1016/0009-2509(73)80025-9">Artigo original (DOI)</a>.',estudo:'https://the-celestino.github.io/cntrlbench/assuntos/multivariavel.html',notebook:'https://colab.research.google.com/github/The-Celestino/cntrlbench/blob/main/docs/downloads/notebooks/multivariavel.ipynb'
+ });return ()=>{desmontar();el.replaceChildren();};
 }
