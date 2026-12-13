@@ -257,5 +257,32 @@ class EnsaiosAdaptativo(unittest.TestCase):
                 self.assertAlmostEqual(previsto.iloc[indice][campo],linha[campo],places=8,msg=f'{indice}: {campo}')
 
 
+class EnsaiosLaboratoriosComparativos(unittest.TestCase):
+    def test_parametros_adicionais_e_publicacao(self):
+        if not shutil.which('node'):
+            self.skipTest('Node.js não disponível')
+        raiz = Path(__file__).resolve().parents[2]
+        site = raiz / 'toolbox-controle/site'
+        if (raiz / 'docs').is_dir():
+            for nome in ('adaptativo-piloto.js', 'inferencial-flash.js', 'laboratorio-comparativo.js'):
+                self.assertEqual((site / nome).read_bytes(), (raiz / 'docs' / nome).read_bytes())
+        codigo = f'''
+        import assert from 'node:assert/strict';
+        import {{simularAdaptativo as A}} from {json.dumps((site/'adaptativo-piloto.js').as_uri())};
+        import {{simularInferencial as I}} from {json.dumps((site/'inferencial-flash.js').as_uri())};
+        const a=A(true), b=A(true,{{h0:18.5,r1:20.5,r2:20.5,r3:20.5,duracao:300,atraso:0}});
+        assert(Math.abs(a.metricas.iae-5069.315684212913)<1e-8);
+        assert.equal(b.dados.length,600); assert.equal(b.dados[0].h,18.5);
+        assert.equal(b.dados[80].r,20.5); assert.equal(b.dados[80].qa,b.dados[80].q);
+        assert.notEqual(A(true,{{R:25}}).dados[0].kp,a.dados[0].kp);
+        const i=I(), j=I({{modo:'TP',dp:0,ref:.49,tRef:30,duracao:60,massa:7}});
+        assert(Math.abs(i.metricas.IAE-0.7731219547340462)<1e-8);
+        assert.equal(j.dados.length,601); assert.equal(j.dados[300].r,.49);
+        assert(j.dados.every(d=>d.P===1.01325));
+        for(const ensaio of [a,b,i,j]) assert(Object.values(ensaio.metricas).every(Number.isFinite));
+        '''
+        subprocess.check_call(['node','--experimental-default-type=module','--input-type=module','-e',codigo])
+
+
 if __name__ == "__main__":
     unittest.main()

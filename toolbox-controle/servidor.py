@@ -59,6 +59,7 @@ PAGINAS = {
     "/notebooks/mpc-csth.ipynb": ("notebooks/mpc-csth.ipynb", "application/x-ipynb+json"),
     "/notebooks/projeto-estados.ipynb": ("notebooks/projeto-estados.ipynb", "application/x-ipynb+json"),
     "/notebooks/otimizacao-estacionaria.ipynb": ("notebooks/otimizacao-estacionaria.ipynb", "application/x-ipynb+json"),
+    "/laboratorio-comparativo.js": ("site/laboratorio-comparativo.js", "text/javascript; charset=utf-8"),
     "/adaptativo-piloto.js": ("site/adaptativo-piloto.js", "text/javascript; charset=utf-8"),
     "/notebooks/adaptativo.ipynb": ("notebooks/adaptativo.ipynb", "application/x-ipynb+json"),
     "/inferencial-flash.js": ("site/inferencial-flash.js", "text/javascript; charset=utf-8"),
