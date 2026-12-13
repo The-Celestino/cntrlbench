@@ -264,7 +264,7 @@ class EnsaiosLaboratoriosComparativos(unittest.TestCase):
         raiz = Path(__file__).resolve().parents[2]
         site = raiz / 'toolbox-controle/site'
         if (raiz / 'docs').is_dir():
-            for nome in ('adaptativo-piloto.js', 'inferencial-flash.js', 'laboratorio-comparativo.js', 'restricoes.js', 'multivariavel.js'):
+            for nome in ('adaptativo-piloto.js', 'inferencial-flash.js', 'laboratorio-comparativo.js', 'restricoes.js', 'multivariavel.js', 'projeto-estados.js'):
                 self.assertEqual((site / nome).read_bytes(), (raiz / 'docs' / nome).read_bytes())
         codigo = f'''
         import assert from 'node:assert/strict';
@@ -306,6 +306,29 @@ class EnsaiosLaboratoriosComparativos(unittest.TestCase):
         assert(Math.abs(r[0][0]+r[0][1]-1)<1e-12);
         assert.notDeepEqual(RGA({{k11:10}}),r);
         assert.throws(()=>RGA({{k11:0,k12:0}}));
+        '''
+        subprocess.check_call(['node','--experimental-default-type=module','--input-type=module','-e',codigo])
+
+
+    def test_regulador_observador_padronizados(self):
+        if not shutil.which('node'):
+            self.skipTest('Node.js não disponível')
+        site = Path(__file__).resolve().parents[1] / 'site'
+        codigo = f''' 
+        import assert from 'node:assert/strict';
+        import {{simularEstados as S, projetoEstadosNominal as P, mistura}} from {json.dumps((site/'projeto-estados.js').as_uri())};
+        const a=S('regulador'), b=S('observador',{{vel:10}}), c=S('servo',{{limite:30}});
+        assert(Math.abs(a.iae-74.0580060990965)<1e-10);
+        assert(Math.abs(b.iae-.2656882437407978)<1e-10);
+        assert(Math.abs(c.iae-1.3908042692786629)<1e-10);
+        assert.deepEqual(P('observador',{{p1:-10,p2:-10,p3:-10,o1:-10,o2:-10,o3:-10}}).L,[24,151,-27]);
+        const z=P('observador',{{p1:-2,p2:-3,p3:-4,o1:-5,o2:-6,o3:-7}});
+        assert(z.erroK<1e-10 && z.erroL<1e-10);
+        const d=S('regulador',{{polos:[-1,-2,-3],estadoInicial:[2,0,-1],duracao:10}});
+        assert.equal(d.rows.length,1001); assert.equal(d.rows[0].y,2); assert.equal(d.rows[0].x3,-1);
+        const e=S('observador',{{vel:10,estimativaInicial:[.5,.2,.1],limitarObs:true,limite:3}});
+        assert.equal(e.rows[0].estimado,.5); assert.equal(e.rows[0].hat2,.2); assert(e.rows.every(r=>Math.abs(r.u)<=3));
+        assert.throws(()=>S('regulador',{{duracao:1e9}})); assert.equal(mistura().qa,55);
         '''
         subprocess.check_call(['node','--experimental-default-type=module','--input-type=module','-e',codigo])
 

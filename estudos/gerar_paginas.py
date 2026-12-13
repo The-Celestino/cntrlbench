@@ -843,7 +843,12 @@ def roteiro(item, itens):
     if slug in NOTEBOOKS_ALIAS_ESTADOS:
         secao = (RAIZ / "estudos" / f"{slug}-integrado.html").read_text(encoding="utf-8")
         ancora = "laboratorio-otimizacao-estacionaria" if slug == "otimizacao" else "laboratorio-estados"
-        secoes.insert(0, (ancora, "Laboratório integrado", secao))
+        if slug in {"alocacao-polos", "observadores"}:
+            indice_slides = next(i for i, (a, _, _) in enumerate(secoes) if a == "slides")
+            secoes.insert(indice_slides, (ancora, "Laboratório integrado", secao))
+            chamada += '<a class="assunto-caso-link" href="#laboratorio-estados">Ver laboratório</a>'
+        else:
+            secoes.insert(0, (ancora, "Laboratório integrado", secao))
         if slug == "otimizacao":
             leitor += '\n<script type="module">import {montarOtimizacaoEstacionaria} from "../projeto-estados.js"; montarOtimizacaoEstacionaria(document.querySelector("[data-otimizacao-estacionaria]"));</script>'
         else:
@@ -961,7 +966,7 @@ def roteiro(item, itens):
         estilo += '  <link rel="stylesheet" href="../faixa-dividida.css?v=resultados2">\n'
     if slug == TEMPO_MORTO:
         estilo += '  <link rel="stylesheet" href="../tempo-morto.css?v=laboratorio1">\n'
-    if slug in {SELETIVO, "adaptativo", "inferencial", "override", "multivariavel"}:
+    if slug in {SELETIVO, "adaptativo", "inferencial", "override", "multivariavel", "alocacao-polos", "observadores", "servomecanismo"}:
         estilo += '  <link rel="stylesheet" href="../seletivo.css?v=laboratorio1">\n'
     if slug == CASCATA:
         estilo += '  <link rel="stylesheet" href="../cascata.css?v=laboratorio1">\n'
