@@ -26,8 +26,9 @@ export function montarGraficos(pai, dados, reproduzir = false) {
   const grupos = new Map();
   for (const curva of dados.series) {
     const unidade = curva.unidade || "Valores";
-    if (!grupos.has(unidade)) grupos.set(unidade, []);
-    grupos.get(unidade).push(curva);
+    const painel = curva.painel ? `${curva.painel} (${unidade})` : unidade;
+    if (!grupos.has(painel)) grupos.set(painel, []);
+    grupos.get(painel).push(curva);
   }
   const observadores = [];
   const atualizarGraficos = [];
@@ -90,11 +91,11 @@ export function montarGraficos(pai, dados, reproduzir = false) {
     controles.append(botao, cursor, leitura);
     pai.append(controles);
   }
-  for (const [unidade, curvas] of grupos) {
+  for (const [painel, curvas] of grupos) {
     const quadro = document.createElement("section");
     quadro.className = "grafico";
     const titulo = document.createElement("h3");
-    titulo.textContent = unidade === "Valores" ? unidade : `Séries em ${unidade}`;
+    titulo.textContent = curvas[0].painel || painel === "Valores" ? painel : `Séries em ${painel}`;
     const legenda = document.createElement("div");
     legenda.className = "legenda";
     const canvas = document.createElement("canvas");

@@ -73,6 +73,7 @@ PAGINAS = {
     "/cascata-dados.js": ("site/cascata-dados.js", "text/javascript; charset=utf-8"),
     "/cascata.css": ("site/cascata.css", "text/css; charset=utf-8"),
     "/bancada.css": ("site/bancada.css", "text/css; charset=utf-8"),
+    "/parametros.css": ("site/parametros.css", "text/css; charset=utf-8"),
     "/conversor.css": ("site/conversor.css", "text/css; charset=utf-8"),
     "/editor-python.js": ("site/editor-python.js", "text/javascript; charset=utf-8"),
     "/editor-python.css": ("site/editor-python.css", "text/css; charset=utf-8"),

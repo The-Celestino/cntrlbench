@@ -44,8 +44,8 @@ PADRAO = {
 
 FERRAMENTAS_RESERVA = [
     {"titulo": "Entrada de projeto", "itens": [
-        {"id": "conversor", "nome": "Converter MATLAB"}, {"id": "inventario", "nome": "Inventariar projeto"}]},
-    {"titulo": "Diagramas", "itens": [{"id": "maker", "nome": "Maker de diagramas"}]},
+        {"id": "conversor", "nome": "Converter MATLAB"}, {"id": "inventario", "nome": "Inventariar projeto"},
+        {"id": "maker", "nome": "Maker de diagramas"}, {"id": "guia", "nome": "Guia da disciplina"}]},
 ]
 
 # Origens (esquema://host:porta) servidas pela Toolbox local. As janelas que

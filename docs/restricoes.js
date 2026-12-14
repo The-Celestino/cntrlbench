@@ -29,7 +29,16 @@ export function montarRestricoes(el){
  validar:p=>{if(p.h0>p.hmax||p.piso>=p.hmax||p.t1>p.t2||p.tCarga>p.fimCarga||p.q0>p.qmax)throw Error('Confira nível inicial, piso, limite de comando e ordem dos instantes.');},
  sintonia:(p,tabela)=>{if(!(p.lambda>0&&p.tau>0))return '';return '<details class="sl-experimente"><summary>Ver sintonia PI-IMC e proteção calculadas</summary>'+tabela('Parâmetros',['Kc','Ti (min)','Ki','Tg (min)','Tt (min)'],[[p.tau/p.lambda,p.tau,1/p.lambda,p.lambdaGuard,p.tt]])+'</details>';},
  simular:(id,p)=>{const r=simularRestricoes({...p,modo:id});return {...r,interrompido:!r.metricas.completo,metricas:{...r.metricas,completo:Number(r.metricas.completo)}};},
- graficos:[['Nível e piso','m',[['h','Nível']],[['piso','Piso de nível']]],['Vazão de retirada','L/min',[['q','Retirada']],[['r','Referência'],['entrada','Alimentação']]],['Comando e restrição','L/min',[['v','Pedido PI'],['u','Comando final'],['teto','Teto calculado']]],['Restrição ativa','0 = inativa; 1 = ativa',[['ativo','Restrição ativa']]]],
+ graficosCompactos: true,
+ graficos: [
+  ["Nível do tanque","Nível (m)",[["h",""]],[["piso","Piso de nível"]]],
+  ["Retirada efetiva","Vazão (L/min)",[["q",""]],[["r","Retirada desejada"]]],
+  ["Alimentação ao tanque","Vazão (L/min)",[],[["entrada","Alimentação"]]],
+  ["Comando do PI sem proteção","Comando (L/min)",[["u","Aplicado"],["v","Pedido PI"]],[],{"caso":"livre","limite":{"nome":"Máximo do atuador","campo":"qmax"},"nota":"A faixa sombreada está acima do limite físico do atuador."}],
+  ["Comando com override","Comando (L/min)",[["u","Aplicado"],["v","Pedido PI"]],[],{"caso":"override","limite":{"nome":"Teto calculado de retirada","chave":"teto"},"nota":"A faixa sombreada marca a retirada acima do teto calculado para proteger o nível."}],
+  ["Comando com override e tracking","Comando (L/min)",[["u","Aplicado"],["v","Pedido PI"]],[],{"caso":"tracking","limite":{"nome":"Teto calculado de retirada","chave":"teto"},"nota":"O tracking ajusta a integral quando o comando aplicado se afasta do pedido do PI."}],
+  ["Atuação da proteção","Estado da proteção",[["ativo",""]],[],{"binario":true,"nota":"0 = inativa. 1 = pedido do PI acima do teto do override."}],
+ ],
  metricas:[['hmin','Nível mínimo (m)'],['violacao','Violação do piso (m·min)'],['iae','IAE (L)'],['retomada','IAE na retomada (L)'],['limite','Restrição ativa (min)'],['completo','Ensaio completo (1 = sim)']],
  nota:'Modelo didático de Gnoatto et al. (2016); a proteção não substitui intertravamentos independentes. Passo fixo de 0,05 min. O ensaio é interrompido ao ultrapassar os limites físicos. Cenários adicionais são extensões didáticas.',estudo:'https://the-celestino.github.io/cntrlbench/assuntos/override.html',notebook:'https://colab.research.google.com/github/The-Celestino/cntrlbench/blob/main/docs/downloads/notebooks/override.ipynb'
  });

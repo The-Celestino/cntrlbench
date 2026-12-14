@@ -32,13 +32,41 @@ export function montarComparativo(el,c){
  function ler(i){if(!rows.length)return;cursor.value=i;const t=eixo[i].t;$('[data-tempo-texto]').textContent=`${fmt(t,2)} ${c.tempo}`;graficos.forEach(g=>g(i));}
  function desenhar(){
   parar();graficos=[];const area=$('[data-graficos]');area.replaceChildren();if(!rows.length)return;
-  c.graficos.forEach(([titulo,unidade,keys,ref],ix)=>{
-   if(tab!=='todos'&&Number(tab)!==ix)return;
+  const casoSelecionado = $('[data-casos]').value;
+  const painelAtivo = tab === 'todos' ? null : c.graficos[Number(tab)]?.[4]?.caso;
+  if (painelAtivo && casoSelecionado !== 'todos' && casoSelecionado !== painelAtivo) {
+   tab = 'todos';
+   for (const botao of el.querySelectorAll('[data-tab]')) {
+    botao.setAttribute('aria-selected', String(botao.dataset.tab === tab));
+    botao.setAttribute('aria-pressed', String(botao.dataset.tab === tab));
+   }
+  }
+  c.graficos.forEach(([titulo,unidade,keys,ref,opcoes={}],ix)=>{
+   const casos = opcoes.caso ? rows.filter(r => r.id === opcoes.caso) : rows;
+   el.querySelector('[data-tab="'+ix+'"]').hidden = !casos.length;
+   if (!casos.length || (tab !== 'todos' && Number(tab) !== ix)) return;
    const fig=document.createElement('figure');fig.className='sl-figura';const leg=document.createElement('fieldset');leg.className='sl-legenda cb-comparativo-legenda';const legend=document.createElement('legend');legend.textContent=`Curvas — ${titulo}`;leg.append(legend);const holder=document.createElement('div');holder.className='sl-grafico';const leitura=document.createElement('div');leitura.className='sl-estado';
-   const curvas=[];const refs=Array.isArray(ref)?ref:ref?[['r','Referência']]:[];refs.forEach(([key,nome],j)=>curvas.push({nome,key,d:eixo,cor:['#52616e','#a13f43','#626262'][j%3],dash:['6 4','3 3','8 3'][j%3]}));rows.forEach(r=>keys.forEach(([key,label],j)=>curvas.push({nome:`${label ? label+' · ':''}${r.nome}`,key,d:r.dados,cor:cores[r.indice],dash:['','6 4','2 4'][j%3]})));
-   const visible=curvas.map(()=>true), all=curvas.flatMap(v=>v.d.map(p=>p[v.key]));let lo=Math.min(...all),hi=Math.max(...all);const margem=(hi-lo)*.07||Math.max(Math.abs(hi)*.05,.001);lo-=margem;hi+=margem;
-   const end=eixo.at(-1).t||1, X=78,W=842,B=248,Y=28,x=t=>X+t/end*W,y=v=>B-(v-lo)/(hi-lo)*(B-Y);
-   holder.innerHTML=`<svg viewBox="0 0 950 288" tabindex="0" role="img" aria-label="${esc(titulo)}; use as setas para consultar amostras"><g class="sl-eixo">${Array.from({length:5},(_,j)=>{const v=lo+(hi-lo)*j/4;return `<path class="sl-grade" d="M${X} ${y(v)}H${X+W}"/><text x="${X-8}" y="${y(v)+4}" text-anchor="end">${fmt(v,4)}</text>`;}).join('')}${Array.from({length:6},(_,j)=>`<text x="${x(end*j/5)}" y="267" text-anchor="middle">${fmt(end*j/5,1)}</text>`).join('')}<text x="500" y="285" text-anchor="middle">Tempo (${c.tempo})</text><text x="${X}" y="16">${esc(unidade)}</text></g><rect class="sl-moldura" x="${X}" y="${Y}" width="${W}" height="${B-Y}"/>${curvas.map((v,j)=>`<polyline data-curva="${j}" fill="none" stroke="${v.cor}" stroke-width="2" ${v.dash?`stroke-dasharray="${v.dash}"`:''} points="${v.d.map(p=>`${x(p.t).toFixed(2)},${y(p[v.key]).toFixed(2)}`).join(' ')}"/>`).join('')}<line class="sl-cursor" data-linha x1="${X}" x2="${X}" y1="${Y}" y2="${B}"/></svg>`;
+   const curvas=[];const refs=Array.isArray(ref)?ref:ref?[['r','Referência']]:[];refs.forEach(([key,nome],j)=>curvas.push({nome,key,d:eixo,cor:['#52616e','#a13f43','#626262'][j%3],dash:['6 4','3 3','8 3'][j%3]}));casos.forEach(r=>keys.forEach(([key,label],j)=>curvas.push({nome:`${label ? label+' · ':''}${r.nome}`,key,d:r.dados,cor:cores[r.indice],dash:['','6 4','2 4'][j%3]})));
+   if (opcoes.limite) {
+    const {nome, chave, campo} = opcoes.limite;
+    const dados = chave ? casos[0].dados : eixo.map(p => ({t:p.t, limite:parametros[campo]}));
+    curvas.push({nome, key:chave || 'limite', d:dados, cor:'#a13f43', dash:'7 4', limite:true});
+   }
+   const visible=curvas.map(()=>true), all=curvas.flatMap(v=>v.d.map(p=>p[v.key]));
+   let lo=opcoes.binario ? 0 : Math.min(...all),hi=opcoes.binario ? 1 : Math.max(...all);
+   const margem=(hi-lo)*.07||Math.max(Math.abs(hi)*.05,.001);lo-=margem;hi+=margem;
+   const largura = c.graficosCompactos ? 620 : 950;
+   const end=eixo.at(-1).t||1, X=78,W=largura-108,B=248,Y=28,x=t=>X+t/end*W,y=v=>B-(v-lo)/(hi-lo)*(B-Y);
+   const marcas = opcoes.binario ? [0, 1] : Array.from({length:5}, (_,j) => lo+(hi-lo)*j/4);
+   const pontos = v => v.d.flatMap((p,i) => {
+    const tx = x(p.t).toFixed(2);
+    const atual = tx + ',' + y(p[v.key]).toFixed(2);
+    return opcoes.binario && i > 0 ? [tx + ',' + y(v.d[i-1][v.key]).toFixed(2), atual] : [atual];
+   }).join(' ');
+   const teto = curvas.find(v => v.limite);
+   const faixa = teto ? '<polygon data-faixa points="' + x(teto.d[0].t) + ',' + Y + ' '
+     + pontos(teto) + ' ' + x(teto.d.at(-1).t) + ',' + Y + '" fill="#a13f431c"/>' : '';
+   holder.innerHTML=`<svg viewBox="0 0 ${largura} 288" tabindex="0" role="img" aria-label="${esc(titulo)}; use as setas para consultar amostras"><rect x="${X}" y="${Y}" width="${W}" height="${B-Y}" fill="${c.graficosCompactos ? '#f3f7fa' : 'transparent'}"/>${faixa}<g class="sl-eixo">${marcas.map(v=>{return `<path class="sl-grade" d="M${X} ${y(v)}H${X+W}"/><text x="${X-8}" y="${y(v)+4}" text-anchor="end">${fmt(v,4)}</text>`;}).join('')}${Array.from({length:6},(_,j)=>`<text x="${x(end*j/5)}" y="267" text-anchor="middle">${fmt(end*j/5,1)}</text>`).join('')}<text x="${X+W/2}" y="285" text-anchor="middle">Tempo (${c.tempo})</text><text x="${X}" y="16">${esc(unidade)}</text></g><rect class="sl-moldura" x="${X}" y="${Y}" width="${W}" height="${B-Y}"/>${curvas.map((v,j)=>`<polyline data-curva="${j}" fill="none" stroke="${v.cor}" stroke-width="2" ${v.dash?`stroke-dasharray="${v.dash}"`:''} points="${pontos(v)}"/>`).join('')}<line class="sl-cursor" data-linha x1="${X}" x2="${X}" y1="${Y}" y2="${B}"/></svg>`;
    curvas.forEach((v,j)=>{
     const label=document.createElement('label');
     const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;
@@ -48,11 +76,17 @@ export function montarComparativo(el,c){
     const linha=document.createElementNS(ns,'line');linha.setAttribute('x1','0');linha.setAttribute('x2','28');linha.setAttribute('y1','5');linha.setAttribute('y2','5');linha.setAttribute('stroke',v.cor);linha.setAttribute('stroke-width','2');if(v.dash)linha.setAttribute('stroke-dasharray',v.dash);amostra.append(linha);
     const text=document.createElement('span');text.className='cb-legenda-texto';text.textContent=v.nome;
     label.append(cb,amostra,text);leg.append(label);
-    cb.addEventListener('change',()=>{visible[j]=cb.checked;holder.querySelector(`[data-curva="${j}"]`).style.display=cb.checked?'':'none';ler(Number(cursor.value));});
+    cb.addEventListener('change',()=>{visible[j]=cb.checked;holder.querySelector(`[data-curva="${j}"]`).style.display=cb.checked?'':'none';if(v.limite)holder.querySelector('[data-faixa]').style.display=cb.checked?'':'none';ler(Number(cursor.value));});
    });
    const svg=holder.querySelector('svg');function update(i){const t=eixo[i].t;const l=svg.querySelector('[data-linha]');l.setAttribute('x1',x(t));l.setAttribute('x2',x(t));leitura.textContent=`Tempo: ${fmt(t,2)} ${c.tempo} | `+curvas.filter((_,j)=>visible[j]).map(v=>`${v.nome}: ${v.d[i]===undefined?'ensaio interrompido':fmt(v.d[i][v.key])}`).join(' | ');}
    svg.addEventListener('pointermove',e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());parar();ler(Math.max(0,Math.min(eixo.length-1,Math.round((p.x-X)/W*(eixo.length-1)))));});svg.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();parar();ler(Math.max(0,Math.min(eixo.length-1,Number(cursor.value)+(e.key==='ArrowRight'?1:-1))));}});
-   const h=document.createElement('h4');h.textContent=titulo;fig.append(h,leg,holder,leitura);area.append(fig);graficos.push(update);
+   const h=document.createElement('h4');h.textContent=titulo;fig.append(h,leg,holder,leitura);
+   if (opcoes.nota) {
+    const legenda = document.createElement('figcaption');
+    legenda.textContent = opcoes.nota;
+    fig.append(legenda);
+   }
+   area.append(fig);graficos.push(update);
   });ler(Number(cursor.value));
  }
  function executar(){parar();erro('');if(!form.reportValidity())return;try{const p=valores();if(Object.values(p).some(x=>!Number.isFinite(x)))throw Error('Informe valores numéricos válidos.');c.validar?.(p);const sel=$('[data-casos]').value;const novos=c.casos.map(([id,nome],indice)=>({id,nome,indice})).filter(r=>sel==='todos'||r.id===sel).map(r=>({...r,...c.simular(r.id,p)}));if(novos.some(r=>!r.dados.length||r.dados.some(d=>Object.values(d).some(v=>typeof v==='number'&&!Number.isFinite(v)))||Object.values(r.metricas).some(v=>!Number.isFinite(v))))throw Error('Resultado não finito. Revise as condições do ensaio.');rows=novos;eixo=rows.reduce((a,b)=>a.dados.length>=b.dados.length?a:b).dados;parametros=p;sintonia();cursor.max=eixo.length-1;cursor.value=cursor.max;cursor.disabled=play.disabled=false;$('[data-csv]').disabled=$('[data-json]').disabled=false;estado.textContent=rows.some(r=>r.interrompido)?'Ensaio concluído com interrupção física em um ou mais casos. As curvas terminam no último ponto calculado.':'Ensaio concluído. Selecione as curvas nas legendas ou consulte as amostras pelo cursor.';$('[data-metricas]').innerHTML=tabela('Indicadores de desempenho',['Indicador',...rows.map(r=>r.nome)],c.metricas.map(([k,l])=>[l,...rows.map(r=>r.metricas[k])]));desenhar();}catch(e){rows=[];erro(e.message);estado.textContent='Ensaio não concluído.';$('[data-graficos]').replaceChildren();$('[data-metricas]').replaceChildren();cursor.disabled=play.disabled=$('[data-csv]').disabled=$('[data-json]').disabled=true;}}

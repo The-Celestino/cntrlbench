@@ -238,10 +238,9 @@ def _planta_rlc(resistencia):
     return np.block([[a, np.zeros((2, 1))], [-c, np.zeros((1, 1))]]), np.vstack((b, [[0.]]))
 
 
-def _ganho_lqi(a, b):
-    # Q e R unitários, iguais aos pesos do caso original do circuito RLC.
-    riccati = solve_continuous_are(a, b, np.eye(3), np.eye(1))
-    return b.T @ riccati
+def _ganho_lqi(a, b, pesos=(1, 1, 1), peso_comando=1):
+    riccati = solve_continuous_are(a, b, np.diag(pesos), [[peso_comando]])
+    return (b.T @ riccati) / peso_comando
 
 
 def _resposta_rlc(fechada, tempo, referencia):
@@ -255,25 +254,39 @@ def _resposta_rlc(fechada, tempo, referencia):
 def _lqi(parametros):
     resistencia = _valor(parametros, "resistencia", 2, 0.1, 40)
     referencia = _valor(parametros, "referencia", 10, -50, 50)
-    a, b = _planta_rlc(resistencia)
-    ganho = _ganho_lqi(a, b)
-    fechada = a - b @ ganho
-    tempo = np.linspace(0, 25, 251)
+    fator = _valor(parametros, "fator_resistencia", 1, .5, 2)
+    duracao = _valor(parametros, "duracao", 25, 5, 120)
+    pesos = [_valor(parametros, chave, 1, .01, 100)
+             for chave in ("peso_corrente", "peso_tensao", "peso_integral")]
+    peso_comando = _valor(parametros, "peso_comando", 1, .01, 100)
+    a_nominal, b = _planta_rlc(resistencia)
+    ganho = _ganho_lqi(a_nominal, b, pesos, peso_comando)
+    a_real, _ = _planta_rlc(resistencia * fator)
+    fechada = a_real - b @ ganho
+    tempo = np.linspace(0, duracao, round(duracao * 10) + 1)
     tensao, estados = _resposta_rlc(fechada, tempo, referencia)
     controle = (-estados @ ganho.T).ravel()
-    return _resultado(
+    resultado = _resultado(
         "Servo LQI do circuito RLC", "Realimentação ótima e ação integral para rastrear tensão.", tempo,
         [
             ("Referência", np.full_like(tempo, referencia), "V"),
             ("Tensão no capacitor", tensao, "V"),
             ("Tensão aplicada", controle, "V"),
+            ("Erro de rastreamento", referencia - tensao, "V"),
         ],
         [
             ("IAE", _integral_erro(referencia, tensao, tempo), "V·s"),
             ("Maior parte real dos polos", np.max(np.linalg.eigvals(fechada).real), "1/s"),
+            ("Erro ao final", referencia - tensao[-1], "V"),
+            ("Pico absoluto da tensão aplicada", np.max(np.abs(controle)), "V"),
+            ("Resistência simulada", resistencia * fator, "Ω"),
         ],
         "Modelo do exercício do circuito RLC com L = 20 H e C = 0,5 F. O terceiro estado integra o erro e o ganho vem da equação algébrica de Riccati contínua.",
     )
+    for serie, painel in zip(resultado["series"],
+                             ("Rastreamento", "Rastreamento", "Comando", "Erro de rastreamento")):
+        serie["painel"] = painel
+    return resultado
 
 
 def _robustez(parametros):
@@ -343,7 +356,7 @@ def _identificacao(parametros):
         ],
         [("Ganho estimado", ajuste.x[0], "u./u.c."), ("Constante de tempo", ajuste.x[1], "s"),
          ("RMSE de validação", erro_validacao, "u.")],
-        "Mínimos quadrados ajustam os dados anteriores a 50 s. As saídas posteriores a 50 s ficam reservadas para validação. A medição é sintética, com semente fixa.",
+        "Mínimos quadrados ajustam os dados anteriores a 50 s. As amostras a partir de 50 s ficam reservadas para validação. A medição sintética usa ganho de 1,6 u./u.c., constante de tempo de 4,2 s e semente fixa (96).",
     )
 
 

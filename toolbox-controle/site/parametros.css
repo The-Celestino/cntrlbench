@@ -1,0 +1,73 @@
+/* Bancada Windows, com a hierarquia do painel de Controle de razão. */
+:is([data-pagina="cascata"], [data-pagina="smith"], [data-pagina="seletivo"],
+    [data-pagina="restricoes"], [data-pagina="inferencial"], [data-pagina="adaptativo"],
+    [data-pagina="polos"], [data-pagina="observador"], [data-pagina="otimizacao_estacionaria"]) {
+  --parametros-borda: #c8d6e2;
+}
+
+[data-pagina] :is(.cs-grupos, .tm-grupos, .sl-grupos:not([data-lab="multivariavel"])) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: .65rem 1.25rem;
+}
+
+[data-pagina] :is(.cs-grupo, .tm-grupo, .sl-grupo:not([data-lab="multivariavel"] *)) {
+  padding: .45rem 0 .7rem;
+  border: 0;
+  border-top: 1px solid var(--parametros-borda);
+  border-radius: 0;
+  background: transparent;
+  gap: .38rem;
+}
+
+[data-pagina] :is(.cs-grupo, .tm-grupo, .sl-grupo:not([data-lab="multivariavel"] *)) > legend {
+  padding: 0 .5rem 0 0;
+}
+
+[data-pagina] :is(.cs-grupo, .tm-grupo, .sl-grupo:not([data-lab="multivariavel"] *))
+  > :is(.cs-campo, .tm-campo, .sl-campo):has(> input[type="number"]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(5rem, 30%);
+  align-items: center;
+  gap: .55rem;
+}
+
+[data-pagina] :is(.cs-grupo, .tm-grupo, .sl-grupo:not([data-lab="multivariavel"] *)) input[type="number"] {
+  min-height: 34px;
+}
+
+[data-pagina] :is(.cs-grupo, .tm-grupo, .sl-grupo:not([data-lab="multivariavel"] *))
+  :is(.cs-rotulo, .tm-rotulo, .sl-rotulo) {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: .1rem .45rem;
+}
+
+:is([data-pagina="polos"], [data-pagina="observador"]) [data-modo-estados] { max-width: 28rem; }
+
+[data-pagina="otimizacao_estacionaria"] .sl-lab > *,
+[data-pagina="otimizacao_estacionaria"] [data-out],
+[data-pagina="otimizacao_estacionaria"] [data-out] > * { min-width: 0; }
+[data-pagina="otimizacao_estacionaria"] [data-out] .sl-tabela { max-width: 100%; }
+
+[data-pagina="lqi"] .simulacao { grid-template-columns: minmax(0, 1fr); }
+[data-pagina="lqi"] .parametros .linhas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+}
+[data-pagina="lqi"] .parametros .campo { min-width: 0; }
+
+:is([data-pagina="restricoes"], [data-pagina="adaptativo"], [data-pagina="inferencial"]) [data-graficos] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 455px), 1fr));
+}
+
+:is([data-pagina="restricoes"], [data-pagina="adaptativo"], [data-pagina="inferencial"]) [data-graficos] > :only-child {
+  grid-column: 1 / -1;
+  width: min(100%, 780px);
+}
+
+:is([data-pagina="restricoes"], [data-pagina="adaptativo"], [data-pagina="inferencial"]) .sl-figura h4 {
+  margin: 0 0 .45rem;
+  color: var(--sl-azul);
+}
+
+.sl-abas [hidden] { display: none; }

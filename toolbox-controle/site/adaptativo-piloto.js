@@ -25,7 +25,16 @@ export function montarAdaptativoPiloto(el){
  validar:p=>{if(p.t1>p.t2||p.t2>p.t3||p.tCarga>p.fimCarga)throw Error('Confira a ordem dos instantes de referência e de carga.');},
  sintonia:(p,tabela)=>{if(!Object.values(p).every(Number.isFinite)||p.lam<=0||p.k<=0||p.R<=0)return '';const a=4.578*(p.H/73)**2*(19.25/p.R)**2;const linha=(nome,h)=>{const K=2*Math.sqrt(h)/p.k,tau=2*h**2.5/(a*p.k),kp=tau/(K*(p.lam+p.atraso));return [nome,h,K,tau,kp,kp/tau];};return '<details class="sl-experimente"><summary>Ver sintonia PI-IMC calculada</summary>'+tabela('Ganhos locais (escalonamento analítico contínuo)',['Caso','h (cm)','K (s/cm²)','Ti = τ (s)','Kc (cm²/s)','Ki (cm²/s²)'],[linha('Fixo',p.fixo),...[10,20,40,60].map(h=>linha('Escalonado',h))])+'</details>';},
  simular:(id,p)=>simularAdaptativo(id==='escalonado',p),
- graficos:[['Nível','cm',[['h','Nível real'],['hm','Nível medido']],true],['Vazões','cm³/s',[['q','Comando'],['qa','Entrada real'],['L','Carga']]],['Ganho proporcional','cm²/s',[['kp','Kc']]],['Ganho integral','cm²/s²',[['ki','Ki']]]],
+ graficosCompactos: true,
+ graficos: [
+  ["Nível do tanque","Nível (cm)",[["h",""]],true],
+  ["Leitura do sensor","Nível medido (cm)",[["hm",""]],true],
+  ["Comando ao atuador","Vazão (cm³/s)",[["q",""]],[],{"limite":{"nome":"Máximo do atuador","campo":"qmax"}}],
+  ["Entrada após o atuador","Vazão (cm³/s)",[["qa",""]]],
+  ["Descarga auxiliar","Vazão (cm³/s)",[],[["L","Carga aplicada"]]],
+  ["Ganho proporcional","Kc (cm²/s)",[["kp",""]]],
+  ["Ganho integral","Ki (cm²/s²)",[["ki",""]]],
+ ],
  metricas:[['iae','IAE (cm·s)'],['tv','Variação total do comando (cm³/s)'],['sat','Saturação (s)'],['fora','Fora da faixa (s)'],['clipping','Limitação física de volume (cm³)']],
  nota:'Cone ideal; sintonia analítica contínua, sem identificação online. Proteção integral por rastreamento; passo fixo de 0,5 s. Cenários adicionais são ensaios didáticos.',estudo:'https://the-celestino.github.io/cntrlbench/assuntos/adaptativo.html',notebook:'https://colab.research.google.com/github/The-Celestino/cntrlbench/blob/main/docs/downloads/notebooks/adaptativo.ipynb'
  });

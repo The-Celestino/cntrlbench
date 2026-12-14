@@ -27,18 +27,14 @@ const telaEstreita = matchMedia("(max-width:720px)");
 const site = "https://the-celestino.github.io/cntrlbench/";
 const assuntos = {
   cascata:"cascata", controle_razao:"razao", faixa_dividida:"faixa-dividida", feedforward:"feedforward",
-  smith:"tempo-morto", seletivo:"seletivo", restricoes:"override", inferencial:"inferencial", adaptativo:"adaptativo", tanque_conico:"adaptativo",
+  smith:"tempo-morto", seletivo:"seletivo", restricoes:"override", inferencial:"inferencial", adaptativo:"adaptativo",
   polos:"alocacao-polos", observador:"observadores", otimizacao_estacionaria:"otimizacao", lqr:"lqr", lqi:"servomecanismo",
-  mpc:"mpc-visao-geral", robustez:"multivariavel", multivariavel:"multivariavel",
+  mpc:"mpc-visao-geral", multivariavel:"multivariavel",
 };
 const cadernosIntegrados = {
   multivariavel:"multivariavel", inferencial:"inferencial", adaptativo:"adaptativo",
   polos:"projeto-estados", observador:"projeto-estados",
   otimizacao_estacionaria:"otimizacao-estacionaria",
-};
-const plantas = {
-  reator_protec:["reator", "O balanço de espécies calcula o consumo de A e a formação de B. O balanço de energia inclui a reação e a troca com a camisa. Varie o catalisador nos dois sentidos e compare as mudanças de concentração e de temperatura."],
-  trocador_protec:["trocador", "O modelo usa oito células por fluido e oito temperaturas da parede. As vazões percorrem o tubo e o casco em direções opostas. Compare quanto tempo cada saída leva para responder ao mesmo degrau."],
 };
 const operacoes = {
   tf:["control.tf", "Cria uma função de transferência com coeficientes em potências decrescentes. O apoio acomoda as matrizes e vetores que o MATLAB aceita."],
@@ -129,6 +125,12 @@ function topo(titulo,detalhe,rota) {
   area.append(no);
 }
 
+function hospedarLaboratorio(montar) {
+  const bancada = elemento("div");
+  area.append(bancada);
+  return montar(bancada);
+}
+
 function inicio() {
   const abertura = elemento("section", "", "bancada-abertura");
   const texto = elemento("div");
@@ -147,7 +149,7 @@ function inicio() {
   const caminhos = elemento("div","","caminhos");
   for(const [id,nome,descricao] of [
     ["cascata","Comparar malhas","Veja como uma malha interna reage a uma perturbação."],
-    ["reator_protec","Simular uma planta","Varie o catalisador no reator da PROTEC e acompanhe a reação."],
+    ["identificacao","Estimar um modelo","Ajuste o ganho e a constante de tempo a partir das medições."],
     ["maker","Desenhar um diagrama","Monte a malha e exporte o desenho."],
   ]) {
     const caminho = link("",`#${id}`,"caminho");
@@ -158,7 +160,7 @@ function inicio() {
   area.append(tarefas);
 
   const catalogo = elemento("div", "", "catalogo");
-  for (const [nome, itens] of grupos.slice(1,-1)) {
+  for (const [nome, itens] of grupos.slice(1)) {
     const secao = elemento("section", "", "indice");
     const lista = elemento("ul");
     for (const id of itens) {
@@ -183,31 +185,25 @@ function inicio() {
 
 function continuarEstudo(rota) {
   const slug = assuntos[rota];
-  const planta = plantas[rota];
   const identificacao = rota === "identificacao";
-  if (!slug && !planta && !identificacao) return;
+  if (!slug && !identificacao) return;
   const secao = elemento("section", "", "continuar-estudo");
   secao.append(elemento("h2", "Continuar o estudo"));
-  if (planta) {
-    secao.append(link("Equações, parâmetros e fonte", site + "plantas.html#" + planta[0]),
-      link("Executar no Jupyter ou Colab", site + "notebooks.html#notebook-protec-reator-trocador"));
-  } else {
-    const paginaEstudo = identificacao ? site + "plantas.html#identificacao" : site + "assuntos/" + slug + ".html";
-    const caderno = cadernosIntegrados[rota] || (rota === "mpc" ? "mpc-integrado" : slug);
-    secao.append(link("Ler o estudo na biblioteca", paginaEstudo),
-      link("Abrir o notebook", site + "notebooks.html#notebook-" + (identificacao ? "identificacao-sistemas" : caderno)));
-    if (cadernosIntegrados[rota]) {
-      const arquivo = link("Baixar notebook incluído", "/notebooks/" + caderno + ".ipynb");
-      arquivo.download = caderno + ".ipynb";
-      secao.append(arquivo);
-    }
-    if (rota === "mpc") {
-      const estudoCsth = link("Baixar estudo MPC do tanque piloto", "/notebooks/mpc-csth.ipynb");
-      estudoCsth.download = "mpc-csth.ipynb";
-      secao.append(estudoCsth);
-    }
-    if (!identificacao) secao.append(link("Referências do assunto", paginaEstudo + "#fontes"));
+  const paginaEstudo = identificacao ? site + "plantas.html#identificacao" : site + "assuntos/" + slug + ".html";
+  const caderno = cadernosIntegrados[rota] || (rota === "mpc" ? "mpc-integrado" : slug);
+  secao.append(link("Ler o estudo na biblioteca", paginaEstudo),
+    link("Abrir o notebook", site + "notebooks.html#notebook-" + (identificacao ? "identificacao-sistemas" : caderno)));
+  if (cadernosIntegrados[rota]) {
+    const arquivo = link("Baixar notebook incluído", "/notebooks/" + caderno + ".ipynb");
+    arquivo.download = caderno + ".ipynb";
+    secao.append(arquivo);
   }
+  if (rota === "mpc") {
+    const estudoCsth = link("Baixar estudo MPC do tanque piloto", "/notebooks/mpc-csth.ipynb");
+    estudoCsth.download = "mpc-csth.ipynb";
+    secao.append(estudoCsth);
+  }
+  if (!identificacao) secao.append(link("Referências do assunto", paginaEstudo + "#fontes"));
   area.append(secao);
 }
 
@@ -784,7 +780,7 @@ function simulacao(id,dados,reproduzir=false) {
   mensagem.setAttribute("role","status");
   if (seletor) {
     for (const [valor, texto] of [
-      ["original", "Ensaio original"], ["comparacao", "Tanque aquecido: plantas linear e não linear"],
+      ["original", "Circuito RLC"], ["comparacao", "Tanque aquecido: plantas linear e não linear"],
     ]) {
       const opcao = elemento("option", texto);
       opcao.value = valor;
@@ -793,6 +789,18 @@ function simulacao(id,dados,reproduzir=false) {
     const escolha = elemento("label", "Escolher ensaio", "campo");
     escolha.append(seletor);
     form.append(escolha);
+  }
+  if (id === "lqi") {
+    const restaurar = botao("Restaurar exemplo");
+    restaurar.addEventListener("click", () => {
+      prepararCampos();
+      form.requestSubmit(executar);
+    });
+    acoes.append(restaurar);
+    form.append(elemento("p", "No circuito RLC, o controlador é calculado para a resistência de projeto. O fator da resistência real altera a planta simulada. A matriz Q pondera corrente, tensão e integral do erro. R pondera a tensão aplicada.", "subtitulo"));
+    seletor.addEventListener("change", () => {
+      form.querySelector(".subtitulo").hidden = seletor.value !== "original";
+    });
   }
   form.append(campos,acoes,mensagem);
   painel.append(titulo,form);
@@ -863,6 +871,7 @@ function simulacao(id,dados,reproduzir=false) {
       if (seletor) seletor.disabled = false;
     }
   });
+  if (id === "lqi") form.requestSubmit(executar);
   return ()=>{controle.abort(); fecharGraficos();};
 }
 
@@ -935,11 +944,6 @@ function navegar() {
   else {
     const dados=ferramentas[rota];
     if(rota!=="conversor") topo(dados.nome,dados.detalhe,rota);
-    if (Object.hasOwn(plantas, rota)) {
-      const contexto = elemento("section", "", "contexto-planta");
-      contexto.append(elemento("h2", "O que observar"), elemento("p", plantas[rota][1]));
-      area.append(contexto);
-    }
     if(dados.tipo==="arquivo") desmontar=projeto(rota);
     else if(dados.tipo==="editor") {
       desmontar=montarEditor(area,{
@@ -947,11 +951,11 @@ function navegar() {
       });
       arquivoParaEditor=null;
     }
-    else if(dados.tipo==="projeto_estados") desmontar=montarProjetoEstados(area,rota==="observador"?"observador":"regulador",true);
-    else if(dados.tipo==="otimizacao_estacionaria") desmontar=montarOtimizacaoEstacionaria(area,true);
-    else if(dados.tipo==="restricoes") desmontar=montarRestricoes(area);
-    else if(dados.tipo==="adaptativo_piloto") desmontar=montarAdaptativoPiloto(area);
-    else if(dados.tipo==="inferencial") desmontar=montarInferencialFlash(area);
+    else if(dados.tipo==="projeto_estados") desmontar=hospedarLaboratorio(bancada=>montarProjetoEstados(bancada,rota==="observador"?"observador":"regulador",true));
+    else if(dados.tipo==="otimizacao_estacionaria") desmontar=hospedarLaboratorio(bancada=>montarOtimizacaoEstacionaria(bancada,true));
+    else if(dados.tipo==="restricoes") desmontar=hospedarLaboratorio(montarRestricoes);
+    else if(dados.tipo==="adaptativo_piloto") desmontar=hospedarLaboratorio(montarAdaptativoPiloto);
+    else if(dados.tipo==="inferencial") desmontar=hospedarLaboratorio(montarInferencialFlash);
     else if(dados.tipo==="antecipacao") desmontar=montarAntecipacao(area,{
       endereco_estudo:"https://the-celestino.github.io/cntrlbench/assuntos/feedforward.html#laboratorio-antecipacao",
       endereco_notebook:"https://the-celestino.github.io/cntrlbench/notebooks.html#notebook-feedforward",
@@ -1000,7 +1004,7 @@ function navegar() {
         });
         desmontar=()=>{ fecharExemplo(); if(typeof fecharEstudo==="function") fecharEstudo(); };
       }
-    } else desmontar=simulacao(rota,dados,Object.hasOwn(plantas,rota)||rota==="adaptativo");
+    } else desmontar=simulacao(rota,dados,rota==="lqi");
     continuarEstudo(rota);
   }
   document.title=rota==="inicio" ? "CntrlBench — Ferramentas para Controle"
@@ -1028,7 +1032,6 @@ for(const [nome,itens] of grupos){
   for(const id of itens) grupo.append(atalho(id,ferramentas[id].nome));
   atalhos.append(grupo);
 }
-atalhos.append(atalho("guia","Guia de uso"));
 menu.append(icone("menu"));
 menu.addEventListener("click",()=>{
   if(telaEstreita.matches) {

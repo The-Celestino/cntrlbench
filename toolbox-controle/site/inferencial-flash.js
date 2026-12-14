@@ -35,7 +35,15 @@ export function montarInferencialFlash(el){
  validar:p=>{if(p.tZ>p.fimZ||p.tP>p.fimP||p.vmin>=p.vmax)throw Error('Confira os instantes de carga e os limites de vapor.');},
  sintonia:(p,tabela)=>{if(!Number.isFinite(p.massa)||!Number.isFinite(p.lambda)||p.lambda<=0||p.massa<=0)return '';const tau=tau0*p.massa/M,kp=tau/(Math.abs(K0)*p.lambda);return '<details class="sl-experimente"><summary>Ver sintonia PI calculada</summary>'+tabela('Modelo linear no equilíbrio nominal',['Parâmetro','Valor'],[['Ganho K (mol/mol)/(kmol/min)',K0],['Constante de tempo Ti (min)',tau],['Kc (magnitude)',kp],['Ki (magnitude)',kp/tau]])+'</details>';},
  simular:(id,p)=>simularInferencial({...p,modo:id}),
- graficos:[['Composição','mol/mol',[['x','Real'],['est','Estimada']],true],['Erro de estimação','mol/mol',[['erro','Erro']]],['Vazão de vapor','kmol/min',[['V','Vapor']]],['Temperatura','K',[['T','Temperatura real']]],['Pressão','bar',[['P','Pressão real']]]],
+ graficosCompactos: true,
+ graficos: [
+  ["Composição real","Composição (mol/mol)",[["x",""]],true],
+  ["Composição estimada","Composição (mol/mol)",[["est",""]],true],
+  ["Erro de estimação","Erro (mol/mol)",[["erro",""]]],
+  ["Vazão de vapor","Vazão (kmol/min)",[["V",""]]],
+  ["Temperatura","Temperatura (K)",[["T",""]]],
+  ["Pressão","Pressão (bar)",[["P",""]]],
+ ],
  metricas:[['IAE','IAE (mol/mol·min)'],['RMSE','RMSE de estimação (mol/mol)'],['pico','Pico de erro de rastreamento (mol/mol)']],
  nota:'Modelo reduzido de estágio de equilíbrio, não a coluna completa do artigo. Equilíbrio inicial x = 0,5; passo fixo 0,1 min. Cenários adicionais são ensaios didáticos.',estudo:'https://the-celestino.github.io/cntrlbench/assuntos/inferencial.html',notebook:'https://colab.research.google.com/github/The-Celestino/cntrlbench/blob/main/docs/downloads/notebooks/inferencial.ipynb'
  });

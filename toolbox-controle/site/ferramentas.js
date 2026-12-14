@@ -1,9 +1,8 @@
 export const grupos = [
-  ["Código e arquivos", ["conversor", "editor", "inventario"]],
+  ["Código e arquivos", ["conversor", "editor", "inventario", "maker", "guia"]],
   ["Controle de processos", ["cascata", "controle_razao", "faixa_dividida", "feedforward", "smith", "seletivo", "restricoes", "inferencial", "adaptativo", "multivariavel"]],
-  ["Modelos e análise", ["identificacao", "tanque_conico", "reator_protec", "trocador_protec", "robustez"]],
+  ["Modelos e análise", ["identificacao"]],
   ["Controle moderno", ["polos", "otimizacao_estacionaria", "lqr", "lqi", "mpc"]],
-  ["Diagramas", ["maker"]],
 ];
 
 const numero = (id, nome, inicial, minimo, maximo, passo = "any") =>
@@ -42,29 +41,23 @@ export const ferramentas = {
   inferencial: {nome:"Controle inferencial", detalhe:"Separação benzeno–tolueno: compare laudo atrasado, temperatura e soft sensor com compensação de pressão.", tipo:"inferencial"},
   adaptativo: {nome:"Controle adaptativo", detalhe:"Tanque cônico: PI fixo e escalonado, parâmetros físicos publicados, saturação, desajuste, carga e ruído.", tipo:"adaptativo_piloto"},
   multivariavel: {nome:"Controle multivariável", detalhe:"Coluna piloto de destilação binária metanol–água: compare PI descentralizado e PI com desacoplamento, com referências, carga, erros de modelo e saturação. Estudo de Wood e Berry (1973).", tipo:"multivariavel"},
-  identificacao: {nome:"Identificação de sistemas", detalhe:"Estime um modelo de primeira ordem a partir dos dados e confira a qualidade do ajuste.", campos:[
+  identificacao: {nome:"Identificação de sistemas", detalhe:"Exemplo didático com dados sintéticos. O modelo usado para gerar as medições tem ganho de 1,6 u./u.c. e constante de tempo de 4,2 s. Os valores estimados aparecem nos resultados da simulação.", campos:[
     numero("ruido","Amplitude do ruído",.03,0,.3)]},
-  tanque_conico: {nome:"Modelar tanque cônico", detalhe:"Parametrize uma planta e compare a simulação não linear com a linearização.", campos:[
-    numero("altura","Altura do tanque (m)",4,.2,20), numero("raio","Raio superior (m)",1.4,.1,10),
-    numero("coeficiente","Coeficiente de descarga (m⁵ᐟ²/s)",1,.01,10),
-    numero("nivel","Nível inicial (m)",1.5,.05,18),
-    numero("variacao","Degrau de vazão (m³/s)",.15,-4,4)]},
-  reator_protec: {nome:"Reator contínuo da PROTEC", detalhe:"Varie a dosagem de catalisador e acompanhe a composição e a temperatura do reator.", campos:[
-    numero("variacao_pct","Variação de catalisador aos 2 min (%)",30,-75,100,1)]},
-  trocador_protec: {nome:"Trocador de calor da PROTEC", detalhe:"Aplique uma mudança térmica na entrada do tubo e acompanhe as duas saídas em contracorrente.", campos:[
-    numero("variacao_c","Variação na entrada do tubo aos 30 s (°C)",15,-30,35,1)]},
   polos: {nome:"Projeto em espaço de estados", detalhe:"Escolha os polos, estime estados não medidos e acompanhe o rastreamento de posição.", tipo:"projeto_estados"},
   observador: {nome:"Observador de estados", detalhe:"Acesso direto ao observador no laboratório integrado.", tipo:"projeto_estados"},
   otimizacao_estacionaria: {nome:"Otimização de processos", detalhe:"Encontre a mistura de menor custo que atende à produção, às capacidades e à qualidade.", tipo:"otimizacao_estacionaria"},
   lqr: {nome:"Controle LQR", detalhe:"Pêndulo invertido de Abati (2020): ganho pela equação diferencial de Riccati comparado ao de control.lqr, planta não linear contra modelo linear e região de atração. Varie a planta, os pesos Q e R, os ângulos iniciais e o passo de integração.", tipo:"lqr"},
   lqi: {nome:"Controle LQI", detalhe:"Rastreie uma referência no circuito RLC ou compare o efeito da integral no tanque aquecido.", campos:[
-    numero("referencia","Referência (V)",10,-25,25), numero("resistencia","Resistência (Ω)",2,.2,8)],
+    numero("referencia","Referência (V)",10,-25,25), numero("resistencia","Resistência de projeto (Ω)",2,.2,8),
+    numero("fator_resistencia","Fator da resistência real (×)",1,.5,2),
+    numero("peso_corrente","Peso da corrente em Q",1,.01,100),
+    numero("peso_tensao","Peso da tensão em Q",1,.01,100),
+    numero("peso_integral","Peso do erro integral em Q",1,.01,100),
+    numero("peso_comando","Peso da tensão aplicada em R",1,.01,100),
+    numero("duracao","Duração do ensaio (s)",25,5,120,1)],
     comparacao:[...degrausTanque, ...compararTanque],
     link:["Abrir painel RLC com varredura", "/exemplos/rlc.html"]},
   mpc: {nome:"Controle preditivo MPC", detalhe:"Tanque aquecido: MPC posicional, IMPC e MPC-FF pelas matrizes de predição, sem restrições ou com o QP dos limites de u, Δu e y, na planta não linear ou no modelo linearizado. Varie a planta, os pesos Q e R, os horizontes, o cenário e os limites.", tipo:"mpc"},
-  robustez: {nome:"Comparar robustez", detalhe:"Mantenha o controlador fixo e varie parâmetros da planta.", campos:[
-    numero("referencia","Referência (V)",10,-25,25),
-    numero("resistencia_minima","Resistência mínima (Ω)",1,.2,8),
-    numero("resistencia_maxima","Resistência máxima (Ω)",3,.2,8)]},
+  guia: {nome:"Guia da disciplina", tipo:"guia"},
   maker: {nome:"Maker de diagramas", detalhe:"Desenhe blocos e conexões e exporte o diagrama como imagem.", tipo:"maker"},
 };
