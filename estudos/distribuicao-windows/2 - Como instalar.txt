@@ -15,8 +15,9 @@ O iniciador abre a toolbox em uma janela. Para usar o navegador, execute
 Na toolbox, abra Converter MATLAB. Confira o relatório e clique em
 Abrir no Editor Python para testar o código, ou baixe o ZIP do projeto.
 
-Para simular uma planta do acervo, abra Modelos e análise e escolha o
-reator contínuo ou o trocador de calor da PROTEC.
+Para simular uma malha, escolha um ensaio em Controle de processos.
+Para estimar ganho e constante de tempo, abra Identificação de sistemas
+em Modelos e análise.
 
 Guia completo
 https://the-celestino.github.io/cntrlbench/guia-zip.html

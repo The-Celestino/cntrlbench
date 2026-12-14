@@ -27,7 +27,7 @@ Depois de instaladas as dependências, o motor e os gráficos funcionam no compu
 1. Abra **Inventariar projeto** e selecione o ZIP. Filtre por MATLAB, Simulink, dependências ou estado.
 2. Abra **Converter MATLAB**, processe o mesmo ZIP e baixe o projeto gerado. O `relatorio.json` associa cada fonte à sua saída Python, detalha dependências e explica bloqueios.
 3. Abra **Controle preditivo MPC** para o laboratório do tanque aquecido e **Controle LQR** para o laboratório do pêndulo invertido. No cenário padrão do notebook do MPC, o IAE térmico entre 80 e 100 min foi 66,24 °C·min no MPC posicional, 0,462 °C·min no IMPC e 0,042 °C·min no MPC-FF.
-4. Em **Controle LQI**, abra o painel adicional de varredura do circuito RLC. Explore tensão, ação de controle e erro para três resistências com o mesmo ganho.
+4. Em **Controle LQI**, ajuste os pesos da sintonia e a resistência simulada do circuito RLC. Compare a tensão no capacitor, o comando e o erro de rastreamento.
 5. No **Maker**, selecione e mova blocos, edite nomes, conecte sinais e exporte SVG, PNG ou o JSON editável.
 
 ### Abrir e testar o código Python
@@ -42,9 +42,9 @@ No menu **Controle de processos**, abra **Controle de faixa dividida**. Ajuste o
 - O ensaio **Controle seletivo** mostra a proteção com um atuador compartilhado (override).
 - **Faixa dividida** mostra a passagem entre aquecimento e resfriamento e o efeito de uma referência que excede a capacidade do atuador.
 
-### Plantas da PROTEC
+### Identificação de sistemas
 
-Em **Modelos e análise**, abra **Reator contínuo da PROTEC** ou **Trocador de calor da PROTEC**. Ajuste o degrau, execute o ensaio e use **Reproduzir** para acompanhar as curvas no tempo. Os parâmetros das equações vêm das S-functions das áreas 400 e 200. Os dois ensaios simulam as unidades isoladas em malha aberta e partem de equilíbrios calculados em Python. O [notebook e o mapa de cobertura](https://the-celestino.github.io/cntrlbench/plantas.html) mostram as hipóteses, os dados de entrada e as verificações.
+Em **Modelos e análise**, abra **Identificação de sistemas**. Ajuste o ruído da medição sintética e compare o ganho e a constante de tempo estimados com os valores do exemplo. O erro de validação é calculado nas amostras a partir de 50 s.
 
 ### Padrão das páginas de ensaio
 
