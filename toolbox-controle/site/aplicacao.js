@@ -193,6 +193,9 @@ function continuarEstudo(rota) {
   const caderno = cadernosIntegrados[rota] || (rota === "mpc" ? "mpc-integrado" : slug);
   secao.append(link("Ler o estudo na biblioteca", paginaEstudo),
     link("Abrir o notebook", site + "notebooks.html#notebook-" + (identificacao ? "identificacao-sistemas" : caderno)));
+  if (rota === "lqi") {
+    secao.append(link("Notebook do circuito RLC e do tanque aquecido", site + "downloads/notebooks/servomecanismo.ipynb"));
+  }
   if (cadernosIntegrados[rota]) {
     const arquivo = link("Baixar notebook incluído", "/notebooks/" + caderno + ".ipynb");
     arquivo.download = caderno + ".ipynb";
@@ -758,6 +761,7 @@ function simulacao(id,dados,reproduzir=false) {
   function prepararCampos() {
     campos.replaceChildren();
     entradas.clear();
+    const grupos=new Map();
     for(const campo of modo === "comparacao" ? dados.comparacao : dados.campos){
       const label=elemento("label",campo.nome,"campo");
       const entrada=elemento("input");
@@ -765,7 +769,19 @@ function simulacao(id,dados,reproduzir=false) {
       entrada.min=campo.minimo; entrada.max=campo.maximo;
       entrada.step=campo.passo; entrada.value=campo.inicial;
       entradas.set(campo.id,entrada);
-      label.append(entrada); campos.append(label);
+      label.append(entrada);
+      if (id !== "lqi") { campos.append(label); continue; }
+      const nome = modo === "comparacao" ? "Referências e perturbações"
+        : campo.id.startsWith("peso_") ? "Pesos da sintonia"
+        : campo.id.includes("resistencia") ? "Parâmetros do circuito"
+        : "Referência e duração";
+      if (!grupos.has(nome)) {
+        const grupo=elemento("fieldset","","sl-grupo");
+        grupo.append(elemento("legend",nome));
+        grupos.set(nome,grupo);
+        campos.append(grupo);
+      }
+      grupos.get(nome).append(label);
     }
   }
   prepararCampos();
@@ -812,6 +828,7 @@ function simulacao(id,dados,reproduzir=false) {
   );
   painel.classList.add("parametros");
   const bancada=elemento("div","","simulacao");
+  if (id === "lqi") bancada.classList.add("cb-lateral");
   bancada.append(painel,saida);
   area.append(bancada);
   let fecharGraficos=()=>{};
@@ -862,7 +879,7 @@ function simulacao(id,dados,reproduzir=false) {
       saida.append(acoesSaida);
       const graficos=elemento("div");
       saida.append(graficos,elemento("p",resposta.explicacao,"subtitulo"));
-      fecharGraficos=montarGraficos(graficos,resposta,reproduzir);
+      fecharGraficos=montarGraficos(graficos,resposta,reproduzir,id==="lqi");
       status(mensagem,"Simulação concluída.");
     } catch(erro) {
       if(erro.name!=="AbortError") status(mensagem,erro.message,true);

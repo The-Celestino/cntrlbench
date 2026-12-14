@@ -1,6 +1,11 @@
 /* Bancadas com os mesmos limites e posições dos laboratórios de MPC e LQR. */
-:where(#conteudo, .pagina-interna main):has(.cb-lateral) {
+:where(#conteudo, .pagina-interna article):has(.cb-lateral) {
   container: bancada / inline-size;
+}
+
+@media (min-width: 1280px) {
+  .assunto-leitura > article:has(.cb-lateral) { max-width: none; }
+  .assunto-leitura > article:has(.cb-lateral) > section:not(:has(.cb-lateral)) { max-width: 84ch; }
 }
 
 .cb-lateral {
@@ -18,7 +23,7 @@
     grid-template-columns: minmax(260px, 310px) minmax(0, 1fr);
   }
 
-  .cb-lateral > form {
+  .cb-lateral > :is(form, .parametros) {
     position: sticky;
     top: calc(var(--topo, 0px) + 1rem);
     max-height: calc(100vh - var(--topo, 0px) - 2rem);
@@ -114,12 +119,16 @@
 [data-pagina="otimizacao_estacionaria"] [data-out] > * { min-width: 0; }
 [data-pagina="otimizacao_estacionaria"] [data-out] .sl-tabela { max-width: 100%; }
 
-[data-pagina="lqi"] .simulacao { grid-template-columns: minmax(0, 1fr); }
 [data-pagina="lqi"] .parametros .linhas {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
 }
 [data-pagina="lqi"] .parametros .campo { min-width: 0; }
+[data-pagina="lqi"] :is(.parametros, .grafico) {
+  border: 1px solid #c8d6e2;
+  border-radius: 8px;
+}
+[data-pagina="lqi"] .parametros { border-top: 4px solid var(--azul); }
+[data-pagina="lqi"] .grafico h3 { color: var(--azul); }
 
 :is([data-pagina="restricoes"], [data-pagina="adaptativo"], [data-pagina="inferencial"]) [data-graficos] {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 455px), 1fr));
@@ -136,3 +145,4 @@
 }
 
 .sl-abas [hidden] { display: none; }
+.cb-lateral .sl-leitura[hidden] { display: none; }

@@ -22,7 +22,7 @@ function maisProximo(tempo, alvo) {
   return inicio && Math.abs(tempo[inicio-1]-alvo) < Math.abs(tempo[inicio]-alvo) ? inicio-1 : inicio;
 }
 
-export function montarGraficos(pai, dados, reproduzir = false) {
+export function montarGraficos(pai, dados, reproduzir = false, interativo = false) {
   const grupos = new Map();
   for (const curva of dados.series) {
     const unidade = curva.unidade || "Valores";
@@ -105,7 +105,17 @@ export function montarGraficos(pai, dados, reproduzir = false) {
     const leitura = document.createElement("div");
     leitura.className = "leitura";
     leitura.textContent = "Passe o cursor sobre o gráfico ou use as setas para ler os valores.";
+    const tooltip=interativo ? document.createElement("div") : null;
     quadro.append(titulo,legenda,canvas,leitura);
+    if (tooltip) {
+      const tela=document.createElement("div");
+      tela.className="sl-tela";
+      tooltip.className="sl-leitura";
+      tooltip.hidden=true;
+      tooltip.setAttribute("aria-hidden","true");
+      canvas.before(tela);
+      tela.append(canvas,tooltip);
+    }
     pai.append(quadro);
 
     const visiveis = curvas.map(() => true);
@@ -181,16 +191,27 @@ export function montarGraficos(pai, dados, reproduzir = false) {
         const pos=x(tempo[ponto]);
         c.beginPath(); c.moveTo(pos,margens.t); c.lineTo(pos,margens.t+altura);
         c.strokeStyle="#0b3667"; c.lineWidth=1; c.stroke();
-        leitura.textContent = [`${eixo}: ${formatar(tempo[ponto])}`, ...curvas
-          .filter((_,i)=>visiveis[i]).map(curva => `${curva.nome}: ${formatar(curva.valores[ponto])}`)].join(" | ");
+        const valores = [`${eixo}: ${formatar(tempo[ponto])}`, ...curvas
+          .filter((_,i)=>visiveis[i]).map(curva => `${curva.nome}: ${formatar(curva.valores[ponto])}${interativo && curva.unidade ? " "+curva.unidade : ""}`)];
+        leitura.textContent = valores.join(" | ");
+        if (tooltip) {
+          tooltip.classList.toggle("sl-esquerda",pos>w/2);
+          tooltip.replaceChildren(...valores.map(valor=>{
+            const linha=document.createElement("span");
+            linha.textContent=valor;
+            return linha;
+          }));
+        }
       }
     }
     canvas.addEventListener("pointermove", evento => {
       const {left,width} = canvas.getBoundingClientRect();
       const fracao = Math.max(0,Math.min(1,(evento.clientX-left-61)/(width-73)));
       indice = maisProximo(tempo,inicio+fracao*(fim-inicio));
+      if (tooltip) tooltip.hidden=false;
       pintar();
     });
+    if (tooltip) canvas.addEventListener("pointerleave", () => { tooltip.hidden=true; });
     canvas.addEventListener("keydown", evento => {
       if (!["ArrowLeft","ArrowRight"].includes(evento.key)) return;
       evento.preventDefault();
