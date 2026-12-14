@@ -313,7 +313,7 @@ def publicar_notebooks(slugs):
         copyfile(pasta / f"{slug}.ipynb", local_mpc / f"{slug}.ipynb")
     # Mantém downloads antigos operacionais. O catálogo e o ZIP usam o caderno canônico.
     copyfile(pasta / f"{RAZAO}.ipynb", pasta / f"{LIMITE_CRUZADO}.ipynb")
-    arquivos = [pasta / f"{slug}.ipynb" for slug in sorted(slugs | NOTEBOOKS_COMPLEMENTARES.keys() | NOTEBOOKS_ESTADOS.keys() | {"mpc-integrado", "mpc-csth"})]
+    arquivos = [pasta / f"{slug}.ipynb" for slug in sorted(slugs | NOTEBOOKS_COMPLEMENTARES.keys() | NOTEBOOKS_ESTADOS.keys() | {"mpc-integrado", "mpc-csth", "servomecanismo"})]
     faltam = [arquivo.name for arquivo in arquivos if not arquivo.is_file()]
     if faltam:
         raise ValueError(f"Faltam cadernos para publicar: {', '.join(faltam)}")
@@ -843,9 +843,7 @@ def roteiro(item, itens):
     if slug in NOTEBOOKS_ALIAS_ESTADOS:
         secao = (RAIZ / "estudos" / f"{slug}-integrado.html").read_text(encoding="utf-8")
         ancora = "laboratorio-otimizacao-estacionaria" if slug == "otimizacao" else "laboratorio-estados"
-        indice_slides = next(i for i, (a, _, _) in enumerate(secoes) if a == "slides")
-        secoes.insert(indice_slides, (ancora, "Laboratório integrado", secao))
-        chamada += f'<a class="assunto-caso-link" href="#{ancora}">Ver laboratório</a>' 
+        secoes.insert(0, (ancora, "Laboratório integrado", secao))
         if slug == "otimizacao":
             leitor += '\n<script type="module">import {montarOtimizacaoEstacionaria} from "../projeto-estados.js"; montarOtimizacaoEstacionaria(document.querySelector("[data-otimizacao-estacionaria]"));</script>'
         else:
@@ -963,7 +961,8 @@ def roteiro(item, itens):
         estilo += '  <link rel="stylesheet" href="../faixa-dividida.css?v=resultados2">\n'
     if slug == TEMPO_MORTO:
         estilo += '  <link rel="stylesheet" href="../tempo-morto.css?v=laboratorio1">\n'
-    if slug in {SELETIVO, "adaptativo", "inferencial", "override", "multivariavel", "alocacao-polos", "observadores", "servomecanismo", "otimizacao"}:
+    if slug in {SELETIVO, "adaptativo", "inferencial", "override", "multivariavel",
+                "alocacao-polos", "observadores", "servomecanismo", "otimizacao"}:
         estilo += '  <link rel="stylesheet" href="../seletivo.css?v=laboratorio1">\n'
     if slug == CASCATA:
         estilo += '  <link rel="stylesheet" href="../cascata.css?v=laboratorio1">\n'
@@ -973,6 +972,9 @@ def roteiro(item, itens):
         estilo += '  <link rel="stylesheet" href="../lqr.css?v=laboratorio1">\n'
     if slug == MPC:
         estilo += '  <link rel="stylesheet" href="../mpc.css?v=laboratorio1">\n'
+    if slug in {CASCATA, TEMPO_MORTO, SELETIVO, "multivariavel", "adaptativo", "inferencial",
+                "override", "alocacao-polos", "observadores", "servomecanismo", "otimizacao"}:
+        estilo += '  <link rel="stylesheet" href="../parametros.css?v=lateral1">\n'
     return pagina(item["titulo"], "../", conteudo, "assuntos", leitor, estilo)
 
 
@@ -1482,7 +1484,7 @@ def main():
                  "faixa-dividida.js", "faixa-dividida-dados.js", "faixa-dividida.css",
                  "tempo-morto.js", "tempo-morto-dados.js", "tempo-morto.css",
                  "seletivo.js", "seletivo-dados.js", "seletivo.css",
-                 "cascata.js", "cascata-dados.js", "cascata.css", "multivariavel.js", "multivariavel-fig-a1-original.webp", "restricoes.js", "inferencial-flash.js", "adaptativo-piloto.js", "laboratorio-comparativo.js", "projeto-estados.js"):
+                 "cascata.js", "cascata-dados.js", "cascata.css", "multivariavel.js", "multivariavel-fig-a1-original.webp", "restricoes.js", "inferencial-flash.js", "adaptativo-piloto.js", "laboratorio-comparativo.js", "projeto-estados.js", "parametros.css"):
         copyfile(RAIZ/"toolbox-controle/site"/nome, DOCS/nome)
     (pasta/"index.html").write_text(indice(itens), encoding="utf-8", newline="\n")
     for nome in ("nominal.svg",):
