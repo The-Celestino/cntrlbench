@@ -333,5 +333,30 @@ class EnsaiosLaboratoriosComparativos(unittest.TestCase):
         subprocess.check_call(['node','--experimental-default-type=module','--input-type=module','-e',codigo])
 
 
+    def test_servo_otimizacao_padronizados(self):
+        if not shutil.which('node'):
+            self.skipTest('Node.js não disponível')
+        site = Path(__file__).resolve().parents[1] / 'site'
+        codigo = f'''
+        import assert from 'node:assert/strict';
+        import {{simularEstados as S, mistura as M, ganhoServo as G}} from {json.dumps((site/'projeto-estados.js').as_uri())};
+        const a=S('servo',{{limite:30}});
+        assert(Math.abs(a.iae-1.3908042692786629)<1e-10);
+        const b=S('servo',{{limite:15,angInicial:1,instante:2,refInicial:0,duracao:10}});
+        assert.equal(b.rows[0].aux,1); assert.equal(b.rows[0].r,0); assert.equal(b.rows[400].r,1);
+        assert(b.rows.every(r=>Math.abs(r.u)<=15)); assert.notDeepEqual(G(.8),G());
+        const c=S('servo',{{limite:15,pararForaLinear:true}});
+        assert(c.rows.at(-1).t<10 && c.maxAux>=30 && c.maxAux<32);
+        assert.equal(M().qa,55); assert.equal(M().custo,38);
+        assert(Math.abs(M({{robusto:true}}).qa-375/7)<1e-10);
+        assert.equal(M({{capA:39}}),null); assert.equal(M({{capA:46,robusto:true}}),null);
+        assert.equal(M({{cA:.6,cB:.2}}).qa, M().lo);
+        assert.equal(M({{a:.25,b:.25,da:0,db:0,robusto:true}}).qa,55);
+        assert.equal(M({{a:.1,b:.1}}),null);
+        assert.deepEqual(M({{da:0,db:0,robusto:true}}),M());
+        '''
+        subprocess.check_call(['node','--experimental-default-type=module','--input-type=module','-e',codigo])
+
+
 if __name__ == "__main__":
     unittest.main()
