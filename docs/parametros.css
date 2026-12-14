@@ -146,3 +146,19 @@
 
 .sl-abas [hidden] { display: none; }
 .cb-lateral .sl-leitura[hidden] { display: none; }
+
+.fundamentacao-local {
+  display: grid;
+  gap: .85rem;
+  min-width: 0;
+  margin: 1.25rem 0;
+  padding: clamp(.85rem, 2vw, 1.35rem);
+  border: 1px solid #c8d6e2;
+  border-radius: 8px;
+  background: #fff;
+}
+.fundamentacao-local :is(h2, h3, p) { margin: 0; }
+.fundamentacao-local h3 { color: var(--azul); }
+.fundamentacao-local ul { display: grid; gap: .4rem; list-style: none; margin: 0; padding: 0; }
+.fundamentacao-local code { display: block; padding: .45rem .65rem; background: #edf4fa; overflow-wrap: anywhere; }
+.fundamentacao-local td { text-align: left; white-space: pre-line; }

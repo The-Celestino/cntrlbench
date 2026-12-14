@@ -27,8 +27,10 @@ export function montarAdaptativoPiloto(el){
  simular:(id,p)=>simularAdaptativo(id==='escalonado',p),
  graficosCompactos: true,
  graficos: [
-  ["Nível do tanque","Nível (cm)",[["h",""]],true,{nota:"λ de 35 s reduziu o erro acumulado dos dois PI na sequência completa. O cenário original usa 25 s para reproduzir o notebook."}],
-  ["Leitura do sensor","Nível medido (cm)",[["hm",""]],true],
+  ["Nível do tanque e medição","Nível (cm)",[["h","Nível real"],["hm","Leitura do sensor"]],true,{
+   compararMedicao:["h","hm"],
+   nota:"A linha contínua é o nível real. O sensor soma viés e ruído uniforme à medição. A linha tracejada aparece apenas quando a leitura difere do nível real.",
+  }],
   ["Comando ao atuador","Vazão (cm³/s)",[["q",""]],[],{"limite":{"nome":"Máximo do atuador","campo":"qmax"}}],
   ["Entrada após o atuador","Vazão (cm³/s)",[["qa",""]]],
   ["Descarga auxiliar","Vazão (cm³/s)",[],[["L","Carga aplicada"]]],

@@ -266,26 +266,54 @@ def _lqi(parametros):
     tempo = np.linspace(0, duracao, round(duracao * 10) + 1)
     tensao, estados = _resposta_rlc(fechada, tempo, referencia)
     controle = (-estados @ ganho.T).ravel()
+    erro = referencia - tensao
+    polos = np.linalg.eigvals(fechada)
+    metricas = [
+        ("IAE", _integral(np.abs(erro), tempo), "V·s"),
+        ("ISE", _integral(erro**2, tempo), "V²·s"),
+        ("Maior parte real dos polos", np.max(polos.real), "1/s"),
+        ("Erro ao final", erro[-1], "V"),
+        ("Pico absoluto da tensão aplicada", np.max(np.abs(controle)), "V"),
+        ("Resistência simulada", resistencia * fator, "Ω"),
+    ]
+    acomodacao = None
+    if referencia != 0:
+        pico_relativo = np.max(tensao / referencia)
+        metricas.append(("Sobressinal", 100 * max(0., pico_relativo - 1.), "%"))
+        fora = np.flatnonzero(np.abs(erro) > .02 * abs(referencia))
+        inicio_faixa = fora[-1] + 1 if fora.size else 0
+        if inicio_faixa < len(tempo) - 1:
+            acomodacao = float(tempo[inicio_faixa])
+            metricas.append(("Acomodação observada a 2%", acomodacao, "s"))
     resultado = _resultado(
         "Servo LQI do circuito RLC", "Realimentação ótima e ação integral para rastrear tensão.", tempo,
         [
             ("Referência", np.full_like(tempo, referencia), "V"),
             ("Tensão no capacitor", tensao, "V"),
             ("Tensão aplicada", controle, "V"),
-            ("Erro de rastreamento", referencia - tensao, "V"),
+            ("Erro de rastreamento", erro, "V"),
         ],
-        [
-            ("IAE", _integral_erro(referencia, tensao, tempo), "V·s"),
-            ("Maior parte real dos polos", np.max(np.linalg.eigvals(fechada).real), "1/s"),
-            ("Erro ao final", referencia - tensao[-1], "V"),
-            ("Pico absoluto da tensão aplicada", np.max(np.abs(controle)), "V"),
-            ("Resistência simulada", resistencia * fator, "Ω"),
-        ],
+        metricas,
         "Modelo do exercício do circuito RLC com L = 20 H e C = 0,5 F. O terceiro estado integra o erro e o ganho vem da equação algébrica de Riccati contínua.",
     )
     for serie, painel in zip(resultado["series"],
                              ("Rastreamento", "Rastreamento", "Comando", "Erro de rastreamento")):
         serie["painel"] = painel
+    resultado["projeto_lqi"] = {
+        "referencia": referencia,
+        "acomodacao": acomodacao,
+        "matrizes": {
+            "Aₐ de projeto": a_nominal.tolist(),
+            "Aₐ simulada": a_real.tolist(),
+            "Bₐ": b.tolist(),
+            "Bᵣ": [[0.], [0.], [1.]],
+            "Cₐ": [[0., 1., 0.]],
+            "Q": np.diag(pesos).tolist(),
+            "R": [[peso_comando]],
+            "K": ganho.tolist(),
+        },
+        "polos": [[float(p.real), float(p.imag)] for p in polos],
+    }
     return resultado
 
 

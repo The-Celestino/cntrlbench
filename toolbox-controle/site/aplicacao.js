@@ -18,6 +18,7 @@ import {montarTempoMorto} from "./tempo-morto.js";
 import {montarSeletivo} from "./seletivo.js";
 import {montarCascata} from "./cascata.js";
 import {montarMultivariavel} from "./multivariavel.js";
+import {fundamentacao} from "./fundamentacao.js";
 
 const area = document.querySelector("#conteudo");
 const lateral = document.querySelector("#navegacao");
@@ -880,6 +881,7 @@ function simulacao(id,dados,reproduzir=false) {
       const graficos=elemento("div");
       saida.append(graficos,elemento("p",resposta.explicacao,"subtitulo"));
       fecharGraficos=montarGraficos(graficos,resposta,reproduzir,id==="lqi");
+      if (id === "lqi") saida.append(fundamentacao(id,modo,resposta.projeto_lqi));
       status(mensagem,"Simulação concluída.");
     } catch(erro) {
       if(erro.name!=="AbortError") status(mensagem,erro.message,true);
@@ -1022,6 +1024,8 @@ function navegar() {
         desmontar=()=>{ fecharExemplo(); if(typeof fecharEstudo==="function") fecharEstudo(); };
       }
     } else desmontar=simulacao(rota,dados,rota==="lqi");
+    const teoria=rota==="lqi" ? null : fundamentacao(rota);
+    if (teoria) area.append(teoria);
     continuarEstudo(rota);
   }
   document.title=rota==="inicio" ? "CntrlBench — Ferramentas para Controle"

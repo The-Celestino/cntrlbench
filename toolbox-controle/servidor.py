@@ -31,6 +31,7 @@ PAGINAS = {
     "/diagramas.js": ("site/diagramas.js", "text/javascript; charset=utf-8"),
     "/maker-matematica.js": ("site/maker-matematica.js", "text/javascript; charset=utf-8"),
     "/ferramentas.js": ("site/ferramentas.js", "text/javascript; charset=utf-8"),
+    "/fundamentacao.js": ("site/fundamentacao.js", "text/javascript; charset=utf-8"),
     "/estudos-controle.js": ("site/estudos-controle.js", "text/javascript; charset=utf-8"),
     "/visuais.js": ("site/visuais.js", "text/javascript; charset=utf-8"),
     "/inferencial.js": ("site/inferencial.js", "text/javascript; charset=utf-8"),

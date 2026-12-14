@@ -51,7 +51,14 @@ export function montarComparativo(el,c){
    el.querySelector('[data-tab="'+ix+'"]').hidden = !casos.length;
    if (!casos.length || (tab !== 'todos' && Number(tab) !== ix)) return;
    const fig=document.createElement('figure');fig.className='sl-figura';const leg=document.createElement('fieldset');leg.className='sl-legenda cb-comparativo-legenda';const legend=document.createElement('legend');legend.textContent=`Curvas — ${titulo}`;leg.append(legend);const holder=document.createElement('div');holder.className='sl-grafico';const leitura=document.createElement('div');leitura.className='sl-estado';
-   const curvas=[];const refs=Array.isArray(ref)?ref:ref?[['r','Referência']]:[];refs.forEach(([key,nome],j)=>curvas.push({nome,key,d:eixo,cor:['#52616e','#a13f43','#626262'][j%3],dash:['6 4','3 3','8 3'][j%3]}));casos.forEach(r=>keys.forEach(([key,label],j)=>curvas.push({nome:`${label ? label+' · ':''}${r.nome}`,key,d:r.dados,cor:cores[r.indice],dash:['','6 4','2 4'][j%3]})));
+   const curvas=[];
+   const refs=Array.isArray(ref)?ref:ref?[['r','Referência']]:[];
+   refs.forEach(([key,nome],j)=>curvas.push({nome,key,d:eixo,cor:['#52616e','#a13f43','#626262'][j%3],dash:['6 4','3 3','8 3'][j%3]}));
+   const [real,medicao]=opcoes.compararMedicao ?? [];
+   casos.forEach(r=>keys.forEach(([key,label],j)=>{
+    if (key===medicao && r.dados.every(p=>p[real]===p[medicao])) return;
+    curvas.push({nome:`${label ? label+' · ':''}${r.nome}`,key,d:r.dados,cor:cores[r.indice],dash:['','6 4','2 4'][j%3]});
+   }));
    if (opcoes.limite) {
     const {nome, chave, campo} = opcoes.limite;
     const dados = chave ? casos[0].dados : eixo.map(p => ({t:p.t, limite:parametros[campo]}));

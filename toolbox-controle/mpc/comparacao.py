@@ -37,19 +37,33 @@ def _ganho(a, b, q, r):
 
 def _controlador_quadratico(estrategia, a, b):
     r = 0.3 * np.eye(2)
+    projeto = None
     if estrategia == "lqr":
         ganho = _ganho(a, b, np.eye(2), r)
     else:
         aumentado = np.block([[a, np.zeros((2, 2))], [-PERIODO * np.eye(2), np.eye(2)]])
         entrada = np.vstack((b, np.zeros((2, 2))))
-        ganho = _ganho(aumentado, entrada, np.diag([1., 1., .35, .35]), r)
+        q = np.diag([1., 1., .35, .35])
+        ganho = _ganho(aumentado, entrada, q, r)
+        polos = np.linalg.eigvals(aumentado - entrada @ ganho)
+        projeto = {
+            "matrizes": {
+                "Aₐ discreta": aumentado.tolist(),
+                "Bₐ discreta": entrada.tolist(),
+                "Bᵣ": np.vstack((np.zeros((2, 2)), PERIODO * np.eye(2))).tolist(),
+                "Q": q.tolist(),
+                "R": r.tolist(),
+                "K": ganho.tolist(),
+            },
+            "polos": [[float(p.real), float(p.imag)] for p in polos],
+        }
 
     def calcular(medicao, alvo, integral, comando_anterior, alimentacao_anterior, alimentacao):
         estado = medicao if estrategia == "lqr" else np.r_[medicao, integral]
         pedido = -ganho @ estado
         return np.clip(pedido, MINIMO, MAXIMO), pedido
 
-    return calcular
+    return calcular, projeto
 
 
 def _controlador_preditivo(a, b, d, horizonte, peso_variacao):
@@ -176,12 +190,13 @@ def simular_comparacao(estrategia, parametros=None):
                _valor(parametros, "ruido_temperatura", .05, 0., 2.)]
     semente = _valor(parametros, "semente", 96, 0, 2**32-1, inteiro=True)
     ruido = np.random.default_rng(semente).normal(0, desvios, (len(tempo), 2))
+    projeto = None
     if estrategia == "mpc":
         horizonte = _valor(parametros, "horizonte", 15, 2, 60, inteiro=True)
         peso = _valor(parametros, "peso_variacao", 1., .001, 100.)
         calcular = _controlador_preditivo(a, b, d, horizonte, peso)
     else:
-        calcular = _controlador_quadratico(estrategia, a, b)
+        calcular, projeto = _controlador_quadratico(estrategia, a, b)
 
     def serie(nome, unidade, valores):
         if not np.isfinite(valores).all():
@@ -220,6 +235,7 @@ def simular_comparacao(estrategia, parametros=None):
         "titulo": f"{estrategia.upper()} no tanque aquecido: comparação de plantas",
         "resumo": "Mesmo controlador, limites, perturbação térmica e ruído branco nos sensores.",
         "tempo": tempo.tolist(), "unidade_tempo": "min", "series": series, "metricas": metricas,
+        **({"projeto_lqi": projeto} if projeto is not None else {}),
         "explicacao": (
             "Os modelos partem dos balanços da ENGF96 e do mesmo equilíbrio exato. As curvas de nível e "
             "temperatura mostram o estado físico. A mesma sequência de ruído entra apenas nas medições "
