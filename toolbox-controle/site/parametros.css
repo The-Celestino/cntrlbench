@@ -1,16 +1,82 @@
-/* Bancada Windows, com a hierarquia do painel de Controle de razão. */
+/* Bancadas com os mesmos limites e posições dos laboratórios de MPC e LQR. */
+:where(#conteudo, .pagina-interna main):has(.cb-lateral) {
+  container: bancada / inline-size;
+}
+
+.cb-lateral {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1.1rem;
+}
+
+.cb-lateral > * { min-width: 0; }
+.cb-lateral > :is(.cs-origem, .tm-origem, .sl-origem) { grid-column: 1 / -1; }
+
+@container bancada (min-width: 900px) {
+  .cb-lateral {
+    grid-template-columns: minmax(260px, 310px) minmax(0, 1fr);
+  }
+
+  .cb-lateral > form {
+    position: sticky;
+    top: calc(var(--topo, 0px) + 1rem);
+    max-height: calc(100vh - var(--topo, 0px) - 2rem);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    overscroll-behavior-y: contain;
+    padding: 1.1rem 1.15rem 1.2rem;
+  }
+
+  .cb-lateral > form > :is(.cs-grupos, .tm-grupos, .sl-grupos, .cs-topo, .tm-topo, .sl-topo, .cs-barra, .tm-barra, .sl-barra) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cb-lateral > form .cb-comparativo-grupos[data-lab="multivariavel"] > fieldset:nth-child(n+7) {
+    grid-column: auto;
+  }
+
+  .cb-lateral > form :is(.cs-acoes, .tm-acoes, .sl-acoes) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cb-lateral > form :is(.cs-acoes, .tm-acoes, .sl-acoes) > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.cb-lateral > form :is(.cs-grupo, .tm-grupo, .sl-grupo) {
+  padding: .65rem .7rem .75rem;
+  border: 1px solid #c8d6e2;
+  border-radius: 6px;
+  gap: .55rem;
+}
+
+.cb-lateral > form :is(.cs-grupo, .tm-grupo, .sl-grupo) > legend {
+  padding: 0 .3rem;
+}
+
+.cb-lateral :is(.cs-tabela, .tm-tabela, .sl-tabela) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.cb-lateral > form :is(.cs-campo, .tm-campo, .sl-campo) > :is(input, select) {
+  min-width: 0;
+}
 :is([data-pagina="cascata"], [data-pagina="smith"], [data-pagina="seletivo"],
     [data-pagina="restricoes"], [data-pagina="inferencial"], [data-pagina="adaptativo"],
     [data-pagina="polos"], [data-pagina="observador"], [data-pagina="otimizacao_estacionaria"]) {
   --parametros-borda: #c8d6e2;
 }
 
-[data-pagina] :is(.cs-grupos, .tm-grupos, .sl-grupos:not([data-lab="multivariavel"])) {
+[data-pagina] .sl-grupos:not(.cb-lateral *, [data-lab="multivariavel"]) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: .65rem 1.25rem;
 }
 
-[data-pagina] :is(.cs-grupo, .tm-grupo, .sl-grupo:not([data-lab="multivariavel"] *)) {
+[data-pagina] .sl-grupo:not(.cb-lateral *, [data-lab="multivariavel"] *) {
   padding: .45rem 0 .7rem;
   border: 0;
   border-top: 1px solid var(--parametros-borda);
@@ -19,24 +85,23 @@
   gap: .38rem;
 }
 
-[data-pagina] :is(.cs-grupo, .tm-grupo, .sl-grupo:not([data-lab="multivariavel"] *)) > legend {
+[data-pagina] .sl-grupo:not(.cb-lateral *, [data-lab="multivariavel"] *) > legend {
   padding: 0 .5rem 0 0;
 }
 
-[data-pagina] :is(.cs-grupo, .tm-grupo, .sl-grupo:not([data-lab="multivariavel"] *))
-  > :is(.cs-campo, .tm-campo, .sl-campo):has(> input[type="number"]) {
+[data-pagina] .sl-grupo:not(.cb-lateral *, [data-lab="multivariavel"] *)
+  > .sl-campo:has(> input[type="number"]) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(5rem, 30%);
   align-items: center;
   gap: .55rem;
 }
 
-[data-pagina] :is(.cs-grupo, .tm-grupo, .sl-grupo:not([data-lab="multivariavel"] *)) input[type="number"] {
+[data-pagina] .sl-grupo:not(.cb-lateral *, [data-lab="multivariavel"] *) input[type="number"] {
   min-height: 34px;
 }
 
-[data-pagina] :is(.cs-grupo, .tm-grupo, .sl-grupo:not([data-lab="multivariavel"] *))
-  :is(.cs-rotulo, .tm-rotulo, .sl-rotulo) {
+[data-pagina] .sl-grupo:not(.cb-lateral *, [data-lab="multivariavel"] *) .sl-rotulo {
   justify-content: flex-start;
   flex-wrap: wrap;
   gap: .1rem .45rem;

@@ -40,10 +40,9 @@ export function montarMultivariavel(el){
  const base=[grupo(0,0,'G11 · refluxo → topo'),grupo(0,1,'G12 · vapor → topo'),grupo(1,0,'G21 · refluxo → fundo'),grupo(1,1,'G22 · vapor → fundo'),grupo(0,2,'Carga → topo'),grupo(1,2,'Carga → fundo')];
  const opts=p=>({...p,mismatch:Boolean(p.mismatch)});let ultimo=null,resultado=null;
  const paginaEstudo=el.hasAttribute('data-laboratorio-multivariavel');
- if(!paginaEstudo){const fig=document.createElement('figure');fig.style.cssText='margin:0 0 1rem';const img=document.createElement('img');img.src=new URL("./multivariavel-fig-a1-original.webp",import.meta.url).href;img.alt='Figura A.1: diagrama original da coluna piloto de destilação';img.style.cssText='display:block;width:100%;max-width:789px;height:auto;margin:auto';const cap=document.createElement('figcaption');cap.textContent='Figura A.1 — Wood e Berry (1973), p. 1715.';fig.append(img,cap);el.append(fig);}
  const host=document.createElement('div');el.append(host);
  const desmontar=montarComparativo(host,{
- id:'multivariavel',tempo:'min',casos:[['pi','PI descentralizado'],['desacoplado','PI + desacoplador']],
+ id:'multivariavel',lateral:true,tempo:'min',casos:[['pi','PI descentralizado'],['desacoplado','PI + desacoplador']],
  grupos:[...base,['Sintonia e desajuste',[['lambda','IMC λ','min',35,20,80,1],['mismatch','Aplicar desajuste cruzado','',0,0,1,1,'checkbox'],['fatorCruzado','Fator de ganho cruzado','×',1.2,.5,1.5,.05],['atrasoCruzado','Atraso adicional cruzado','min',2,0,10,.5]]],['Referências e carga',[['refTopo','Referência topo','p.p.',1,-5,5,.1],['refFundo','Referência fundo','p.p.',0,-5,5,.1],['carga','Degrau de alimentação','lb/min',0,-.75,.75,.05],['inicio','Instante do degrau','min',20,0,600,1]]],['Comando e simulação',[['limite','Limite simétrico (0 = livre)','lb/min',0,0,2,.01],['ruido','Ruído σ','p.p.',0,0,.05,.005],['semente','Semente','',17,0,2147483647,1],['duracao','Duração','min',400,60,600,10]]]],
  cenarios:[['Referência topo — notebook',{}],['Referência fundo — notebook',{refTopo:0,refFundo:1}],['Carga alimentação — notebook',{refTopo:0,carga:.15}],['Desajuste cruzado',{mismatch:1}],['Saturação ±0,12 lb/min',{limite:.12}],['Ruído de medição',{ruido:.03}]],
  validar:p=>{if(p.inicio>=p.duracao)throw Error('O degrau precisa ocorrer antes do fim do ensaio.');rgaMultivariavel(opts(p));},
@@ -52,5 +51,18 @@ export function montarMultivariavel(el){
  graficos:[['Composição do topo','p.p.',[['topo','']],[['rTopo','Referência topo']]],['Composição do fundo','p.p.',[['fundo','']],[['rFundo','Referência fundo']]],['Refluxo','lb/min',[['refluxo','']]],['Vapor','lb/min',[['vapor','']]],['Alimentação','lb/min',[],[['carga','Perturbação']]]],
  metricas:[['iaeTopo','IAE topo (p.p.·min)'],['iaeFundo','IAE fundo (p.p.·min)'],['picoTopo','Pico do erro topo (p.p.)'],['picoFundo','Pico do erro fundo (p.p.)'],['tvR','Variação total refluxo (lb/min)'],['tvS','Variação total vapor (lb/min)'],['satR','Saturação refluxo (%)'],['satS','Saturação vapor (%)']],
  nota:'Coluna de Wood e Berry (1973), variáveis em desvio. Passo fixo de 0,1 min; ruído do navegador não é idêntico ao NumPy. <a href="https://doi.org/10.1016/0009-2509(73)80025-9">Artigo original (DOI)</a>.',estudo:'https://the-celestino.github.io/cntrlbench/assuntos/multivariavel.html',notebook:'https://colab.research.google.com/github/The-Celestino/cntrlbench/blob/main/docs/downloads/notebooks/multivariavel.ipynb'
- });return ()=>{desmontar();el.replaceChildren();};
+ });
+ if (!paginaEstudo) {
+  const figura=document.createElement('figure');
+  figura.className='sl-figura';
+  const img=document.createElement('img');
+  img.src=new URL("./multivariavel-fig-a1-original.webp",import.meta.url).href;
+  img.alt='Figura A.1: diagrama original da coluna piloto de destilação';
+  img.style.cssText='display:block;width:100%;max-width:789px;height:auto;margin:auto';
+  const legenda=document.createElement('figcaption');
+  legenda.textContent='Figura A.1 — Wood e Berry (1973), p. 1715.';
+  figura.append(img,legenda);
+  host.querySelector('.sl-resultados').prepend(figura);
+ }
+ return ()=>{desmontar();el.replaceChildren();};
 }

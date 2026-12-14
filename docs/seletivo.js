@@ -403,7 +403,7 @@ function campo(id, f, valor) {
 }
 
 export function montarSeletivo(pai, {endereco_estudo, endereco_toolbox, endereco_notebook} = {}) {
-  const raiz = criar("section", {classe: "sl-lab", "aria-label": "Laboratório de controle seletivo"});
+  const raiz = criar("section", {classe: "sl-lab cb-lateral", "aria-label": "Laboratório de controle seletivo"});
   const estado = {painel: "todos"};
   let sim = null;
 

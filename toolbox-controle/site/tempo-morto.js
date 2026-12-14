@@ -520,7 +520,7 @@ function campo(id, f, valor) {
 }
 
 export function montarTempoMorto(pai, {endereco_estudo, endereco_toolbox, endereco_notebook} = {}) {
-  const raiz = criar("section", {classe: "tm-lab", "aria-label": "Laboratório de tempo morto e preditor de Smith"});
+  const raiz = criar("section", {classe: "tm-lab cb-lateral", "aria-label": "Laboratório de tempo morto e preditor de Smith"});
   const estado = {painel: "todos"};
   let sim = null;
 

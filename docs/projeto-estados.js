@@ -67,10 +67,11 @@ export function montarProjetoEstados(el,inicial="regulador",local=false){
  // Os três experimentos usam o painel comparativo, com cálculos específicos de cada modo.
  el.innerHTML=`<div class="sl-lab"><label class="sl-campo"><span class="sl-rotulo">Experimento</span><select data-modo-estados><option value="regulador">Regulador — alocação de polos</option><option value="observador">Observador de estados</option><option value="servo">Servomecanismo do pêndulo</option></select></label><div data-estados-host></div></div>`;
  const sel=el.querySelector('[data-modo-estados]'),host=el.querySelector('[data-estados-host]');sel.value=inicial;
+ const seletor=sel.closest('label');
  let desmontar=()=>{};
  function montar(){
   desmontar();host.replaceChildren();const modo=sel.value,obs=modo==='observador';
-  if(modo==='servo'){desmontar=montarServo(host,local);return;}
+  if(modo==='servo'){desmontar=montarServo(host,local,seletor);return;}
   const grupos=[['Planta real',[campoNum('fatorA','Fator da matriz A','×',1.1,.8,1.2,.05),campoNum('fatorB','Fator da matriz B','×',1.2,.8,1.2,.05)]],
     ['Polos do regulador',polosCampos('p',obs?[-10,-10,-10]:[-.1,-2,-.5],obs?-15:-6,obs?-1:-.05,.05)],
     ['Estados iniciais',estadosCampos('x',[1,1,1])]];
@@ -84,7 +85,7 @@ export function montarProjetoEstados(el,inicial="regulador",local=false){
   if(obs)graficos.push(['Erro de estimação','norma Euclidiana',[['aux','‖x − x̂‖']]]);
   graficos.push(['Comando','unid. de entrada',[['u','Comando']]]);
   desmontar=montarComparativo(host,{
-   id:obs?'observadores':'alocacao-polos',tempo:'s',casos:[['nominal','Planta nominal'],['configurada','Planta configurada']],grupos,cenarios,
+   id:obs?'observadores':'alocacao-polos',lateral:true,seletor,tempo:'s',casos:[['nominal','Planta nominal'],['configurada','Planta configurada']],grupos,cenarios,
    validar:p=>{if([...tripla(p,'p'),...(obs?tripla(p,'o'):[])].some(v=>!(v<0)))throw Error('Informe polos reais negativos.');},
    sintonia:(p,tabela)=>{const z=projetoEstadosNominal(modo,p);const linha=(nome,m)=>[nome,...m];
     return '<details class="sl-experimente"><summary>Ver matrizes, ganhos e verificação dos polos</summary>'+
@@ -103,17 +104,18 @@ export function montarProjetoEstados(el,inicial="regulador",local=false){
    estudo:'https://the-celestino.github.io/cntrlbench/assuntos/'+(obs?'observadores':'alocacao-polos')+'.html#laboratorio-estados',notebook:local?'notebooks/projeto-estados.ipynb':'https://colab.research.google.com/github/The-Celestino/cntrlbench/blob/main/docs/downloads/notebooks/projeto-estados.ipynb'
   });
  }
- sel.addEventListener('change',montar);montar();return ()=>{desmontar();el.replaceChildren();};
+ sel.addEventListener('change',()=>{montar();sel.focus({preventScroll:true});});montar();
+ return ()=>{desmontar();el.replaceChildren();};
 }
 // O ganho permanece baseado no modelo nominal; variações físicas testam robustez.
-function montarServo(el,local){
+function montarServo(el,local,seletor){
  const grupos=[['Planta real',[campoNum('massa','Fator da massa do carro','×',1.2,.8,1.2,.05),campoNum('massaPendulo','Massa do pêndulo','kg',1,.8,1.2,.05),campoNum('comprimento','Comprimento até o centro de massa','m',.5,.4,.6,.05)]],
  ['Projeto do servo',[campoNum('velServo','Fator dos polos nominais','×',1,.5,1.5,.1)]],
  ['Referência',[campoNum('refInicial','Referência inicial','m',0,-1,1,.1),campoNum('referencia','Posição desejada','m',1,-1,1,.1),campoNum('instante','Instante do degrau','s',0,0,5,.5)]],
  ['Condições iniciais',[campoNum('posInicial','Posição','m',0,-.5,.5,.05),campoNum('angInicial','Ângulo','°',0,-5,5,.5),campoNum('velInicial','Velocidade do carro','m/s',0,-.5,.5,.05),campoNum('velAngInicial','Velocidade angular','°/s',0,-5,5,.5)]],
  ['Perturbação',[campoNum('forcaCarga','Força externa','N',0,-3,3,.5),campoNum('tempoCarga','Instante da carga','s',5,0,10,.5)]],
  ['Comando e simulação',[campoNum('limite','Limite simétrico de força','N',30,10,50,5),campoNum('duracao','Duração','s',10,5,20,1)]]];
- return montarComparativo(el,{id:'servomecanismo',tempo:'s',grupos,casos:[['nominal','Planta nominal'],['configurada','Planta configurada']],cenarios:[['Ensaio original do notebook',{}],['Planta nominal',{massa:1}],['Massa reduzida',{massa:.8}],['Comando limitado',{limite:15}],['Ângulo inicial',{angInicial:1}],['Carga externa',{forcaCarga:1}]],
+ return montarComparativo(el,{id:'servomecanismo',lateral:true,seletor,tempo:'s',grupos,casos:[['nominal','Planta nominal'],['configurada','Planta configurada']],cenarios:[['Ensaio original do notebook',{}],['Planta nominal',{massa:1}],['Massa reduzida',{massa:.8}],['Comando limitado',{limite:15}],['Ângulo inicial',{angInicial:1}],['Carga externa',{forcaCarga:1}]],
  validar:p=>{if(p.instante>=p.duracao)throw Error('O degrau precisa ocorrer antes do fim do ensaio.');},
  sintonia:(p,tabela)=>{const K=ganhoServo(p.velServo);return '<details class="sl-experimente"><summary>Ver modelo nominal e ganho do servo</summary>'+tabela('Modelo nominal aumentado (p, θ, velocidades, integral)',['Linha','A₁','A₂','A₃','A₄','A₅','B'],AA.map((r,i)=>[i+1,...r,BA[i]]))+tabela('Realimentação aumentada por Ackermann',['Ganho','K₁','K₂','K₃','K₄','Kᵢ'],[['K',...K]])+`<p>Polos desejados: par complexo −${fmt(p.velServo)} ± j${fmt(Math.sqrt(3)*p.velServo)} e três polos em −${fmt(5*p.velServo)} s⁻¹. A ação integral acumula r − p. Ganhos calculados no modelo nominal (M=10 kg, m=1 kg, l=0,5 m). O modelo é linearizado e a saturação não possui anti-windup no ensaio original.</p></details>`;},
  simular:(id,p)=>{const z=simularEstados('servo',{...p,pararForaLinear:true,...(id==='nominal'?{massa:1,massaPendulo:1,comprimento:.5}:{})});return {interrompido:z.rows.at(-1).t<p.duracao-1e-8,dados:z.rows.map(({t,y,aux,u,r,erro,integral})=>({t,y,aux,u,r,erro,integral})),metricas:{iae:z.iae,final:z.final,erroFinal:z.rows.at(-1).erro,pico:z.pico,angulo:z.maxAux,tempoSaturado:z.rows.slice(0,-1).filter(r=>Math.abs(r.u)>=p.limite-1e-9).length*.005,foraLinear:Number(z.maxAux>15),tempoFinal:z.rows.at(-1).t}};},

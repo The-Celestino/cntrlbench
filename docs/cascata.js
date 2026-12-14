@@ -818,7 +818,7 @@ function campo(id, f, valor, unidade) {
 }
 
 export function montarCascata(pai, {endereco_estudo, endereco_toolbox, endereco_notebook} = {}) {
-  const raiz = criar("section", {classe: "cs-lab", "aria-label": "Laboratório de controle em cascata"});
+  const raiz = criar("section", {classe: "cs-lab cb-lateral", "aria-label": "Laboratório de controle em cascata"});
   const estado = {painel: "todos"};
   let sim = null;
 
